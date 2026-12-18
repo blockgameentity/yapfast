@@ -25,13 +25,25 @@ const TRACK_SEGMENTS: usize = 24;
 pub struct PlaybackUi {
     /// Last decoded frame for the active video: `(item, index, pixels, at_ms)`.
     frame: Option<(String, usize, Pixels, u64)>,
+    /// Whether the active video is expanded into the full-window overlay.
+    pub fullscreen: bool,
 }
 
 impl Window {
+    /// Exits video fullscreen on Escape if active.
+    pub(crate) fn escape_video_fullscreen(&mut self) -> bool {
+        if self.playback.fullscreen {
+            self.playback.fullscreen = false;
+            return true;
+        }
+        false
+    }
+
     /// Pulls any newly decoded frame from the active video into `self.playback`.
     /// Returns true when a new frame arrived so Rune redraws.
     pub(crate) fn sync_video(&mut self) -> bool {
         let Some(video) = self.client.state().video.as_ref() else {
+            self.playback.fullscreen = false;
             let had = self.playback.frame.take().is_some();
             return had;
         };
@@ -44,6 +56,9 @@ impl Window {
             .is_some_and(|(it, idx, _, _)| *it == item && *idx == index);
         if !same_clip {
             self.playback.frame = None;
+            if video.audio {
+                self.playback.fullscreen = false;
+            }
         }
         let Some(frames) = video.frames.as_ref() else {
             return false;
@@ -411,13 +426,24 @@ fn controls_bar(
             .label(tr("Volume up")),
         );
     if !file.audio {
-        bar = bar.child(small_button(
-            look,
-            format!("media/save/{item}/{index}"),
-            tr("Save"),
-            Kind::Plain,
-            move |w| w.save_attachment(save_item.clone(), index, save_name.clone()),
-        ));
+        bar = bar
+            .child(
+                small_button(
+                    look,
+                    format!("media/fullscreen/{item}/{index}"),
+                    "⛶",
+                    Kind::Plain,
+                    |w| w.playback.fullscreen = !w.playback.fullscreen,
+                )
+                .label(tr("Fullscreen")),
+            )
+            .child(small_button(
+                look,
+                format!("media/save/{item}/{index}"),
+                tr("Save"),
+                Kind::Plain,
+                move |w| w.save_attachment(save_item.clone(), index, save_name.clone()),
+            ));
     }
     bar.child(
         small_button(
@@ -428,6 +454,90 @@ fn controls_bar(
             |w| w.dispatch(Action::Video(VideoCommand::Stop)),
         )
         .label(tr("Close")),
+    )
+}
+
+/// Full-window overlay when the user expands an active video attachment.
+pub fn fullscreen_overlay(w: &Window) -> Option<El> {
+    if !w.playback.fullscreen {
+        return None;
+    }
+    let state = w.client.state();
+    let video = state.video.as_ref().filter(|v| !v.audio)?;
+    let file = state
+        .messages
+        .iter()
+        .find(|m| m.item == video.item)
+        .and_then(|m| m.attachments.get(video.index))?;
+    let look = &w.look;
+    let frame_pixels = w
+        .playback
+        .frame
+        .as_ref()
+        .filter(|(it, idx, _, _)| *it == video.item && *idx == video.index);
+    let surface = if let Some((_, _, pixels, _)) = frame_pixels {
+        el().pixels_fit(pixels, SurfaceFit::Fit)
+            .grow(1.0)
+            .w_full()
+            .min_h(0.0)
+    } else if let Some(poster) = file
+        .preview
+        .as_ref()
+        .and_then(|p| pictures::image_fit(p, SurfaceFit::Fit))
+    {
+        poster.grow(1.0).w_full().min_h(0.0)
+    } else {
+        el().grow(1.0)
+            .w_full()
+            .min_h(0.0)
+            .center()
+            .child(text(file.name.clone()).font(type_::TITLE).color(look.text))
+    };
+    let pos_ms = frame_pixels
+        .map(|(_, _, _, t)| *t)
+        .or(video.played_ms)
+        .unwrap_or(0);
+    let bar = controls_bar(look, &video.item, video.index, file, video, pos_ms);
+    let header = row()
+        .w_full()
+        .items_center()
+        .gap(8.0)
+        .child(
+            text(file.name.clone())
+                .font(type_::BODY)
+                .color(look.text)
+                .truncate()
+                .grow(1.0),
+        )
+        .child(
+            small_button(
+                look,
+                "media/fullscreen-close",
+                tr("Exit fullscreen"),
+                Kind::Plain,
+                |w| w.playback.fullscreen = false,
+            )
+            .label(tr("Exit fullscreen")),
+        );
+    let mut sheet = col()
+        .w_full()
+        .h_full()
+        .px(20.0)
+        .py(20.0)
+        .gap(12.0)
+        .child(header)
+        .child(surface)
+        .child(bar);
+    if let Some(err) = &video.error {
+        sheet = sheet.child(text(err.clone()).font(type_::SMALL).color(look.danger));
+    }
+    Some(
+        el().key("media/fullscreen-overlay")
+            .absolute(0.0, 0.0)
+            .w_full()
+            .h_full()
+            .fill(rgb(0x0b0c0e))
+            .child(sheet),
     )
 }
 

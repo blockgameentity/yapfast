@@ -91,6 +91,12 @@ fn video_and_audio_attachments_show_playback_cards_and_controls() {
     assert!(rt.find(&format!("media/controls/{item}/0")).is_some());
     assert!(rt.find(&format!("media/vol-down/{item}/0")).is_some());
     assert!(rt.find(&format!("media/vol-up/{item}/0")).is_some());
+    press(&mut rt, &format!("media/fullscreen/{item}/0"));
+    assert!(rt.find("media/fullscreen-overlay").is_some());
+    assert!(rt.find("media/fullscreen-close").is_some());
+    rt.key(rune::Key::Escape.into());
+    rt.frame(1.0 / 60.0);
+    assert!(rt.find("media/fullscreen-overlay").is_none());
     press(&mut rt, &format!("media/stop/{item}/0"));
     assert!(rt.state.client.state().video.is_none());
 }

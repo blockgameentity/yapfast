@@ -121,7 +121,9 @@ pub fn view(w: &Window, cx: &mut Cx<Window>) -> El {
             _ => None,
         });
     let drop_card = uploads::drop_overlay(w);
+    let video_full = playback::fullscreen_overlay(w);
     let has_overlay = drop_card.is_some()
+        || video_full.is_some()
         || state.viewer.is_some()
         || state.forwarding.is_some()
         || state.switch_voice.is_some()
@@ -209,6 +211,9 @@ pub fn view(w: &Window, cx: &mut Cx<Window>) -> El {
     }
     if let Some(v) = &state.viewer {
         root = root.child(viewer::view(w, v));
+    }
+    if let Some(full) = video_full {
+        root = root.child(full);
     }
     if let Some(card) = drop_card {
         root = root.child(card);

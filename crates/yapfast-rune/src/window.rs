@@ -360,6 +360,9 @@ impl Window {
             }
         }
         if event.key == Key::Escape {
+            if self.escape_video_fullscreen() {
+                return true;
+            }
             if self.uploads.refusal.take().is_some() {
                 return true;
             }
