@@ -81,7 +81,14 @@ impl Window {
         }
         changed |= self.sync_composer();
         self.follow();
-        let address = match &self.client.state().discord_link {
+        let state = self.client.state();
+        if (state.preview || state.account.is_some() || state.discord_linked)
+            && !self.token.text.is_empty()
+        {
+            // Drop the editor and its undo history on leaving sign-in.
+            self.token = TextEdit::new("").secure();
+        }
+        let address = match &state.discord_link {
             Some(DiscordLink::Code(address)) => Some(address.as_str()),
             _ => None,
         };

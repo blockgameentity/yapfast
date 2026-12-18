@@ -9,10 +9,15 @@ use yapfast_core::{application::Action, runtime::BackgroundRuntime};
 use crate::{client::Client, view, window::Window};
 
 fn preview() -> Runtime<Window> {
+    let mut runtime = signed_out();
+    press(&mut runtime, "signin/preview");
+    runtime
+}
+
+fn signed_out() -> Runtime<Window> {
     let runtime = Arc::new(BackgroundRuntime::new().expect("a Tokio runtime"));
     let root = std::env::temp_dir().join("yapfast-rune-tests");
-    let mut client = Client::new(runtime, root);
-    client.dispatch(Action::Preview);
+    let client = Client::new(runtime, root);
     let mut spec = AppSpec::without_init("Yapfast", crate::SIZE, view::view);
     spec.setup = Some(Window::setup);
     spec.poll = Some(Window::poll);
@@ -99,4 +104,16 @@ fn another_room_shows_its_own_draft() {
     runtime.state.dispatch(Action::SelectRoom(first));
     runtime.frame(1.0 / 60.0);
     assert_eq!(runtime.state.composer.text, "kept here");
+}
+
+#[test]
+fn entering_preview_discards_the_pasted_token() {
+    let mut runtime = signed_out();
+    press(&mut runtime, "signin/token");
+    runtime.paste("test-only");
+    runtime.frame(1.0 / 60.0);
+    assert_eq!(runtime.state.token.text, "test-only");
+    press(&mut runtime, "signin/preview");
+    assert!(runtime.state.token.text.is_empty());
+    assert!(runtime.find("preview/banner").is_some());
 }
