@@ -248,6 +248,10 @@ impl Window {
                 self.dispatch(Action::CloseForward);
                 return true;
             }
+            if self.client.state().switch_voice.is_some() {
+                self.dispatch(Action::CancelVoiceSwitch);
+                return true;
+            }
             if self.settings.open {
                 self.settings.open = false;
                 return true;

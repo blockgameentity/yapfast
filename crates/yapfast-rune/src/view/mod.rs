@@ -25,6 +25,7 @@ mod signin;
 pub(crate) mod switcher;
 mod timeline;
 mod viewer;
+mod voice;
 
 use rune::{Cx, El, el, row};
 use yapfast_core::application::Navigation;
@@ -67,6 +68,7 @@ pub fn view(w: &Window, cx: &mut Cx<Window>) -> El {
     }
     let has_overlay = state.viewer.is_some()
         || state.forwarding.is_some()
+        || state.switch_voice.is_some()
         || state.switcher.is_some()
         || w.settings.open
         || w.account_ui.open;
@@ -82,6 +84,9 @@ pub fn view(w: &Window, cx: &mut Cx<Window>) -> El {
     }
     if state.switcher.is_some() {
         root = root.child(switcher::view(w));
+    }
+    if let Some(target) = &state.switch_voice {
+        root = root.child(voice::switch_modal(w, target));
     }
     if let Some(forwarding) = &state.forwarding {
         root = root.child(forward::view(w, forwarding));

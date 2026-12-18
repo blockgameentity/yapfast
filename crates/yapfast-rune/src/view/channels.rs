@@ -156,7 +156,11 @@ pub fn view(w: &Window) -> El {
                 )),
         );
     }
-    sidebar.child(list).child(super::account::bar(w))
+    sidebar = sidebar.child(list);
+    if let Some(dock) = super::voice::dock(w) {
+        sidebar = sidebar.child(dock);
+    }
+    sidebar.child(super::account::bar(w))
 }
 
 fn heading_row(look: &Look, heading: &str) -> El {
@@ -191,6 +195,12 @@ fn room_row(w: &Window, room: &ChatRoom) -> El {
         )
     };
     let id = room.id.clone();
+    let in_call = state.voice.active() && state.voice.room.as_deref() == Some(room.id.as_str());
+    let occupants = if in_call {
+        state.voice.participants.len()
+    } else {
+        room.people.len()
+    };
     let mut item = row()
         .key("row")
         .role("button")
@@ -214,6 +224,13 @@ fn room_row(w: &Window, room: &ChatRoom) -> El {
         );
     if open {
         item = item.fill(look.active);
+    }
+    if room.voice && occupants > 0 {
+        item = item.child(
+            text(occupants.to_string())
+                .font(type_::SMALL)
+                .color(look.muted),
+        );
     }
     if room.mentions > 0 {
         item = item.child(count_pill(look, room.mentions));

@@ -27,7 +27,13 @@ pub fn view(w: &Window, members: bool) -> El {
                     .color(look.muted),
             );
     };
-    let glyph = if room.direct { "@" } else { "#" };
+    let glyph = if room.direct {
+        "@"
+    } else if room.voice {
+        "🔊"
+    } else {
+        "#"
+    };
     let mut header = row()
         .key("conversation/header")
         .w_full()
@@ -43,6 +49,51 @@ pub fn view(w: &Window, members: bool) -> El {
                 .truncate(),
         );
     header = header.child(el().grow(1.0));
+    if room.voice_chat() {
+        let chat_open = state.voice_chat;
+        header = header.child(
+            row()
+                .key("voice/chat-toggle")
+                .role("button")
+                .label(if chat_open { "Voice" } else { "Chat" })
+                .focusable(true)
+                .px(10.0)
+                .h(30.0)
+                .center()
+                .radius(6.0)
+                .fill(if chat_open { look.active } else { look.chat })
+                .hover(look.hover)
+                .child(
+                    text(if chat_open { "Voice" } else { "Chat" })
+                        .font(type_::SMALL)
+                        .color(look.secondary),
+                )
+                .on_press(move |w: &mut Window| {
+                    w.dispatch(yapfast_core::application::Action::ShowVoiceChat(!chat_open));
+                }),
+        );
+    } else if room.direct && state.can_join_voice(&room.id) {
+        let call_id = room.id.clone();
+        header = header.child(
+            row()
+                .key("conversation/call")
+                .role("button")
+                .label(tr("Join Voice"))
+                .focusable(true)
+                .px(10.0)
+                .h(30.0)
+                .center()
+                .radius(6.0)
+                .fill(look.chat)
+                .hover(look.hover)
+                .child(text("📞").font(type_::SMALL).color(look.secondary))
+                .on_press(move |w: &mut Window| {
+                    w.dispatch(yapfast_core::application::Action::RequestJoinVoice(
+                        call_id.clone(),
+                    ));
+                }),
+        );
+    }
     if room.capabilities.pins {
         let open = state.pins.is_some();
         header = header.child(
@@ -169,6 +220,9 @@ pub fn view(w: &Window, members: bool) -> El {
         .fill(look.chat)
         .child(header)
         .child(line(look));
+    if let Some(banner) = super::voice::incoming_banner(w) {
+        conversation = conversation.child(banner);
+    }
     if state.preview {
         conversation = conversation.child(
             row()
@@ -186,6 +240,9 @@ pub fn view(w: &Window, members: bool) -> El {
                     .wrap(),
                 ),
         );
+    }
+    if room.voice && !state.voice_chat {
+        return conversation.child(super::voice::stage(w, room));
     }
     conversation = conversation.child(timeline::view(w));
     if state.detached {
