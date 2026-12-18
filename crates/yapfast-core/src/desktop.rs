@@ -212,6 +212,15 @@ pub trait Desktop: Send + Sync {
     fn window_icon(&self, _root: &Path, _choice: &IconChoice) -> Option<(Vec<u8>, u32, u32)> {
         None
     }
+    /// The window's icon encoded as PNG bytes for toolkits like Rune (`set_app_icon`).
+    fn window_icon_png(&self, root: &Path, choice: &IconChoice) -> Option<Vec<u8>> {
+        let (rgba, width, height) = self.window_icon(root, choice)?;
+        let img = image::RgbaImage::from_raw(width, height, rgba)?;
+        let mut out = Vec::new();
+        img.write_to(&mut std::io::Cursor::new(&mut out), image::ImageFormat::Png)
+            .ok()?;
+        Some(out)
+    }
     fn supports_desktop_icons(&self) -> bool {
         false
     }

@@ -23,6 +23,7 @@ impl Window {
         if tx.key_repeat() {
             return self.keybinds.recording.is_some();
         }
+        crate::away::mark_used();
         if self.keybinds.recording.is_none()
             && event.key == Key::Tab
             && !event.mods.primary()

@@ -45,6 +45,8 @@ pub struct Prefs {
     pub notification_text: bool,
     /// Closing the window leaves Yapfast in the tray, where there is one.
     pub close_to_tray: bool,
+    /// Tell Discord when the user is idle/away.
+    pub show_idle: bool,
     /// The desktop icons' artwork, as iced's Appearance keeps it.
     pub application_icon: IconChoice,
     pub tray_icon: Option<IconChoice>,
@@ -183,6 +185,7 @@ impl Prefs {
             notifications: flag("notifications", true),
             notification_text: flag("notification_text", true),
             close_to_tray: flag("close_to_tray", true),
+            show_idle: flag("show_idle", true),
             application_icon: icon("application_icon").unwrap_or_default(),
             tray_icon: icon("tray_icon"),
             tray_uses_application_icon: raw

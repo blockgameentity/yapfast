@@ -40,6 +40,8 @@ pub struct Around {
     /// changing neither tells neither.
     tray_shown: Option<(bool, bool)>,
     taskbar: Option<(u64, u32)>,
+    /// Cached desktop reduced-motion preference (avoids querying D-Bus every frame).
+    reduced_motion: bool,
     /// A Discord link handed over, until Discord is online to open it.
     pending_link: Option<String>,
 }
@@ -58,6 +60,7 @@ impl Default for Around {
             sounds: false,
             tray_shown: None,
             taskbar: None,
+            reduced_motion: false,
             pending_link: None,
         }
     }
@@ -76,6 +79,7 @@ impl Around {
             desktop,
             handle: Some(handle),
             background,
+            shown: !background,
             sounds: true,
             pending_link: link,
             ..Self::default()
@@ -98,6 +102,11 @@ impl Around {
     /// True when running with a real OS window (false in headless unit tests).
     pub fn has_window(&self) -> bool {
         self.handle.is_some()
+    }
+
+    /// Cached reduced-motion setting from the desktop environment.
+    pub fn reduced_motion(&self) -> bool {
+        self.reduced_motion
     }
 
     /// A notification of Yapfast's own, as an update's: no sound, and
@@ -166,25 +175,31 @@ impl Window {
         };
         self.around.started = true;
         let desktop = self.around.desktop.clone();
+        self.around.reduced_motion = desktop.reduced_motion().unwrap_or(false);
         desktop.start(tell.clone());
         let root = self.client.root();
         let (source, choice) = self.prefs.tray_artwork();
         self.around.tray = desktop.tray(tell.clone(), root, source, choice);
         self.around.notifier = desktop.notifier(root, tell);
-        // Windows knows at once whether the icon went in. On Linux the bus
-        // says a moment later, and without a tray `Available` opens the
-        // window again.
-        let in_tray = self.around.background
-            && self
+        // With `App::windowless()`, `--background` launches without opening a
+        // native window at all. Open the window now if no tray is available to
+        // reopen it from (on Windows `tray.available()` is immediate; on Linux
+        // the bus replies later and `Heard::Tray(Available)` opens it if lost).
+        if self.around.background {
+            let in_tray = self
                 .around
                 .tray
                 .as_ref()
                 .is_some_and(|tray| !cfg!(windows) || tray.available());
-        if in_tray && let Some(handle) = &self.around.handle {
-            tracing::info!("started in the tray");
-            self.around.shown = false;
-            self.client.dispatch(Action::WindowFocused(false));
-            handle.close();
+            if in_tray {
+                tracing::info!("started windowless in the tray");
+                self.around.shown = false;
+                self.client.dispatch(Action::WindowFocused(false));
+            } else if let Some(handle) = &self.around.handle {
+                tracing::info!("no tray available for background start; opening the window");
+                self.around.shown = true;
+                handle.open();
+            }
         }
     }
 

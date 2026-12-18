@@ -8,6 +8,7 @@
 //! something arrived. [`window`] holds the window's state, [`lists`] what the
 //! rail and sidebar list, and [`view`] draws it all.
 
+mod away;
 mod client;
 mod desktop;
 mod keybinds;
@@ -89,14 +90,29 @@ pub fn run(
         rune::set_app_id(app_id);
         rune::taskbar::set_linux_desktop_id(app_id);
     }
-    tracing::info!(preview = options.preview, gpu, "starting the Rune window");
+    if let Some(png) = options
+        .desktop
+        .window_icon_png(client.root(), &prefs.application_icon)
+        && let Err(error) = rune::set_app_icon(png)
+    {
+        tracing::debug!(%error, "could not set application icon");
+    }
+    tracing::info!(
+        preview = options.preview,
+        gpu,
+        background = options.background,
+        "starting the Rune window"
+    );
     // Closing the window leaves Yapfast running in the tray where there
     // is one; `Window::on_close_request` quits otherwise.
-    let app = keybinds::hear_keys(App::new(spec))
+    let mut app = keybinds::hear_keys(App::new(spec))
         .cpu_first(renderer(gpu))
         .keep_running()
         .on_focus(Window::on_focus)
         .on_close_request(Window::on_close_request);
+    if options.background {
+        app = app.windowless();
+    }
     let around = desktop::Around::new(
         options.desktop,
         app.handle(),

@@ -34,6 +34,8 @@ pub struct Window {
     pub(crate) keybinds: crate::keybinds::Keybinds,
     /// Looking for updates, and the build About shows.
     pub(crate) updates: crate::updates::UpdatesUi,
+    /// Away detection via `rune::power::system_idle_time()`.
+    pub(crate) away: crate::away::Away,
     /// The open room's composer, and which selection its text belongs to,
     /// so moving to another room shows that room's draft rather than
     /// carrying this one's text over (`AppState::selection_version`).
@@ -114,6 +116,7 @@ impl Window {
             around: Default::default(),
             keybinds: Default::default(),
             updates: Default::default(),
+            away: Default::default(),
             composer,
             composer_selection,
             told_draft,
@@ -246,8 +249,9 @@ impl Window {
             }
         }
         changed |= self.sync_updates(now, tx);
+        self.poll_away(now, tx);
         if crate::pictures::has_active() {
-            let reduced = self.around.desktop().reduced_motion().unwrap_or(false);
+            let reduced = self.around.reduced_motion();
             changed |= crate::pictures::tick(now, reduced, tx);
         }
         self.follow();
