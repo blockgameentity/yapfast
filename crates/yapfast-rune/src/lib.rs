@@ -8,6 +8,7 @@
 //! something arrived. [`window`] holds the window's state, [`lists`] what the
 //! rail and sidebar list, and [`view`] draws it all.
 
+mod area;
 mod away;
 mod client;
 mod control_file;

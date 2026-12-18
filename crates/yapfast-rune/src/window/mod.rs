@@ -4,9 +4,11 @@
 //! and after every handler, which is where the backend's events and the
 //! composer's text meet the core.
 
+mod keys;
+
 use std::sync::Weak;
 
-use rune::{Key, KeyEvent, TextEdit, Tx};
+use rune::{TextEdit, Tx};
 use yapfast_core::{
     application::{Action, DiscordLink, ProfileView},
     chat::RelationshipChange,
@@ -89,6 +91,9 @@ pub struct Window {
     pub(crate) told_forward_query: String,
     /// Text and attachment spoilers uncovered in the open conversation.
     pub revealed: std::collections::HashSet<String>,
+    /// The areas ported from the iced client, each with its own state.
+    #[allow(dead_code, reason = "an area keeps state once its port needs it")]
+    pub areas: crate::area::Areas,
 }
 
 impl Window {
@@ -162,6 +167,7 @@ impl Window {
             forward_open: false,
             told_forward_query: String::new(),
             revealed: Default::default(),
+            areas: Default::default(),
         }
     }
 
@@ -266,6 +272,7 @@ impl Window {
         self.profile_pictures();
         self.sync_desktop();
         self.sync_plugins(tx);
+        changed |= self.areas_sync(tx);
         for url in self.client.take_open_urls() {
             if let Err(error) = tx.open_url(&url) {
                 tracing::warn!(%error, "could not open the page in the browser");
@@ -314,230 +321,6 @@ impl Window {
     pub fn dispatch(&mut self, action: Action) {
         self.client.dispatch(action);
         self.follow();
-    }
-
-    /// Global key shortcuts: Ctrl+K (quick switcher), Ctrl+, (settings),
-    /// viewer/switcher navigation, Escape dismissing the topmost layer, and
-    /// lone modifier keys for keybinds.
-    pub fn on_key(&mut self, event: &KeyEvent, tx: &mut Tx) -> bool {
-        if self.modifier_key(event, tx) {
-            return true;
-        }
-        let signed_in = self.client.state().preview || self.client.state().account.is_some();
-        if signed_in && event.mods.alt && !event.mods.primary() {
-            match event.key {
-                Key::Left => {
-                    self.dispatch(Action::NavigateBack);
-                    return true;
-                }
-                Key::Right => {
-                    self.dispatch(Action::NavigateForward);
-                    return true;
-                }
-                _ => {}
-            }
-        }
-        if signed_in
-            && event.mods.primary()
-            && !event.mods.alt
-            && let Key::Text(text) = &event.key
-        {
-            if text.eq_ignore_ascii_case("k") {
-                self.account_ui.open = false;
-                self.dispatch(Action::ToggleSwitcher);
-                return true;
-            }
-            if text == "," {
-                self.account_ui.open = false;
-                self.toggle_settings();
-                return true;
-            }
-        }
-        if self.client.state().viewer.is_some() {
-            match event.key {
-                Key::Escape => {
-                    self.dispatch(Action::CloseImage);
-                    return true;
-                }
-                Key::Left => {
-                    self.dispatch(Action::StepImage(-1));
-                    return true;
-                }
-                Key::Right => {
-                    self.dispatch(Action::StepImage(1));
-                    return true;
-                }
-                _ => {}
-            }
-        }
-        if self.client.state().switcher.is_some() {
-            match event.key {
-                Key::Escape => {
-                    self.dispatch(Action::CloseSwitcher);
-                    return true;
-                }
-                Key::Down => {
-                    self.step_switcher(1);
-                    return true;
-                }
-                Key::Up => {
-                    self.step_switcher(-1);
-                    return true;
-                }
-                Key::Tab => {
-                    self.step_switcher(if event.mods.shift { -1 } else { 1 });
-                    return true;
-                }
-                Key::Enter => {
-                    self.go_switcher();
-                    return true;
-                }
-                _ => {}
-            }
-        }
-        if event.key == Key::Escape {
-            if self.plugin_escape() {
-                return true;
-            }
-            if self.escape_video_fullscreen() {
-                return true;
-            }
-            if self.uploads.refusal.take().is_some() {
-                return true;
-            }
-            if !self.client.state().mfa.is_empty() {
-                self.dispatch(Action::CancelMfa);
-                return true;
-            }
-            if self.client.state().person_dialog.is_some() {
-                self.dispatch(Action::ClosePersonDialog);
-                return true;
-            }
-            if self.escape_server_settings() {
-                return true;
-            }
-            if self.escape_channel_settings() {
-                return true;
-            }
-            if self.client.state().select_menu.is_some() {
-                self.dispatch(Action::CloseSelect);
-                return true;
-            }
-            if self.client.state().interaction_modal.is_some() {
-                self.dispatch(Action::CloseModal);
-                return true;
-            }
-            if self.client.state().forwarding.is_some() {
-                self.dispatch(Action::CloseForward);
-                return true;
-            }
-            if self.client.state().switch_voice.is_some() {
-                self.dispatch(Action::CancelVoiceSwitch);
-                return true;
-            }
-            if self.client.state().channel_dialog.is_some() {
-                self.dispatch(Action::CloseChannelDialog);
-                return true;
-            }
-            if self.client.state().leave.is_some() {
-                self.dispatch(Action::CloseLeave);
-                return true;
-            }
-            if self.client.state().invite.is_some() {
-                self.dispatch(Action::CloseInvite);
-                return true;
-            }
-            if self.client.state().join.is_some() {
-                self.dispatch(Action::CloseJoin);
-                return true;
-            }
-            if self.client.state().create_server.is_some() {
-                self.dispatch(Action::CloseCreateServer);
-                return true;
-            }
-            if self.client.state().poll_draft.is_some() {
-                self.dispatch(Action::ClosePollDraft);
-                return true;
-            }
-            if self.client.state().new_dm.is_some() {
-                self.dispatch(Action::CloseNewDm);
-                return true;
-            }
-            if self.picker.open {
-                self.close_picker();
-                return true;
-            }
-            if self.settings.open {
-                self.settings.open = false;
-                return true;
-            }
-            if self.account_ui.open {
-                self.account_ui.open = false;
-                return true;
-            }
-            if self.servers_ui.server_menu_open {
-                self.servers_ui.server_menu_open = false;
-                return true;
-            }
-            if self.composer_tools.tools_open {
-                self.composer_tools.tools_open = false;
-                return true;
-            }
-            if self.leaving.take().is_some() {
-                return true;
-            }
-            if self.menu.take().is_some() || self.member_menu.take().is_some() {
-                return true;
-            }
-            if self.client.state().command_draft().is_some()
-                || self.client.state().slash_query().is_some()
-            {
-                self.dispatch(Action::CloseCommand(false));
-                return true;
-            }
-            if self.client.state().edit().is_some() {
-                self.dispatch(Action::CancelEdit);
-                return true;
-            }
-            if self.client.state().compose().is_some() {
-                self.dispatch(Action::CancelCompose);
-                return true;
-            }
-            if self.client.state().new_post().is_some() {
-                self.dispatch(Action::CloseNewPost);
-                return true;
-            }
-            if self.client.state().new_thread().is_some() {
-                self.dispatch(Action::CloseNewThread);
-                return true;
-            }
-            if self.client.state().aside.is_some() {
-                self.dispatch(Action::CloseAside);
-                return true;
-            }
-            if self.client.state().thread_list().is_some() {
-                self.dispatch(Action::ShowThreads(false));
-                return true;
-            }
-            if self.inbox_ui.open {
-                self.close_inbox();
-                return true;
-            }
-            if self.client.state().profile.is_some() {
-                self.save_profile_note();
-                self.dispatch(Action::CloseProfile);
-                return true;
-            }
-            if self.client.state().pins.is_some() {
-                self.dispatch(Action::ShowPins(false));
-                return true;
-            }
-            if self.client.state().search_shown().is_some() {
-                self.dispatch(Action::Search(String::new()));
-                return true;
-            }
-        }
-        false
     }
 
     /// A new room's draft replaces the composer's text, as does a draft the

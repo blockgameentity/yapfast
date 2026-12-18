@@ -3,12 +3,19 @@
 //! core preference and voice-device actions immediately.
 
 mod about;
+mod accessibility;
+mod connected_apps;
 mod desktop;
+mod discord;
+mod games;
 mod keybinds;
+mod language_time;
 mod pages;
 #[cfg(feature = "plugins")]
 mod plugins;
+mod profiles;
 mod sounds;
+mod themes;
 mod voice;
 
 use rune::{El, ScrollSpec, col, el, row, text};
@@ -21,51 +28,72 @@ use crate::{look::type_, window::Window};
 pub enum Section {
     #[default]
     Account,
-    Appearance,
-    Messages,
-    Notifications,
-    Sounds,
+    Profiles,
     Voice,
-    Keybinds,
-    StreamerMode,
+    Messages,
+    LanguageTime,
+    Accessibility,
+    Notifications,
+    Discord,
+    Sounds,
+    Advanced,
+    Appearance,
+    Themes,
     Window,
+    Games,
+    ConnectedApps,
+    Keybinds,
     #[cfg(feature = "plugins")]
     Plugins,
-    Advanced,
+    StreamerMode,
     About,
 }
 
 impl Section {
     const ALL: &[Self] = &[
         Self::Account,
-        Self::Appearance,
-        Self::Messages,
-        Self::Notifications,
-        Self::Sounds,
+        Self::Profiles,
         Self::Voice,
-        Self::Keybinds,
-        Self::StreamerMode,
+        Self::Messages,
+        Self::LanguageTime,
+        Self::Accessibility,
+        Self::Notifications,
+        Self::Discord,
+        Self::Sounds,
+        Self::Advanced,
+        Self::Appearance,
+        Self::Themes,
         Self::Window,
+        Self::Games,
+        Self::ConnectedApps,
+        Self::Keybinds,
         #[cfg(feature = "plugins")]
         Self::Plugins,
-        Self::Advanced,
+        Self::StreamerMode,
         Self::About,
     ];
 
     fn key(self) -> &'static str {
         match self {
             Self::Account => "account",
-            Self::Appearance => "appearance",
-            Self::Messages => "messages",
-            Self::Notifications => "notifications",
-            Self::Sounds => "sounds",
-            Self::Window => "window",
-            Self::Keybinds => "keybinds",
-            Self::StreamerMode => "streamer-mode",
+            Self::Profiles => "profiles",
             Self::Voice => "voice",
+            Self::Messages => "messages",
+            Self::LanguageTime => "language-time",
+            Self::Accessibility => "accessibility",
+            Self::Notifications => "notifications",
+            Self::Discord => "discord",
+            Self::Sounds => "sounds",
+            Self::Advanced => "advanced",
+            Self::Appearance => "appearance",
+            Self::Themes => "themes",
+            Self::Window => "window",
+            Self::Games => "games",
+            Self::ConnectedApps => "connected-apps",
+            Self::Keybinds => "keybinds",
             #[cfg(feature = "plugins")]
             Self::Plugins => "plugins",
-            Self::Advanced => "advanced",
+            Self::StreamerMode => "streamer-mode",
             Self::About => "about",
         }
     }
@@ -73,18 +101,38 @@ impl Section {
     fn label(self) -> &'static str {
         match self {
             Self::Account => tr("My Account"),
-            Self::Appearance => tr("Appearance"),
-            Self::Messages => tr("Messages"),
-            Self::Notifications => tr("Notifications"),
-            Self::Sounds => tr("Sounds"),
-            Self::Window => tr("Window"),
-            Self::Keybinds => tr("Keybinds"),
-            Self::StreamerMode => tr("Streamer Mode"),
+            Self::Profiles => tr("Profiles"),
             Self::Voice => tr("Voice & Video"),
+            Self::Messages => tr("Messages"),
+            Self::LanguageTime => tr("Language & Time"),
+            Self::Accessibility => tr("Accessibility"),
+            Self::Notifications => tr("Notifications"),
+            Self::Discord => "Discord",
+            Self::Sounds => tr("Sounds"),
+            Self::Advanced => tr("Advanced"),
+            Self::Appearance => tr("Appearance"),
+            Self::Themes => tr("Themes"),
+            Self::Window => tr("Window"),
+            Self::Games => tr("Game Activity"),
+            Self::ConnectedApps => tr("Connected Apps"),
+            Self::Keybinds => tr("Keybinds"),
             #[cfg(feature = "plugins")]
             Self::Plugins => tr("Plugins"),
-            Self::Advanced => tr("Advanced"),
+            Self::StreamerMode => tr("Streamer Mode"),
             Self::About => tr("About"),
+        }
+    }
+
+    /// Whether the nav lists this section: Discord's own pages need a
+    /// Discord account, not the preview.
+    fn shown(self, w: &Window) -> bool {
+        let state = w.client.state();
+        match self {
+            Self::Discord | Self::Games | Self::ConnectedApps => !state.preview,
+            Self::Profiles => {
+                !state.preview && (state.discord_linked || state.servers.iter().any(|s| s.discord))
+            }
+            _ => true,
         }
     }
 }
@@ -131,7 +179,7 @@ pub fn view(w: &Window) -> El {
         .padding(12.0)
         .gap(4.0)
         .fill(look.rail);
-    for &section in Section::ALL {
+    for &section in Section::ALL.iter().filter(|s| s.shown(w)) {
         let active = w.settings.section == section;
         nav = nav.child(
             row()
@@ -167,6 +215,13 @@ pub fn view(w: &Window) -> El {
 
     let page = match w.settings.section {
         Section::Account => pages::account_page(w),
+        Section::Profiles => profiles::page(w),
+        Section::LanguageTime => language_time::page(w),
+        Section::Accessibility => accessibility::page(w),
+        Section::Discord => discord::page(w),
+        Section::Themes => themes::page(w),
+        Section::Games => games::page(w),
+        Section::ConnectedApps => connected_apps::page(w),
         Section::Appearance => pages::appearance_page(w),
         Section::Messages => pages::messages_page(w),
         Section::Notifications => desktop::notifications_page(w),
