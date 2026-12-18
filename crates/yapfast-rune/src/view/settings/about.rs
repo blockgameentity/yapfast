@@ -150,8 +150,8 @@ pub(super) fn about_page(w: &Window) -> El {
             format!("settings/link/{key}"),
             label,
             Kind::Plain,
-            move |_| {
-                crate::client::open_page(page);
+            move |w| {
+                w.client.queue_open_url(page);
             },
         )
     };

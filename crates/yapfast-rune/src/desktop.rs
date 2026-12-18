@@ -39,8 +39,7 @@ pub struct Around {
     /// count with the room list's revision it was counted at, so a frame
     /// changing neither tells neither.
     tray_shown: Option<(bool, bool)>,
-    #[cfg(target_os = "linux")]
-    launcher: Option<(u64, i64)>,
+    taskbar: Option<(u64, u32)>,
     /// A Discord link handed over, until Discord is online to open it.
     pending_link: Option<String>,
 }
@@ -58,8 +57,7 @@ impl Default for Around {
             focused: false,
             sounds: false,
             tray_shown: None,
-            #[cfg(target_os = "linux")]
-            launcher: None,
+            taskbar: None,
             pending_link: None,
         }
     }
@@ -95,6 +93,11 @@ impl Around {
 
     pub fn desktop(&self) -> &dyn Desktop {
         self.desktop.as_ref()
+    }
+
+    /// True when running with a real OS window (false in headless unit tests).
+    pub fn has_window(&self) -> bool {
+        self.handle.is_some()
     }
 
     /// A notification of Yapfast's own, as an update's: no sound, and
@@ -222,8 +225,8 @@ impl Window {
     }
 
     /// After the core's state changed: what it asked of the desktop, the
-    /// tray's dot and the launcher's count, and a handed-over link once it
-    /// can open.
+    /// tray's dot and the taskbar's unread badge, and a handed-over link once
+    /// it can open.
     pub(crate) fn sync_desktop(&mut self) {
         if let Some(asked) = self.client.take_for_desktop() {
             for (sound, share) in asked.sounds {
@@ -246,13 +249,12 @@ impl Window {
                 tray.show(shown.0, shown.1);
             }
         }
-        #[cfg(target_os = "linux")]
-        self.sync_launcher();
+        self.sync_taskbar();
         self.open_pending_link();
     }
 
     /// Unread mentions and direct messages, up to `limit`, as the tray's
-    /// dot and the launcher's count say them.
+    /// dot and the taskbar's badge say them.
     fn desktop_unread(&self, limit: u64) -> u64 {
         let mut total = 0u64;
         for room in &self.client.state().rooms {
@@ -269,21 +271,25 @@ impl Window {
         total
     }
 
-    #[cfg(target_os = "linux")]
-    fn sync_launcher(&mut self) {
+    /// Updates the OS taskbar/dock unread badge via `rune::taskbar` (Linux,
+    /// macOS, and Windows). Skipped in headless unit tests where no window exists.
+    fn sync_taskbar(&mut self) {
         let revision = self.client.state().list_changes;
         if self
             .around
-            .launcher
+            .taskbar
             .is_some_and(|(seen, _)| seen == revision)
         {
             return;
         }
-        let count = self.desktop_unread(i64::MAX as u64) as i64;
-        let told = self.around.launcher.map(|(_, count)| count);
-        self.around.launcher = Some((revision, count));
-        if told != Some(count) {
-            self.around.desktop.launcher_unread(count);
+        let count = self.desktop_unread(u64::from(u32::MAX)) as u32;
+        let told = self.around.taskbar.map(|(_, count)| count);
+        self.around.taskbar = Some((revision, count));
+        if told != Some(count) && self.around.has_window() {
+            let badge = (count > 0).then_some(count);
+            if let Err(error) = rune::taskbar::set_app_badge(badge) {
+                tracing::debug!(%error, "could not update taskbar unread badge");
+            }
         }
     }
 

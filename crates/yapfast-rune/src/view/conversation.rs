@@ -491,7 +491,7 @@ fn leaving(w: &Window, url: &str) -> El {
                     Kind::Primary,
                     Some(|w| {
                         if let Some(url) = w.leaving.take().filter(|url| links::openable(url)) {
-                            crate::client::open_page(&url);
+                            w.client.queue_open_url(url);
                         }
                     }),
                 )),

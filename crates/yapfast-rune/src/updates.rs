@@ -245,7 +245,7 @@ impl Window {
             .updates()
             .and_then(|updates| updates.offered(&choices))
         {
-            crate::client::open_page(&offered.page);
+            self.client.queue_open_url(offered.page);
         }
     }
 

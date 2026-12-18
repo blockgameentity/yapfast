@@ -240,6 +240,11 @@ impl Window {
         self.sync_profile_note();
         self.profile_pictures();
         self.sync_desktop();
+        for url in self.client.take_open_urls() {
+            if let Err(error) = tx.open_url(&url) {
+                tracing::warn!(%error, "could not open the page in the browser");
+            }
+        }
         changed |= self.sync_updates(now, tx);
         if crate::pictures::has_active() {
             let reduced = self.around.desktop().reduced_motion().unwrap_or(false);

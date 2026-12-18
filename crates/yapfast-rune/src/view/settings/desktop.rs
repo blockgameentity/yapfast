@@ -19,19 +19,53 @@ pub struct Platform {
 }
 
 impl Window {
+    fn login_item_options(&self) -> rune::login_item::LoginItemOptions {
+        let mut opts = rune::login_item::LoginItemOptions::new().display_name("Yapfast");
+        let app_id = self.around.desktop().app_id();
+        if !app_id.is_empty() {
+            opts = opts.app_id(app_id);
+        }
+        opts
+    }
+
     /// Reads what the desktop says of starting at sign-in and the links.
     pub(super) fn read_platform(&mut self) {
         let desktop = self.around.desktop();
         let root = self.client.root();
+        let autostart = desktop.autostart().or_else(|| {
+            if !self.around.has_window() {
+                return None;
+            }
+            let opts = self.login_item_options();
+            match rune::login_item::status_with(&opts) {
+                rune::login_item::LoginItemStatus::Enabled => Some(Autostart::Window),
+                rune::login_item::LoginItemStatus::Disabled => Some(Autostart::Off),
+                _ => None,
+            }
+        });
         self.settings.platform = Platform {
-            autostart: desktop.autostart(),
+            autostart,
             discord_links: desktop.discord_links(root),
         };
     }
 
     fn set_autostart(&mut self, mode: Autostart) {
-        if let Err(error) = self.around.desktop().set_autostart(mode) {
-            tracing::warn!(%error, "could not change starting at sign-in");
+        if self.around.desktop().autostart().is_some() {
+            if let Err(error) = self.around.desktop().set_autostart(mode) {
+                tracing::warn!(%error, "could not change starting at sign-in");
+            }
+        } else if self.around.has_window() {
+            let mut opts = self.login_item_options();
+            if mode == Autostart::Tray {
+                opts = opts.arg("--background");
+            }
+            let res = match mode {
+                Autostart::Off => rune::login_item::disable_with(&opts),
+                Autostart::Window | Autostart::Tray => rune::login_item::enable_with(&opts),
+            };
+            if let Err(error) = res {
+                tracing::warn!(%error, "could not change login item");
+            }
         }
         self.read_platform();
     }

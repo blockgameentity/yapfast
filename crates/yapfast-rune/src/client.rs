@@ -32,6 +32,8 @@ pub struct Client {
     list_devices: bool,
     /// Pending camera preview change from `Effect::PreviewCamera`.
     preview_camera: Option<Option<(Option<String>, yapfast_core::picture::Feed)>>,
+    /// Queued external URLs to open via `rune::Tx::open_url`.
+    open_urls: Vec<String>,
     /// What the core asked of the desktop since the window last looked.
     for_desktop: ForDesktop,
 }
@@ -65,6 +67,7 @@ impl Client {
             ask_to_open: None,
             list_devices: false,
             preview_camera: None,
+            open_urls: Vec::new(),
             for_desktop: ForDesktop::default(),
         }
     }
@@ -94,6 +97,16 @@ impl Client {
     /// An external link the core asked to confirm before leaving Yapfast.
     pub fn take_ask_to_open(&mut self) -> Option<String> {
         self.ask_to_open.take()
+    }
+
+    /// Queue an external URL to be opened through Rune's `Tx::open_url`.
+    pub fn queue_open_url(&mut self, url: impl Into<String>) {
+        self.open_urls.push(url.into());
+    }
+
+    /// Drain queued external URLs for `Window::poll`.
+    pub fn take_open_urls(&mut self) -> Vec<String> {
+        std::mem::take(&mut self.open_urls)
     }
 
     /// Returns true once when the core asked to list audio/video devices.
@@ -161,7 +174,7 @@ impl Client {
                     self.linking = None;
                     self.link_progress = None;
                 }
-                Effect::OpenPage(page) => open_page(&page),
+                Effect::OpenPage(page) => self.open_urls.push(page),
                 Effect::AskToOpen(url) => self.ask_to_open = Some(url),
                 Effect::Notify(alert) => self.for_desktop.alerts.push(alert),
                 Effect::Sound(sound) => self.for_desktop.sounds.push((sound, 1.0)),
@@ -177,18 +190,5 @@ impl Client {
         let (task, progress) = yapfast_core::discord_link::start(&self.runtime, token);
         self.linking = Some(task);
         self.link_progress = Some(progress);
-    }
-}
-
-/// Open the captcha or a confirmed web link in the browser.
-pub(crate) fn open_page(page: &str) {
-    #[cfg(target_os = "linux")]
-    let opened = std::process::Command::new("xdg-open").arg(page).spawn();
-    #[cfg(target_os = "windows")]
-    let opened = std::process::Command::new("explorer").arg(page).spawn();
-    #[cfg(target_os = "macos")]
-    let opened = std::process::Command::new("open").arg(page).spawn();
-    if let Err(error) = opened {
-        tracing::warn!(%error, "could not open the page in the browser");
     }
 }
