@@ -1,0 +1,123 @@
+//! An article or bot card. Attachments reference their embed by index.
+
+use rune::{El, col, el, row, text};
+use yapfast_core::{
+    chat::{ChatMessage, Embed, Placement},
+    links,
+};
+
+use super::{attachment, markdown};
+use crate::{
+    look::{rgb, type_},
+    window::Window,
+};
+
+pub fn view(w: &Window, message: &ChatMessage, index: usize, embed: &Embed) -> El {
+    let look = &w.look;
+    let key = format!("embed/{}/{index}", message.item);
+    let mut card = col().grow(1.0).shrink().min_w(0.0).padding(12.0).gap(6.0);
+    if !embed.provider.is_empty() {
+        card = card.child(
+            text(&embed.provider)
+                .font(type_::SMALL)
+                .color(look.muted)
+                .truncate(),
+        );
+    }
+    if !embed.author.is_empty() {
+        card = card.child(
+            text(&embed.author)
+                .font(type_::NAME)
+                .color(look.text)
+                .wrap(),
+        );
+    }
+    if !embed.title.is_empty() {
+        let mut title = text(&embed.title)
+            .font(type_::TITLE)
+            .color(look.text)
+            .wrap()
+            .w_full();
+        if links::openable(&embed.url) {
+            let url = embed.url.clone();
+            title = title
+                .key(format!("{key}/title"))
+                .role("link")
+                .focusable(true)
+                .help(&url)
+                .color(rgb(0x70b5ff))
+                .on_press(move |w: &mut Window| markdown::follow(w, &url));
+        }
+        card = card.child(title);
+    }
+    if !embed.description.is_empty() {
+        card = card.child(markdown::field(
+            w,
+            format!("{key}/description"),
+            &embed.description,
+        ));
+    }
+    let mut fields = embed.fields.iter().enumerate().peekable();
+    while let Some((i, field)) = fields.next() {
+        let cell = |i: usize, field: &yapfast_core::chat::EmbedField| {
+            col()
+                .grow(1.0)
+                .shrink()
+                .min_w(0.0)
+                .gap(2.0)
+                .child(markdown::field(w, format!("{key}/{i}/name"), &field.name))
+                .child(markdown::field(w, format!("{key}/{i}/value"), &field.value))
+        };
+        let mut line = row().w_full().gap(8.0).child(cell(i, field));
+        if field.inline {
+            for _ in 1..3 {
+                let Some((i, field)) = fields.next_if(|(_, f)| f.inline) else {
+                    break;
+                };
+                line = line.child(cell(i, field));
+            }
+        }
+        card = card.child(line);
+    }
+    let mut thumbnail = None;
+    for (i, file) in message.attachments.iter().enumerate() {
+        match file.placement {
+            Placement::Embed(at) if at == index => {
+                card = card.child(attachment::view(w, &message.item, i, file));
+            }
+            Placement::Thumbnail(at) if at == index => {
+                thumbnail = Some(col().w(92.0).padding(6.0).child(attachment::view(
+                    w,
+                    &message.item,
+                    i,
+                    file,
+                )));
+            }
+            _ => {}
+        }
+    }
+    if !embed.footer.is_empty() {
+        card = card.child(
+            text(&embed.footer)
+                .font(type_::SMALL)
+                .color(look.muted)
+                .wrap(),
+        );
+    }
+    let mut frame = row()
+        .key(&key)
+        .w(480.0)
+        .max_w_full()
+        .radius(6.0)
+        .fill(look.raised)
+        .child(
+            el().w(4.0)
+                .self_stretch()
+                .fill(embed.color.map_or(look.faint, rgb)),
+        )
+        .child(card);
+    if let Some(thumbnail) = thumbnail {
+        frame = frame.child(thumbnail);
+    }
+    frame
+}

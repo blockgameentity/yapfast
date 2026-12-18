@@ -7,7 +7,7 @@
 use std::sync::Arc;
 
 use rune::{El, GrowthSpec, ScrollSpec, col, el, row, text};
-use yapfast_core::{application::Action, chat::ChatMessage, i18n::tr, spoiler};
+use yapfast_core::{application::Action, chat::ChatMessage, i18n::tr};
 
 use super::kit::{Kind, button, initials};
 use crate::{
@@ -15,9 +15,6 @@ use crate::{
     window::Window,
 };
 
-/// How long after a message another of the same sender's joins it, in
-/// milliseconds, as Discord groups them.
-const GROUP: u64 = 7 * 60 * 1000;
 const AVATAR: f32 = 40.0;
 const GUTTER: f32 = 16.0;
 
@@ -82,14 +79,42 @@ pub fn view(w: &Window) -> El {
 
 /// Whether `message` sits under `before` without its sender's name again.
 fn joins(before: &ChatMessage, message: &ChatMessage) -> bool {
-    before.sender == message.sender
-        && message.reply.is_none()
-        && !before.deleted
-        && message.timestamp.saturating_sub(before.timestamp) < GROUP
+    !before.deleted
+        && !before.blocked
+        && !before.ignored
+        && yapfast_core::chat::continues_group(before, message)
 }
 
 fn message_row(w: &Window, message: &Arc<ChatMessage>, joined: bool) -> El {
     let look = &w.look;
+    if message.blocked || message.ignored {
+        let key = format!("hidden/{}", message.item);
+        if !w.revealed.contains(&key) {
+            let reason = if message.blocked {
+                "Blocked message"
+            } else {
+                "Ignored message"
+            };
+            return row()
+                .w_full()
+                .px(GUTTER)
+                .py(8.0)
+                .gap(8.0)
+                .items_center()
+                .child(text(reason).font(type_::SMALL).color(look.muted))
+                .child(
+                    text("Show Message")
+                        .key(&key)
+                        .role("button")
+                        .focusable(true)
+                        .font(type_::ROW)
+                        .color(look.secondary)
+                        .on_press(move |w: &mut Window| {
+                            w.revealed.insert(key.clone());
+                        }),
+                );
+        }
+    }
     let body_ink = if message.deleted {
         look.muted
     } else {
@@ -128,38 +153,22 @@ fn message_row(w: &Window, message: &Arc<ChatMessage>, joined: bool) -> El {
                 .truncate(),
         );
     }
-    if !message.body.is_empty() {
-        let words = |value: String| {
-            text(value)
-                .font(type_::BODY)
-                .color(body_ink)
-                .wrap()
-                .w_full()
-        };
-        let content = if message.spoilers && spoiler::any(&message.body) {
-            let key = format!("text-spoiler/{}", message.item);
-            if w.revealed.contains(&key) {
-                words(spoiler::mark(&message.body, &message.item, 0, |_| true))
-            } else {
-                words(spoiler::hide(&message.body))
-                    .key(&key)
-                    .role("button")
-                    .focusable(true)
-                    .hover(look.hover)
-                    .on_press(move |w: &mut Window| {
-                        w.revealed.insert(key.clone());
-                    })
-            }
-        } else {
-            words(message.body.clone())
-        };
-        body = body.child(content);
+    if w.editing.as_ref() == Some(&message.item) {
+        body = body.child(super::actions::editor(w));
+    } else if !message.body.is_empty() {
+        body = body.child(super::markdown::view(w, message, body_ink));
     }
     if !message.deleted {
         for (index, file) in message.attachments.iter().enumerate() {
-            if file.placement == yapfast_core::chat::Placement::Message {
+            if matches!(
+                file.placement,
+                yapfast_core::chat::Placement::Message | yapfast_core::chat::Placement::Sticker
+            ) {
                 body = body.child(super::attachment::view(w, &message.item, index, file));
             }
+        }
+        for (index, embed) in message.embeds.iter().enumerate() {
+            body = body.child(super::embed::view(w, message, index, embed));
         }
     }
     if message.edited {
@@ -173,25 +182,40 @@ fn message_row(w: &Window, message: &Arc<ChatMessage>, joined: bool) -> El {
             } else {
                 look.raised
             };
-            chips = chips.child(
-                row()
-                    .h(24.0)
-                    .px(8.0)
-                    .gap(4.0)
-                    .items_center()
-                    .radius(8.0)
-                    .fill(ground)
-                    .child(
-                        text(reaction_label(&reaction.key))
-                            .font(type_::SMALL)
-                            .color(look.text),
-                    )
-                    .child(
-                        text(reaction.count.to_string())
-                            .font(type_::SMALL)
-                            .color(look.secondary),
-                    ),
-            );
+            let mut chip = row()
+                .h(24.0)
+                .px(8.0)
+                .gap(4.0)
+                .items_center()
+                .radius(8.0)
+                .fill(ground)
+                .child(
+                    text(reaction_label(&reaction.key))
+                        .font(type_::SMALL)
+                        .color(look.text),
+                )
+                .child(
+                    text(reaction.count.to_string())
+                        .font(type_::SMALL)
+                        .color(look.secondary),
+                );
+            if message.can_react && !message.deleted {
+                let item = message.item.clone();
+                let key = reaction.key.clone();
+                chip = chip
+                    .key(format!("reaction/{item}/{key}"))
+                    .role("button")
+                    .label(reaction_label(&key))
+                    .focusable(true)
+                    .hover(look.hover)
+                    .on_press(move |w: &mut Window| {
+                        w.dispatch(Action::React {
+                            item: item.clone(),
+                            key: key.clone(),
+                        });
+                    });
+            }
+            chips = chips.child(chip);
         }
         body = body.child(chips);
     }
@@ -201,7 +225,7 @@ fn message_row(w: &Window, message: &Arc<ChatMessage>, joined: bool) -> El {
         w.icon(message.avatar.as_deref(), AVATAR, AVATAR / 2.0)
             .unwrap_or_else(|| initials(look, &message.author, AVATAR))
     };
-    row()
+    let container = row()
         .key("message")
         .w_full()
         .px(GUTTER)
@@ -209,8 +233,8 @@ fn message_row(w: &Window, message: &Arc<ChatMessage>, joined: bool) -> El {
         .pb(2.0)
         .gap(GUTTER)
         .hover(look.hover.alpha(0.5))
-        .child(lead)
-        .child(body)
+        .child(lead);
+    super::actions::message(w, message, body, container)
 }
 
 /// A reaction's emoji, or a custom emoji's name until its picture is

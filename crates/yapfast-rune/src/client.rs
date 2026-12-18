@@ -121,8 +121,8 @@ impl Client {
     }
 }
 
-/// Discord's captcha page, in the browser.
-fn open_page(page: &str) {
+/// Open the captcha or a confirmed web link in the browser.
+pub(crate) fn open_page(page: &str) {
     #[cfg(target_os = "linux")]
     let opened = std::process::Command::new("xdg-open").arg(page).spawn();
     #[cfg(target_os = "windows")]

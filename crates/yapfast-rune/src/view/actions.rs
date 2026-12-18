@@ -1,0 +1,220 @@
+//! Message actions live on the row they affect. The core owns the reply,
+//! pending deletion and edit. Rune's edit field is separate from the draft.
+
+use rune::{El, TextEdit, Tx, col, row, text, text_input};
+use yapfast_core::{
+    application::{Action, Compose},
+    chat::ChatMessage,
+    i18n::{self, tr},
+};
+
+use super::kit::{Kind, button};
+use crate::{look::type_, window::Window};
+
+pub fn message(w: &Window, message: &ChatMessage, mut body: El, row_el: El) -> El {
+    let state = w.client.state();
+    let item = &message.item;
+    let look = &w.look;
+    if state.confirm_delete.as_ref() == Some(item) {
+        let prompt = row()
+            .items_center()
+            .gap(8.0)
+            .child(text(tr("Delete Message")).font(type_::ROW).color(look.text))
+            .child(button(
+                look,
+                "delete/cancel",
+                tr("Cancel"),
+                Kind::Plain,
+                Some(|w| w.dispatch(Action::CancelDelete)),
+            ))
+            .child(
+                button(
+                    look,
+                    "delete/confirm",
+                    tr("Delete"),
+                    Kind::Plain,
+                    Some(|w| w.dispatch(Action::ConfirmDelete)),
+                )
+                .fill(look.danger),
+            );
+        return row_el.child(body.child(prompt));
+    }
+    if message.deleted
+        || !(message.can_edit || message.can_reply || message.can_delete || message.can_react)
+    {
+        return row_el.child(body);
+    }
+    if w.menu.as_ref() == Some(item) {
+        let mut actions = row().gap(4.0).items_center();
+        let choice =
+            |name: &str, label: &str, action: fn(String) -> Action, focus: Option<&'static str>| {
+                let item = item.clone();
+                row()
+                    .key(format!("action/{name}"))
+                    .role("button")
+                    .label(label)
+                    .focusable(true)
+                    .px(10.0)
+                    .h(32.0)
+                    .center()
+                    .radius(6.0)
+                    .fill(look.raised)
+                    .hover(look.hover)
+                    .child(text(label.to_owned()).font(type_::SMALL).color(look.text))
+                    .on_press(move |w: &mut Window, tx: &mut Tx| {
+                        w.menu = None;
+                        w.dispatch(action(item.clone()));
+                        if let Some(key) = focus {
+                            tx.focus_when_shown(key, false);
+                        }
+                    })
+            };
+        if message.can_reply {
+            actions = actions.child(choice(
+                "reply",
+                tr("Reply"),
+                Action::Reply,
+                Some("composer"),
+            ));
+        }
+        if message.can_edit {
+            actions = actions.child(choice("edit", tr("Edit"), Action::Edit, Some("edit/field")));
+        }
+        if message.can_react
+            && state
+                .selected
+                .as_deref()
+                .is_some_and(|room| state.reacts_in(room) == yapfast_core::chat::Reacts::Any)
+        {
+            actions = actions.child(choice(
+                "like",
+                "👍",
+                |item| Action::React {
+                    item,
+                    key: "👍".into(),
+                },
+                None,
+            ));
+        }
+        if message.can_delete {
+            actions = actions.child(choice("delete", tr("Delete"), Action::RequestDelete, None));
+        }
+        body = body.child(actions);
+    }
+    let id: std::rc::Rc<str> = item.as_str().into();
+    let toggle = move |w: &mut Window| {
+        w.menu = if w.menu.as_deref() == Some(id.as_ref()) {
+            None
+        } else {
+            Some(id.to_string())
+        };
+    };
+    let more = row()
+        .key(format!("more/{item}"))
+        .role("button")
+        .label(tr("More"))
+        .focusable(true)
+        .size(26.0, 20.0)
+        .center()
+        .radius(5.0)
+        .hover(look.active)
+        .group_opacity(
+            if w.menu.as_ref() == Some(item) {
+                1.0
+            } else {
+                0.0
+            },
+            1.0,
+        )
+        .child(text("⋯").font(type_::TITLE).color(look.secondary))
+        .on_press(toggle.clone());
+    row_el
+        .hover_group()
+        .on_secondary_press(move |w: &mut Window, _, _| toggle(w))
+        .child(body)
+        .child(more)
+}
+
+pub fn reply(w: &Window, composer: El) -> El {
+    let Some(Compose::Reply { author, body, .. }) = w.client.state().compose() else {
+        return composer;
+    };
+    let look = &w.look;
+    let label = i18n::fill(tr("Replying to {0}: {1}"), &[author, body]);
+    col()
+        .w_full()
+        .child(
+            row()
+                .w_full()
+                .px(16.0)
+                .gap(8.0)
+                .items_center()
+                .child(
+                    text(label)
+                        .font(type_::SMALL)
+                        .color(look.secondary)
+                        .grow(1.0)
+                        .truncate(),
+                )
+                .child(button(
+                    look,
+                    "reply/cancel",
+                    tr("Cancel"),
+                    Kind::Plain,
+                    Some(|w| w.dispatch(Action::CancelCompose)),
+                )),
+        )
+        .child(composer)
+}
+
+pub fn editor(w: &Window) -> El {
+    let look = &w.look;
+    col()
+        .w_full()
+        .gap(4.0)
+        .child(
+            text_input(&w.editor, type_::BODY)
+                .key("edit/field")
+                .label(tr("Edit"))
+                .w_full()
+                .padding(10.0)
+                .fill(look.field)
+                .radius(6.0)
+                .color(look.text)
+                .on_edit(|w: &mut Window| &mut w.editor)
+                .on_submit(|w: &mut Window, _| save(w)),
+        )
+        .child(
+            row()
+                .gap(6.0)
+                .child(button(
+                    look,
+                    "edit/cancel",
+                    tr("Cancel"),
+                    Kind::Plain,
+                    Some(|w| w.dispatch(Action::CancelEdit)),
+                ))
+                .child(button(
+                    look,
+                    "edit/save",
+                    tr("Save"),
+                    Kind::Primary,
+                    Some(save),
+                )),
+        )
+}
+
+fn save(w: &mut Window) {
+    w.dispatch(Action::SetEditText(w.editor.text.clone()));
+    w.dispatch(Action::SaveEdit);
+}
+
+impl Window {
+    pub fn sync_editor(&mut self) {
+        let edit = self.client.state().edit();
+        if self.editing.as_ref() != edit.map(|e| &e.item) {
+            self.editing = edit.map(|e| e.item.clone());
+            self.editor = TextEdit::new(edit.map_or("", |e| e.text.as_str()));
+        }
+    }
+}

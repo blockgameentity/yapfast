@@ -30,7 +30,12 @@ pub fn view(w: &Window, item: &str, index: usize, file: &Attachment) -> El {
     {
         let width = picture.width.max(1) as f32;
         let height = picture.height.max(1) as f32;
-        let scale = (400.0 / width).min(300.0 / height).min(1.0);
+        let (max_w, max_h) = match file.placement {
+            yapfast_core::chat::Placement::Thumbnail(_) => (80.0, 80.0),
+            yapfast_core::chat::Placement::Sticker => (160.0, 160.0),
+            _ => (400.0, 300.0),
+        };
+        let scale = (max_w / width).min(max_h / height).min(1.0);
         return image
             .size(width * scale, height * scale)
             .max_w_full()

@@ -33,6 +33,10 @@ pub struct Window {
     pub qr: qr::Code,
     /// What the rail and the sidebar list.
     pub lists: Lists,
+    pub leaving: Option<String>,
+    pub menu: Option<String>,
+    pub editing: Option<String>,
+    pub editor: TextEdit,
     /// Text and attachment spoilers uncovered in the open conversation.
     pub revealed: std::collections::HashSet<String>,
 }
@@ -54,6 +58,10 @@ impl Window {
             token: TextEdit::new("").secure(),
             qr: qr::Code::default(),
             lists,
+            leaving: None,
+            menu: None,
+            editing: None,
+            editor: TextEdit::new(""),
             revealed: Default::default(),
         }
     }
@@ -84,6 +92,7 @@ impl Window {
             self.follow();
         }
         changed |= self.sync_composer();
+        self.sync_editor();
         self.follow();
         let state = self.client.state();
         if (state.preview || state.account.is_some() || state.discord_linked)
@@ -128,6 +137,8 @@ impl Window {
         if selection != self.composer_selection {
             self.composer_selection = selection;
             self.revealed.clear();
+            self.leaving = None;
+            self.menu = None;
             self.composer
                 .replace_text(self.client.state().draft().to_owned());
             self.told_draft.clone_from(&self.composer.text);

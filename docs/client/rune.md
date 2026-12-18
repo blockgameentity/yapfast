@@ -108,15 +108,29 @@ of modules, as `view/` is, rather than one long file.
 - The conversation: its header, its messages grouped by sender, replies'
   first line, reactions as emoji or `:name:`, "(edited)", author avatars,
   inline attachment previews, typing indicators and per-room drafts.
-  Return sends the message. Clicking covered text reveals all text spoilers
-  in that message. Each attachment spoiler opens separately. Switching
-  rooms covers them again. Earlier history loads near the top, with a
+  Return sends the message. Earlier history loads near the top, with a
   button to retry.
+- Message bodies and embeds share the core’s Markdown parser with Iced.
+  Rune lays out headings, quotes, lists, inline styles, fenced code and
+  coloured mentions. Channel mentions open accessible rooms. A web link
+  asks before opening the browser and shows its actual destination.
+- Select a text or attachment spoiler to reveal just that spoiler. Switching
+  rooms covers it again. Blocked and ignored messages stay collapsed until
+  you choose Show Message.
+- Right-click a message or choose **More** on its row to reply, react
+  with 👍, edit or request deletion where permitted. Select a reaction
+  to toggle it. The inline editor leaves the draft and reply intact.
+  Return saves the edit. Deleting a message requires confirmation.
 
 The fake Discord server with `--extra 100 --images 3` supplies an image
 for every third extra message in the general channel.
 
-![Inline previews in the Rune timeline](../images/rune-attachments.webp)
+![Markdown and inline previews in the Rune timeline](../images/rune-attachments.webp)
+
+POST to the fake’s `/_control/embeds` endpoint to see article previews and
+the status bot’s card with a thumbnail, code and inline fields.
+
+![The status bot’s card in Rune](../images/rune-embeds.webp)
 
 ## Still to port
 
@@ -124,9 +138,8 @@ In about the order they come, each with its iced module as the reference:
 
 1. Animated avatars, group DM composites, the attachment viewer and
    downloads. Inline pictures currently show the first frame.
-2. Messages in full: Markdown and mentions (`markdown.rs`), embeds,
-   attachments, stickers, the hover bar, replies, editing and deleting
-   (`message/`, `edit.rs`).
+2. Remaining message features include custom emoji pictures, polls,
+   interactive bot components, role cards, forwarding, pins and search.
 3. The member list, profiles, menus and the people screens (`members.rs`,
    `profile/`, `menus.rs`, `friends/`).
 4. The composer in full: uploads, the expression picker, mentions and

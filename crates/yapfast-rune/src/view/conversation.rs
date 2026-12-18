@@ -70,9 +70,15 @@ pub fn view(w: &Window) -> El {
                 ),
         );
     }
-    conversation
-        .child(timeline::view(w))
-        .child(composer(w, &room.name, room.read_only))
+    conversation = conversation.child(timeline::view(w));
+    if let Some(url) = &w.leaving {
+        conversation.child(leaving(w, url))
+    } else {
+        conversation.child(super::actions::reply(
+            w,
+            composer(w, &room.name, room.read_only),
+        ))
+    }
 }
 
 fn composer(w: &Window, name: &str, read_only: bool) -> El {
@@ -115,5 +121,59 @@ fn composer(w: &Window, name: &str, read_only: bool) -> El {
                     .color(look.secondary)
                     .truncate(),
             ),
+        )
+}
+
+/// Show the actual destination even when the message used a different label.
+fn leaving(w: &Window, url: &str) -> El {
+    use super::kit::{Kind, button};
+    use yapfast_core::links;
+    let look = &w.look;
+    col()
+        .key("leaving")
+        .w_full()
+        .gap(6.0)
+        .padding(12.0)
+        .fill(look.raised)
+        .child(
+            text(tr("Leaving Yapfast"))
+                .font(type_::TITLE)
+                .color(look.text),
+        )
+        .child(
+            text(links::host(url).to_owned())
+                .font(type_::NAME)
+                .color(look.text)
+                .truncate(),
+        )
+        .child(
+            text(url.to_owned())
+                .font(type_::SMALL)
+                .color(look.secondary)
+                .truncate()
+                .selectable(true)
+                .help(url),
+        )
+        .child(
+            row()
+                .gap(8.0)
+                .child(button(
+                    look,
+                    "leaving/cancel",
+                    tr("Cancel"),
+                    Kind::Plain,
+                    Some(|w| w.leaving = None),
+                ))
+                .child(button(
+                    look,
+                    "leaving/open",
+                    tr("Visit site"),
+                    Kind::Primary,
+                    Some(|w| {
+                        if let Some(url) = w.leaving.take().filter(|url| links::openable(url)) {
+                            crate::client::open_page(&url);
+                        }
+                    }),
+                )),
         )
 }

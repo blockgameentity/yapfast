@@ -1,0 +1,283 @@
+//! Discord's block and inline grammar lives in the core. Only the visible
+//! rows build Rune spans, and unchanged bodies reuse the mounted subtree.
+
+use rune::{Color, El, Link, Span, TextStyle, col, el, memo, rich, row};
+use yapfast_core::{
+    application::Action,
+    blocks::{self, Block, Kind},
+    chat::ChatMessage,
+    inline, links, mention, spoiler,
+};
+
+use crate::{
+    look::{Look, rgb, type_},
+    window::Window,
+};
+
+const LINK: u32 = 0x70b5ff;
+
+pub fn view(w: &Window, message: &ChatMessage, ink: Color) -> El {
+    let build = || {
+        if !message.formatted {
+            let words = match links::plain_with_links(&message.body) {
+                Some(linked) => Line::parse(&linked, &w.look, ink).element(),
+                None => rune::text(message.body.as_str()),
+            };
+            return words
+                .font(type_::BODY)
+                .color(ink)
+                .wrap()
+                .w_full()
+                .selectable(true);
+        }
+        render(
+            w,
+            &Source {
+                body: &message.body,
+                item: &message.item,
+                mentions: &message.mentions,
+                spoilers: message.spoilers,
+            },
+            ink,
+        )
+    };
+    // Mention targets and colours may change without an edit to the text.
+    if !message.mentions.is_empty() {
+        return build();
+    }
+    memo(
+        message.item.as_str(),
+        (
+            &message.body,
+            message.deleted,
+            message.formatted,
+            message.spoilers,
+            w.client.state().selection_version,
+            w.revealed.len(),
+        ),
+        build,
+    )
+}
+
+struct Source<'a> {
+    body: &'a str,
+    item: &'a str,
+    mentions: &'a [mention::Mentioned],
+    spoilers: bool,
+}
+
+pub fn field(w: &Window, key: String, value: &str) -> El {
+    memo(
+        key.as_str(),
+        (value, w.client.state().selection_version, w.revealed.len()),
+        || {
+            render(
+                w,
+                &Source {
+                    body: value,
+                    item: &key,
+                    mentions: &[],
+                    spoilers: true,
+                },
+                w.look.text,
+            )
+        },
+    )
+}
+
+fn render(w: &Window, source: &Source<'_>, ink: Color) -> El {
+    let mut spoilers = 0;
+    if let Some(blocks) = blocks::split(source.body) {
+        let mut body = col().w_full().gap(4.0);
+        for block in blocks {
+            body = body.child(part(w, source, ink, &block, &mut spoilers));
+        }
+        body
+    } else {
+        let block = Block {
+            kind: Kind::Text,
+            quoted: false,
+            runs: std::iter::once(0..source.body.len()).collect(),
+        };
+        part(w, source, ink, &block, &mut spoilers)
+    }
+}
+
+fn part(w: &Window, message: &Source<'_>, ink: Color, block: &Block, spoilers: &mut usize) -> El {
+    let look = &w.look;
+    let typed = block.text(message.body);
+    let mut content = if block.kind == Kind::Code {
+        let span = Span::new(0, typed.len()).mono();
+        rich(typed.into_owned(), vec![span])
+            .font(type_::BODY)
+            .color(ink)
+            .padding(10.0)
+            .fill(look.rail)
+            .radius(6.0)
+    } else {
+        let marked = inline::prepare(
+            block,
+            &typed,
+            message.mentions,
+            LINK,
+            if message.spoilers {
+                inline::Spoilers::Placeholder(message.item)
+            } else {
+                inline::Spoilers::Literal
+            },
+            spoilers,
+            |i| w.revealed.contains(&spoiler::link(message.item, i)),
+        );
+        let (font, color) = match block.kind {
+            Kind::Heading(level) => (
+                TextStyle::new(
+                    match level {
+                        1 => 24.0,
+                        2 => 20.0,
+                        _ => 17.0,
+                    },
+                    700.0,
+                ),
+                ink,
+            ),
+            Kind::Subtext => (type_::SMALL, look.muted),
+            _ => (type_::BODY, ink),
+        };
+        Line::parse(&marked, look, color)
+            .element()
+            .font(font)
+            .color(color)
+    };
+    content = content.selectable(true).wrap().w_full();
+    if block.quoted {
+        row()
+            .w_full()
+            .gap(10.0)
+            .child(el().w(3.0).self_stretch().fill(look.faint).radius(1.5))
+            .child(content.shrink().min_w(0.0))
+    } else {
+        content
+    }
+}
+
+#[derive(Default)]
+struct Line {
+    text: String,
+    spans: Vec<Span>,
+    strikes: Vec<(usize, usize, Option<Color>)>,
+    links: Vec<Link>,
+}
+
+impl Line {
+    fn parse(marked: &str, look: &Look, ink: Color) -> Self {
+        let mut line = Self::default();
+        inline::parse(marked, &mut line, |line, run| {
+            let start = line.text.len();
+            let hidden = run.link.is_some_and(|id| spoiler::target(id).is_some());
+            line.text
+                .push_str(if hidden { spoiler::HIDDEN } else { run.text });
+            let end = line.text.len();
+            let mut span = Span::new(start, end);
+            span.italic = run.italic;
+            span.weight = run.bold.then_some(700.0);
+            span.underline = run.underline.then_some(ink);
+            span.color = run.color.map(rgb);
+            if run.code {
+                span = span.mono().bg(look.rail, 2.0);
+            }
+            if run.strike {
+                line.strikes.push((start, end, Some(ink)));
+            }
+            if let Some(id) = run.link {
+                let target = mention::target(id);
+                let web = links::openable(id) || links::masked(id).is_some();
+                if hidden {
+                    span = span.bg(look.raised, 2.0).color(look.secondary);
+                } else if target.is_some() {
+                    span = span.bg(look.accent.alpha(0.22), 2.0).bold();
+                } else if web {
+                    span = span.color(rgb(LINK)).underline(rgb(LINK));
+                }
+                if hidden || matches!(target, Some(mention::Target::Channel(_))) || web {
+                    line.links.push(Link::new(start..end, id));
+                }
+            }
+            if span != Span::new(start, end) {
+                line.spans.push(span);
+            }
+        });
+        line
+    }
+
+    fn element(self) -> El {
+        let mut words = rich(self.text, self.spans);
+        if !self.strikes.is_empty() {
+            words = words.strikes(self.strikes);
+        }
+        if self.links.is_empty() {
+            return words;
+        }
+        for link in self.links {
+            words = words.link(link);
+        }
+        words.on_link(|w: &mut Window, id, _| follow(w, id))
+    }
+}
+
+pub(super) fn follow(w: &mut Window, id: &str) {
+    if spoiler::target(id).is_some() {
+        w.revealed.insert(id.to_owned());
+    } else if let Some(mention::Target::Channel(room)) = mention::target(id) {
+        if w.client
+            .state()
+            .rooms
+            .iter()
+            .any(|r| r.id == room && !r.locked)
+        {
+            w.dispatch(Action::SelectRoom(room));
+        }
+    } else if let Some(url) = links::masked(id) {
+        w.leaving = Some(url.to_owned());
+    } else if links::openable(id) {
+        w.leaving = Some(id.to_owned());
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn inline_styles_are_utf8_byte_ranges_and_code_stays_literal() {
+        let look = Look::default();
+        let line = Line::parse("👋 **hi** _é_ __u__ ~~x~~ `**y**`", &look, look.text);
+        assert_eq!(line.text, "👋 hi é u x **y**");
+        let slice = |span: &Span| &line.text[span.start as usize..span.end as usize];
+        assert!(
+            line.spans
+                .iter()
+                .any(|s| s.weight.is_some() && slice(s) == "hi")
+        );
+        assert!(line.spans.iter().any(|s| s.italic && slice(s) == "é"));
+        assert!(
+            line.spans
+                .iter()
+                .any(|s| s.underline.is_some() && slice(s) == "u")
+        );
+        assert!(line.spans.iter().any(|s| s.mono && slice(s) == "**y**"));
+        let (start, end, _) = line.strikes[0];
+        assert_eq!(&line.text[start..end], "x");
+    }
+
+    #[test]
+    fn only_web_destinations_and_supported_internal_targets_are_active() {
+        let look = Look::default();
+        let line = Line::parse(
+            "[local](file:///tmp/test) [web](https://example.org) [bad](https://user@example.org)",
+            &look,
+            look.text,
+        );
+        assert_eq!(line.links.len(), 1);
+        assert_eq!(line.links[0].id, "https://example.org");
+    }
+}

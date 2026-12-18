@@ -35,9 +35,14 @@ fn signed_out() -> Runtime<Window> {
 }
 
 fn press(runtime: &mut Runtime<Window>, key: &str) {
+    // Allow the virtual row to settle after its height changes.
+    for _ in 0..6 {
+        runtime.frame(1.0 / 60.0);
+    }
     let (x, y) = runtime
         .find(key)
         .unwrap_or_else(|| panic!("no element {key}"));
+    runtime.pointer_move(x, y);
     runtime.pointer_down(x, y);
     runtime.pointer_up(x, y);
     runtime.frame(1.0 / 60.0);
@@ -159,19 +164,226 @@ fn an_attachment_stays_covered_until_pressed_and_is_covered_again_on_room_change
 }
 
 #[test]
-fn text_spoilers_are_revealed_only_for_the_clicked_message() {
+fn pressing_a_spoiler_reveals_only_that_span() {
     let mut runtime = preview();
     let messages = Arc::make_mut(&mut runtime.state.client.app.state.messages);
-    let mut keys = Vec::new();
-    for message in messages.iter_mut().take(2) {
-        let message = Arc::make_mut(message);
-        message.spoilers = true;
-        message.body = "Try ||one|| and ||two||".into();
-        keys.push(format!("text-spoiler/{}", message.item));
-    }
+    let message = Arc::make_mut(&mut messages[0]);
+    message.formatted = true;
+    message.spoilers = true;
+    message.body = "||one|| and ||two||".into();
+    let item = message.item.clone();
     runtime.invalidate();
     runtime.frame(1.0 / 60.0);
-    press(&mut runtime, &keys[0]);
-    assert!(runtime.find(&keys[0]).is_none());
-    assert!(runtime.find(&keys[1]).is_some());
+    press(&mut runtime, &yapfast_core::spoiler::link(&item, 0));
+    assert!(
+        runtime
+            .state
+            .revealed
+            .contains(&yapfast_core::spoiler::link(&item, 0))
+    );
+    assert_eq!(runtime.state.revealed.len(), 1);
+    let elements = runtime.elements();
+    assert!(
+        elements
+            .iter()
+            .any(|e| e.text.as_deref() == Some("one and (spoiler)"))
+    );
+    assert!(
+        !elements
+            .iter()
+            .any(|e| e.text.as_deref().is_some_and(|s| s.contains("two")))
+    );
+}
+
+fn menu(runtime: &mut Runtime<Window>, item: &str) {
+    let key = format!("more/{item}");
+    let (x, y) = runtime.find(&key).unwrap();
+    runtime.pointer_move(x, y);
+    runtime.frame(1.0 / 60.0);
+    press(runtime, &key);
+}
+
+#[test]
+fn reply_and_edit_leave_the_draft_in_place() {
+    let mut runtime = preview();
+    press(&mut runtime, "composer");
+    runtime.paste("draft");
+    runtime.frame(1.0 / 60.0);
+    let own = runtime
+        .state
+        .client
+        .state()
+        .messages
+        .iter()
+        .find(|m| m.own)
+        .unwrap()
+        .item
+        .clone();
+    menu(&mut runtime, &own);
+    press(&mut runtime, "action/reply");
+    assert!(runtime.state.client.state().compose().is_some());
+    menu(&mut runtime, &own);
+    press(&mut runtime, "action/edit");
+    runtime.state.editor.replace_text("corrected".to_owned());
+    press(&mut runtime, "edit/save");
+    let state = runtime.state.client.state();
+    assert_eq!(state.message(&own).unwrap().body, "corrected");
+    assert!(state.compose().is_some());
+    assert_eq!(state.draft(), "draft");
+    press(&mut runtime, "reply/cancel");
+    assert!(runtime.state.client.state().compose().is_none());
+}
+
+#[test]
+fn deleting_requires_confirmation_and_reactions_toggle() {
+    let mut runtime = preview();
+    let own = runtime
+        .state
+        .client
+        .state()
+        .messages
+        .iter()
+        .find(|m| m.own)
+        .unwrap()
+        .item
+        .clone();
+    menu(&mut runtime, &own);
+    press(&mut runtime, "action/like");
+    assert!(
+        runtime
+            .state
+            .client
+            .state()
+            .message(&own)
+            .unwrap()
+            .reactions[0]
+            .mine
+    );
+    press(&mut runtime, &format!("reaction/{own}/👍"));
+    assert!(
+        runtime
+            .state
+            .client
+            .state()
+            .message(&own)
+            .unwrap()
+            .reactions
+            .is_empty()
+    );
+    menu(&mut runtime, &own);
+    press(&mut runtime, "action/delete");
+    press(&mut runtime, "delete/cancel");
+    assert!(!runtime.state.client.state().message(&own).unwrap().deleted);
+    menu(&mut runtime, &own);
+    press(&mut runtime, "action/delete");
+    press(&mut runtime, "delete/confirm");
+    assert!(runtime.state.client.state().message(&own).unwrap().deleted);
+}
+
+#[test]
+fn masked_links_show_the_real_destination_and_cancel_preserves_the_draft() {
+    let mut runtime = preview();
+    press(&mut runtime, "composer");
+    runtime.paste("draft");
+    runtime.frame(1.0 / 60.0);
+    let message =
+        Arc::make_mut(&mut Arc::make_mut(&mut runtime.state.client.app.state.messages)[0]);
+    message.formatted = true;
+    message.body = "[example.net](https://example.org/docs)".into();
+    runtime.invalidate();
+    runtime.frame(1.0 / 60.0);
+    press(
+        &mut runtime,
+        &format!("{}https://example.org/docs", yapfast_core::links::LEAVE),
+    );
+    assert_eq!(
+        runtime.state.leaving.as_deref(),
+        Some("https://example.org/docs")
+    );
+    press(&mut runtime, "leaving/cancel");
+    assert_eq!(runtime.state.composer.text, "draft");
+    assert!(runtime.state.leaving.is_none());
+}
+
+#[test]
+fn blocked_messages_require_an_explicit_reveal() {
+    let mut runtime = preview();
+    let message =
+        Arc::make_mut(&mut Arc::make_mut(&mut runtime.state.client.app.state.messages)[0]);
+    message.blocked = true;
+    message.body = "blocked text".into();
+    let key = format!("hidden/{}", message.item);
+    runtime.invalidate();
+    runtime.frame(1.0 / 60.0);
+    let shown = |runtime: &Runtime<Window>| {
+        runtime
+            .elements()
+            .iter()
+            .any(|e| e.text.as_deref() == Some("blocked text") && !e.exiting)
+    };
+    assert!(!shown(&runtime));
+    press(&mut runtime, &key);
+    assert!(shown(&runtime));
+}
+
+#[test]
+fn an_embed_renders_its_fields_and_asks_before_leaving() {
+    use yapfast_core::chat::{Embed, EmbedField};
+    let mut runtime = preview();
+    let message =
+        Arc::make_mut(&mut Arc::make_mut(&mut runtime.state.client.app.state.messages)[0]);
+    let key = format!("embed/{}/0/title", message.item);
+    message.embeds.push(Embed {
+        title: "Status".into(),
+        url: "https://example.org/status".into(),
+        description: "## Current status\nEverything is **fine**.".into(),
+        fields: vec![EmbedField {
+            name: "Uptime".into(),
+            value: "**99%**".into(),
+            inline: true,
+        }],
+        ..Default::default()
+    });
+    runtime.invalidate();
+    runtime.frame(1.0 / 60.0);
+    assert!(
+        runtime
+            .elements()
+            .iter()
+            .any(|e| e.text.as_deref() == Some("99%"))
+    );
+    press(&mut runtime, &key);
+    assert_eq!(
+        runtime.state.leaving.as_deref(),
+        Some("https://example.org/status")
+    );
+}
+
+#[test]
+fn a_linked_channel_mention_selects_its_room() {
+    use yapfast_core::mention::{Mentioned, Target};
+    let mut runtime = preview();
+    let state = &mut runtime.state.client.app.state;
+    let room = state
+        .rooms
+        .iter()
+        .find(|room| !room.voice && Some(&room.id) != state.selected.as_ref())
+        .unwrap()
+        .id
+        .clone();
+    let message = Arc::make_mut(&mut Arc::make_mut(&mut state.messages)[0]);
+    message.formatted = true;
+    message.body = "See #games".into();
+    let target = Target::Channel(room.clone());
+    let key = yapfast_core::mention::link(&target);
+    message.mentions.push(Mentioned {
+        target,
+        at: vec![4],
+        text: "#games".into(),
+        color: None,
+    });
+    runtime.invalidate();
+    runtime.frame(1.0 / 60.0);
+    press(&mut runtime, &key);
+    assert_eq!(runtime.state.client.state().selected.as_ref(), Some(&room));
 }
