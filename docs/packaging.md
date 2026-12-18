@@ -242,7 +242,9 @@ release that follows it.
 what to offer, in functions the tests call without a network;
 `src/desktop.rs` keeps the last list for the session (its `Updates`), and
 `crates/yapfast-iced/src/updates.rs` asks for a look on its timer and shows
-what was found, which About draws (`settings/updates.rs`). The saved choices
+what was found, which About draws (`settings/updates.rs`); the Rune window's
+`crates/yapfast-rune/src/updates.rs` does the same, with About in
+`view/settings/about.rs`. The saved choices
 are `check_for_updates`,
 `update_nightlies` and `skipped_update` in `layout.json`.
 

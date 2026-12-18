@@ -32,6 +32,8 @@ pub struct Window {
     pub(crate) around: crate::desktop::Around,
     /// Push to talk's key and the Keybinds page's, as the desktop watches them.
     pub(crate) keybinds: crate::keybinds::Keybinds,
+    /// Looking for updates, and the build About shows.
+    pub(crate) updates: crate::updates::UpdatesUi,
     /// The open room's composer, and which selection its text belongs to,
     /// so moving to another room shows that room's draft rather than
     /// carrying this one's text over (`AppState::selection_version`).
@@ -106,6 +108,7 @@ impl Window {
             pump: Pump::default(),
             around: Default::default(),
             keybinds: Default::default(),
+            updates: Default::default(),
             composer,
             composer_selection,
             told_draft,
@@ -164,7 +167,7 @@ impl Window {
 
     /// Takes in what the backend sent and what was typed; true when the
     /// view has something new to show.
-    pub fn poll(&mut self, _: f64, _: &mut Tx) -> bool {
+    pub fn poll(&mut self, now: f64, tx: &mut Tx) -> bool {
         let mut changed = false;
         while let Some(inbound) = self.pump.next() {
             changed = true;
@@ -201,6 +204,7 @@ impl Window {
         self.sync_profile_note();
         self.profile_pictures();
         self.sync_desktop();
+        changed |= self.sync_updates(now, tx);
         self.follow();
         let state = self.client.state();
         self.account_ui

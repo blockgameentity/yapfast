@@ -2,6 +2,7 @@
 //! Persists window preferences to `layout.json` via `Prefs` and dispatches
 //! core preference and voice-device actions immediately.
 
+mod about;
 mod desktop;
 mod keybinds;
 mod pages;
@@ -24,10 +25,11 @@ pub enum Section {
     Keybinds,
     Window,
     Advanced,
+    About,
 }
 
 impl Section {
-    const ALL: [Self; 8] = [
+    const ALL: [Self; 9] = [
         Self::Account,
         Self::Appearance,
         Self::Messages,
@@ -36,6 +38,7 @@ impl Section {
         Self::Keybinds,
         Self::Window,
         Self::Advanced,
+        Self::About,
     ];
 
     fn key(self) -> &'static str {
@@ -48,6 +51,7 @@ impl Section {
             Self::Keybinds => "keybinds",
             Self::Voice => "voice",
             Self::Advanced => "advanced",
+            Self::About => "about",
         }
     }
 
@@ -61,6 +65,7 @@ impl Section {
             Self::Keybinds => tr("Keybinds"),
             Self::Voice => tr("Voice & Video"),
             Self::Advanced => tr("Advanced"),
+            Self::About => tr("About"),
         }
     }
 }
@@ -77,6 +82,13 @@ impl Window {
         self.settings.open = true;
         self.read_platform();
         self.dispatch(Action::Voice(yapfast_core::voice::Command::Devices));
+    }
+
+    /// Settings, open on `section`, as a notification of a release opens
+    /// About.
+    pub fn open_settings_on(&mut self, section: Section) {
+        self.open_settings();
+        self.settings.section = section;
     }
 
     pub fn toggle_settings(&mut self) {
@@ -120,6 +132,9 @@ pub fn view(w: &Window) -> El {
                 ),
         );
     }
+    if let Some(notice) = about::update_notice(w) {
+        nav = nav.child(el().h(8.0)).child(notice);
+    }
 
     let page = match w.settings.section {
         Section::Account => pages::account_page(w),
@@ -130,6 +145,7 @@ pub fn view(w: &Window) -> El {
         Section::Window => desktop::window_page(w),
         Section::Keybinds => keybinds::keybinds_page(w),
         Section::Advanced => voice::advanced_page(w),
+        Section::About => about::about_page(w),
     };
 
     let right = col()

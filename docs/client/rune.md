@@ -94,6 +94,13 @@ on the core’s preview
   change. Closing the window closes it into the tray where one shows the
   icon and Close to tray is on (Rune keeps running, `App::keep_running`);
   otherwise Yapfast quits.
+- `updates.rs` looks for releases as the iced window does: at start and
+  every six hours with Check for updates on (a wake on Rune's clock, not a
+  timer thread), on Check now and the tray's Check for updates, and tells
+  of a newer one once in a notification that opens About. Once an update
+  is ready, the window ends with `Exit::Update`, and the tray's Restart with
+  `Exit::Restart`; `src/rune_window.rs` then finishes the update or starts
+  Yapfast again, as `main` does after the iced window.
 - `links.rs` opens Discord's own links in Yapfast: one clicked in a
   message, and one a later start handed over, once Discord is online.
 - `keybinds/` is push to talk and the Keybinds page: the root crate's
@@ -134,7 +141,8 @@ on the core’s preview
   `mfa.rs`, `person_dialog.rs` and the shared primitives in `kit.rs`.
   `settings/` is User Settings: the frame and nav in `mod.rs`, a module
   per group of pages (`keybinds.rs` the Keybinds page and the keys row
-  Voice shares); Window's and Advanced's switches for starting at
+  Voice shares, `about.rs` About and the notice of a release under the
+  sections); Window's and Advanced's switches for starting at
   sign-in and Discord's links ask the desktop as Settings opens, not each
   frame. `server_settings/` is a folder of its own: the frame, nav and bar in
   `mod.rs`, the controls its pages share in `form.rs`, and a module per
@@ -215,6 +223,10 @@ of modules, as `view/` is, rather than one long file.
   tray, Discord's links). Push to talk (Voice: on or off, and its keys)
   and Keybinds (add one, choose its action, record its keys, turn it off,
   remove it); toggling keybinds mute, deafen and switch push to talk.
+  About: the build (Copy version), what the last look at the releases
+  found, an update's progress, the release's notes, Update and restart,
+  View release, Skip this version, Check now, Check for updates and
+  nightlies, and Yapfast's links.
 
 The fake Discord server with `--extra 100 --images 3` supplies an image
 for every third extra message in the general channel.
@@ -238,8 +250,7 @@ Remaining areas before making Rune the default desktop window:
    selection (`Effect::ListDevices`, `Effect::PreviewCamera`).
 4. Server Settings' Roles, Emoji, Stickers, Soundboard, Integrations and
    Server Template pages, and channel permission overrides.
-5. The rest of the desktop: updates
-   (the tray's Check for updates, About), pasted files and pictures, files
+5. The rest of the desktop: pasted files and pictures, files
    dragged onto the window, the window's icon on X11 and the taskbar's
    count on Windows, the custom sound set, streamer mode (its keeping back
    of notifications and sounds, and its keybind), keybinds' mouse buttons

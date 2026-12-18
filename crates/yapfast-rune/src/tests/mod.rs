@@ -15,6 +15,7 @@ mod server_settings;
 mod servers;
 mod settings;
 mod threads;
+mod updates;
 mod voice;
 
 use crate::{client::Client, view, window::Window};

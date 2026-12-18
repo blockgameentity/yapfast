@@ -1,7 +1,8 @@
 //! The desktop around the window (`yapfast_core::desktop`, which the root
 //! crate's `src/desktop.rs` fills in): the tray and its menu, closing into
 //! it, notifications and what a click on one opens, a later start of
-//! Yapfast handing over its link, the unread count on a Linux launcher,
+//! Yapfast handing over its link, the tray's Check for updates and
+//! Restart, the unread count on a Linux launcher,
 //! Yapfast's sounds and copied pictures. Without the root crate, as in the
 //! tests, the desktop is `Nothing`, and each does nothing.
 
@@ -11,12 +12,12 @@ use rune::{AppHandle, CloseResponse, Tx};
 use yapfast_core::{
     application::Action,
     chat::Alert,
-    desktop::{Desktop, Heard, Nothing, Notifier, Tray, TrayChoice},
+    desktop::{ABOUT, Desktop, Heard, Nothing, Notifier, Tray, TrayChoice},
     sounds::{self, Sound},
     voice,
 };
 
-use crate::window::Window;
+use crate::{view::settings::Section, window::Window};
 
 pub struct Around {
     desktop: Arc<dyn Desktop>,
@@ -96,6 +97,23 @@ impl Around {
         self.desktop.as_ref()
     }
 
+    /// A notification of Yapfast's own, as an update's: no sound, and
+    /// whatever has the focus.
+    pub(crate) fn notify(&self, alert: Alert) {
+        if let Some(notifier) = &self.notifier {
+            notifier.show(alert, true);
+        }
+    }
+
+    /// Ends Yapfast: the icon goes first, rather than when the desktop
+    /// next looks at it.
+    pub(crate) fn quit(&mut self) {
+        self.tray = None;
+        if let Some(handle) = &self.handle {
+            handle.quit();
+        }
+    }
+
     /// A tray shows the icon now, so the window can close into it.
     fn tray_available(&self) -> bool {
         self.tray.as_ref().is_some_and(|tray| tray.available())
@@ -116,7 +134,11 @@ fn first(handle: &AppHandle<Window>, desktop: &dyn Desktop, heard: &Heard) {
             Some(token) => handle.activate(token.clone()),
             None => handle.open(),
         },
-        Heard::Tray(TrayChoice::Restart) => handle.relaunch(),
+        // `main` starts Yapfast again, as the iced window's Restart does.
+        Heard::Tray(TrayChoice::Restart) => {
+            crate::updates::exit_for(crate::updates::Exit::Restart);
+            handle.quit();
+        }
         Heard::Tray(TrayChoice::Quit) => handle.quit(),
         _ => {}
     }
@@ -179,7 +201,11 @@ impl Window {
                     handle.open();
                 }
             }
+            // About isn't open to show what the look finds, so a newer
+            // release is told of in a notification, as a timed look does.
+            Heard::Tray(TrayChoice::CheckForUpdates) => self.look_for_updates(true),
             Heard::Tray(choice) => tracing::debug!(?choice, "the tray asked"),
+            Heard::Opened(room) if room == ABOUT => self.open_settings_on(Section::About),
             Heard::Opened(room) => {
                 self.settings.open = false;
                 self.dispatch(Action::OpenChat(room));
@@ -190,7 +216,8 @@ impl Window {
                     self.around.pending_link = Some(link);
                 }
             }
-            Heard::Updates | Heard::Drag(_) => {}
+            Heard::Updates => self.updates_heard(),
+            Heard::Drag(_) => {}
         }
     }
 

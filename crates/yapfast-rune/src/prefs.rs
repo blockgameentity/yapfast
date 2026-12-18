@@ -52,6 +52,12 @@ pub struct Prefs {
     pub sounds: SoundPrefs,
     /// Voice's settings and the keybinds.
     pub voice: VoicePrefs,
+    /// About: looking for releases, nightlies among them, the release
+    /// skipped, and the last told of in a notification.
+    pub check_for_updates: bool,
+    pub update_nightlies: bool,
+    pub skipped_update: Option<String>,
+    pub announced_update: Option<String>,
 }
 
 /// How loud Yapfast's sounds play and on what instrument, as Settings →
@@ -142,6 +148,10 @@ impl Prefs {
                 .and_then(Value::as_bool),
             sounds: SoundPrefs::read(&raw),
             voice: VoicePrefs::read(&raw),
+            check_for_updates: flag("check_for_updates", false),
+            update_nightlies: flag("update_nightlies", false),
+            skipped_update: string("skipped_update"),
+            announced_update: string("announced_update"),
             raw,
         }
     }
@@ -310,6 +320,26 @@ impl Prefs {
             }
             Err(error) => tracing::warn!(%error, key, "could not keep a setting"),
         }
+    }
+
+    pub fn set_check_for_updates(&mut self, on: bool) {
+        self.check_for_updates = on;
+        self.set_bool("check_for_updates", on);
+    }
+
+    pub fn set_update_nightlies(&mut self, on: bool) {
+        self.update_nightlies = on;
+        self.set_bool("update_nightlies", on);
+    }
+
+    pub fn set_skipped_update(&mut self, tag: &str) {
+        self.skipped_update = Some(tag.to_owned());
+        self.set_value("skipped_update", &tag);
+    }
+
+    pub fn set_announced_update(&mut self, tag: &str) {
+        self.announced_update = Some(tag.to_owned());
+        self.set_value("announced_update", &tag);
     }
 
     pub fn set_close_to_tray(&mut self, on: bool) {

@@ -17,6 +17,7 @@ mod look;
 mod pictures;
 mod prefs;
 mod pump;
+mod updates;
 mod view;
 mod voice_prefs;
 mod window;
@@ -30,6 +31,8 @@ use rune::{App, AppSpec, CpuFirst};
 use yapfast_core::{application::Action, desktop::Desktop, runtime::BackgroundRuntime};
 
 use crate::{client::Client, prefs::Prefs, window::Window};
+
+pub use updates::{Build, Exit};
 
 /// How the window starts.
 pub struct Options {
@@ -48,14 +51,21 @@ pub struct Options {
     pub background: bool,
     /// A Discord link this start was given (`--open-link`).
     pub open_link: Option<String>,
+    /// Which build this is, for About.
+    pub build: Build,
 }
 
 /// The window's size at start, as yapfast-iced's.
 const SIZE: (f32, f32) = (1120.0, 760.0);
 
 /// Opens the window and runs until Yapfast quits: the window closing, or
-/// the tray's Quit while it's closed into the tray.
-pub fn run(runtime: Arc<BackgroundRuntime>, root: PathBuf, options: Options) -> anyhow::Result<()> {
+/// the tray's Quit while it's closed into the tray. Says how it ended, for
+/// `main` to restart Yapfast or finish an update.
+pub fn run(
+    runtime: Arc<BackgroundRuntime>,
+    root: PathBuf,
+    options: Options,
+) -> anyhow::Result<Exit> {
     pictures::install();
     let restore = !options.preview && yapfast_core::chat::can_restore(&root);
     let prefs = Prefs::load(&root);
@@ -91,10 +101,16 @@ pub fn run(runtime: Arc<BackgroundRuntime>, root: PathBuf, options: Options) -> 
         options.open_link,
         options.background,
     );
-    app.init(move || Window::with_prefs(client, prefs, gpu).with_desktop(around))
-        .args(options.rune_args)
-        .try_run()
-        .map_err(|error| anyhow::anyhow!("the Rune window failed: {error}"))
+    let build = options.build;
+    app.init(move || {
+        Window::with_prefs(client, prefs, gpu)
+            .with_desktop(around)
+            .with_build(build)
+    })
+    .args(options.rune_args)
+    .try_run()
+    .map_err(|error| anyhow::anyhow!("the Rune window failed: {error}"))?;
+    Ok(updates::exit())
 }
 
 /// How Rune draws: on the GPU, falling back to its CPU painter by itself
