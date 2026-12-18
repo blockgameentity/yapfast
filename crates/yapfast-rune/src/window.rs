@@ -48,6 +48,8 @@ pub struct Window {
     pub threads_ui: crate::view::threads::ThreadsUi,
     pub forum_ui: crate::view::forum::ForumUi,
     pub composer_tools: crate::view::composer_tools::ComposerToolsUi,
+    pub servers_ui: crate::view::servers::ServersUi,
+    pub discover_ui: crate::view::discover::DiscoverUi,
     pub member_menu: Option<String>,
     pub profile_note: TextEdit,
     pub profile_note_user: Option<String>,
@@ -98,6 +100,8 @@ impl Window {
             threads_ui: Default::default(),
             forum_ui: Default::default(),
             composer_tools: Default::default(),
+            servers_ui: Default::default(),
+            discover_ui: Default::default(),
             member_menu: None,
             profile_note: TextEdit::new(""),
             profile_note_user: None,
@@ -149,6 +153,8 @@ impl Window {
         self.sync_threads();
         self.sync_forum();
         self.sync_composer_tools();
+        self.sync_servers();
+        self.sync_discover();
         self.sync_profile_note();
         self.profile_pictures();
         self.follow();
@@ -261,6 +267,26 @@ impl Window {
                 self.dispatch(Action::CancelVoiceSwitch);
                 return true;
             }
+            if self.client.state().channel_dialog.is_some() {
+                self.dispatch(Action::CloseChannelDialog);
+                return true;
+            }
+            if self.client.state().leave.is_some() {
+                self.dispatch(Action::CloseLeave);
+                return true;
+            }
+            if self.client.state().invite.is_some() {
+                self.dispatch(Action::CloseInvite);
+                return true;
+            }
+            if self.client.state().join.is_some() {
+                self.dispatch(Action::CloseJoin);
+                return true;
+            }
+            if self.client.state().create_server.is_some() {
+                self.dispatch(Action::CloseCreateServer);
+                return true;
+            }
             if self.client.state().poll_draft.is_some() {
                 self.dispatch(Action::ClosePollDraft);
                 return true;
@@ -275,6 +301,10 @@ impl Window {
             }
             if self.account_ui.open {
                 self.account_ui.open = false;
+                return true;
+            }
+            if self.servers_ui.server_menu_open {
+                self.servers_ui.server_menu_open = false;
                 return true;
             }
             if self.composer_tools.tools_open {

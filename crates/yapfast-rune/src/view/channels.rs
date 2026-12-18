@@ -60,6 +60,22 @@ pub fn view(w: &Window) -> El {
                 .on_press(|w: &mut Window| w.dispatch(Action::OpenNewDm))
                 .child(text("+").font(type_::TITLE).color(look.secondary)),
         );
+    } else if matches!(state.navigation, Navigation::Server(_)) {
+        header = header.child(
+            row()
+                .key("server/menu-toggle")
+                .role("button")
+                .label("Server Menu")
+                .focusable(true)
+                .size(28.0, 28.0)
+                .center()
+                .radius(6.0)
+                .hover(look.hover)
+                .on_press(|w: &mut Window| {
+                    w.servers_ui.server_menu_open = !w.servers_ui.server_menu_open;
+                })
+                .child(text("▾").font(type_::TITLE).color(look.secondary)),
+        );
     }
     let count = w.lists.rows.len();
     let rows = col()
@@ -99,6 +115,38 @@ pub fn view(w: &Window) -> El {
         .fill(look.sidebar)
         .child(header)
         .child(line(look));
+    if let Navigation::Server(server_id) = &state.navigation
+        && state.discord_online
+        && state
+            .servers
+            .iter()
+            .any(|s| s.id == *server_id && s.community)
+    {
+        let active = state.browse.is_some();
+        sidebar = sidebar.child(
+            col().w_full().px(8.0).pt(6.0).child(
+                row()
+                    .key("sidebar/browse")
+                    .role("button")
+                    .label(tr("Browse Channels"))
+                    .focusable(true)
+                    .w_full()
+                    .h(ROW - 2.0)
+                    .px(8.0)
+                    .items_center()
+                    .radius(6.0)
+                    .fill(if active { look.active } else { look.sidebar })
+                    .hover(look.hover)
+                    .on_press(|w: &mut Window| w.dispatch(Action::BrowseChannels))
+                    .child(
+                        text(tr("Browse Channels"))
+                            .font(if active { type_::NAME } else { type_::ROW })
+                            .color(if active { look.text } else { look.muted })
+                            .truncate(),
+                    ),
+            ),
+        );
+    }
     if state.navigation == Navigation::DirectMessages {
         let screen = state
             .selected

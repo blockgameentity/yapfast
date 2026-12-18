@@ -59,6 +59,29 @@ pub fn view(w: &Window) -> El {
             move |w: &mut Window| w.dispatch(Action::Navigate(Navigation::Server(id.clone()))),
         ));
     }
+    let discover_open = matches!(state.navigation, Navigation::DirectMessages)
+        && state.selected.is_none()
+        && state.dm_screen == Some(yapfast_core::application::DmScreen::Discover);
+    list = list
+        .child(el().w(32.0).child(line(look)))
+        .child(item(
+            look,
+            "rail/add-server",
+            tr("Join a Server"),
+            label(look, "+", false),
+            false,
+            0,
+            |w: &mut Window| w.dispatch(Action::OpenJoinServer),
+        ))
+        .child(item(
+            look,
+            "rail/discover",
+            tr("Discover"),
+            label(look, "🧭", discover_open),
+            discover_open,
+            0,
+            |w: &mut Window| w.dispatch(Action::OpenDiscover),
+        ));
     col()
         .key("rail")
         .w(WIDTH)

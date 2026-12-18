@@ -10,6 +10,7 @@ mod attachment;
 mod channels;
 pub(crate) mod composer_tools;
 mod conversation;
+pub(crate) mod discover;
 mod embed;
 pub(crate) mod forum;
 mod forward;
@@ -18,12 +19,15 @@ mod kit;
 mod markdown;
 pub(crate) mod members;
 mod new_dm;
+mod onboarding;
 mod panels;
 mod poll;
 mod profile;
 pub mod qr;
 mod rail;
 mod requests;
+mod server_dialogs;
+pub(crate) mod servers;
 pub(crate) mod settings;
 mod signin;
 pub(crate) mod switcher;
@@ -33,7 +37,7 @@ mod viewer;
 mod voice;
 
 use rune::{Cx, El, el, row};
-use yapfast_core::application::Navigation;
+use yapfast_core::application::{DmScreen, Navigation};
 
 use crate::window::Window;
 
@@ -46,12 +50,22 @@ pub fn view(w: &Window, cx: &mut Cx<Window>) -> El {
         .then_some(state.dm_screen)
         .flatten();
     let search = state.search_shown();
-    let members = dm_screen.is_none()
+    let special_main = dm_screen.is_some() || state.onboarding.is_some() || state.browse.is_some();
+    let members = !special_main
         && state.lists_members()
         && w.roster.open.unwrap_or(cx.window_size().0 >= 1000.0);
-    let main = match dm_screen {
-        Some(screen) => friends::view(w, screen),
-        None => conversation::view(w, members),
+    let main = if let Some(screen) = &state.onboarding {
+        onboarding::view(w, screen)
+    } else if let Some(browse) = &state.browse {
+        discover::browse_view(w, browse)
+    } else if dm_screen == Some(DmScreen::Discover)
+        && let Some(disc) = &state.discover
+    {
+        discover::discover_view(w, disc)
+    } else if let Some(screen) = dm_screen {
+        friends::view(w, screen)
+    } else {
+        conversation::view(w, members)
     };
     let mut workspace = row()
         .key("workspace")
@@ -77,18 +91,35 @@ pub fn view(w: &Window, cx: &mut Cx<Window>) -> El {
     } else if members {
         workspace = workspace.child(members::view(w));
     }
+    let server_menu_id = w
+        .servers_ui
+        .server_menu_open
+        .then_some(&state.navigation)
+        .and_then(|nav| match nav {
+            Navigation::Server(id) => Some(id.as_str()),
+            _ => None,
+        });
     let has_overlay = state.viewer.is_some()
         || state.forwarding.is_some()
         || state.switch_voice.is_some()
         || state.poll_draft.is_some()
         || state.new_dm.is_some()
+        || state.create_server.is_some()
+        || state.join.is_some()
+        || state.invite.is_some()
+        || state.leave.is_some()
+        || state.channel_dialog.is_some()
         || state.switcher.is_some()
         || w.settings.open
-        || w.account_ui.open;
+        || w.account_ui.open
+        || server_menu_id.is_some();
     if !has_overlay {
         return workspace;
     }
     let mut root = el().w_full().h_full().child(workspace);
+    if let Some(server_id) = server_menu_id {
+        root = root.child(servers::server_menu(w, server_id));
+    }
     if w.account_ui.open {
         root = root.child(account::popover(w));
     }
@@ -103,6 +134,21 @@ pub fn view(w: &Window, cx: &mut Cx<Window>) -> El {
     }
     if let Some(draft) = &state.poll_draft {
         root = root.child(composer_tools::poll_modal(w, draft));
+    }
+    if let Some(dialog) = &state.create_server {
+        root = root.child(servers::create_modal(w, dialog));
+    }
+    if let Some(dialog) = &state.join {
+        root = root.child(servers::join_modal(w, dialog));
+    }
+    if let Some(dialog) = &state.invite {
+        root = root.child(server_dialogs::invite_modal(w, dialog));
+    }
+    if let Some(dialog) = &state.leave {
+        root = root.child(server_dialogs::leave_modal(w, dialog));
+    }
+    if let Some(dialog) = &state.channel_dialog {
+        root = root.child(server_dialogs::channel_modal(w, dialog));
     }
     if let Some(target) = &state.switch_voice {
         root = root.child(voice::switch_modal(w, target));
