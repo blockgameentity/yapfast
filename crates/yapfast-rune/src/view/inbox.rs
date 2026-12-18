@@ -264,7 +264,7 @@ fn mentions_body(w: &Window) -> El {
     let filters = row()
         .w_full()
         .gap(6.0)
-        .wrap()
+        .flex_wrap()
         .child(small_button(
             look,
             "inbox/filter-everyone",

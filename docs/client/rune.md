@@ -34,9 +34,9 @@ software chosen, only the CPU painter draws (`CpuFirst::Only`).
 `RUNE_CPU_FIRST` still overrides both, for debugging. `scripts/ui-session`
 starts with `--renderer software` unless given `--renderer gpu`.
 
-The Rune window has none of the desktop around it yet (`src/rune_window.rs`
-starts it before the desktop's `Shell` is made): no tray, notifications,
-keybinds, updates or single-instance hand-over.
+The Rune window takes the same desktop as the iced window: `src/main.rs`
+makes the `Shell` first, and `src/rune_window.rs` hands it over (see
+`desktop.rs` below).
 
 ### Headless, for screenshots and checks
 
@@ -96,6 +96,17 @@ on the core’s preview
   otherwise Yapfast quits.
 - `links.rs` opens Discord's own links in Yapfast: one clicked in a
   message, and one a later start handed over, once Discord is online.
+- `keybinds/` is push to talk and the Keybinds page: the root crate's
+  watcher watches what `layout.json` has (`voice_prefs.rs` reads it, and
+  applies the voice settings to the core as the window starts), told again
+  only when that changes. `heard.rs` hears the window's own keys by Rune's
+  window-wide hooks (`App::on_key_capture`, `on_key_up_capture`, and
+  `on_key` for a modifier alone), before whatever has the focus, so a key
+  typed in the composer runs keybinds too; each goes to the desktop by scan
+  code and on to the window. `record.rs` records a keybind's keys in
+  Settings: while it does, every key is its alone and the watcher rests;
+  Escape alone stops it, and the keys are kept once all are up, named as
+  the iced window names them.
 - `window.rs` is the window's state: the client, the composer's and the
   token field's `TextEdit`s, the QR code's picture and the lists. `poll`
   takes in events, then keeps the composer and the core's draft in step:
@@ -122,7 +133,8 @@ on the core’s preview
   `onboarding.rs`, `interactions.rs`, `interaction_modals.rs`, `inbox.rs`,
   `mfa.rs`, `person_dialog.rs` and the shared primitives in `kit.rs`.
   `settings/` is User Settings: the frame and nav in `mod.rs`, a module
-  per group of pages; Window's and Advanced's switches for starting at
+  per group of pages (`keybinds.rs` the Keybinds page and the keys row
+  Voice shares); Window's and Advanced's switches for starting at
   sign-in and Discord's links ask the desktop as Settings opens, not each
   frame. `server_settings/` is a folder of its own: the frame, nav and bar in
   `mod.rs`, the controls its pages share in `form.rs`, and a module per
@@ -200,7 +212,9 @@ of modules, as `view/` is, rather than one long file.
   Discord link it was given; the Linux launcher's unread count; copying a
   picture. Settings has Notifications (on, and whether they say what
   messages say) and Window (starting at sign-in and minimized, Close to
-  tray, Discord's links).
+  tray, Discord's links). Push to talk (Voice: on or off, and its keys)
+  and Keybinds (add one, choose its action, record its keys, turn it off,
+  remove it); toggling keybinds mute, deafen and switch push to talk.
 
 The fake Discord server with `--extra 100 --images 3` supplies an image
 for every third extra message in the general channel.
@@ -224,11 +238,12 @@ Remaining areas before making Rune the default desktop window:
    selection (`Effect::ListDevices`, `Effect::PreviewCamera`).
 4. Server Settings' Roles, Emoji, Stickers, Soundboard, Integrations and
    Server Template pages, and channel permission overrides.
-5. The rest of the desktop: global keybinds and push to talk, updates
+5. The rest of the desktop: updates
    (the tray's Check for updates, About), pasted files and pictures, files
    dragged onto the window, the window's icon on X11 and the taskbar's
-   count on Windows, the custom sound set, streamer mode's keeping back of
-   notifications and sounds, plugins' notifications, starting in the tray
+   count on Windows, the custom sound set, streamer mode (its keeping back
+   of notifications and sounds, and its keybind), keybinds' mouse buttons
+   (Windows), plugins' notifications and keybinds, starting in the tray
    without first showing the window, and `scripts/ui-session`'s window
    commands (`window close`), which iced's test control file drives.
 6. Plugin screens, slots, and overlays (`yapfast-plugin-host`).

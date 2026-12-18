@@ -3,8 +3,8 @@
 use rune::{El, col, row, text};
 use yapfast_core::{application::Action, i18n::tr, voice};
 
-use super::toggle_row;
-use crate::{look::type_, window::Window};
+use super::{keybinds::keys_row, toggle_row};
+use crate::{keybinds::Target, look::type_, window::Window};
 
 pub(super) fn voice_page(w: &Window) -> El {
     let look = &w.look;
@@ -88,6 +88,45 @@ pub(super) fn voice_page(w: &Window) -> El {
                 w.prefs.set_deafen_on_join(next);
             },
         ))
+        .child(input_mode(w))
+}
+
+/// Input Mode: push to talk, with its keys and where it works as the
+/// desktop said, or voice activity.
+fn input_mode(w: &Window) -> El {
+    let look = &w.look;
+    let talking = w.prefs.voice.push_to_talk();
+    let mut part = col().w_full().gap(6.0).child(toggle_row(
+        w,
+        "settings/push-to-talk",
+        tr("Push to Talk"),
+        talking,
+        |w| {
+            let on = !w.prefs.voice.push_to_talk();
+            w.prefs.set_push_to_talk(on);
+            w.watch_keybinds();
+        },
+    ));
+    if talking {
+        let keys = w
+            .prefs
+            .voice
+            .push_to_talk_key
+            .as_ref()
+            .map(|keys| keys.name());
+        part = part.child(keys_row(w, Target::Talk, keys));
+        let note = w.keybinds.talk_note();
+        if !note.is_empty() {
+            part = part.child(
+                text(note)
+                    .font(type_::SMALL)
+                    .color(look.muted)
+                    .w_full()
+                    .wrap(),
+            );
+        }
+    }
+    part
 }
 
 pub(super) fn advanced_page(w: &Window) -> El {

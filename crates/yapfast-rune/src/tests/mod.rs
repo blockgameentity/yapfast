@@ -8,6 +8,7 @@ use yapfast_core::{application::Action, runtime::BackgroundRuntime};
 
 mod desktop;
 mod interactions;
+mod keybinds;
 mod messages;
 mod people;
 mod server_settings;
@@ -39,7 +40,7 @@ fn signed_out_in(root: std::path::PathBuf) -> Runtime<Window> {
     spec.setup = Some(Window::setup);
     spec.poll = Some(Window::poll);
     spec.on_key = Some(Window::on_key);
-    let mut runtime = App::new(spec)
+    let mut runtime = crate::keybinds::hear_keys(App::new(spec))
         .init(move || Window::new(client))
         .headless_runtime(
             crate::SIZE,

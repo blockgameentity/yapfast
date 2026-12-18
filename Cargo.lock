@@ -13844,10 +13844,12 @@ dependencies = [
  "qrcode",
  "rfd",
  "rune",
+ "rune-window",
  "serde",
  "serde_json",
  "tokio",
  "tracing",
+ "xkeysym",
  "yapfast-core",
 ]
 

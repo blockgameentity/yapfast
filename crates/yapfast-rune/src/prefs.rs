@@ -16,6 +16,10 @@ use yapfast_core::{
     sounds::{self, Sound, SoundSet},
 };
 
+use yapfast_core::keybinds::{Action as KeybindAction, Binding, Shortcut};
+
+use crate::voice_prefs::{InputMode, VoicePrefs};
+
 #[derive(Clone, Debug)]
 pub struct Prefs {
     root: PathBuf,
@@ -46,6 +50,8 @@ pub struct Prefs {
     pub tray_icon: Option<IconChoice>,
     pub tray_uses_application_icon: Option<bool>,
     pub sounds: SoundPrefs,
+    /// Voice's settings and the keybinds.
+    pub voice: VoicePrefs,
 }
 
 /// How loud Yapfast's sounds play and on what instrument, as Settings →
@@ -135,6 +141,7 @@ impl Prefs {
                 .get("tray_uses_application_icon")
                 .and_then(Value::as_bool),
             sounds: SoundPrefs::read(&raw),
+            voice: VoicePrefs::read(&raw),
             raw,
         }
     }
@@ -233,6 +240,76 @@ impl Prefs {
     pub fn set_notification_text(&mut self, on: bool) {
         self.notification_text = on;
         self.set_bool("notification_text", on);
+    }
+
+    /// Push to talk, or voice activity, as Input Mode or a keybind turns it.
+    pub fn set_push_to_talk(&mut self, on: bool) {
+        self.voice.input_mode = if on {
+            InputMode::PushToTalk
+        } else {
+            InputMode::VoiceActivity
+        };
+        yapfast_core::push_to_talk::set_on(on);
+        let mode = if on { "push_to_talk" } else { "voice_activity" };
+        self.raw
+            .insert("input_mode".into(), Value::String(mode.into()));
+        self.save();
+    }
+
+    /// Push to talk's keys, or none.
+    pub fn set_push_to_talk_key(&mut self, keys: Option<Shortcut>) {
+        match &keys {
+            Some(keys) => self.set_value("push_to_talk_key", keys),
+            None => {
+                self.raw.remove("push_to_talk_key");
+                self.save();
+            }
+        }
+        self.voice.push_to_talk_key = keys;
+    }
+
+    /// Adds a keybind that does nothing yet, as the Keybinds page's Add
+    /// does; its id.
+    pub fn add_keybind(&mut self) -> u32 {
+        let id = self.voice.keybinds.iter().map(|b| b.id).max().unwrap_or(0) + 1;
+        self.voice.keybinds.push(Binding {
+            id,
+            action: KeybindAction::Unassigned,
+            enabled: true,
+            keys: None,
+            plugin: None,
+        });
+        self.keep_keybinds();
+        id
+    }
+
+    /// Changes keybind `id`, if there is one, and keeps the keybinds.
+    pub fn change_keybind(&mut self, id: u32, change: impl FnOnce(&mut Binding)) {
+        if let Some(binding) = self.voice.keybinds.iter_mut().find(|b| b.id == id) {
+            change(binding);
+            self.keep_keybinds();
+        }
+    }
+
+    pub fn remove_keybind(&mut self, id: u32) {
+        self.voice.keybinds.retain(|binding| binding.id != id);
+        self.keep_keybinds();
+    }
+
+    fn keep_keybinds(&mut self) {
+        let keybinds = std::mem::take(&mut self.voice.keybinds);
+        self.set_value("keybinds", &keybinds);
+        self.voice.keybinds = keybinds;
+    }
+
+    fn set_value(&mut self, key: &str, value: &impl serde::Serialize) {
+        match serde_json::to_value(value) {
+            Ok(value) => {
+                self.raw.insert(key.into(), value);
+                self.save();
+            }
+            Err(error) => tracing::warn!(%error, key, "could not keep a setting"),
+        }
     }
 
     pub fn set_close_to_tray(&mut self, on: bool) {

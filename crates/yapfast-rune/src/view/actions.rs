@@ -50,7 +50,7 @@ pub fn message(w: &Window, message: &ChatMessage, mut body: El, row_el: El) -> E
         return row_el.child(body);
     }
     if w.menu.as_ref() == Some(item) {
-        let mut actions = row().gap(4.0).items_center().wrap();
+        let mut actions = row().gap(4.0).items_center().flex_wrap();
         let choice =
             |name: &str, label: &str, action: fn(String) -> Action, focus: Option<&'static str>| {
                 let item = item.clone();

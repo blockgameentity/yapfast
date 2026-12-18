@@ -30,6 +30,8 @@ pub struct Window {
     pub(crate) pump: Pump,
     /// The tray, notifications and the rest of the desktop around the window.
     pub(crate) around: crate::desktop::Around,
+    /// Push to talk's key and the Keybinds page's, as the desktop watches them.
+    pub(crate) keybinds: crate::keybinds::Keybinds,
     /// The open room's composer, and which selection its text belongs to,
     /// so moving to another room shows that room's draft rather than
     /// carrying this one's text over (`AppState::selection_version`).
@@ -103,6 +105,7 @@ impl Window {
             look,
             pump: Pump::default(),
             around: Default::default(),
+            keybinds: Default::default(),
             composer,
             composer_selection,
             told_draft,
@@ -154,6 +157,7 @@ impl Window {
     pub fn setup(&mut self, waker: rune::Waker) {
         self.pump.set_waker(waker);
         self.start_desktop();
+        self.watch_keybinds();
         self.rail_pictures();
         self.follow();
     }
@@ -177,6 +181,7 @@ impl Window {
                         .dispatch(Action::PickServerPicture { kind, path });
                 }
                 Inbound::Heard(heard) => self.heard(heard),
+                Inbound::Keybind(count, told) => self.keybind_told(count, told),
             }
             self.follow();
         }
@@ -236,8 +241,12 @@ impl Window {
     }
 
     /// Global key shortcuts: Ctrl+K (quick switcher), Ctrl+, (settings),
-    /// viewer/switcher navigation, and Escape dismissing the topmost layer.
-    pub fn on_key(&mut self, event: &KeyEvent, _: &mut Tx) -> bool {
+    /// viewer/switcher navigation, Escape dismissing the topmost layer, and
+    /// lone modifier keys for keybinds.
+    pub fn on_key(&mut self, event: &KeyEvent, tx: &mut Tx) -> bool {
+        if self.modifier_key(event, tx) {
+            return true;
+        }
         let signed_in = self.client.state().preview || self.client.state().account.is_some();
         if signed_in && event.mods.alt && !event.mods.primary() {
             match event.key {

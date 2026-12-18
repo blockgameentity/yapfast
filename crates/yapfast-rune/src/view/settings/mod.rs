@@ -3,6 +3,7 @@
 //! core preference and voice-device actions immediately.
 
 mod desktop;
+mod keybinds;
 mod pages;
 mod voice;
 
@@ -20,17 +21,19 @@ pub enum Section {
     Messages,
     Notifications,
     Voice,
+    Keybinds,
     Window,
     Advanced,
 }
 
 impl Section {
-    const ALL: [Self; 7] = [
+    const ALL: [Self; 8] = [
         Self::Account,
         Self::Appearance,
         Self::Messages,
         Self::Notifications,
         Self::Voice,
+        Self::Keybinds,
         Self::Window,
         Self::Advanced,
     ];
@@ -42,6 +45,7 @@ impl Section {
             Self::Messages => "messages",
             Self::Notifications => "notifications",
             Self::Window => "window",
+            Self::Keybinds => "keybinds",
             Self::Voice => "voice",
             Self::Advanced => "advanced",
         }
@@ -54,6 +58,7 @@ impl Section {
             Self::Messages => tr("Messages"),
             Self::Notifications => tr("Notifications"),
             Self::Window => tr("Window"),
+            Self::Keybinds => tr("Keybinds"),
             Self::Voice => tr("Voice & Video"),
             Self::Advanced => tr("Advanced"),
         }
@@ -123,6 +128,7 @@ pub fn view(w: &Window) -> El {
         Section::Notifications => desktop::notifications_page(w),
         Section::Voice => voice::voice_page(w),
         Section::Window => desktop::window_page(w),
+        Section::Keybinds => keybinds::keybinds_page(w),
         Section::Advanced => voice::advanced_page(w),
     };
 
@@ -189,7 +195,7 @@ pub(super) fn toggle_row(
     key: &str,
     label: &str,
     on: bool,
-    on_toggle: fn(&mut Window),
+    on_toggle: impl Fn(&mut Window) + 'static,
 ) -> El {
     let look = &w.look;
     row()

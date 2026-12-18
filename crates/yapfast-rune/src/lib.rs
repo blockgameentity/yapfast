@@ -10,6 +10,7 @@
 
 mod client;
 mod desktop;
+mod keybinds;
 mod links;
 mod lists;
 mod look;
@@ -17,6 +18,7 @@ mod pictures;
 mod prefs;
 mod pump;
 mod view;
+mod voice_prefs;
 mod window;
 
 #[cfg(test)]
@@ -57,6 +59,7 @@ pub fn run(runtime: Arc<BackgroundRuntime>, root: PathBuf, options: Options) -> 
     pictures::install();
     let restore = !options.preview && yapfast_core::chat::can_restore(&root);
     let prefs = Prefs::load(&root);
+    prefs.voice.apply();
     let gpu = options.gpu.unwrap_or(!prefs.software_rendering);
     let mut client = Client::new(runtime, root);
     if options.preview {
@@ -77,7 +80,7 @@ pub fn run(runtime: Arc<BackgroundRuntime>, root: PathBuf, options: Options) -> 
     tracing::info!(preview = options.preview, gpu, "starting the Rune window");
     // Closing the window leaves Yapfast running in the tray where there
     // is one; `Window::on_close_request` quits otherwise.
-    let app = App::new(spec)
+    let app = keybinds::hear_keys(App::new(spec))
         .cpu_first(renderer(gpu))
         .keep_running()
         .on_focus(Window::on_focus)

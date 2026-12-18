@@ -317,6 +317,9 @@ impl Window {
     /// Rune's `on_focus`: the core counts what's read and notifies by it.
     pub fn on_focus(&mut self, focused: bool, _: &mut Tx) {
         self.around.focused = focused;
+        if !focused {
+            self.keys_lost();
+        }
         self.client.dispatch(Action::WindowFocused(focused));
     }
 

@@ -33,6 +33,8 @@ pub enum Inbound {
     /// What the desktop heard: the tray, a notification's click, a later
     /// start of Yapfast.
     Heard(Heard),
+    /// What the keybinds' watcher told, by the watch's count.
+    Keybind(u64, crate::keybinds::Told),
 }
 
 pub struct Pump {
@@ -173,14 +175,24 @@ impl Pump {
     /// even while the window is closed (opening it). None until Rune gives
     /// the waker.
     pub fn tell(&self, first: impl Fn(&Heard) + Send + Sync + 'static) -> Option<Tell> {
-        let waker = self.waker.clone()?;
-        let sender = self.sender.clone();
+        let send = self.sender()?;
         Some(std::sync::Arc::new(move |heard: Heard| {
             first(&heard);
-            if sender.send((0, Inbound::Heard(heard))).is_ok() {
+            send(Inbound::Heard(heard));
+        }))
+    }
+
+    /// Hands what another thread has for the window to its `poll`, waking
+    /// it: always delivered, whichever backend runs. None until Rune gives
+    /// the waker.
+    pub fn sender(&self) -> Option<impl Fn(Inbound) + Send + Sync + 'static> {
+        let waker = self.waker.clone()?;
+        let sender = self.sender.clone();
+        Some(move |inbound| {
+            if sender.send((0, inbound)).is_ok() {
                 waker();
             }
-        }))
+        })
     }
 
     /// Linking stopped: its task goes.
@@ -196,7 +208,9 @@ impl Pump {
         self.receiver.try_iter().find_map(|(source, inbound)| {
             let current = match inbound {
                 Inbound::Link(_) => self.link_generation,
-                Inbound::Picked(..) | Inbound::Heard(_) => return Some(inbound),
+                Inbound::Picked(..) | Inbound::Heard(_) | Inbound::Keybind(..) => {
+                    return Some(inbound);
+                }
                 Inbound::Events(_) | Inbound::Stopped => self.generation,
             };
             (source == current).then_some(inbound)

@@ -26,6 +26,9 @@ anyhow.workspace = true
 # Every Rune line names the same URL and rev (Rune's README, "Depending on
 # Rune"); bump them together.
 rune = { git = "https://github.com/anomalyco/rune", rev = "158edb00bcd15de5f28a074ae723ea326960504d" }
+# Its scan code tables, for the keys keybinds hold in the window: the same
+# crate Rune's own windowing is, at the same rev.
+rune-window = { git = "https://github.com/anomalyco/rune", rev = "158edb00bcd15de5f28a074ae723ea326960504d" }
 yapfast-core = { path = "../yapfast-core", default-features = false, features = ["discord"] }
 tokio.workspace = true
 tracing.workspace = true
@@ -37,3 +40,6 @@ qrcode = { version = "0.15", default-features = false }
 # The file dialog a server's pictures are chosen in, through the desktop's
 # portal on Linux; the version and features yapfast-iced builds.
 rfd = { version = "0.18", default-features = false, features = ["xdg-portal"] }
+# Keysyms for keybinds' keys, which the desktop portal takes; the version
+# yapfast-iced records keys with.
+xkeysym = "0.2.1"
