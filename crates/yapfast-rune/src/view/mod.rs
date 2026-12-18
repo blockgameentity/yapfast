@@ -8,6 +8,7 @@ mod actions;
 mod aside;
 mod attachment;
 pub(crate) mod call_video;
+pub(crate) mod channel_settings;
 mod channels;
 mod commands;
 pub(crate) mod composer_tools;
@@ -135,6 +136,7 @@ pub fn view(w: &Window, cx: &mut Cx<Window>) -> El {
         || state.select_menu.is_some()
         || !state.mfa.is_empty()
         || state.server_settings.is_some()
+        || state.channel_settings.is_some()
         || state.person_dialog.is_some()
         || state.switcher.is_some()
         || w.settings.open
@@ -189,6 +191,9 @@ pub fn view(w: &Window, cx: &mut Cx<Window>) -> El {
     }
     if let Some(settings) = &state.server_settings {
         root = root.child(server_settings::view(w, settings));
+    }
+    if let Some(settings) = &state.channel_settings {
+        root = root.child(channel_settings::view(w, settings));
     }
     if let Some(dialog) = &state.person_dialog {
         root = root.child(person_dialog::modal(w, dialog));

@@ -11,7 +11,7 @@
 
 mod audit;
 mod expressions;
-mod form;
+pub(crate) mod form;
 mod general;
 mod integrations;
 mod invites;
@@ -366,7 +366,7 @@ pub(super) fn audit(input: AuditInput) -> Action {
 }
 
 /// Something over the dimmed window, in its middle.
-pub(super) fn over(look: &crate::look::Look, card: El) -> El {
+pub(crate) fn over(look: &crate::look::Look, card: El) -> El {
     col()
         .absolute(0.0, 0.0)
         .w_full()

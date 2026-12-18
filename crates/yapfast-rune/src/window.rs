@@ -62,6 +62,7 @@ pub struct Window {
     pub inbox_ui: crate::view::inbox::InboxUi,
     pub mfa_ui: crate::view::mfa::MfaUi,
     pub server_settings_ui: crate::view::server_settings::ServerSettingsUi,
+    pub channel_settings_ui: crate::view::channel_settings::ChannelSettingsUi,
     pub person_text: crate::view::person_dialog::PersonText,
     pub uploads: crate::view::uploads::UploadsUi,
     pub picker: crate::view::picker::PickerUi,
@@ -133,6 +134,7 @@ impl Window {
             inbox_ui: Default::default(),
             mfa_ui: Default::default(),
             server_settings_ui: Default::default(),
+            channel_settings_ui: Default::default(),
             person_text: Default::default(),
             uploads: Default::default(),
             picker: Default::default(),
@@ -233,6 +235,7 @@ impl Window {
         self.sync_interactions();
         self.sync_mfa();
         self.sync_server_settings();
+        self.sync_channel_settings();
         self.sync_person_dialog();
         self.sync_profile_note();
         self.profile_pictures();
@@ -369,6 +372,9 @@ impl Window {
                 return true;
             }
             if self.escape_server_settings() {
+                return true;
+            }
+            if self.escape_channel_settings() {
                 return true;
             }
             if self.client.state().select_menu.is_some() {
