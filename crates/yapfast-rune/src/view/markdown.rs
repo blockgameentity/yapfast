@@ -5,12 +5,13 @@ use rune::{Color, El, Link, Span, TextStyle, col, el, memo, rich, row};
 use yapfast_core::{
     application::Action,
     blocks::{self, Block, Kind},
-    chat::ChatMessage,
+    chat::{ChatMessage, CustomEmoji},
     inline, links, mention, spoiler,
 };
 
 use crate::{
     look::{Look, rgb, type_},
+    pictures,
     window::Window,
 };
 
@@ -18,6 +19,11 @@ const LINK: u32 = 0x70b5ff;
 
 pub fn view(w: &Window, message: &ChatMessage, ink: Color) -> El {
     let build = || {
+        if !message.emoji.is_empty()
+            && let Some(el) = render_with_emoji(w, message, ink)
+        {
+            return el;
+        }
         if !message.formatted {
             let words = match links::plain_with_links(&message.body) {
                 Some(linked) => Line::parse(&linked, &w.look, ink).element(),
@@ -41,8 +47,8 @@ pub fn view(w: &Window, message: &ChatMessage, ink: Color) -> El {
             ink,
         )
     };
-    // Mention targets and colours may change without an edit to the text.
-    if !message.mentions.is_empty() {
+    // Mention targets, colours, and loaded emoji bitmaps may change without an edit.
+    if !message.mentions.is_empty() || !message.emoji.is_empty() {
         return build();
     }
     memo(
@@ -57,6 +63,91 @@ pub fn view(w: &Window, message: &ChatMessage, ink: Color) -> El {
         ),
         build,
     )
+}
+
+enum Piece<'a> {
+    Text(&'a str),
+    Emoji(&'a CustomEmoji),
+}
+
+fn split_emoji<'a>(body: &'a str, emojis: &'a [CustomEmoji]) -> Option<Vec<Piece<'a>>> {
+    let mut pieces = Vec::new();
+    let mut pos = 0;
+    let mut found = false;
+    while pos < body.len() {
+        let rest = &body[pos..];
+        let next = emojis
+            .iter()
+            .filter(|e| !e.text.is_empty())
+            .filter_map(|e| rest.find(&e.text).map(|at| (at, e)))
+            .min_by_key(|(at, e)| (*at, std::cmp::Reverse(e.text.len())));
+        match next {
+            Some((at, emoji)) => {
+                found = true;
+                if at > 0 {
+                    pieces.push(Piece::Text(&rest[..at]));
+                }
+                pieces.push(Piece::Emoji(emoji));
+                pos += at + emoji.text.len();
+            }
+            None => {
+                pieces.push(Piece::Text(rest));
+                break;
+            }
+        }
+    }
+    found.then_some(pieces)
+}
+
+fn render_with_emoji(w: &Window, message: &ChatMessage, ink: Color) -> Option<El> {
+    let pieces = split_emoji(&message.body, &message.emoji)?;
+    let emoji_only = pieces.iter().all(|p| {
+        matches!(p, Piece::Emoji(_)) || matches!(p, Piece::Text(t) if t.trim().is_empty())
+    });
+    let side = if emoji_only { 48.0 } else { 20.0 };
+    let mut line = row()
+        .key(format!("emoji-body/{}", message.item))
+        .w_full()
+        .wrap()
+        .items_center()
+        .gap(if emoji_only { 4.0 } else { 2.0 });
+    for (idx, piece) in pieces.into_iter().enumerate() {
+        match piece {
+            Piece::Text(words) => {
+                let shown = if emoji_only { words.trim() } else { words };
+                if !shown.is_empty() {
+                    line = line.child(
+                        rune::text(shown.to_owned())
+                            .font(type_::BODY)
+                            .color(ink)
+                            .selectable(true),
+                    );
+                }
+            }
+            Piece::Emoji(emoji) => {
+                let pic = w
+                    .client
+                    .state()
+                    .pictures
+                    .get(emoji.picture.as_str())
+                    .and_then(|p| pictures::image(p))
+                    .map(|img| img.size(side, side));
+                let node = match pic {
+                    Some(img) => el()
+                        .key(format!("inline-emoji/{}/{idx}", message.item))
+                        .size(side, side)
+                        .label(emoji.text.as_str())
+                        .child(img),
+                    None => rune::text(emoji.text.clone())
+                        .key(format!("inline-emoji/{}/{idx}", message.item))
+                        .font(type_::BODY)
+                        .color(w.look.muted),
+                };
+                line = line.child(node);
+            }
+        }
+    }
+    Some(line)
 }
 
 struct Source<'a> {

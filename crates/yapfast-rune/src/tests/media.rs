@@ -157,3 +157,30 @@ fn custom_emoji_reaction_uses_loaded_picture_and_group_dm_shows_composite_avatar
             .any(|e| e.text.as_deref() == Some(":wave:"))
     );
 }
+
+#[test]
+fn inline_and_jumbo_custom_emoji_render_in_message_bodies() {
+    let mut rt = preview();
+    let emoji_url = "https://cdn.discordapp.com/emojis/99999.png".to_owned();
+    let state = &mut rt.state.client.app.state;
+    state
+        .pictures
+        .insert(emoji_url.clone(), tiny_picture([255, 160, 0, 255]));
+
+    let messages = Arc::make_mut(&mut state.messages);
+    let m0 = Arc::make_mut(&mut messages[0]);
+    let item0 = m0.item.clone();
+    m0.body = "hello :party: world".into();
+    m0.emoji.push(CustomEmoji {
+        text: ":party:".into(),
+        id: "99999".into(),
+        animated: false,
+        usable: true,
+        picture: emoji_url,
+    });
+    rt.invalidate();
+    rt.frame(1.0 / 60.0);
+
+    assert!(rt.find(&format!("emoji-body/{item0}")).is_some());
+    assert!(rt.find(&format!("inline-emoji/{item0}/1")).is_some());
+}
