@@ -198,7 +198,13 @@ impl Line {
                 } else if web {
                     span = span.color(rgb(LINK)).underline(rgb(LINK));
                 }
-                if hidden || matches!(target, Some(mention::Target::Channel(_))) || web {
+                if hidden
+                    || matches!(
+                        target,
+                        Some(mention::Target::Channel(_) | mention::Target::User(_))
+                    )
+                    || web
+                {
                     line.links.push(Link::new(start..end, id));
                 }
             }
@@ -227,14 +233,19 @@ impl Line {
 pub(super) fn follow(w: &mut Window, id: &str) {
     if spoiler::target(id).is_some() {
         w.revealed.insert(id.to_owned());
-    } else if let Some(mention::Target::Channel(room)) = mention::target(id) {
-        if w.client
-            .state()
-            .rooms
-            .iter()
-            .any(|r| r.id == room && !r.locked)
-        {
-            w.dispatch(Action::SelectRoom(room));
+    } else if let Some(target) = mention::target(id) {
+        match target {
+            mention::Target::Channel(room)
+                if w.client
+                    .state()
+                    .rooms
+                    .iter()
+                    .any(|r| r.id == room && !r.locked) =>
+            {
+                w.dispatch(Action::SelectRoom(room));
+            }
+            mention::Target::User(user) => w.dispatch(Action::ShowProfile { user, large: false }),
+            _ => {}
         }
     } else if let Some(url) = links::masked(id) {
         w.leaving = Some(url.to_owned());

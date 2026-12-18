@@ -4,8 +4,13 @@
 //! and after every handler, which is where the backend's events and the
 //! composer's text meet the core.
 
+use std::sync::Weak;
+
 use rune::{TextEdit, Tx};
-use yapfast_core::application::{Action, DiscordLink};
+use yapfast_core::{
+    application::{Action, DiscordLink, ProfileView},
+    chat::RelationshipChange,
+};
 
 use crate::{
     client::Client,
@@ -33,6 +38,14 @@ pub struct Window {
     pub qr: qr::Code,
     /// What the rail and the sidebar list.
     pub lists: Lists,
+    pub roster: crate::view::members::Roster,
+    pub friends: crate::view::friends::FriendsState,
+    pub member_menu: Option<String>,
+    pub profile_note: TextEdit,
+    pub profile_note_user: Option<String>,
+    pub profile_note_saved: String,
+    pub profile_confirm: Option<(String, RelationshipChange)>,
+    pub(crate) profile_pictures: Weak<ProfileView>,
     pub leaving: Option<String>,
     pub menu: Option<String>,
     pub editing: Option<String>,
@@ -58,6 +71,14 @@ impl Window {
             token: TextEdit::new("").secure(),
             qr: qr::Code::default(),
             lists,
+            roster: Default::default(),
+            friends: Default::default(),
+            member_menu: None,
+            profile_note: TextEdit::new(""),
+            profile_note_user: None,
+            profile_note_saved: String::new(),
+            profile_confirm: None,
+            profile_pictures: Weak::new(),
             leaving: None,
             menu: None,
             editing: None,
@@ -93,6 +114,8 @@ impl Window {
         }
         changed |= self.sync_composer();
         self.sync_editor();
+        self.sync_profile_note();
+        self.profile_pictures();
         self.follow();
         let state = self.client.state();
         if (state.preview || state.account.is_some() || state.discord_linked)
@@ -106,6 +129,8 @@ impl Window {
             _ => None,
         };
         self.qr.follow(address);
+        self.roster.follow(state);
+        self.friends.sync(state);
         if self.lists.follow(self.client.state()) {
             self.rail_pictures();
         }
@@ -139,6 +164,7 @@ impl Window {
             self.revealed.clear();
             self.leaving = None;
             self.menu = None;
+            self.member_menu = None;
             self.composer
                 .replace_text(self.client.state().draft().to_owned());
             self.told_draft.clone_from(&self.composer.text);

@@ -6,6 +6,8 @@ use std::sync::Arc;
 use rune::{App, AppSpec, Env, Key, KeyEvent, Mods, Runtime};
 use yapfast_core::{application::Action, runtime::BackgroundRuntime};
 
+mod people;
+
 use crate::{client::Client, view, window::Window};
 
 fn preview() -> Runtime<Window> {

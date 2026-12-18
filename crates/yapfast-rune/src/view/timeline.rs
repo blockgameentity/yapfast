@@ -222,8 +222,24 @@ fn message_row(w: &Window, message: &Arc<ChatMessage>, joined: bool) -> El {
     let lead = if joined {
         el().w(AVATAR)
     } else {
-        w.icon(message.avatar.as_deref(), AVATAR, AVATAR / 2.0)
-            .unwrap_or_else(|| initials(look, &message.author, AVATAR))
+        let face = w
+            .icon(message.avatar.as_deref(), AVATAR, AVATAR / 2.0)
+            .unwrap_or_else(|| initials(look, &message.author, AVATAR));
+        if message.sender.is_empty() {
+            face
+        } else {
+            let user = message.sender.clone();
+            face.key(format!("author/{}", message.item))
+                .role("button")
+                .label(&message.author)
+                .focusable(true)
+                .on_press(move |w: &mut Window| {
+                    w.dispatch(Action::ShowProfile {
+                        user: user.clone(),
+                        large: false,
+                    });
+                })
+        }
     };
     let container = row()
         .key("message")

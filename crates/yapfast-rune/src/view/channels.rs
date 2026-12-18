@@ -69,16 +69,73 @@ pub fn view(w: &Window) -> El {
             stick_bottom: false,
         })
         .child(rows);
-    col()
+    let mut sidebar = col()
         .key("sidebar")
         .w(WIDTH)
         .h_full()
         .min_h(0.0)
         .fill(look.sidebar)
         .child(header)
-        .child(line(look))
-        .child(list)
-        .child(account(w))
+        .child(line(look));
+    if state.navigation == Navigation::DirectMessages {
+        let screen = state
+            .selected
+            .is_none()
+            .then_some(state.dm_screen)
+            .flatten();
+        let pending = super::requests::waiting(state) as u64;
+        let nav_row =
+            |key: &str, label: &str, target: yapfast_core::application::DmScreen, badge: u64| {
+                let active = screen == Some(target);
+                let mut r = row()
+                    .key(key)
+                    .role("button")
+                    .label(label)
+                    .focusable(true)
+                    .w_full()
+                    .h(ROW - 2.0)
+                    .px(8.0)
+                    .gap(8.0)
+                    .items_center()
+                    .radius(6.0)
+                    .hover(look.hover)
+                    .on_press(move |w: &mut Window| w.dispatch(Action::OpenDmScreen(target)))
+                    .child(
+                        text(label)
+                            .font(if active { type_::NAME } else { type_::ROW })
+                            .color(if active { look.text } else { look.muted })
+                            .grow(1.0)
+                            .truncate(),
+                    );
+                if active {
+                    r = r.fill(look.active);
+                }
+                if badge > 0 {
+                    r = r.child(count_pill(look, badge));
+                }
+                r
+            };
+        sidebar = sidebar.child(
+            col()
+                .w_full()
+                .px(8.0)
+                .py(6.0)
+                .gap(2.0)
+                .child(nav_row(
+                    "dm/friends",
+                    tr("Friends"),
+                    yapfast_core::application::DmScreen::Friends,
+                    0,
+                ))
+                .child(nav_row(
+                    "dm/requests",
+                    tr("Requests"),
+                    yapfast_core::application::DmScreen::Requests,
+                    pending,
+                )),
+        );
+    }
+    sidebar.child(list).child(account(w))
 }
 
 fn heading_row(look: &Look, heading: &str) -> El {

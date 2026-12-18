@@ -7,7 +7,7 @@ use yapfast_core::i18n::{self, tr};
 use super::{kit::line, timeline};
 use crate::{look::type_, window::Window};
 
-pub fn view(w: &Window) -> El {
+pub fn view(w: &Window, members: bool) -> El {
     let look = &w.look;
     let state = w.client.state();
     let Some(room) = state
@@ -28,7 +28,7 @@ pub fn view(w: &Window) -> El {
             );
     };
     let glyph = if room.direct { "@" } else { "#" };
-    let header = row()
+    let mut header = row()
         .key("conversation/header")
         .w_full()
         .h(48.0)
@@ -42,6 +42,55 @@ pub fn view(w: &Window) -> El {
                 .color(look.text)
                 .truncate(),
         );
+    if state.lists_members() {
+        header = header.child(el().grow(1.0)).child(
+            row()
+                .key("members/toggle")
+                .role("button")
+                .label(tr("Members"))
+                .focusable(true)
+                .px(10.0)
+                .h(30.0)
+                .center()
+                .radius(6.0)
+                .fill(if members { look.active } else { look.chat })
+                .hover(look.hover)
+                .child(text(tr("Members")).font(type_::SMALL).color(look.secondary))
+                .on_press(move |w: &mut Window| {
+                    let profile = w.client.state().profile.is_some();
+                    if profile {
+                        w.save_profile_note();
+                        w.dispatch(yapfast_core::application::Action::CloseProfile);
+                    }
+                    w.roster.open = Some(profile || !members);
+                }),
+        );
+    } else if room.direct && room.person.is_some() {
+        let open = state.profile.is_some();
+        let dm = room.id.clone();
+        header = header.child(el().grow(1.0)).child(
+            row()
+                .key("profile/toggle")
+                .role("button")
+                .label(tr("Profile"))
+                .focusable(true)
+                .px(10.0)
+                .h(30.0)
+                .center()
+                .radius(6.0)
+                .fill(if open { look.active } else { look.chat })
+                .hover(look.hover)
+                .child(text(tr("Profile")).font(type_::SMALL).color(look.secondary))
+                .on_press(move |w: &mut Window| {
+                    if w.client.state().profile.is_some() {
+                        w.save_profile_note();
+                        w.dispatch(yapfast_core::application::Action::CloseProfile);
+                    } else {
+                        w.dispatch(yapfast_core::application::Action::ShowDmProfile(dm.clone()));
+                    }
+                }),
+        );
+    }
     let mut conversation = col()
         .key("conversation")
         .grow(1.0)

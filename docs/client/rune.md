@@ -88,10 +88,11 @@ on the core’s preview
 - `look.rs` reads the core's built-in themes (`yapfast_core::theme`), the
   same colours the iced window draws, into Rune's.
 - `view/` draws: `signin.rs`, `rail.rs`, `channels.rs`, `conversation.rs`
-  (the header and the composer), `timeline.rs` and the small shared pieces
-  in `kit.rs`. The sidebar and the timeline are `virtual_rows`, which build
-  only the rows in view; the timeline follows the newest message while it's
-  scrolled to the end.
+  (the header and the composer), `timeline.rs`, `members.rs`, `profile.rs`,
+  `friends.rs`, `requests.rs` and the small shared pieces in `kit.rs`. The
+  sidebar, timeline, member list and friends list are `virtual_rows`, which
+  build only the rows in view; the timeline follows the newest message while
+  it's scrolled to the end.
 
 Keep each file under 600 lines (`AGENTS.md`): an area grows into a folder
 of modules, as `view/` is, rather than one long file.
@@ -103,8 +104,9 @@ of modules, as `view/` is, rather than one long file.
   local preview.
 - The rail: Direct Messages and the servers with their mention counts,
   with icons or fallback initials.
-- The sidebar: a server's channels under their categories, or the DMs,
-  with unread and mention marks, DM avatars and the account’s picture.
+- The sidebar: a server's channels under their categories, or the DMs
+  with **Friends** and **Requests** screens, unread and mention marks,
+  DM avatars and the account’s picture.
 - The conversation: its header, its messages grouped by sender, replies'
   first line, reactions as emoji or `:name:`, "(edited)", author avatars,
   inline attachment previews, typing indicators and per-room drafts.
@@ -112,8 +114,9 @@ of modules, as `view/` is, rather than one long file.
   button to retry.
 - Message bodies and embeds share the core’s Markdown parser with Iced.
   Rune lays out headings, quotes, lists, inline styles, fenced code and
-  coloured mentions. Channel mentions open accessible rooms. A web link
-  asks before opening the browser and shows its actual destination.
+  coloured mentions. Channel mentions open accessible rooms, user mentions
+  and author avatars open profiles, and a web link asks before opening the
+  browser while showing its actual destination.
 - Select a text or attachment spoiler to reveal just that spoiler. Switching
   rooms covers it again. Blocked and ignored messages stay collapsed until
   you choose Show Message.
@@ -121,6 +124,18 @@ of modules, as `view/` is, rather than one long file.
   with 👍, edit or request deletion where permitted. Select a reaction
   to toggle it. The inline editor leaves the draft and reply intact.
   Return saves the edit. Deleting a message requires confirmation.
+- The member list toggles from the channel header, virtualizes large
+  Discord member lists using Discord's row positions for unloaded rows,
+  reports visible ranges and avatars on demand, and opens a person's
+  profile on click or a compact action bar on right-click.
+- Profile cards open beside the conversation or Friends list (and toggle
+  from a 1-on-1 DM header), showing banners, avatars with presence, bio
+  Markdown, roles, badges, connections, mutual servers and friends,
+  editable private notes, and message / friend / block actions with
+  confirmation.
+- The **Friends** screen supports Online, All, Blocked, search filtering,
+  messaging, opening profiles and Add Friend; **Requests** lists incoming
+  friend and message requests, sent requests and collapsible spam.
 
 The fake Discord server with `--extra 100 --images 3` supplies an image
 for every third extra message in the general channel.
@@ -140,8 +155,9 @@ In about the order they come, each with its iced module as the reference:
    downloads. Inline pictures currently show the first frame.
 2. Remaining message features include custom emoji pictures, polls,
    interactive bot components, role cards, forwarding, pins and search.
-3. The member list, profiles, menus and the people screens (`members.rs`,
-   `profile/`, `menus.rs`, `friends/`).
+3. Full profile modals, cosmetics/frames, server discovery, and remaining
+   server/channel/member moderation menus (`profile/full.rs`, `menus.rs`,
+   `place_menus.rs`, `person_menu.rs`).
 4. The composer in full: uploads, the expression picker, mentions and
    commands (`composer.rs`, `picker/`, `suggest.rs`, `commands.rs`).
 5. Calls, video and streams (`call/`, `video.rs`, `playback.rs`).

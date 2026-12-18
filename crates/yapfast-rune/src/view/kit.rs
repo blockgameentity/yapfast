@@ -2,10 +2,11 @@
 //! initials, a count pill. yapfast-iced-kit's equivalents, as far as the
 //! ported views need them; the rest come as the views that use them do.
 
-use rune::{El, el, row, text};
+use rune::{Color, El, el, row, text};
+use yapfast_core::chat::Presence;
 
 use crate::{
-    look::{Look, type_},
+    look::{Look, rgb, type_},
     window::Window,
 };
 
@@ -46,6 +47,34 @@ pub fn button(
     button
 }
 
+/// A compact labelled button taking any closure.
+pub fn small_button(
+    look: &Look,
+    key: impl Into<String>,
+    label: impl Into<String>,
+    kind: Kind,
+    press: impl Fn(&mut Window) + 'static,
+) -> El {
+    let label = label.into();
+    let (ground, ink) = match kind {
+        Kind::Primary => (look.accent, look.on_accent),
+        Kind::Plain => (look.raised, look.text),
+    };
+    row()
+        .key(key.into())
+        .role("button")
+        .label(label.as_str())
+        .focusable(true)
+        .h(30.0)
+        .px(10.0)
+        .center()
+        .radius(6.0)
+        .fill(ground)
+        .hover(ground.mix(look.text, 0.08))
+        .child(text(label).font(type_::SMALL).color(ink))
+        .on_press(press)
+}
+
 /// A one-point line across, in the theme's line colour.
 pub fn line(look: &Look) -> El {
     el().w_full().h(1.0).fill(look.line)
@@ -68,6 +97,49 @@ pub fn initials(look: &Look, name: &str, side: f32) -> El {
                 .font(type_::NAME)
                 .color(look.text),
         )
+}
+
+pub fn presence_color(look: &Look, presence: Presence) -> Color {
+    match presence {
+        Presence::Online | Presence::Mobile => rgb(0x43b581),
+        Presence::Idle => rgb(0xfaa61a),
+        Presence::DoNotDisturb => look.danger,
+        Presence::Offline => look.muted,
+    }
+}
+
+/// An avatar with an optional presence dot ringed by `ring`.
+pub fn avatar(
+    w: &Window,
+    address: Option<&str>,
+    name: &str,
+    side: f32,
+    presence: Option<Presence>,
+    ring: Color,
+) -> El {
+    let look = &w.look;
+    let mut face = el().size(side, side).child(
+        w.icon(address, side, side / 2.0)
+            .unwrap_or_else(|| initials(look, name, side)),
+    );
+    if let Some(presence) = presence {
+        let outer = (side * 0.375).clamp(12.0, 18.0);
+        let inner = outer - 4.0;
+        let offset = side - outer + 1.0;
+        face = face.child(
+            el().size(outer, outer)
+                .absolute(offset, offset)
+                .radius(outer / 2.0)
+                .fill(ring)
+                .center()
+                .child(
+                    el().size(inner, inner)
+                        .radius(inner / 2.0)
+                        .fill(presence_color(look, presence)),
+                ),
+        );
+    }
+    face
 }
 
 /// The red pill with a count of mentions.

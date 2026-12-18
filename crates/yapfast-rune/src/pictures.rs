@@ -35,17 +35,30 @@ pub fn install() {
 }
 
 pub fn image(picture: &Picture) -> Option<El> {
+    image_fit(picture, SurfaceFit::Fit)
+}
+
+pub fn image_fit(picture: &Picture, fit: SurfaceFit) -> Option<El> {
     let source = picture.rgba.buffer::<Shared>()?;
     let pixels = source
         .handle
         .get_or_init(|| Pixels::from_shared(picture.width, picture.height, source.bytes.clone()));
-    Some(el().pixels_fit(pixels, SurfaceFit::Fit))
+    Some(el().pixels_fit(pixels, fit))
 }
 
 impl Window {
     pub fn icon(&self, address: Option<&str>, side: f32, radius: f32) -> Option<El> {
         let picture = self.client.state().pictures.get(address?)?;
-        Some(image(picture)?.size(side, side).radius(radius))
+        Some(
+            image_fit(picture, SurfaceFit::Fill)?
+                .size(side, side)
+                .radius(radius),
+        )
+    }
+
+    pub fn banner(&self, address: Option<&str>, height: f32) -> Option<El> {
+        let picture = self.client.state().pictures.get(address?)?;
+        Some(image_fit(picture, SurfaceFit::Fill)?.w_full().h(height))
     }
 
     pub fn rail_pictures(&mut self) {
@@ -55,6 +68,32 @@ impl Window {
             .iter()
             .filter_map(|s| s.icon.as_deref())
             .chain(state.account_avatar.as_deref());
+        let urls = self.missing(wanted);
+        self.load(urls);
+    }
+
+    pub fn profile_pictures(&mut self) {
+        let Some(view) = self.client.state().profile.as_ref() else {
+            self.profile_pictures = std::sync::Weak::new();
+            return;
+        };
+        if std::ptr::eq(self.profile_pictures.as_ptr(), Arc::as_ptr(view)) {
+            return;
+        }
+        self.profile_pictures = Arc::downgrade(view);
+        if self.client.state().preview {
+            return;
+        }
+        let profile = &view.profile;
+        let wanted = profile
+            .avatar
+            .as_deref()
+            .into_iter()
+            .chain(profile.banner.as_deref())
+            .chain(profile.server_icon.as_deref())
+            .chain(profile.badges.iter().map(|b| b.icon.as_str()))
+            .chain(profile.servers.iter().filter_map(|s| s.icon.as_deref()))
+            .chain(profile.friends.iter().filter_map(|f| f.avatar.as_deref()));
         let urls = self.missing(wanted);
         self.load(urls);
     }
@@ -69,7 +108,7 @@ impl Window {
         false
     }
 
-    fn missing<'a>(&self, addresses: impl Iterator<Item = &'a str>) -> Vec<String> {
+    pub(crate) fn missing<'a>(&self, addresses: impl Iterator<Item = &'a str>) -> Vec<String> {
         let app = &self.client.app;
         let mut urls = Vec::new();
         for url in addresses {
@@ -83,7 +122,7 @@ impl Window {
         urls
     }
 
-    fn load(&mut self, urls: Vec<String>) {
+    pub(crate) fn load(&mut self, urls: Vec<String>) {
         if !urls.is_empty() {
             self.dispatch(Action::LoadPictures(urls));
         }
