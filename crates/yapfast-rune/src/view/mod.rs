@@ -21,7 +21,7 @@ pub(crate) mod friends;
 pub(crate) mod inbox;
 mod interaction_modals;
 pub(crate) mod interactions;
-mod kit;
+pub(crate) mod kit;
 mod markdown;
 pub(crate) mod members;
 pub(crate) mod mfa;
@@ -144,7 +144,8 @@ pub fn view(w: &Window, cx: &mut Cx<Window>) -> El {
         || w.settings.open
         || w.picker.open
         || w.account_ui.open
-        || server_menu_id.is_some();
+        || server_menu_id.is_some()
+        || w.plugin_has_overlay();
     if !has_overlay {
         return workspace;
     }
@@ -218,5 +219,5 @@ pub fn view(w: &Window, cx: &mut Cx<Window>) -> El {
     if let Some(card) = drop_card {
         root = root.child(card);
     }
-    root
+    w.plugin_overlays(root)
 }

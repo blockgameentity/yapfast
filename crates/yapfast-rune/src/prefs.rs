@@ -488,6 +488,22 @@ impl Prefs {
         self.set_streamer_bool("silence_notifications", on);
     }
 
+    #[cfg(feature = "plugins")]
+    pub fn set_input_volume(&mut self, volume: u8) {
+        self.set_value("microphone_volume", &volume.min(200));
+    }
+
+    #[cfg(feature = "plugins")]
+    pub fn set_output_volume(&mut self, volume: u8) {
+        self.set_value("speaker_volume", &volume.min(200));
+    }
+
+    #[cfg(feature = "plugins")]
+    pub fn set_noise_suppression(&mut self, suppressor: yapfast_core::noise::Suppressor) {
+        yapfast_core::noise::set(suppressor);
+        self.set_value("noise_suppression", &suppressor);
+    }
+
     fn set_streamer_bool(&mut self, key: &str, value: bool) {
         let entry = self
             .raw

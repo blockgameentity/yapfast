@@ -16,6 +16,8 @@ mod media;
 mod messages;
 mod people;
 mod picker;
+#[cfg(feature = "plugins")]
+mod plugins;
 mod server_settings;
 mod server_settings_extra;
 mod servers;

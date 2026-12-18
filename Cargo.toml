@@ -70,7 +70,7 @@ desktop = ["discord", "dep:yapfast-iced", "dep:raw-window-handle", "dep:resvg", 
 # network gate, the bridge to the `yapfast-plugins` helper, and the window's
 # plugins and plugin-settings screens. `--no-plugins` turns it off for one run,
 # and a build with the feature off carries none of it.
-plugins = ["yapfast-core/plugins", "yapfast-iced?/plugins"]
+plugins = ["yapfast-core/plugins", "yapfast-iced?/plugins", "yapfast-rune?/plugins"]
 # The Rune window beside the iced one, while it replaces it
 # (docs/client/rune.md): `YAPFAST_UI=rune` chooses it for a start.
 rune = ["desktop", "dep:yapfast-rune"]

@@ -36,6 +36,8 @@ pub struct Window {
     pub(crate) updates: crate::updates::UpdatesUi,
     /// Away detection via `rune::power::system_idle_time()`.
     pub(crate) away: crate::away::Away,
+    /// Plugin dialogs, toasts, and widget state.
+    pub(crate) plugins_ui: crate::plugins::PluginsUi,
     /// The open room's composer, and which selection its text belongs to,
     /// so moving to another room shows that room's draft rather than
     /// carrying this one's text over (`AppState::selection_version`).
@@ -117,6 +119,7 @@ impl Window {
             keybinds: Default::default(),
             updates: Default::default(),
             away: Default::default(),
+            plugins_ui: Default::default(),
             composer,
             composer_selection,
             told_draft,
@@ -248,6 +251,7 @@ impl Window {
         self.sync_profile_note();
         self.profile_pictures();
         self.sync_desktop();
+        self.sync_plugins(tx);
         for url in self.client.take_open_urls() {
             if let Err(error) = tx.open_url(&url) {
                 tracing::warn!(%error, "could not open the page in the browser");
@@ -378,6 +382,9 @@ impl Window {
             }
         }
         if event.key == Key::Escape {
+            if self.plugin_escape() {
+                return true;
+            }
             if self.escape_video_fullscreen() {
                 return true;
             }

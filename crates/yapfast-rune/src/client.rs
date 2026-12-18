@@ -36,6 +36,14 @@ pub struct Client {
     open_urls: Vec<String>,
     /// What the core asked of the desktop since the window last looked.
     for_desktop: ForDesktop,
+    #[cfg(feature = "plugins")]
+    plugin_copy_texts: Vec<String>,
+    #[cfg(feature = "plugins")]
+    plugin_confirm_open: Option<(String, String)>,
+    #[cfg(feature = "plugins")]
+    plugin_open_settings: Option<String>,
+    #[cfg(feature = "plugins")]
+    plugin_voice_settings: Option<yapfast_core::application::plugins::VoiceChange>,
 }
 
 /// Notifications, sounds and a copied picture, for the desktop around the
@@ -69,6 +77,14 @@ impl Client {
             preview_camera: None,
             open_urls: Vec::new(),
             for_desktop: ForDesktop::default(),
+            #[cfg(feature = "plugins")]
+            plugin_copy_texts: Vec::new(),
+            #[cfg(feature = "plugins")]
+            plugin_confirm_open: None,
+            #[cfg(feature = "plugins")]
+            plugin_open_settings: None,
+            #[cfg(feature = "plugins")]
+            plugin_voice_settings: None,
         }
     }
 
@@ -107,6 +123,28 @@ impl Client {
     /// Drain queued external URLs for `Window::poll`.
     pub fn take_open_urls(&mut self) -> Vec<String> {
         std::mem::take(&mut self.open_urls)
+    }
+
+    #[cfg(feature = "plugins")]
+    pub fn take_plugin_copy_texts(&mut self) -> Vec<String> {
+        std::mem::take(&mut self.plugin_copy_texts)
+    }
+
+    #[cfg(feature = "plugins")]
+    pub fn take_plugin_confirm_open(&mut self) -> Option<(String, String)> {
+        self.plugin_confirm_open.take()
+    }
+
+    #[cfg(feature = "plugins")]
+    pub fn take_plugin_open_settings(&mut self) -> Option<String> {
+        self.plugin_open_settings.take()
+    }
+
+    #[cfg(feature = "plugins")]
+    pub fn take_plugin_voice_settings(
+        &mut self,
+    ) -> Option<yapfast_core::application::plugins::VoiceChange> {
+        self.plugin_voice_settings.take()
     }
 
     /// Returns true once when the core asked to list audio/video devices.
@@ -182,8 +220,39 @@ impl Client {
                 Effect::CopyPicture(bytes) => self.for_desktop.picture = Some(bytes),
                 Effect::ListDevices => self.list_devices = true,
                 Effect::PreviewCamera(camera) => self.preview_camera = Some(camera),
-                // `yapfast-core/plugins` adds CopyText, ConfirmOpen, and Plugin
-                // when unified with the root crate; plugins aren't ported to Rune yet.
+                #[cfg(feature = "plugins")]
+                Effect::CopyText(text) => self.plugin_copy_texts.push(text),
+                #[cfg(feature = "plugins")]
+                Effect::ConfirmOpen { url, plugin } => {
+                    self.plugin_confirm_open = Some((url, plugin));
+                }
+                #[cfg(feature = "plugins")]
+                Effect::Plugin(effect) => {
+                    use yapfast_core::application::plugins::Effect as PluginEffect;
+                    match effect {
+                        PluginEffect::VoiceSettings(change) => {
+                            self.plugin_voice_settings = Some(change);
+                        }
+                        PluginEffect::OpenSettings(section) => {
+                            self.plugin_open_settings = Some(section);
+                        }
+                        PluginEffect::Status { .. }
+                        | PluginEffect::Page
+                        | PluginEffect::Consent(_)
+                        | PluginEffect::Slots
+                        | PluginEffect::Identity
+                        | PluginEffect::Overlay
+                        | PluginEffect::Recording
+                        | PluginEffect::CodeBlocks
+                        | PluginEffect::Interface => {}
+                        PluginEffect::SaveFile(_) | PluginEffect::OpenFile(_) => {
+                            tracing::debug!(
+                                "plugin file dialog effect pending Slice 2 in Rune window"
+                            );
+                        }
+                    }
+                }
+                #[cfg(not(feature = "plugins"))]
                 #[allow(
                     unreachable_patterns,
                     reason = "yapfast-core/plugins adds Effect variants when unified with the root crate"

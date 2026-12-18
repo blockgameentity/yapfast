@@ -18,6 +18,7 @@ mod links;
 mod lists;
 mod look;
 mod pictures;
+mod plugins;
 mod prefs;
 mod pump;
 mod updates;

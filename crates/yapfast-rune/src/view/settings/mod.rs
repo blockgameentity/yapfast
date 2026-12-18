@@ -27,12 +27,14 @@ pub enum Section {
     Keybinds,
     StreamerMode,
     Window,
+    #[cfg(feature = "plugins")]
+    Plugins,
     Advanced,
     About,
 }
 
 impl Section {
-    const ALL: [Self; 11] = [
+    const ALL: &[Self] = &[
         Self::Account,
         Self::Appearance,
         Self::Messages,
@@ -42,6 +44,8 @@ impl Section {
         Self::Keybinds,
         Self::StreamerMode,
         Self::Window,
+        #[cfg(feature = "plugins")]
+        Self::Plugins,
         Self::Advanced,
         Self::About,
     ];
@@ -57,6 +61,8 @@ impl Section {
             Self::Keybinds => "keybinds",
             Self::StreamerMode => "streamer-mode",
             Self::Voice => "voice",
+            #[cfg(feature = "plugins")]
+            Self::Plugins => "plugins",
             Self::Advanced => "advanced",
             Self::About => "about",
         }
@@ -73,6 +79,8 @@ impl Section {
             Self::Keybinds => tr("Keybinds"),
             Self::StreamerMode => tr("Streamer Mode"),
             Self::Voice => tr("Voice & Video"),
+            #[cfg(feature = "plugins")]
+            Self::Plugins => tr("Plugins"),
             Self::Advanced => tr("Advanced"),
             Self::About => tr("About"),
         }
@@ -117,7 +125,7 @@ pub fn view(w: &Window) -> El {
         .padding(12.0)
         .gap(4.0)
         .fill(look.rail);
-    for section in Section::ALL {
+    for &section in Section::ALL {
         let active = w.settings.section == section;
         nav = nav.child(
             row()
@@ -155,6 +163,17 @@ pub fn view(w: &Window) -> El {
         Section::Window => desktop::window_page(w),
         Section::Keybinds => keybinds::keybinds_page(w),
         Section::StreamerMode => sounds::streamer_page(w),
+        #[cfg(feature = "plugins")]
+        Section::Plugins => col()
+            .w_full()
+            .gap(8.0)
+            .child(text(tr("Plugins")).font(type_::HEADING).color(look.muted))
+            .child(
+                text(tr("Manage installed plugins, permissions, and settings."))
+                    .font(type_::ROW)
+                    .color(look.secondary)
+                    .wrap(),
+            ),
         Section::Advanced => voice::advanced_page(w),
         Section::About => about::about_page(w),
     };

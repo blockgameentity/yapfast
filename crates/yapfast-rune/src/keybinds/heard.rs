@@ -20,7 +20,14 @@ pub fn hear_keys(app: App<Window>) -> App<Window> {
 
 impl Window {
     fn key_down(&mut self, event: &KeyEvent, tx: &mut Tx) -> bool {
-        if tx.key_repeat() {
+        let repeat = tx.key_repeat();
+        #[cfg(feature = "plugins")]
+        if self.keybinds.recording.is_none()
+            && let Some(code) = tx.physical_key()
+        {
+            crate::plugins::keys::forward(self, event, Some(code), true, repeat);
+        }
+        if repeat {
             return self.keybinds.recording.is_some();
         }
         crate::away::mark_used();
@@ -55,6 +62,12 @@ impl Window {
     fn key_up(&mut self, event: &KeyEvent, tx: &mut Tx) -> bool {
         if matches!(event.key, Key::Modifier { .. }) {
             return false;
+        }
+        #[cfg(feature = "plugins")]
+        if self.keybinds.recording.is_none()
+            && let Some(code) = tx.physical_key()
+        {
+            crate::plugins::keys::forward(self, event, Some(code), false, false);
         }
         self.keybind_key(tx.physical_key(), None, false)
     }
