@@ -376,6 +376,24 @@ fn composer(w: &Window, name: &str, read_only: bool) -> El {
                 })
                 .child(text("+").font(type_::TITLE).color(look.secondary)),
         );
+        if state.can_attach() {
+            input_row = input_row.child(
+                row()
+                    .key("composer/attach")
+                    .role("button")
+                    .label(tr("Attach files"))
+                    .focusable(true)
+                    .size(36.0, 36.0)
+                    .center()
+                    .radius(8.0)
+                    .fill(look.field)
+                    .hover(look.hover)
+                    .on_press(|w: &mut Window| {
+                        w.attach_files(super::uploads::Place::Channel);
+                    })
+                    .child(text("📎").font(type_::ROW).color(look.secondary)),
+            );
+        }
     }
     input_row = input_row.child(field);
     // Who else is typing, as the core words it.
@@ -386,6 +404,9 @@ fn composer(w: &Window, name: &str, read_only: bool) -> El {
     }
     if let Some(tools) = super::composer_tools::tools_bar(w) {
         frame = frame.child(tools);
+    }
+    if let Some(tray) = super::uploads::tray(w) {
+        frame = frame.child(tray);
     }
     frame.child(row().w_full().px(16.0).child(input_row)).child(
         el().w_full().h(20.0).px(16.0).pb(4.0).child(

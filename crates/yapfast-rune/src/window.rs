@@ -63,6 +63,7 @@ pub struct Window {
     pub mfa_ui: crate::view::mfa::MfaUi,
     pub server_settings_ui: crate::view::server_settings::ServerSettingsUi,
     pub person_text: crate::view::person_dialog::PersonText,
+    pub uploads: crate::view::uploads::UploadsUi,
     pub member_menu: Option<String>,
     pub profile_note: TextEdit,
     pub profile_note_user: Option<String>,
@@ -130,6 +131,7 @@ impl Window {
             mfa_ui: Default::default(),
             server_settings_ui: Default::default(),
             person_text: Default::default(),
+            uploads: Default::default(),
             member_menu: None,
             profile_note: TextEdit::new(""),
             profile_note_user: None,
@@ -183,6 +185,15 @@ impl Window {
                     self.client
                         .dispatch(Action::PickServerPicture { kind, path });
                 }
+                Inbound::Attached(place, paths) => self.stage_picked(place, paths),
+                Inbound::SaveAttachment { item, index, path } => {
+                    self.client
+                        .dispatch(Action::SaveAttachment { item, index, path });
+                }
+                Inbound::UploadPreview(path, picture) => {
+                    self.pump.finish_preview(&path);
+                    self.upload_preview(path, picture);
+                }
                 Inbound::Heard(heard) => self.heard(heard),
                 Inbound::Keybind(count, told) => self.keybind_told(count, told),
             }
@@ -195,6 +206,7 @@ impl Window {
         self.sync_threads();
         self.sync_forum();
         self.sync_composer_tools();
+        self.sync_uploads();
         self.sync_servers();
         self.sync_discover();
         self.sync_interactions();
@@ -324,6 +336,9 @@ impl Window {
             }
         }
         if event.key == Key::Escape {
+            if self.uploads.refusal.take().is_some() {
+                return true;
+            }
             if !self.client.state().mfa.is_empty() {
                 self.dispatch(Action::CancelMfa);
                 return true;

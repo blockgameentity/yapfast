@@ -468,6 +468,19 @@ pub fn new_thread_panel(w: &Window, form: &NewThread) -> El {
                 }),
         );
 
+    if let Some(tray) = super::uploads::first_tray(w) {
+        content = content.child(tray);
+    }
+    if w.client.state().can_attach_first() {
+        content = content.child(small_button(
+            look,
+            "new-thread/attach",
+            tr("Attach files"),
+            Kind::Plain,
+            |w| w.attach_files(super::uploads::Place::First),
+        ));
+    }
+
     if let Some(error) = &form.error {
         content = content.child(text(error.clone()).font(type_::SMALL).color(look.danger));
     }
@@ -539,6 +552,12 @@ pub fn new_thread_panel(w: &Window, form: &NewThread) -> El {
         .h_full()
         .min_h(0.0)
         .fill(look.sidebar)
+        .on_drop_hover(|w: &mut Window, over, _| {
+            w.set_drop_hover(super::uploads::Place::First, over);
+        })
+        .on_drop_files(|w: &mut Window, paths, _| {
+            w.stage_dropped(super::uploads::Place::First, paths);
+        })
         .child(header)
         .child(line(look))
         .child(content)

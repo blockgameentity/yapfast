@@ -12,12 +12,14 @@ use std::{
 use rune::Waker;
 use tokio::sync::mpsc::UnboundedReceiver;
 use yapfast_core::{
-    chat::{Event, ServerPicture},
+    chat::{self, Event, Picture, ServerPicture},
     desktop::{Heard, Tell},
     discord_link::Progress,
     i18n::tr,
     runtime::{BackgroundRuntime, BackgroundTask},
 };
+
+use crate::view::uploads::Place as UploadPlace;
 
 /// The most events one batch carries, so a burst at sign-in still lets the
 /// window draw between batches.
@@ -30,6 +32,16 @@ pub enum Inbound {
     Link(Progress),
     /// A picture chosen in the system's file dialog for a server's settings.
     Picked(ServerPicture, PathBuf),
+    /// Files chosen in the system's file dialog to attach to a message.
+    Attached(UploadPlace, Vec<PathBuf>),
+    /// A path chosen in the system's save dialog for an attachment.
+    SaveAttachment {
+        item: String,
+        index: usize,
+        path: PathBuf,
+    },
+    /// A staged image's thumbnail preview finished decoding.
+    UploadPreview(PathBuf, Option<std::sync::Arc<Picture>>),
     /// What the desktop heard: the tray, a notification's click, a later
     /// start of Yapfast.
     Heard(Heard),
@@ -49,6 +61,10 @@ pub struct Pump {
     linking: Option<BackgroundTask<()>>,
     /// The file dialog, while it's open; another replaces it.
     picking: Option<BackgroundTask<()>>,
+    /// The save dialog, while it's open; another replaces it.
+    saving: Option<BackgroundTask<()>>,
+    /// Staged image thumbnail decoders, kept alive until delivered.
+    previews: std::collections::HashMap<PathBuf, BackgroundTask<()>>,
 }
 
 impl Default for Pump {
@@ -63,6 +79,8 @@ impl Default for Pump {
             backend: None,
             linking: None,
             picking: None,
+            saving: None,
+            previews: std::collections::HashMap::new(),
         }
     }
 }
@@ -169,6 +187,97 @@ impl Pump {
         }));
     }
 
+    /// The system's file dialog for one or more files to attach to a message.
+    pub fn pick_attachments(&mut self, runtime: &BackgroundRuntime, place: UploadPlace) {
+        let Some(waker) = self.waker.clone() else {
+            return;
+        };
+        let sender = self.sender.clone();
+        self.picking = Some(runtime.spawn(async move {
+            let chosen = rfd::AsyncFileDialog::new()
+                .set_title(tr("Attach files"))
+                .pick_files()
+                .await;
+            if let Some(files) = chosen {
+                let paths = files.iter().map(|file| file.path().to_owned()).collect();
+                if sender.send((0, Inbound::Attached(place, paths))).is_ok() {
+                    waker();
+                }
+            }
+        }));
+    }
+
+    /// The system's save dialog for downloading a message attachment.
+    pub fn pick_save_attachment(
+        &mut self,
+        runtime: &BackgroundRuntime,
+        item: String,
+        index: usize,
+        name: String,
+    ) {
+        let Some(waker) = self.waker.clone() else {
+            return;
+        };
+        let sender = self.sender.clone();
+        self.saving = Some(runtime.spawn(async move {
+            let chosen = rfd::AsyncFileDialog::new()
+                .set_title(tr("Save"))
+                .set_file_name(name)
+                .save_file()
+                .await;
+            if let Some(file) = chosen
+                && sender
+                    .send((
+                        0,
+                        Inbound::SaveAttachment {
+                            item,
+                            index,
+                            path: file.path().to_owned(),
+                        },
+                    ))
+                    .is_ok()
+            {
+                waker();
+            }
+        }));
+    }
+
+    /// Decodes a staged image's thumbnail off the window thread and delivers it.
+    pub fn preview_upload(&mut self, runtime: &BackgroundRuntime, path: PathBuf) {
+        let Some(waker) = self.waker.clone() else {
+            return;
+        };
+        let sender = self.sender.clone();
+        let key = path.clone();
+        let task = runtime.spawn(async move {
+            let target = path.clone();
+            let picture = tokio::task::spawn_blocking(move || {
+                std::fs::read(&target)
+                    .ok()
+                    .and_then(|data| chat::decode_picture(&data, 240, 240))
+                    .map(std::sync::Arc::new)
+            })
+            .await
+            .ok()
+            .flatten();
+            if sender
+                .send((0, Inbound::UploadPreview(path, picture)))
+                .is_ok()
+            {
+                waker();
+            }
+        });
+        self.previews.insert(key, task);
+    }
+
+    pub fn finish_preview(&mut self, path: &std::path::Path) {
+        self.previews.remove(path);
+    }
+
+    pub fn retain_previews(&mut self, keep: impl Fn(&PathBuf) -> bool) {
+        self.previews.retain(|path, _| keep(path));
+    }
+
     /// Hands what the desktop hears, from its own threads, to the window's
     /// `poll`: always delivered, whichever backend runs. `first` runs on
     /// the hearing thread before the window wakes, for what has to happen
@@ -208,7 +317,12 @@ impl Pump {
         self.receiver.try_iter().find_map(|(source, inbound)| {
             let current = match inbound {
                 Inbound::Link(_) => self.link_generation,
-                Inbound::Picked(..) | Inbound::Heard(_) | Inbound::Keybind(..) => {
+                Inbound::Picked(..)
+                | Inbound::Attached(..)
+                | Inbound::SaveAttachment { .. }
+                | Inbound::UploadPreview(..)
+                | Inbound::Heard(_)
+                | Inbound::Keybind(..) => {
                     return Some(inbound);
                 }
                 Inbound::Events(_) | Inbound::Stopped => self.generation,

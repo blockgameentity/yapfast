@@ -39,6 +39,7 @@ mod signin;
 pub(crate) mod switcher;
 pub(crate) mod threads;
 mod timeline;
+pub(crate) mod uploads;
 mod viewer;
 mod voice;
 
@@ -79,6 +80,12 @@ pub fn view(w: &Window, cx: &mut Cx<Window>) -> El {
         .h_full()
         .min_h(0.0)
         .fill(w.look.chat)
+        .on_drop_hover(|w: &mut Window, over, _| {
+            w.set_drop_hover(uploads::Place::Channel, over);
+        })
+        .on_drop_files(|w: &mut Window, paths, _| {
+            w.stage_dropped(uploads::Place::Channel, paths);
+        })
         .child(rail::view(w))
         .child(channels::view(w))
         .child(main);
@@ -107,7 +114,9 @@ pub fn view(w: &Window, cx: &mut Cx<Window>) -> El {
             Navigation::Server(id) => Some(id.as_str()),
             _ => None,
         });
-    let has_overlay = state.viewer.is_some()
+    let drop_card = uploads::drop_overlay(w);
+    let has_overlay = drop_card.is_some()
+        || state.viewer.is_some()
         || state.forwarding.is_some()
         || state.switch_voice.is_some()
         || state.poll_draft.is_some()
@@ -186,6 +195,9 @@ pub fn view(w: &Window, cx: &mut Cx<Window>) -> El {
     }
     if let Some(v) = &state.viewer {
         root = root.child(viewer::view(w, v));
+    }
+    if let Some(card) = drop_card {
+        root = root.child(card);
     }
     root
 }

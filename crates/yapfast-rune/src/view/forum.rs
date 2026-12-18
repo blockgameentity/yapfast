@@ -312,6 +312,19 @@ fn new_post_form(w: &Window, room: &ChatRoom, form: &NewPost) -> El {
         box_el = box_el.child(tags_row);
     }
 
+    if let Some(tray) = super::uploads::tray(w) {
+        box_el = box_el.child(tray);
+    }
+    if w.client.state().can_attach() {
+        box_el = box_el.child(small_button(
+            look,
+            "forum/attach",
+            tr("Attach files"),
+            Kind::Plain,
+            |w| w.attach_files(super::uploads::Place::Channel),
+        ));
+    }
+
     if let Some(error) = &form.error {
         box_el = box_el.child(text(error.clone()).font(type_::SMALL).color(look.danger));
     }

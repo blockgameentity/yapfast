@@ -70,6 +70,18 @@ pub fn view(w: &Window, viewer: &Viewer) -> El {
                 |w| w.dispatch(Action::StepImage(1)),
             ));
     }
+    if file.is_some() {
+        let item_id = viewer.item.clone();
+        let index = viewer.index;
+        let file_name = name.to_owned();
+        header = header.child(small_button(
+            look,
+            "viewer/save",
+            tr("Save"),
+            Kind::Plain,
+            move |w| w.save_attachment(item_id.clone(), index, file_name.clone()),
+        ));
+    }
     if let Some(url) = file.and_then(|f| f.url.as_deref()) {
         let link = url.to_owned();
         header = header.child(small_button(
