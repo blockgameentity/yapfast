@@ -8,23 +8,27 @@
 //! (`ServerSettings`, opened by `Action::OpenServerSettings`); the window
 //! keeps only the fields being typed in and which dropdown is open
 //! ([`ServerSettingsUi`]), and lets go of them as the settings close.
-//! Pages still to port show where to change them for now.
 
 mod audit;
+mod expressions;
 mod form;
 mod general;
+mod integrations;
 mod invites;
 mod moderation;
 mod ownership;
 mod people;
+mod roles;
+mod soundboard;
+mod state;
+mod template;
 
-use rune::{El, ScrollSpec, TextEdit, col, row, text};
+pub use state::{Drop, ServerSettingsUi};
+
+use rune::{El, ScrollSpec, col, row, text};
 use yapfast_core::{
-    application::{
-        Action, AuditInput, BanInput, InviteInput, OwnershipInput, ServerSettings, SettingsPage,
-        SettingsText,
-    },
-    chat::{ServerPicture, SettingsSection},
+    application::{Action, AuditInput, OwnershipInput, ServerSettings, SettingsPage},
+    chat::SettingsSection,
     i18n::tr,
 };
 
@@ -33,223 +37,6 @@ use crate::{
     look::{rgb, type_},
     window::Window,
 };
-
-/// Which dropdown is open, at most one.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Drop {
-    SystemChannel,
-    AfkChannel,
-    AfkTimeout,
-    MembersSort,
-    MembersPageSize,
-    AuditUser,
-    AuditAction,
-    PauseHours,
-}
-
-impl Drop {
-    fn key(self) -> &'static str {
-        match self {
-            Self::SystemChannel => "system-channel",
-            Self::AfkChannel => "afk-channel",
-            Self::AfkTimeout => "afk-timeout",
-            Self::MembersSort => "members-sort",
-            Self::MembersPageSize => "members-page-size",
-            Self::AuditUser => "audit-user",
-            Self::AuditAction => "audit-action",
-            Self::PauseHours => "pause-hours",
-        }
-    }
-}
-
-/// A field the window types in, and what it last told the core, so a
-/// frame with no typing sends nothing and a change the core made (Reset)
-/// shows.
-pub struct Typed {
-    pub edit: TextEdit,
-    told: String,
-}
-
-impl Typed {
-    fn new(text: &str) -> Self {
-        Self {
-            edit: TextEdit::new(text),
-            told: text.to_owned(),
-        }
-    }
-
-    /// What was typed since the last look, to tell the core; otherwise
-    /// the core's text, when it changed it, replaces the field's.
-    fn follow(&mut self, core: &str) -> Option<String> {
-        if self.edit.text != self.told {
-            self.told.clone_from(&self.edit.text);
-            return Some(self.told.clone());
-        }
-        if core != self.told {
-            self.edit.replace_text(core.to_owned());
-            core.clone_into(&mut self.told);
-        }
-        None
-    }
-}
-
-impl Default for Typed {
-    fn default() -> Self {
-        Self::new("")
-    }
-}
-
-/// The window's own while the settings are open.
-#[derive(Default)]
-pub struct ServerSettingsUi {
-    /// The server whose settings these are, while they're open.
-    server: Option<String>,
-    pub open: Option<Drop>,
-    /// The member on Members whose moderation shows, by id.
-    pub menu: Option<String>,
-    pub name: Typed,
-    pub description: Typed,
-    pub member_search: Typed,
-    pub ban_query: Typed,
-    /// The server's name to delete it, or the emailed code to give it away.
-    pub ownership: Typed,
-}
-
-impl Window {
-    /// Follows the core's settings: fresh fields as they open (or open on
-    /// another server), typing to the core, the core's texts to the fields.
-    pub(crate) fn sync_server_settings(&mut self) {
-        let Some(core) = self.client.state().server_settings.as_ref() else {
-            if self.server_settings_ui.server.is_some() {
-                self.server_settings_ui = ServerSettingsUi::default();
-            }
-            return;
-        };
-        if self.server_settings_ui.server.as_deref() != Some(core.server.as_str()) {
-            self.server_settings_ui = ServerSettingsUi {
-                server: Some(core.server.clone()),
-                ..ServerSettingsUi::default()
-            };
-        }
-        let mut actions = Vec::new();
-        let ui = &mut self.server_settings_ui;
-        match &core.page {
-            Some(SettingsPage::Profile(page)) => {
-                if let Some(text) = ui.name.follow(&page.name) {
-                    actions.push(Action::WriteServerSetting {
-                        field: SettingsText::Name,
-                        text,
-                    });
-                }
-                if let Some(text) = ui.description.follow(&page.description) {
-                    actions.push(Action::WriteServerSetting {
-                        field: SettingsText::Description,
-                        text,
-                    });
-                }
-            }
-            Some(SettingsPage::Bans(page)) => {
-                if let Some(text) = ui.ban_query.follow(&page.query) {
-                    actions.push(Action::Bans(BanInput::Query(text)));
-                }
-            }
-            Some(SettingsPage::Members(page)) => {
-                // Searched on Enter, as the typing settles in iced.
-                if ui.member_search.edit.text.is_empty() && !page.text.is_empty() {
-                    actions.push(Action::Members(
-                        yapfast_core::application::MemberInput::Search(String::new()),
-                    ));
-                }
-            }
-            _ => {}
-        }
-        let typed = core.ownership.as_ref().map(|ownership| match ownership {
-            yapfast_core::application::Ownership::Delete(ask) => ask.typed.clone(),
-            yapfast_core::application::Ownership::Transfer(ask) => {
-                ask.code.clone().unwrap_or_default()
-            }
-        });
-        match typed {
-            Some(typed) => {
-                if let Some(text) = ui.ownership.follow(&typed) {
-                    actions.push(Action::Ownership(OwnershipInput::Type(text)));
-                }
-            }
-            None => ui.ownership = Typed::default(),
-        }
-        let urls = pictures(core);
-        for action in actions {
-            self.client.dispatch(action);
-        }
-        let urls = self.missing(urls.iter().map(String::as_str));
-        self.load(urls);
-    }
-
-    /// Escape in the settings: an open dropdown closes, then a dialog over
-    /// the page, then the settings (unless they have changes, which nudges
-    /// the bar). False when they aren't open.
-    pub(crate) fn escape_server_settings(&mut self) -> bool {
-        let Some(core) = self.client.state().server_settings.as_ref() else {
-            return false;
-        };
-        if self.server_settings_ui.open.take().is_some() {
-            return true;
-        }
-        let action = dialog_cancel(core).unwrap_or(Action::CloseServerSettings);
-        self.dispatch(action);
-        true
-    }
-
-    /// The system's file dialog for one of the server's pictures; what's
-    /// chosen comes back through the pump.
-    pub(crate) fn pick_server_picture(&mut self, kind: ServerPicture) {
-        let runtime = self.client.runtime().clone();
-        self.pump.pick_picture(&runtime, kind);
-    }
-}
-
-/// The pictures the open page shows.
-fn pictures(core: &ServerSettings) -> Vec<String> {
-    let mut urls = Vec::new();
-    match &core.page {
-        Some(SettingsPage::Profile(page)) => urls.extend(page.icon().0.map(str::to_owned)),
-        Some(SettingsPage::BoostPerks(page)) => {
-            for kind in [ServerPicture::Banner, ServerPicture::Splash] {
-                urls.extend(page.picture(kind).0.map(str::to_owned));
-            }
-        }
-        Some(SettingsPage::Members(page)) => {
-            urls.extend(page.on_page().iter().map(|m| m.person.avatar.clone()));
-        }
-        Some(SettingsPage::Bans(page)) => {
-            urls.extend(page.on_page().iter().map(|ban| ban.user.avatar.clone()));
-        }
-        Some(SettingsPage::Invites(page)) => urls.extend(
-            page.invites
-                .iter()
-                .filter_map(|invite| invite.inviter.as_ref().map(|i| i.avatar.clone())),
-        ),
-        Some(SettingsPage::AuditLog(page)) => {
-            urls.extend(page.actors.iter().map(|(_, user)| user.avatar.clone()));
-        }
-        _ => {}
-    }
-    urls
-}
-
-/// What closes the dialog open over the page, if one is.
-fn dialog_cancel(core: &ServerSettings) -> Option<Action> {
-    if core.ownership.is_some() {
-        return Some(Action::Ownership(OwnershipInput::Cancel));
-    }
-    match core.page.as_ref()? {
-        SettingsPage::Bans(page) if page.open.is_some() => Some(Action::Bans(BanInput::Close)),
-        SettingsPage::Invites(page) if page.security.is_some() => {
-            Some(Action::Invites(InviteInput::CloseSecurity))
-        }
-        _ => None,
-    }
-}
 
 /// A page's name in the column, and the group it's under.
 fn section_look(section: SettingsSection) -> (&'static str, &'static str) {
@@ -307,12 +94,12 @@ pub fn view(w: &Window, core: &ServerSettings) -> El {
             SettingsPage::Safety(page) => moderation::safety(w, core, page),
             SettingsPage::AuditLog(page) => audit::audit_log(w, page),
             SettingsPage::Bans(page) => moderation::bans(w, page),
-            SettingsPage::Roles(_)
-            | SettingsPage::Emoji(_)
-            | SettingsPage::Stickers(_)
-            | SettingsPage::Soundboard(_)
-            | SettingsPage::Integrations(_)
-            | SettingsPage::Template(_) => not_yet(w, core.section),
+            SettingsPage::Roles(page) => roles::roles(w, core, page),
+            SettingsPage::Emoji(page) => expressions::emoji(w, core, page),
+            SettingsPage::Stickers(page) => expressions::stickers(w, core, page),
+            SettingsPage::Soundboard(page) => soundboard::soundboard(w, core, page),
+            SettingsPage::Integrations(page) => integrations::integrations(w, core, page),
+            SettingsPage::Template(page) => template::template(w, page),
         });
     }
     if let Some(problem) = core.problem() {
@@ -377,6 +164,30 @@ pub fn view(w: &Window, core: &ServerSettings) -> El {
         }
         Some(SettingsPage::Invites(page)) if page.security.is_some() => {
             layers = layers.child(invites::security_dialog(w, page));
+        }
+        Some(SettingsPage::Integrations(page)) if page.confirm.is_some() => {
+            layers = layers.child(integrations::confirm_delete_dialog(w, page));
+        }
+        Some(SettingsPage::Template(page)) if page.confirm => {
+            layers = layers.child(template::confirm_delete_dialog(w, page));
+        }
+        Some(SettingsPage::Emoji(page)) if page.upload.is_some() => {
+            layers = layers.child(expressions::emoji_upload_dialog(w, page));
+        }
+        Some(SettingsPage::Stickers(page)) if page.draft.is_some() => {
+            layers = layers.child(expressions::sticker_dialog(w, page));
+        }
+        Some(SettingsPage::Soundboard(page)) if page.draft.is_some() => {
+            layers = layers.child(soundboard::sound_dialog(w, page));
+        }
+        Some(SettingsPage::Soundboard(page)) if page.confirm.is_some() => {
+            layers = layers.child(soundboard::confirm_delete_dialog(w, page));
+        }
+        Some(SettingsPage::Roles(page)) if page.confirm.is_some() => {
+            layers = layers.child(roles::confirm_dialog(w, page));
+        }
+        Some(SettingsPage::Roles(page)) if page.adding.is_some() => {
+            layers = layers.child(roles::add_members_dialog(w, page));
         }
         _ => {}
     }
@@ -547,20 +358,6 @@ fn bar(w: &Window, core: &ServerSettings) -> El {
             |w| w.dispatch(Action::UndoServerSettings),
         ))
         .child(save_button)
-}
-
-/// A page the Rune window doesn't show yet.
-fn not_yet(w: &Window, section: SettingsSection) -> El {
-    let look = &w.look;
-    let (label, _) = section_look(section);
-    col()
-        .w_full()
-        .gap(12.0)
-        .child(form::title(look, label))
-        .child(form::note(
-            look,
-            "This page isn't in the Rune window yet: change it in the iced window (start without YAPFAST_UI=rune) or in Discord.",
-        ))
 }
 
 /// The audit log's filters and the ban dialog share these.

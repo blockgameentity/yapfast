@@ -32,6 +32,8 @@ pub enum Inbound {
     Link(Progress),
     /// A picture chosen in the system's file dialog for a server's settings.
     Picked(ServerPicture, PathBuf),
+    /// An audio file chosen in the system's file dialog for the server soundboard.
+    PickedSound(PathBuf),
     /// Files chosen in the system's file dialog to attach to a message.
     Attached(UploadPlace, Vec<PathBuf>),
     /// A path chosen in the system's save dialog for an attachment.
@@ -190,6 +192,28 @@ impl Pump {
             if let Some(file) = chosen
                 && sender
                     .send((0, Inbound::Picked(kind, file.path().to_owned())))
+                    .is_ok()
+            {
+                waker();
+            }
+        }));
+    }
+
+    /// The system's file dialog for a soundboard audio file (MP3/OGG).
+    pub fn pick_sound(&mut self, runtime: &BackgroundRuntime) {
+        let Some(waker) = self.waker.clone() else {
+            return;
+        };
+        let sender = self.sender.clone();
+        self.picking = Some(runtime.spawn(async move {
+            let chosen = rfd::AsyncFileDialog::new()
+                .set_title(tr("Upload Sound"))
+                .add_filter(tr("Audio"), &["mp3", "ogg"])
+                .pick_file()
+                .await;
+            if let Some(file) = chosen
+                && sender
+                    .send((0, Inbound::PickedSound(file.path().to_owned())))
                     .is_ok()
             {
                 waker();
@@ -369,6 +393,7 @@ impl Pump {
             let current = match inbound {
                 Inbound::Link(_) => self.link_generation,
                 Inbound::Picked(..)
+                | Inbound::PickedSound(_)
                 | Inbound::Attached(..)
                 | Inbound::SaveAttachment { .. }
                 | Inbound::UploadPreview(..)

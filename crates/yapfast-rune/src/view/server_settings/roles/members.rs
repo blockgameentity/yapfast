@@ -1,0 +1,196 @@
+//! Members tab and Add Members dialog for Server Settings > Roles.
+
+use rune::{El, col, el, row, text};
+use yapfast_core::{
+    application::{Action, RoleDraft, RoleInput, RolesPage},
+    chat::RoleMember,
+    i18n::{fill, tr},
+};
+
+use super::super::{form, over};
+use crate::{
+    look::{Look, type_},
+    view::kit::{Kind, button, small_button},
+    window::Window,
+};
+
+pub fn tab(w: &Window, page: &RolesPage, draft: &RoleDraft, editable: bool) -> El {
+    let look = &w.look;
+    let can_assign = editable && page.role(&draft.id).is_some_and(|r| r.managed.is_none());
+    let mut header =
+        row()
+            .w_full()
+            .gap(10.0)
+            .items_center()
+            .child(el().grow(1.0).min_w(0.0).child(form::field(
+                look,
+                &w.server_settings_ui.role_member_search.edit,
+                "server-settings/role-members/search",
+                tr("Search members"),
+                tr("Search members"),
+                |w| &mut w.server_settings_ui.role_member_search.edit,
+            )));
+    if can_assign {
+        header = header.child(small_button(
+            look,
+            "server-settings/role-members/add",
+            tr("Add Members"),
+            Kind::Primary,
+            |w| w.dispatch(Action::Roles(RoleInput::AddMembers)),
+        ));
+    }
+
+    let mut body = col().w_full().gap(10.0).child(header);
+    match &draft.members {
+        None => body = body.child(form::note(look, tr("Loading members..."))),
+        Some(Err(why)) => body = body.child(form::error(look, why)),
+        Some(Ok(_)) => {
+            let shown = page.shown_members();
+            if shown.is_empty() {
+                body = body.child(form::note(look, tr("No members found.")));
+            } else {
+                for member in shown {
+                    body = body.child(member_row(w, look, member, can_assign));
+                }
+            }
+        }
+    }
+    body
+}
+
+fn member_row(w: &Window, look: &Look, member: &RoleMember, can_remove: bool) -> El {
+    let avatar = w
+        .icon(Some(&member.avatar), 28.0, 14.0)
+        .unwrap_or_else(|| el().size(28.0, 28.0).radius(14.0).fill(look.field));
+    let mut r = row()
+        .key(format!("server-settings/role-member/{}", member.id))
+        .w_full()
+        .padding(8.0)
+        .gap(10.0)
+        .items_center()
+        .radius(6.0)
+        .fill(look.rail)
+        .child(avatar)
+        .child(
+            col()
+                .grow(1.0)
+                .min_w(0.0)
+                .gap(1.0)
+                .child(
+                    text(member.name.clone())
+                        .font(type_::NAME)
+                        .color(look.text)
+                        .truncate(),
+                )
+                .child(
+                    text(member.username.clone().unwrap_or_default())
+                        .font(type_::SMALL)
+                        .color(look.muted)
+                        .truncate(),
+                ),
+        );
+    if can_remove {
+        let id = member.id.clone();
+        r = r.child(small_button(
+            look,
+            format!("server-settings/role-member/{}/remove", member.id),
+            tr("Remove"),
+            Kind::Danger,
+            move |w| w.dispatch(Action::Roles(RoleInput::RemoveMember(id.clone()))),
+        ));
+    }
+    r
+}
+
+pub fn add_members_dialog(w: &Window, page: &RolesPage) -> El {
+    let look = &w.look;
+    let Some(adding) = &page.adding else {
+        return el();
+    };
+    let mut list = col().w_full().gap(6.0);
+    if adding.found.is_empty() {
+        list = list.child(form::note(
+            look,
+            tr("Search for members to add to this role."),
+        ));
+    } else {
+        for member in &adding.found {
+            let picked = adding.chosen.iter().any(|c| c.id == member.id);
+            let id = member.id.clone();
+            let avatar = w
+                .icon(Some(&member.avatar), 24.0, 12.0)
+                .unwrap_or_else(|| el().size(24.0, 24.0).radius(12.0).fill(look.field));
+            list = list.child(
+                row()
+                    .key(format!("server-settings/role-add/candidate/{}", member.id))
+                    .role("button")
+                    .label(member.name.as_str())
+                    .focusable(true)
+                    .w_full()
+                    .padding(8.0)
+                    .gap(10.0)
+                    .items_center()
+                    .radius(6.0)
+                    .fill(if picked { look.active } else { look.chat })
+                    .hover(look.hover)
+                    .on_press(move |w: &mut Window| {
+                        w.dispatch(Action::Roles(RoleInput::Pick(id.clone())));
+                    })
+                    .child(avatar)
+                    .child(
+                        text(member.name.clone())
+                            .font(type_::ROW)
+                            .color(look.text)
+                            .grow(1.0)
+                            .truncate(),
+                    )
+                    .child(
+                        text(if picked { "✓" } else { "+" })
+                            .font(type_::NAME)
+                            .color(if picked { look.text } else { look.muted }),
+                    ),
+            );
+        }
+    }
+
+    let card = col()
+        .key("server-settings/role-add-dialog")
+        .w(460.0)
+        .padding(20.0)
+        .gap(12.0)
+        .radius(10.0)
+        .fill(look.raised)
+        .child(form::heading(look, tr("Add Members")))
+        .child(form::field(
+            look,
+            &w.server_settings_ui.role_add_search.edit,
+            "server-settings/role-add/search",
+            tr("Search members"),
+            tr("Type a username"),
+            |w| &mut w.server_settings_ui.role_add_search.edit,
+        ))
+        .child(list)
+        .child(
+            row()
+                .w_full()
+                .gap(8.0)
+                .child(el().grow(1.0))
+                .child(button(
+                    look,
+                    "server-settings/role-add/cancel",
+                    tr("Cancel"),
+                    Kind::Plain,
+                    Some(|w| w.dispatch(Action::Roles(RoleInput::CloseAdding))),
+                ))
+                .child(button(
+                    look,
+                    "server-settings/role-add/submit",
+                    &fill(tr("Add ({0})"), &[&adding.chosen.len()]),
+                    Kind::Primary,
+                    (!adding.chosen.is_empty()).then_some(|w: &mut Window| {
+                        w.dispatch(Action::Roles(RoleInput::AddPicked));
+                    }),
+                )),
+        );
+    over(look, card)
+}
