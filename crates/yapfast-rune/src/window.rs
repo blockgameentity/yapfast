@@ -227,6 +227,20 @@ impl Window {
                 Inbound::Heard(heard) => self.heard(heard),
                 Inbound::Keybind(count, told) => self.keybind_told(count, told),
                 Inbound::Control(command) => self.run_control(&command, tx),
+                #[cfg(feature = "plugins")]
+                Inbound::PluginSaved {
+                    plugin,
+                    call,
+                    saved,
+                } => self.plugin_saved(plugin, call, saved),
+                #[cfg(feature = "plugins")]
+                Inbound::PluginOpened {
+                    plugin,
+                    call,
+                    opened,
+                } => self.plugin_opened(plugin, call, opened),
+                #[cfg(feature = "plugins")]
+                Inbound::PluginWasm(path) => self.plugin_wasm(path),
             }
             self.follow();
         }
@@ -562,7 +576,7 @@ impl Window {
 
     /// A backend or a linking started since the last look: the pump
     /// follows it in place of the one before.
-    fn follow(&mut self) {
+    pub(crate) fn follow(&mut self) {
         if let Some(url) = self.client.take_ask_to_open() {
             self.leaving = Some(url);
         }

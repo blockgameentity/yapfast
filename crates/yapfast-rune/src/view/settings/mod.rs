@@ -6,6 +6,8 @@ mod about;
 mod desktop;
 mod keybinds;
 mod pages;
+#[cfg(feature = "plugins")]
+mod plugins;
 mod sounds;
 mod voice;
 
@@ -106,6 +108,10 @@ impl Window {
     pub fn open_settings_on(&mut self, section: Section) {
         self.open_settings();
         self.settings.section = section;
+        #[cfg(feature = "plugins")]
+        if section == Section::Plugins {
+            self.open_plugin_page();
+        }
     }
 
     pub fn toggle_settings(&mut self) {
@@ -140,7 +146,13 @@ pub fn view(w: &Window) -> El {
                 .radius(6.0)
                 .fill(if active { look.active } else { look.rail })
                 .hover(look.hover)
-                .on_press(move |w: &mut Window| w.settings.section = section)
+                .on_press(move |w: &mut Window| {
+                    w.settings.section = section;
+                    #[cfg(feature = "plugins")]
+                    if section == Section::Plugins {
+                        w.open_plugin_page();
+                    }
+                })
                 .child(
                     text(section.label())
                         .font(if active { type_::NAME } else { type_::ROW })
@@ -164,16 +176,7 @@ pub fn view(w: &Window) -> El {
         Section::Keybinds => keybinds::keybinds_page(w),
         Section::StreamerMode => sounds::streamer_page(w),
         #[cfg(feature = "plugins")]
-        Section::Plugins => col()
-            .w_full()
-            .gap(8.0)
-            .child(text(tr("Plugins")).font(type_::HEADING).color(look.muted))
-            .child(
-                text(tr("Manage installed plugins, permissions, and settings."))
-                    .font(type_::ROW)
-                    .color(look.secondary)
-                    .wrap(),
-            ),
+        Section::Plugins => plugins::plugins_page(w),
         Section::Advanced => voice::advanced_page(w),
         Section::About => about::about_page(w),
     };

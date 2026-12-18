@@ -63,6 +63,20 @@ pub enum Inbound {
     Keybind(u64, crate::keybinds::Told),
     /// A command line from `YAPFAST_UI_TEST_CONTROL` on the isolated test display.
     Control(String),
+    #[cfg(feature = "plugins")]
+    PluginSaved {
+        plugin: yapfast_plugin_api::PluginId,
+        call: u64,
+        saved: Result<Option<String>, String>,
+    },
+    #[cfg(feature = "plugins")]
+    PluginOpened {
+        plugin: yapfast_plugin_api::PluginId,
+        call: u64,
+        opened: Result<Option<yapfast_core::application::plugins::OpenedFile>, String>,
+    },
+    #[cfg(feature = "plugins")]
+    PluginWasm(PathBuf),
 }
 
 pub struct Pump {
@@ -487,6 +501,12 @@ impl Pump {
                 | Inbound::Heard(_)
                 | Inbound::Keybind(..)
                 | Inbound::Control(_) => {
+                    return Some(inbound);
+                }
+                #[cfg(feature = "plugins")]
+                Inbound::PluginSaved { .. }
+                | Inbound::PluginOpened { .. }
+                | Inbound::PluginWasm(_) => {
                     return Some(inbound);
                 }
                 Inbound::Events(_) | Inbound::Stopped => self.generation,

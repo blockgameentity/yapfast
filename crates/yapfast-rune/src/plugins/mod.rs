@@ -5,6 +5,8 @@
 //! indicators, web-named key forwarding, and the declarative `Tree` renderer.
 
 #[cfg(feature = "plugins")]
+pub(crate) mod files;
+#[cfg(feature = "plugins")]
 pub(crate) mod keys;
 #[cfg(feature = "plugins")]
 pub(crate) mod safe_mode;
@@ -19,7 +21,10 @@ use std::collections::{BTreeMap, HashSet};
 #[cfg(feature = "plugins")]
 use rune::{El, TextEdit};
 #[cfg(feature = "plugins")]
-use yapfast_core::application::{Action, plugins::Action as PluginAction};
+use yapfast_core::{
+    application::{Action, plugins::Action as PluginAction},
+    plugins::page::{Request, View as PluginPageView},
+};
 
 use crate::window::Window;
 
@@ -44,6 +49,18 @@ pub(crate) struct PluginsUi {
     pub tabs: BTreeMap<String, usize>,
     #[cfg(feature = "plugins")]
     pub collapsed: BTreeMap<String, bool>,
+    #[cfg(feature = "plugins")]
+    pub page: Option<PluginPageView>,
+    #[cfg(feature = "plugins")]
+    pub selected: Option<String>,
+    #[cfg(feature = "plugins")]
+    pub search: TextEdit,
+    #[cfg(feature = "plugins")]
+    pub inputs: BTreeMap<String, TextEdit>,
+    #[cfg(feature = "plugins")]
+    pub empty_input: TextEdit,
+    #[cfg(feature = "plugins")]
+    pub delete_confirm: Option<String>,
 }
 
 #[cfg(feature = "plugins")]
@@ -79,6 +96,79 @@ impl Window {
                 self.prefs.set_noise_suppression(sup);
             }
         }
+        let saves = self.client.take_plugin_saves();
+        if !saves.is_empty() {
+            let rt = self.client.runtime().clone();
+            for ask in saves {
+                if let Some(send) = self.pump.sender() {
+                    files::pick_save(&rt, send, ask);
+                }
+            }
+        }
+        let opens = self.client.take_plugin_opens();
+        if !opens.is_empty() {
+            let rt = self.client.runtime().clone();
+            for ask in opens {
+                if let Some(send) = self.pump.sender() {
+                    files::pick_open(&rt, send, ask);
+                }
+            }
+        }
+        if self.client.take_plugin_page_dirty() && self.settings.open {
+            self.refresh_plugin_page();
+        }
+    }
+
+    pub(crate) fn open_plugin_page(&mut self) {
+        self.client.plugins_page_request(Request::Open);
+        self.refresh_plugin_page();
+    }
+
+    pub(crate) fn refresh_plugin_page(&mut self) {
+        let _ = self.client.take_plugin_page_dirty();
+        self.plugins_ui.page = Some(self.client.app.plugins_page());
+    }
+
+    pub(crate) fn plugin_request(&mut self, request: Request) {
+        self.client.plugins_page_request(request);
+        self.refresh_plugin_page();
+        self.follow();
+    }
+
+    pub(crate) fn pick_plugin_wasm(&self) {
+        if let Some(send) = self.pump.sender() {
+            files::pick_wasm(self.client.runtime(), send);
+        }
+    }
+
+    pub(crate) fn plugin_saved(
+        &mut self,
+        plugin: yapfast_plugin_api::PluginId,
+        call: u64,
+        saved: Result<Option<String>, String>,
+    ) {
+        self.dispatch(Action::Plugin(PluginAction::Saved {
+            plugin,
+            call,
+            saved,
+        }));
+    }
+
+    pub(crate) fn plugin_opened(
+        &mut self,
+        plugin: yapfast_plugin_api::PluginId,
+        call: u64,
+        opened: Result<Option<yapfast_core::application::plugins::OpenedFile>, String>,
+    ) {
+        self.dispatch(Action::Plugin(PluginAction::Opened {
+            plugin,
+            call,
+            opened,
+        }));
+    }
+
+    pub(crate) fn plugin_wasm(&mut self, path: std::path::PathBuf) {
+        self.plugin_request(Request::InstallWasm(path));
     }
 
     fn open_settings_section_by_name(&mut self, name: &str) {

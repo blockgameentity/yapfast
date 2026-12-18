@@ -44,6 +44,12 @@ pub struct Client {
     plugin_open_settings: Option<String>,
     #[cfg(feature = "plugins")]
     plugin_voice_settings: Option<yapfast_core::application::plugins::VoiceChange>,
+    #[cfg(feature = "plugins")]
+    plugin_saves: Vec<yapfast_core::application::plugins::SaveAsk>,
+    #[cfg(feature = "plugins")]
+    plugin_opens: Vec<yapfast_core::application::plugins::OpenAsk>,
+    #[cfg(feature = "plugins")]
+    plugin_page_dirty: bool,
 }
 
 /// Notifications, sounds and a copied picture, for the desktop around the
@@ -85,6 +91,12 @@ impl Client {
             plugin_open_settings: None,
             #[cfg(feature = "plugins")]
             plugin_voice_settings: None,
+            #[cfg(feature = "plugins")]
+            plugin_saves: Vec::new(),
+            #[cfg(feature = "plugins")]
+            plugin_opens: Vec::new(),
+            #[cfg(feature = "plugins")]
+            plugin_page_dirty: false,
         }
     }
 
@@ -145,6 +157,27 @@ impl Client {
         &mut self,
     ) -> Option<yapfast_core::application::plugins::VoiceChange> {
         self.plugin_voice_settings.take()
+    }
+
+    #[cfg(feature = "plugins")]
+    pub fn take_plugin_saves(&mut self) -> Vec<yapfast_core::application::plugins::SaveAsk> {
+        std::mem::take(&mut self.plugin_saves)
+    }
+
+    #[cfg(feature = "plugins")]
+    pub fn take_plugin_opens(&mut self) -> Vec<yapfast_core::application::plugins::OpenAsk> {
+        std::mem::take(&mut self.plugin_opens)
+    }
+
+    #[cfg(feature = "plugins")]
+    pub fn take_plugin_page_dirty(&mut self) -> bool {
+        std::mem::take(&mut self.plugin_page_dirty)
+    }
+
+    #[cfg(feature = "plugins")]
+    pub fn plugins_page_request(&mut self, request: yapfast_core::plugins::page::Request) {
+        let effects = self.app.plugins_page_request(request);
+        self.execute(effects);
     }
 
     /// Returns true once when the core asked to list audio/video devices.
@@ -236,20 +269,18 @@ impl Client {
                         PluginEffect::OpenSettings(section) => {
                             self.plugin_open_settings = Some(section);
                         }
-                        PluginEffect::Status { .. }
-                        | PluginEffect::Page
-                        | PluginEffect::Consent(_)
+                        PluginEffect::Status { .. } | PluginEffect::Page => {
+                            self.plugin_page_dirty = true;
+                        }
+                        PluginEffect::Consent(_)
                         | PluginEffect::Slots
                         | PluginEffect::Identity
                         | PluginEffect::Overlay
                         | PluginEffect::Recording
                         | PluginEffect::CodeBlocks
                         | PluginEffect::Interface => {}
-                        PluginEffect::SaveFile(_) | PluginEffect::OpenFile(_) => {
-                            tracing::debug!(
-                                "plugin file dialog effect pending Slice 2 in Rune window"
-                            );
-                        }
+                        PluginEffect::SaveFile(ask) => self.plugin_saves.push(ask),
+                        PluginEffect::OpenFile(ask) => self.plugin_opens.push(ask),
                     }
                 }
                 #[cfg(not(feature = "plugins"))]

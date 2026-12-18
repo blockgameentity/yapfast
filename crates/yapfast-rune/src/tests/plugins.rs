@@ -149,3 +149,65 @@ fn open_settings_plugin_effect_opens_plugins_section() {
     assert!(runtime.state.settings.open);
     assert!(runtime.find("settings/nav/plugins").is_some());
 }
+
+#[test]
+fn plugins_settings_lists_filters_opens_detail_and_confirms_uninstall() {
+    use yapfast_core::plugins::page::{Installed, Origin, Status, View as PageView};
+
+    let mut runtime = preview();
+    runtime
+        .state
+        .open_settings_on(crate::view::settings::Section::Plugins);
+    let _ = runtime.state.client.take_plugin_page_dirty();
+    runtime.state.plugins_ui.page = Some(PageView {
+        installed: vec![Installed {
+            id: "com.example.alpha".into(),
+            name: "Alpha Helper".into(),
+            description: "Adds neat badges".into(),
+            version: "1.2.3".into(),
+            enabled: true,
+            status: Status::Running,
+            origin: Origin::Marketplace,
+            capabilities: vec!["messages.read".into()],
+            ..Default::default()
+        }],
+        ..Default::default()
+    });
+    runtime.invalidate();
+    runtime.frame(1.0 / 60.0);
+
+    assert!(runtime.find("settings/plugins/install-wasm").is_some());
+    assert!(
+        runtime
+            .find("settings/plugins/row/com.example.alpha")
+            .is_some()
+    );
+    assert!(runtime.find("settings/plugins/powerful").is_some());
+
+    // Drill down into detail view via setting selection.
+    runtime.state.plugins_ui.selected = Some("com.example.alpha".into());
+    runtime.invalidate();
+    runtime.frame(1.0 / 60.0);
+    assert!(runtime.find("settings/plugins/back").is_some());
+    assert!(runtime.find("settings/plugins/scope-mode").is_some());
+    assert!(
+        runtime
+            .find("settings/plugins/revoke-cap/com.example.alpha/messages.read")
+            .is_some()
+    );
+
+    press(&mut runtime, "settings/plugins/uninstall");
+    assert!(
+        runtime
+            .find("settings/plugins/uninstall-keep-data")
+            .is_some()
+    );
+    press(&mut runtime, "settings/plugins/uninstall-cancel");
+    assert!(runtime.find("settings/plugins/uninstall").is_some());
+    press(&mut runtime, "settings/plugins/back");
+    assert!(
+        runtime
+            .find("settings/plugins/row/com.example.alpha")
+            .is_some()
+    );
+}
