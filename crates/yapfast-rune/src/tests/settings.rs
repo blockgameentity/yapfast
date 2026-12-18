@@ -99,10 +99,10 @@ fn settings_persists_theme_and_toggles_preserving_unknown_layout_keys() {
     let runtime = preview();
     let root = runtime.state.client.root().to_path_buf();
 
-    // Seed an unrelated Iced key in layout.json before opening Settings.
+    // Seed an unrelated Iced key in layout.toml before opening Settings.
     let layout_path = root.join(yapfast_core::layout_file::LAYOUT);
     std::fs::create_dir_all(&root).expect("temp dir");
-    std::fs::write(&layout_path, r#"{"zoom": 1.25}"#).expect("seed layout.json");
+    std::fs::write(&layout_path, "zoom = 1.25\n").expect("seed layout.toml");
 
     // Re-open window against the same data folder so Prefs loads the seeded file.
     let mut runtime = signed_out_in(root.clone());
@@ -141,11 +141,11 @@ fn settings_persists_theme_and_toggles_preserving_unknown_layout_keys() {
     press(&mut runtime, "settings/developer-mode");
     assert!(runtime.state.prefs.developer_mode);
 
-    // Verify layout.json kept the unknown Iced key alongside our new values.
-    let raw: serde_json::Value =
-        serde_json::from_slice(&std::fs::read(&layout_path).expect("read layout.json"))
-            .expect("valid json");
-    assert_eq!(raw.get("zoom").and_then(|v| v.as_f64()), Some(1.25));
+    // Verify layout.toml kept the unknown Iced key alongside our new values.
+    let raw: toml::Table =
+        toml::from_str(&std::fs::read_to_string(&layout_path).expect("read layout.toml"))
+            .expect("valid toml");
+    assert_eq!(raw.get("zoom").and_then(|v| v.as_float()), Some(1.25));
     assert_eq!(
         raw.get("theme").and_then(|v| v.as_str()),
         Some(target_theme)

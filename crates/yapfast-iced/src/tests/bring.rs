@@ -27,28 +27,35 @@ fn listed_plugin() -> (store::Package, marketplace::Catalog) {
         "ported_from": [{"mod": "Vencord", "name": "WindowTest"}],
         "import": {"settings": {"Vencord": {"greet": "greeting"}}}
     });
+    let index = serde_json::json!({"api": 1, "plugins": [PLUGIN], "delisted": []});
     let catalog = marketplace::Catalog::read(
         marketplace::REGISTRY,
         &rev,
-        &serde_json::json!({"api": 1, "plugins": [PLUGIN], "delisted": []}).to_string(),
-        &[(format!("plugins/{PLUGIN}.json"), entry.to_string())],
+        &toml::to_string_pretty(&toml::Value::try_from(&index).expect("index TOML"))
+            .expect("index TOML"),
+        &[(
+            format!("plugins/{PLUGIN}.toml"),
+            toml::to_string_pretty(&toml::Value::try_from(&entry).expect("entry TOML"))
+                .expect("entry TOML"),
+        )],
         &[],
     )
     .expect("a catalog");
+    let manifest = serde_json::json!({
+        "api": 1, "id": PLUGIN, "name": "Window Test",
+        "version": "0.1.0", "wasm": "plugin.wasm",
+        "settings": [
+            { "key": "greeting", "type": "string", "label": "Greeting", "default": "hi" }
+        ]
+    });
     let package = store::Package {
         id: yapfast_plugin_api::PluginId::parse(PLUGIN).unwrap(),
         source: source.into(),
         path: String::new(),
         reference: String::new(),
         rev,
-        manifest: serde_json::json!({
-            "api": 1, "id": PLUGIN, "name": "Window Test",
-            "version": "0.1.0", "wasm": "plugin.wasm",
-            "settings": [
-                { "key": "greeting", "type": "string", "label": "Greeting", "default": "hi" }
-            ]
-        })
-        .to_string(),
+        manifest: toml::to_string_pretty(&toml::Value::try_from(&manifest).expect("manifest TOML"))
+            .expect("manifest TOML"),
         module,
         icon: None,
         assets: Vec::new(),

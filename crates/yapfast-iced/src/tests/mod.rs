@@ -76,7 +76,8 @@ fn themed_with_options(
     });
     std::fs::write(
         source.join(yapfast_core::themes::MANIFEST),
-        serde_json::to_vec(&manifest).expect("manifest JSON"),
+        toml::to_string_pretty(&toml::Value::try_from(&manifest).expect("toml value"))
+            .expect("manifest TOML"),
     )
     .expect("theme manifest");
     for (name, bytes) in files {
@@ -87,8 +88,8 @@ fn themed_with_options(
         .install(&fetched)
         .expect("installed package");
     std::fs::write(
-        folder.path().join("layout.json"),
-        br#"{"theme":"installed:dev.example.variant"}"#,
+        folder.path().join("layout.toml"),
+        "theme = \"installed:dev.example.variant\"\n",
     )
     .expect("chosen theme");
     let mut app = start(&folder, true);

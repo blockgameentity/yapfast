@@ -38,7 +38,7 @@ that isn't a post costs one look, and a post changes it in place.
 A thread opens beside its channel (`thread.rs`), 420 px wide until its
 edge is dragged (`widgets::Splitter`)
 to between 320 and 800 px, never more than leaves the chat 420 px; the
-width is kept in `layout.json` as it's let go, and a double click on the
+width is kept in `layout.toml` as it's let go, and a double click on the
 edge puts it back. It opens: from a
 message's thread card, View Thread in its menu, or a listed thread opened
 with Shift. The card sits last under its message, after the reactions, as

@@ -84,7 +84,7 @@ The call's views and what they do are in `call/`.
 - The device menus (`call/popups/`: the device menus, the share menu,
   the soundboard and someone's voice menu each a file): the device to use (one chosen that
   went away shows as not connected), its volume, which plays while it's
-  dragged and is kept in `layout.json` when let go, and on the input side
+  dragged and is kept in `layout.toml` when let go, and on the input side
   the microphone's level, measured only while the menu shows and read
   as it's drawn, and the noise suppression kind. Right-clicking deafen
   opens the output menu, as Discord's does, and right-clicking the
@@ -204,7 +204,7 @@ The call's views and what they do are in `call/`.
   picture in picture: the width follows the pointer across only, 320 px
   at first, from 200 px up to the window's room (where Discord's stops at
   960 px), and settles on the nearest 40 px when let go. The grip takes
-  its press before the stop button under it (the picture sat top left). The width is kept in `layout.json` (`corner_width`), narrowed
+  its press before the stop button under it (the picture sat top left). The width is kept in `layout.toml` (`corner_width`), narrowed
   while the window has less room, and its frames are made at it.
 - Sounds play as the core says (joining, leaving, muting, someone
   streaming), and a DM's call rings while it's incoming. Push to talk's
@@ -213,7 +213,7 @@ The call's views and what they do are in `call/`.
   call.
 - Push to talk and the other keybinds (the root `src/keybinds.rs`,
   started by `keybinds.rs`, which runs with Settings closed): the
-  keybinds kept in `layout.json` are watched through the
+  keybinds kept in `layout.toml` are watched through the
   desktop portal's global shortcuts, X11 or Windows' hooks, beside the
   window. In a call, unmuted, the last key of a push to talk keybind
   (told by its scan code) types nothing into the composer it would go

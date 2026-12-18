@@ -16,9 +16,18 @@ fn with_keys_plugin(app: &mut App, data: &Path, capabilities: &str) {
     )
     .expect("the fixture");
     let manifest = format!(
-        r#"{{ "api": 1, "id": "{id}", "name": "Keys", "version": "0.1.0", "wasm": "plugin.wasm",
-        "activation": {{ "on": ["event:key_down", "event:key_up"] }},
-        "permissions": {{ "capabilities": [{capabilities}] }} }}"#
+        r#"api = 1
+id = "{id}"
+name = "Keys"
+version = "0.1.0"
+wasm = "plugin.wasm"
+
+[activation]
+on = ["event:key_down", "event:key_up"]
+
+[permissions]
+capabilities = [{capabilities}]
+"#
     );
     let mut store = Store::open(data).expect("a store");
     store

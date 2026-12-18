@@ -271,11 +271,18 @@ fn papery_menus(app: &mut App, folder: &std::path::Path) {
         "main".into(),
         "0123456789abcdef0123456789abcdef01234567".into(),
         yapfast_core::themes::check::Files {
-            manifest: r##"{ "theme_api": 1, "id": "dev.example.papery", "name": "Papery",
-                "version": "1.0.0",
-                "art": { "surfaces": { "menu": { "texture": "paper" } } },
-                "variants": { "dark": { "base": "yap" } } }"##
-                .into(),
+            manifest: r#"theme_api = 1
+id = "dev.example.papery"
+name = "Papery"
+version = "1.0.0"
+
+[art.surfaces.menu]
+texture = "paper"
+
+[variants.dark]
+base = "yap"
+"#
+            .into(),
             ..Default::default()
         },
     )
@@ -1197,11 +1204,21 @@ fn a_folders_menu_changes_its_servers_together_and_lists_them() {
 fn a_categorys_menu_takes_the_category_targets_rows() {
     let (mut app, _folder) = discord_server(0, |_, _| {});
     let manifest = yapfast_core::plugins::Manifest::parse(
-        r#"{ "api": 1, "id": "local.categories", "name": "Categories", "version": "1.0.0",
-            "menus": [
-                { "target": "category", "label": "Duplicate category", "action": "duplicate" },
-                { "target": "channel", "label": "Channel thing", "action": "channel" }
-            ] }"#,
+        r#"api = 1
+id = "local.categories"
+name = "Categories"
+version = "1.0.0"
+
+[[menus]]
+target = "category"
+label = "Duplicate category"
+action = "duplicate"
+
+[[menus]]
+target = "channel"
+label = "Channel thing"
+action = "channel"
+"#,
     )
     .expect("a manifest");
     app.plugin_ui = crate::plugins_ui::overrides(&[manifest]);
@@ -1223,13 +1240,27 @@ fn a_categorys_menu_takes_the_category_targets_rows() {
 fn a_dms_menu_takes_the_dm_and_group_dm_rows() {
     let (mut app, _data) = preview();
     let manifest = yapfast_core::plugins::Manifest::parse(
-        r#"{ "api": 1, "id": "local.dms", "name": "DMs", "version": "1.0.0",
-            "menus": [
-                { "target": "dm", "label": "Pin DM", "action": "pin" },
-                { "target": "group_dm", "label": "Any DM thing", "action": "any" },
-                { "target": "group_dm", "label": "Groups only", "action": "group",
-                  "when": { "dm": false } }
-            ] }"#,
+        r#"api = 1
+id = "local.dms"
+name = "DMs"
+version = "1.0.0"
+
+[[menus]]
+target = "dm"
+label = "Pin DM"
+action = "pin"
+
+[[menus]]
+target = "group_dm"
+label = "Any DM thing"
+action = "any"
+
+[[menus]]
+target = "group_dm"
+label = "Groups only"
+action = "group"
+when = { dm = false }
+"#,
     )
     .expect("a manifest");
     app.plugin_ui = crate::plugins_ui::overrides(&[manifest]);

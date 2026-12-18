@@ -716,11 +716,11 @@ fn already_running_capture_program_is_found_before_the_first_view() {
     let folder = tempfile::tempdir_in(local()).expect("test folder");
     let name = std::fs::read_to_string("/proc/self/comm").expect("test process name");
     std::fs::write(
-        folder.path().join("layout.json"),
-        serde_json::json!({
-            "streamer_mode": { "while_capturing": true, "capture_apps": [name.trim()] }
-        })
-        .to_string(),
+        folder.path().join("layout.toml"),
+        format!(
+            "[streamer_mode]\nwhile_capturing = true\ncapture_apps = [{:?}]\n",
+            name.trim()
+        ),
     )
     .expect("save capture preferences");
     let app = start(&folder, true);

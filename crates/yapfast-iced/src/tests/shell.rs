@@ -841,7 +841,7 @@ fn ctrl_and_plus_zoom_in_ctrl_and_zero_back_and_the_room_shrinks() {
 #[test]
 fn a_saved_zoom_too_large_for_the_window_comes_down_to_its_room() {
     let folder = tempfile::tempdir_in(super::local()).expect("test folder");
-    std::fs::write(folder.path().join("layout.json"), r#"{"zoom": 1.8}"#).expect("the layout");
+    std::fs::write(folder.path().join("layout.toml"), "zoom = 1.8\n").expect("the layout");
     let mut app = super::start(&folder, true);
     // The window opens at its size in the desktop's pixels.
     assert!((app.shell.zoom - 1.8).abs() < 0.001);

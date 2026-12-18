@@ -63,7 +63,7 @@ a window, so closing to the tray drops the window, its renderer, its
 widgets and every picture made to draw (`pictures::Pictures`), and the
 tray's Open Yapfast makes a new one at the size it had.
 The window's size while it isn't maximized, and whether it was, are kept
-in `layout.json` (`placement`, in the desktop's own units, so the zoom
+in `layout.toml` (`placement`, in the desktop's own units, so the zoom
 doesn't change them) as either changes, and the next start opens with
 them (`App::keep_placement`, `App::place_as_kept`); with none kept it
 opens 1120 by 760. The test display's size (`YAPFAST_UI_TEST_SIZE`)
@@ -141,7 +141,7 @@ clipboard worker.
   nothing is open over the window, as a link clicked in a message does.
   Each start installs the desktop entry and keeps the link handler and
   autostart entry pointing at this executable, outside the preview.
-- See-through (`see_through.rs`, `see_through` in `layout.json`):
+- See-through (`see_through.rs`, `see_through` in `layout.toml`):
   Settings → Window's slider lets 0 to 100% of the desktop show through the
   window's grounds (the rail, lists, conversation, call stage, fields and
   row highlights; `Theme::see_through`), while text, outlines and what
@@ -185,7 +185,7 @@ clipboard worker.
   accent while chosen. Unreads, the rooms with unread messages in
   Discord's order, each under a header with its server's icon, its name and
   "Server › Category", Notification Settings, Mark As Read (Ctrl+Z brings
-  the last one back) and a fold kept as `inbox_folded` in `layout.json`, and
+  the last one back) and a fold kept as `inbox_folded` in `layout.toml`, and
   its unread messages themselves, the oldest 25, each lit with Jump under
   the pointer and "View all unreads" when there are more; the rooms near
   the top are asked for as it opens and more as it's scrolled, see
@@ -207,7 +207,7 @@ clipboard worker.
   neither moves nor resizes the window (`Shell::bar_under_frame`; the tests
   lay the window out without it unless one asks). Appearance's "Show
   Discord's bar under it", on by default, turns it off there
-  (`window_bar::show_discord_bar`, `discord_bar` in `layout.json`); with
+  (`window_bar::show_discord_bar`, `discord_bar` in `layout.toml`); with
   Yapfast's own bar the same setting, "Show Discord's bar in it", leaves a
   22 px bar (`window_bar::SLIM`) with the window's buttons alone, which
   still moves and resizes the window. With Discord's parts off either way,
@@ -225,7 +225,7 @@ clipboard worker.
   Ctrl and the wheel step too (a notch, or 60 px of a touchpad), taken
   round the whole window (`widgets::CtrlWheel`) so nothing under the
   pointer scrolls;
-  the level is kept in `layout.json` and shows a moment at the top, also
+  the level is kept in `layout.toml` and shows a moment at the top, also
   after a step that couldn't change it. iced
   scales the whole window by it. The window opens at its size in the
   desktop's pixels whatever the level, and a level kept on a larger screen
@@ -298,11 +298,11 @@ draws itself. Views take it by reference;
 nothing else in the client names a colour, but for Discord's own (the
 crown, blurple, role and name colours, the nameplates' two grounds).
 
-It's the theme `layout.json` names, with the person's custom themes from
+It's the theme `layout.toml` names, with the person's custom themes from
 the same file; with none it's Bonfire. Settings' Appearance chooses
 another (see [settings](settings.md)), as does the
 window-control command `theme ID`: either writes `theme` into
-`layout.json`, leaving the rest as it was, and swaps the struct. A switch
+`layout.toml`, leaving the rest as it was, and swaps the struct. A switch
 costs no picture: the client's icons
 and dots are drawn per colour and the ones of the old theme go, but
 avatars, emoji and attachments are the same buffers; the names styled for

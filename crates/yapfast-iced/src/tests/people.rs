@@ -631,12 +631,12 @@ fn the_header_shows_and_hides_the_profile_beside_a_dm_and_remembers_it() {
     let _ = app.update(Message::Profile(profile::Event::TogglePanel));
     assert!(!crate::profile::panel_shown(&app));
     assert!(!shows(&app, "View Full Profile"));
-    let layout: serde_json::Value = serde_json::from_slice(&{
+    let layout: toml::Value = toml::from_str(&{
         crate::layout::flush(folder.path());
-        std::fs::read(folder.path().join("layout.json")).expect("the layout")
+        std::fs::read_to_string(folder.path().join("layout.toml")).expect("the layout")
     })
-    .expect("JSON");
-    assert_eq!(layout["profile_panel_hidden"], true);
+    .expect("TOML");
+    assert_eq!(layout["profile_panel_hidden"].as_bool(), Some(true));
 }
 
 #[test]

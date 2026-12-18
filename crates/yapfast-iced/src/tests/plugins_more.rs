@@ -202,8 +202,7 @@ fn a_plugin_orders_renames_and_hides_friends() {
 #[test]
 fn a_plugin_hides_its_own_rail_button() {
     let (mut app, _data) = preview();
-    let source =
-        folder_plugin_with(r#""rail_items": [{ "label": "Ghosts", "action": "ghosts" }],"#);
+    let source = folder_plugin_with(r#"rail_items = [{ label = "Ghosts", action = "ghosts" }]"#);
     load(&mut app, source.path());
     let hidden = |app: &App| {
         crate::plugin_slots::rail_item_mark(app.client.state(), PLUGIN, "ghosts").hidden

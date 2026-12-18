@@ -1,10 +1,10 @@
-//! Window preferences stored in the data folder's `layout.json`.
+//! Window preferences stored in the data folder's `layout.toml`.
 //! Reads and writes the same top-level keys as `yapfast-iced`, leaving any
 //! unknown keys untouched so switching between windows preserves everything.
 
 use std::path::{Path, PathBuf};
 
-use serde_json::{Map, Value};
+use toml::{Table, Value};
 use yapfast_core::{
     application::Action,
     i18n::{Language, set_language},
@@ -14,7 +14,7 @@ use yapfast_core::{
 #[derive(Clone, Debug)]
 pub struct Prefs {
     root: PathBuf,
-    raw: Map<String, Value>,
+    raw: Table,
     pub theme: Option<String>,
     pub interface_language: Option<String>,
     pub message_display_compact: bool,
@@ -30,13 +30,9 @@ pub struct Prefs {
 
 impl Prefs {
     pub fn load(root: &Path) -> Self {
-        let raw = std::fs::read(root.join(LAYOUT))
+        let raw = std::fs::read_to_string(root.join(LAYOUT))
             .ok()
-            .and_then(|bytes| serde_json::from_slice::<Value>(&bytes).ok())
-            .and_then(|value| match value {
-                Value::Object(map) => Some(map),
-                _ => None,
-            })
+            .and_then(|text| toml::from_str::<Table>(&text).ok())
             .unwrap_or_default();
 
         let string = |key: &str| {
@@ -154,15 +150,15 @@ impl Prefs {
     }
 
     fn set_bool(&mut self, key: &str, value: bool) {
-        self.raw.insert(key.into(), Value::Bool(value));
+        self.raw.insert(key.into(), Value::Boolean(value));
         self.save();
     }
 
     fn save(&self) {
-        if let Ok(bytes) = serde_json::to_vec_pretty(&Value::Object(self.raw.clone()))
-            && let Err(error) = layout_file::write(&self.root, &bytes)
+        if let Ok(text) = toml::to_string_pretty(&self.raw)
+            && let Err(error) = layout_file::write(&self.root, text.as_bytes())
         {
-            tracing::warn!(%error, "could not write layout.json");
+            tracing::warn!(%error, "could not write layout.toml");
         }
     }
 }

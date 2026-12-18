@@ -69,7 +69,7 @@ errors make it taller than the minimum window. SSO and OAuth are still pending.
   letters uses the key in F's place.
 - Peek at a channel or DM without opening it, a Yapfast addition that
   Discord doesn't have. With "Peek at channels" on in Settings > Messages
-  (`peek_channels` in `layout.json`, off by default), holding Alt alone over
+  (`peek_channels` in `layout.toml`, off by default), holding Alt alone over
   a row of the channel list or the DM list shows its newest six messages
   beside the row, as the pins show them, newest at the bottom. Letting go
   of Alt, or leaving the row, closes it, and its rows go. A channel Yapfast
@@ -82,7 +82,7 @@ errors make it taller than the minimum window. SSO and OAuth are still pending.
   window's modifier keys wherever the focus is, and counts as let go when
   the window loses the focus.
 - Restore each server's last selected channel and the last selected DM. Yapfast
-  keeps each server's channel in `layout.json`, so after a restart a server
+  keeps each server's channel in `layout.toml`, so after a restart a server
   opens its last channel; a server opened for the first time shows its top one.
 - List the joined members of the open text channel or group DM on the right,
   grouped under ADMINS, MODERATORS and MEMBERS by Matrix power level (100 and
@@ -143,7 +143,7 @@ errors make it taller than the minimum window. SSO and OAuth are still pending.
   through, and Copy text copies a whole message.
 - Fold long messages, a Yapfast addition that Discord doesn't have. With
   "Collapse long messages" on in Settings > Messages (`collapse_long` in
-  `layout.json`, off by default), a message whose text, code blocks and all,
+  `layout.toml`, off by default), a message whose text, code blocks and all,
   runs past fifteen lines shows its first twelve, cut off, with Show more
   under it; Show more shows it whole, and Show less folds it again. Its
   pictures, embeds and reactions show under it either way. Each message
@@ -222,7 +222,7 @@ errors make it taller than the minimum window. SSO and OAuth are still pending.
   fills them. Emoji that can't be used in the room, or that Yapfast can't
   draw (a custom emoji from a server you left), are left out. Elsewhere,
   until you have reacted, they are 👍, ❤️, 😂 and 🎉. Yapfast counts the
-  reactions you add, not the ones you remove, in `layout.json` on this
+  reactions you add, not the ones you remove, in `layout.toml` on this
   computer. A custom emoji among them shows the
   picture the application keeps of it, fetched for the toolbar when it isn't
   there yet, as after a restart, rather than the picker's own, which goes when
@@ -326,7 +326,7 @@ errors make it taller than the minimum window. SSO and OAuth are still pending.
   built as a picker opens, not at a start. Cache warming runs off the thread that draws and does not decode
   pictures; a section reached before warming finishes can still show placeholders.
   A drag that changed the width keeps it in
-  `layout.json` (`picker_width`), written once the drags have stopped for a
+  `layout.toml` (`picker_width`), written once the drags have stopped for a
   second, and it comes back at the next start. See
   [Discord](discord/messages.md#gifs).
 - A Stickers tab in the same picker, and a sticker button of its own, on
@@ -521,7 +521,7 @@ was.
 Ctrl with + or -, or with the scroll wheel, zooms the whole window, text and
 layout together, from 50% to 200%: 5% a step up to 150%, then 10%. Ctrl+0
 returns to 100%. The level shows
-for a moment at the top and is kept in `layout.json`. Yapfast multiplies the
+for a moment at the top and is kept in `layout.toml`. Yapfast multiplies the
 display's scale factor by it, so the window lays out in fewer logical pixels,
 and zooming in stops before those would fall below the window's 800×560
 minimum, which would make it grow. On Windows that scale is the one of the
@@ -568,12 +568,12 @@ buttons, as Discord's client always shows it: where you are, back and
 forward, Inbox and Help; it neither moves nor resizes the window. Settings → Window's
 "Show Discord's bar under it", shown while the system title bar is used and
 on by default, takes it away for the desktop's bar alone (`discord_bar` in
-`layout.json`), as GNOME's own bar over it makes two; with Yapfast's own bar
+`layout.toml`), as GNOME's own bar over it makes two; with Yapfast's own bar
 the same setting reads "Show Discord's bar in it" and leaves a 22px bar with
 the window's buttons alone. Either way the Inbox and Help move to the
 channel's header, the inbox opening under it. "Use the
 system title bar" on the same page overrides it either way
-(`system_title_bar` in `layout.json`) and applies at once. Each window is
+(`system_title_bar` in `layout.toml`) and applies at once. Each window is
 made with the desktop's frame or without it, so the window is made again
 when the setting changes, with Settings still open on Window: where the
 desktop draws no frame, as on GNOME and
@@ -613,7 +613,7 @@ The window follows Discord's arrangement:
   isn't offered to the server's owner.
 - A sidebar, 304px wide until its right edge is dragged (180px to 380px,
   leaving the conversation 420px; a double click on the edge gives it its
-  own width back, and `layout.json` keeps the width as `sidebar_width`),
+  own width back, and `layout.toml` keeps the width as `sidebar_width`),
   with the
   server name, a filter, and uppercase TEXT CHANNELS and VOICE CHANNELS groups.
   A Discord server's name, with a chevron beside it, opens a dropdown below
@@ -734,7 +734,7 @@ The window follows Discord's arrangement:
 - A 265px member sidebar right of the conversation, under its header, on the
   sidebar's tone. Its left edge drags it from 200px to 480px, leaving the
   conversation 420px, a double click on the edge gives it its own width
-  back, and `layout.json` keeps the width as `members_width`. The member count in a group DM's header shows or hides it,
+  back, and `layout.toml` keeps the width as `members_width`. The member count in a group DM's header shows or hides it,
   as the people icon does in a server channel's, bright while the list
   shows, and Yapfast remembers a closed list.
 - A right click on someone, in the member list, on a message author's avatar
@@ -763,7 +763,7 @@ The window follows Discord's arrangement:
   pointed at, shows their card beside it.
 - Copy ID, in every menu that has it, shows only with Settings → Advanced →
   Developer Mode on, as in Discord, where the setting shows the same "Copy …
-  ID" items. It's off unless turned on, and kept in `layout.json` on this
+  ID" items. It's off unless turned on, and kept in `layout.toml` on this
   device: Discord syncs it with its appearance settings, which Yapfast
   doesn't read.
 - A voice stage with participant tiles, a green border while someone speaks,

@@ -29,13 +29,16 @@ fn folder_plugin_with(more: &str) -> tempfile::TempDir {
     )
     .expect("a module");
     std::fs::write(
-        source.path().join("yapfast-plugin.json"),
+        source.path().join("yapfast-plugin.toml"),
         format!(
-            r#"{{
-            "api": 1, "id": "local.window-test", "name": "Window Test",
-            "version": "0.1.0", "wasm": "plugin.wasm", {more}
-            "header_buttons": [{{ "label": "Wave hello", "action": "wave" }}]
-        }}"#
+            r#"api = 1
+id = "local.window-test"
+name = "Window Test"
+version = "0.1.0"
+wasm = "plugin.wasm"
+header_buttons = [{{ label = "Wave hello", action = "wave" }}]
+{more}
+"#
         ),
     )
     .expect("a manifest");
@@ -273,14 +276,15 @@ fn a_wide_banner_keeps_its_dismiss() {
     let (mut app, _data) = preview();
     let source = folder_plugin();
     load(&mut app, source.path());
-    let trees: serde_json::Value = serde_json::from_str(
+    let trees: toml::Value = toml::from_str(
         &std::fs::read_to_string(
-            Path::new(env!("CARGO_MANIFEST_DIR")).join("../../testing/plugins/widgets/slots.json"),
+            Path::new(env!("CARGO_MANIFEST_DIR")).join("../../testing/plugins/widgets/slots.toml"),
         )
         .expect("the sample's slots"),
     )
-    .expect("JSON");
-    let banner = Tree::parse(&trees["banner"].to_string()).expect("a tree");
+    .expect("TOML");
+    let banner = Tree::parse(&serde_json::to_string(&trees["banner"]).expect("banner JSON"))
+        .expect("a tree");
     let slots = app.client.app.state.plugin_slots.as_mut().expect("slots");
     assert!(slots.set("local.window-test", Slot::Banner, banner));
     for width in [1120.0, 933.0, 820.0] {
@@ -637,14 +641,18 @@ fn the_richer_widgets_draw() {
     load(&mut app, source.path());
     app.shell.frame.height = 2400.0;
     crate::window_bar::fit_window(&mut app);
-    let trees: serde_json::Value = serde_json::from_str(
+    let trees: toml::Value = toml::from_str(
         &std::fs::read_to_string(
-            Path::new(env!("CARGO_MANIFEST_DIR")).join("../../testing/plugins/widgets/slots.json"),
+            Path::new(env!("CARGO_MANIFEST_DIR")).join("../../testing/plugins/widgets/slots.toml"),
         )
         .expect("the sample's slots"),
     )
-    .expect("JSON");
-    draw(&mut app, Slot::Banner, &trees["dialog"].to_string());
+    .expect("TOML");
+    draw(
+        &mut app,
+        Slot::Banner,
+        &serde_json::to_string(&trees["dialog"]).expect("dialog JSON"),
+    );
     // The dialog's tree is drawn in the banner here: one place to look.
     for words in [
         "Overview",
@@ -687,10 +695,20 @@ fn a_plugins_colours_apply_except_on_protected_screens() {
     let stock = app.theme.clone();
     let text = crate::plugins_ui::argb_text(stock.chat);
     let source = folder_plugin_with(&format!(
-        r##""permissions": {{ "capabilities": ["ui.modify"] }},
-        "ui": {{ "colors": {{ "accent": "#7a1fa2", "text": "{text}" }},
-                 "sizes": {{ "sidebar-width": 333 }},
-                 "parts": {{ "hide": ["timeline.typing"] }} }},"##
+        r##"
+[permissions]
+capabilities = ["ui.modify"]
+
+[ui.colors]
+accent = "#7a1fa2"
+text = "{text}"
+
+[ui.sizes]
+sidebar-width = 333
+
+[ui.parts]
+hide = ["timeline.typing"]
+"##
     ));
     load(&mut app, source.path());
     let pink = iced::Color::from_rgb8(0x7a, 0x1f, 0xa2);
@@ -824,10 +842,18 @@ fn a_plugins_settings_page_draws_and_saves() {
 
     let (mut app, _data) = super::preview();
     let source = folder_plugin_with(
-        r#""settings": [
-            { "key": "loud", "type": "bool", "label": "Loud mode" },
-            { "key": "greeting", "type": "string", "label": "Greeting", "default": "hey" }
-        ],"#,
+        r#"
+[[settings]]
+key = "loud"
+type = "bool"
+label = "Loud mode"
+
+[[settings]]
+key = "greeting"
+type = "string"
+label = "Greeting"
+default = "hey"
+"#,
     );
     load(&mut app, source.path());
     app.shell.frame.height = 2400.0;
@@ -891,10 +917,18 @@ fn a_plugins_own_page_embeds_its_settings_form() {
 
     let (mut app, _data) = super::preview();
     let source = folder_plugin_with(
-        r#""settings": [
-            { "key": "loud", "type": "bool", "label": "Loud mode" },
-            { "key": "greeting", "type": "string", "label": "Greeting", "default": "hey" }
-        ],"#,
+        r#"
+[[settings]]
+key = "loud"
+type = "bool"
+label = "Loud mode"
+
+[[settings]]
+key = "greeting"
+type = "string"
+label = "Greeting"
+default = "hey"
+"#,
     );
     load(&mut app, source.path());
     app.shell.frame.height = 2400.0;
@@ -935,20 +969,28 @@ fn plugin_rules() -> (App, tempfile::TempDir) {
 
     let (mut app, data) = preview();
     let source = folder_plugin_with(
-        r#""settings": [
-            { "key": "rules", "type": "list", "label": "Rules", "fields": [
-                { "key": "name", "type": "string", "label": "Name",
-                  "pattern": "[a-z]+", "pattern_message": "Use lowercase letters." },
-                { "key": "find", "type": "string", "label": "Find" },
-                { "key": "replace", "type": "string", "label": "Replace with" },
-                { "key": "regex", "type": "bool", "label": "Regular expression" },
-                { "key": "case", "type": "bool", "label": "Match case" },
-                { "key": "word", "type": "bool", "label": "Whole words only" },
-                { "key": "only_if", "type": "string", "label": "Only if the message includes" },
-                { "key": "on", "type": "bool", "label": "On", "default": true }
-            ], "default": [{}] },
-            { "key": "suffix", "type": "string", "label": "Suffix" }
-        ],"#,
+        r#"
+[[settings]]
+key = "rules"
+type = "list"
+label = "Rules"
+default = [{}]
+fields = [
+  { key = "name", type = "string", label = "Name", pattern = "[a-z]+", pattern_message = "Use lowercase letters." },
+  { key = "find", type = "string", label = "Find" },
+  { key = "replace", type = "string", label = "Replace with" },
+  { key = "regex", type = "bool", label = "Regular expression" },
+  { key = "case", type = "bool", label = "Match case" },
+  { key = "word", type = "bool", label = "Whole words only" },
+  { key = "only_if", type = "string", label = "Only if the message includes" },
+  { key = "on", type = "bool", label = "On", default = true },
+]
+
+[[settings]]
+key = "suffix"
+type = "string"
+label = "Suffix"
+"#,
     );
     load(&mut app, source.path());
     app.shell.frame.height = 1800.0;
@@ -1148,8 +1190,18 @@ fn a_manifest_menu_row_shows_in_the_message_menu() {
 
     let (mut app, _data) = preview();
     let source = folder_plugin_with(
-        r#""menus": [{ "target": "message", "label": "Answer with AI", "action": "answer", "icon": "search" },
-                     { "target": "message", "label": "Copy Text", "action": "copy" }],"#,
+        r#"
+[[menus]]
+target = "message"
+label = "Answer with AI"
+action = "answer"
+icon = "search"
+
+[[menus]]
+target = "message"
+label = "Copy Text"
+action = "copy"
+"#,
     );
     load(&mut app, source.path());
     let index = app.timeline.messages.len() - 1;
@@ -1419,8 +1471,14 @@ fn a_plugins_keybind_action_is_offered_and_refuses_taken_keys() {
     use yapfast_core::keybinds::{Action, Key, Shortcut};
     let (mut app, _data) = preview();
     let source = folder_plugin_with(
-        r#""permissions": { "capabilities": ["keybinds"] },
-        "keybinds": [{ "action": "next", "label": "Next song" }],"#,
+        r#"
+[permissions]
+capabilities = ["keybinds"]
+
+[[keybinds]]
+action = "next"
+label = "Next song"
+"#,
     );
     load(&mut app, source.path());
     let _ = app.update(crate::app::settings(Event::Open(Section::Keybinds)));
@@ -1504,13 +1562,24 @@ fn the_replaced_parts_rows_and_the_last_two_sizes_apply() {
 
     let (mut app, _data) = preview();
     let source = folder_plugin_with(
-        r#""permissions": { "capabilities": ["ui.modify"] },
-        "ui": { "menu": [
-                  { "target": "channel", "row": "copy-link", "label": "Copy channel link" },
-                  { "target": "channel", "row": "mark-read", "after": "copy-id" },
-                  { "target": "channel", "row": "invite", "hide": true } ],
-                "parts": { "replace": ["timeline.intro"] },
-                "sizes": { "message-gap": 6, "channel-row-height": 40 } },"#,
+        r#"
+[permissions]
+capabilities = ["ui.modify"]
+
+[ui]
+menu = [
+  { target = "channel", row = "copy-link", label = "Copy channel link" },
+  { target = "channel", row = "mark-read", after = "copy-id" },
+  { target = "channel", row = "invite", hide = true },
+]
+
+[ui.parts]
+replace = ["timeline.intro"]
+
+[ui.sizes]
+message-gap = 6
+channel-row-height = 40
+"#,
     );
     load(&mut app, source.path());
     assert_eq!(crate::plugins_ui::message_gap(), Some(6.0));
@@ -1957,7 +2026,12 @@ fn a_voice_messages_menu_takes_the_voice_message_rows() {
 
     let (mut app, _data) = preview();
     let source = folder_plugin_with(
-        r#""menus": [{ "target": "voice_message", "label": "Download audio", "action": "download" }],"#,
+        r#"
+[[menus]]
+target = "voice_message"
+label = "Download audio"
+action = "download"
+"#,
     );
     load(&mut app, source.path());
     let index = app.timeline.messages.len() - 1;
@@ -2041,10 +2115,24 @@ fn a_plugins_suggested_keys_are_bound_once() {
     use yapfast_core::keybinds::Action;
     let (mut app, _data) = preview();
     let source = folder_plugin_with(
-        r#""permissions": { "capabilities": ["keybinds"] },
-           "keybinds": [{ "action": "up", "label": "Reply up", "default": "Ctrl+Shift+Up" },
-                        { "action": "down", "label": "Reply down", "default": "ctrl+shift+up" },
-                        { "action": "plain", "label": "Nothing suggested" }],"#,
+        r#"
+[permissions]
+capabilities = ["keybinds"]
+
+[[keybinds]]
+action = "up"
+label = "Reply up"
+default = "Ctrl+Shift+Up"
+
+[[keybinds]]
+action = "down"
+label = "Reply down"
+default = "ctrl+shift+up"
+
+[[keybinds]]
+action = "plain"
+label = "Nothing suggested"
+"#,
     );
     load(&mut app, source.path());
     let _ = app.sync();
@@ -2157,14 +2245,19 @@ fn marketplace_of(app: &mut App, count: usize) {
                 "source": "https://localhost:9/ada/sample",
                 "license": "MIT"
             });
-            (format!("plugins/{id}.json"), written.to_string())
+            (
+                format!("plugins/{id}.toml"),
+                toml::to_string_pretty(&toml::Value::try_from(&written).expect("entry TOML"))
+                    .expect("entry TOML"),
+            )
         })
         .collect();
     let index = serde_json::json!({ "api": 1, "plugins": ids, "delisted": [] });
     let catalog = marketplace::Catalog::read(
         marketplace::REGISTRY,
         &"a".repeat(40),
-        &index.to_string(),
+        &toml::to_string_pretty(&toml::Value::try_from(&index).expect("index TOML"))
+            .expect("index TOML"),
         &entries,
         &[],
     )
@@ -2220,10 +2313,10 @@ fn the_marketplace_lists_rows_or_cards_and_keeps_the_choice() {
     // Kept in the layout, and read again by the next start.
     assert!(app.layout.plugin_market_cards);
     crate::layout::flush(data.path());
-    let kept: serde_json::Value =
-        serde_json::from_slice(&std::fs::read(data.path().join("layout.json")).expect("layout"))
-            .expect("JSON");
-    assert_eq!(kept["plugin_market_cards"], true);
+    let kept: toml::Value =
+        toml::from_str(&std::fs::read_to_string(data.path().join("layout.toml")).expect("layout"))
+            .expect("TOML");
+    assert_eq!(kept["plugin_market_cards"].as_bool(), Some(true));
     let again = super::start(&data, true);
     assert!(again.layout.plugin_market_cards);
 
@@ -2285,10 +2378,13 @@ fn the_marketplaces_tags_stack_float_to_the_top_and_are_kept() {
 
     // Kept for the next start, and cleared by Clear.
     crate::layout::flush(data.path());
-    let kept: serde_json::Value =
-        serde_json::from_slice(&std::fs::read(data.path().join("layout.json")).expect("layout"))
-            .expect("JSON");
-    assert_eq!(kept["plugin_market_tags"], serde_json::json!(["even"]));
+    let kept: toml::Value =
+        toml::from_str(&std::fs::read_to_string(data.path().join("layout.toml")).expect("layout"))
+            .expect("TOML");
+    assert_eq!(
+        kept["plugin_market_tags"].as_array(),
+        Some(&vec![toml::Value::String("even".into())])
+    );
     assert!(
         super::start(&data, true)
             .layout
@@ -3051,7 +3147,12 @@ fn a_custom_emoji_in_a_messages_text_takes_the_emoji_rows() {
 
     let (mut app, _data) = preview();
     let source = folder_plugin_with(
-        r#""menus": [{ "target": "emoji", "label": "Clone emoji", "action": "emoji" }],"#,
+        r#"
+[[menus]]
+target = "emoji"
+label = "Clone emoji"
+action = "emoji"
+"#,
     );
     load(&mut app, source.path());
     super::change(&mut app, |state| {

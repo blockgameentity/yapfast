@@ -43,7 +43,8 @@ fn themed_messages(layout: serde_json::Value) -> (crate::app::App, tempfile::Tem
     });
     std::fs::write(
         source.join(yapfast_core::themes::MANIFEST),
-        serde_json::to_vec(&manifest).expect("manifest JSON"),
+        toml::to_string_pretty(&toml::Value::try_from(&manifest).expect("toml value"))
+            .expect("manifest TOML"),
     )
     .expect("theme manifest");
     let fetched = yapfast_core::themes::install::Fetched::local(&source).expect("local package");
@@ -51,8 +52,8 @@ fn themed_messages(layout: serde_json::Value) -> (crate::app::App, tempfile::Tem
         .install(&fetched)
         .expect("installed package");
     std::fs::write(
-        folder.path().join("layout.json"),
-        br#"{"theme":"installed:dev.example.timeline"}"#,
+        folder.path().join("layout.toml"),
+        "theme = \"installed:dev.example.timeline\"\n",
     )
     .expect("chosen theme");
     (super::start(&folder, true), folder)

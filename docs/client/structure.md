@@ -12,7 +12,7 @@ the shell (the window, the tray, the desktop's parts: `shell::Shell`),
 what lives only as long as the window (`app::Window`), a struct for each
 of the window's main areas, a `Slot` for each screen the core opens, and
 what every update works through: the core (`Client`), what
-`layout.json` keeps, the themes and the theme shown, and the requests
+`layout.toml` keeps, the themes and the theme shown, and the requests
 made of the root. Those are plain fields of `App`, which `ctx::cx!`
 borrows apart from the rest, so a screen's slot and the `Cx` its update
 takes are held at once. A message goes through `App::update`:
@@ -179,7 +179,7 @@ Each part of the window has its module:
   check).
 
 `themes` makes the kit's theme from the core's palette, and `layout`
-holds what's kept in `layout.json`.
+holds what's kept in `layout.toml`.
 `app` holds the window's state and what each message does (its
 messages in `app::message`, what it listens to in `app::subscription`, the
 layers the view stacks in `app::view`); `sync.rs` takes in what changed
@@ -246,7 +246,7 @@ message does and the settle pass (`app/`), taking in the core's state
   wait) is a plain field of the app instead, its `sync` handed the
   core's state.
 - Its update (`Settings::update`, `open`, `show`, `escape`) works through
-  a `ctx::Cx`: the core to dispatch to, what `layout.json` keeps, the
+  a `ctx::Cx`: the core to dispatch to, what `layout.toml` keeps, the
   themes, the theme shown, the window's size, which build this is. Dispatching or
   `Cx::touch` marks the window to sync; the update never syncs itself.
   What it needs outside itself it asks for with a `ctx::Request`, the one
@@ -328,7 +328,7 @@ are, takes these, and the compiler asks for the rest:
    sizes from named constants, and corners, borders and shadows from
    `style`'s helpers (`style::rounded`, `style::round`, `style::edge`,
    `style::outlined`, `style::panel`), never a literal in the screen.
-5. It reaches the core with `cx.dispatch`, keeps what `layout.json` holds
+5. It reaches the core with `cx.dispatch`, keeps what `layout.toml` holds
    with `cx.keep`, and asks anything of the rest of the window with
    `cx.request`. A need `Request` doesn't cover is a new variant, never a
    reference back to the app. It never syncs: dispatching or `cx.touch()`
@@ -345,7 +345,7 @@ smaller scale, as a section of Settings rather than a screen of its own
   recorded (`Settings::record`) and the action menu open. What a keybind
   is and how its keys are recorded is the core's
   (`yapfast_core::keybinds`), and the keybinds themselves are kept in
-  `layout.json`.
+  `layout.toml`.
 - Its `Event` (Add, Remove, an action chosen) is wrapped as
   `settings::Event::Keybind`, so it adds no `Message` and no arm at the
   root. Settings' `update` hands it to `keybind_event`.
@@ -366,4 +366,4 @@ smaller scale, as a section of Settings rather than a screen of its own
   with the theme's colours and named widths (`ACTION_WIDTH`,
   `KEYS_WIDTH`).
 - `tests/settings.rs`'s `keybinds_are_added_chosen_recorded_and_removed`
-  goes through it as a person would and reads what `layout.json` kept.
+  goes through it as a person would and reads what `layout.toml` kept.

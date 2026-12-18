@@ -571,16 +571,16 @@ pub const GROUP_SPACINGS: [u8; 5] = [0, 4, 8, 16, 24];
 
 #[test]
 fn font_smoothing_reads_existing_layouts() {
-    for (json, expected) in [
-        (r#"{}"#, FontSmoothing::Grayscale),
-        (r#"{"font_antialiasing":true}"#, FontSmoothing::Grayscale),
-        (r#"{"font_antialiasing":false}"#, FontSmoothing::None),
+    for (toml_text, expected) in [
+        ("", FontSmoothing::Grayscale),
+        ("font_antialiasing = true\n", FontSmoothing::Grayscale),
+        ("font_antialiasing = false\n", FontSmoothing::None),
         (
-            r#"{"font_antialiasing":false,"font_smoothing":"subpixel"}"#,
+            "font_antialiasing = false\nfont_smoothing = \"subpixel\"\n",
             FontSmoothing::Subpixel,
         ),
     ] {
-        let layout: Layout = serde_json::from_str(json).expect("valid layout");
+        let layout: Layout = toml::from_str(toml_text).expect("valid layout");
         assert_eq!(layout.prefs.font_smoothing(), expected);
     }
 }
@@ -709,32 +709,34 @@ pub fn nearest_text_size(px: u8) -> u8 {
 #[cfg(test)]
 #[test]
 fn the_text_size_carries_over_and_snaps_to_the_sizes_offered() {
-    use serde_json::json;
-
-    let size = |value| serde_json::from_value::<Prefs>(value).unwrap().text_px();
-    assert_eq!(size(json!({})), 15, "today's default");
-    assert_eq!(size(json!({"text_size": 0})), 14, "older Small");
-    assert_eq!(size(json!({"text_size": 2})), 18, "older Large");
-    assert_eq!(size(json!({"text_size": 2, "chat_text_size": 20})), 20);
-    assert_eq!(size(json!({"chat_text_size": 22})), 20);
-    assert_eq!(size(json!({"chat_text_size": 99})), 24);
-    assert_eq!(size(json!({"chat_text_size": 1})), 12);
+    let size = |text: &str| toml::from_str::<Prefs>(text).unwrap().text_px();
+    assert_eq!(size(""), 15, "today's default");
+    assert_eq!(size("text_size = 0\n"), 14, "older Small");
+    assert_eq!(size("text_size = 2\n"), 18, "older Large");
+    assert_eq!(size("text_size = 2\nchat_text_size = 20\n"), 20);
+    assert_eq!(size("chat_text_size = 22\n"), 20);
+    assert_eq!(size("chat_text_size = 99\n"), 24);
+    assert_eq!(size("chat_text_size = 1\n"), 12);
 }
 
 #[cfg(test)]
 #[test]
 fn tray_icon_follows_matching_presets_and_preserves_separate_choices() {
     use crate::desktop::{IconChoice, IconTarget};
-    use serde_json::json;
 
     assert_eq!(
         Prefs::default().tray_artwork(),
         (IconTarget::Application, &IconChoice::Default)
     );
-    let mut prefs: Prefs = serde_json::from_value(json!({
-        "application_icon": {"theme": "dracula"},
-        "tray_icon": {"theme": "dracula"}
-    }))
+    let mut prefs: Prefs = toml::from_str(
+        r#"
+[application_icon]
+theme = "dracula"
+
+[tray_icon]
+theme = "dracula"
+"#,
+    )
     .unwrap();
     assert_eq!(prefs.tray_artwork().0, IconTarget::Application);
 
@@ -1067,47 +1069,44 @@ impl Layout {
 }
 
 impl Layout {
-    /// Reads `layout.json`; a missing or unreadable file keeps nothing. A
+    /// Reads `layout.toml`; a missing or unreadable file keeps nothing. A
     /// key this client can't read (of the wrong type, or from another
     /// version) loses only itself, not every other setting.
     pub fn read(root: &Path) -> Self {
         flush(root);
-        let Ok(bytes) = std::fs::read(root.join(LAYOUT)) else {
+        let Ok(text) = std::fs::read_to_string(root.join(LAYOUT)) else {
             return Self::default();
         };
-        let value = match serde_json::from_slice::<serde_json::Value>(&bytes) {
-            Ok(value) => value,
+        let table = match toml::from_str::<toml::Table>(&text) {
+            Ok(table) => table,
             Err(error) => {
-                tracing::warn!(%error, "layout.json isn't JSON; starting from nothing");
+                tracing::warn!(%error, "layout.toml isn't TOML; starting from nothing");
                 return Self::default();
             }
         };
-        match Self::deserialize(&value) {
+        match Self::deserialize(toml::Value::Table(table.clone())) {
             Ok(layout) => layout,
             Err(error) => {
-                tracing::warn!(%error, "layout.json has keys this window can't read");
-                Self::lenient(value)
+                tracing::warn!(%error, "layout.toml has keys this window can't read");
+                Self::lenient(table)
             }
         }
     }
 
-    /// The layout of every key of `value` that reads, one at a time.
-    fn lenient(value: serde_json::Value) -> Self {
-        let serde_json::Value::Object(keys) = value else {
-            return Self::default();
-        };
-        let mut kept = serde_json::Map::new();
-        for (key, value) in keys {
+    /// The layout of every key of `table` that reads, one at a time.
+    fn lenient(table: toml::Table) -> Self {
+        let mut kept = toml::Table::new();
+        for (key, value) in table {
             kept.insert(key.clone(), value);
-            if Self::deserialize(&serde_json::Value::Object(kept.clone())).is_err() {
-                tracing::warn!(key, "a layout.json key this window can't read is left out");
+            if Self::deserialize(toml::Value::Table(kept.clone())).is_err() {
+                tracing::warn!(key, "a layout.toml key this window can't read is left out");
                 kept.remove(&key);
             }
         }
-        Self::deserialize(&serde_json::Value::Object(kept)).unwrap_or_default()
+        Self::deserialize(toml::Value::Table(kept)).unwrap_or_default()
     }
 
-    /// Reads `layout.json` as the window opens: a fresh install keeps the
+    /// Reads `layout.toml` as the window opens: a fresh install keeps the
     /// version it has met, so no setting there now is NEW to it, and an
     /// older layout without one has met the release before NEW tags.
     pub fn open(root: &Path, running: &str) -> Self {
@@ -1127,14 +1126,14 @@ impl Layout {
     }
 }
 
-/// How long a change waits for the next before `layout.json` is written,
+/// How long a change waits for the next before `layout.toml` is written,
 /// so changes that come together (a theme's colours, a drag's end, a
 /// toggle's two keys) write it once.
 const WRITE_AFTER: Duration = Duration::from_millis(1000);
 
-/// Where a `layout.json` that wasn't one is kept, rather than lost under
+/// Where a `layout.toml` that wasn't one is kept, rather than lost under
 /// the one key written next.
-const SET_ASIDE: &str = "layout.json.unread";
+const SET_ASIDE: &str = "layout.toml.unread";
 
 /// Each data folder's layout with changes not yet written: the whole file
 /// as it will be, and whether the folder was there (one gone since, as a
@@ -1142,7 +1141,7 @@ const SET_ASIDE: &str = "layout.json.unread";
 static PENDING: Mutex<BTreeMap<PathBuf, Waiting>> = Mutex::new(BTreeMap::new());
 
 struct Waiting {
-    layout: serde_json::Value,
+    layout: toml::Table,
     folder: bool,
 }
 
@@ -1150,36 +1149,66 @@ fn pending() -> MutexGuard<'static, BTreeMap<PathBuf, Waiting>> {
     PENDING.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
-/// Keeps `value` under `key` in `layout.json`, leaving the rest as it is:
-/// written a second after the changes stop.
+fn json_to_toml(value: serde_json::Value) -> Option<toml::Value> {
+    match value {
+        serde_json::Value::Null => None,
+        serde_json::Value::Bool(b) => Some(toml::Value::Boolean(b)),
+        serde_json::Value::Number(n) => {
+            if let Some(i) = n.as_i64() {
+                Some(toml::Value::Integer(i))
+            } else {
+                n.as_f64().map(toml::Value::Float)
+            }
+        }
+        serde_json::Value::String(s) => Some(toml::Value::String(s)),
+        serde_json::Value::Array(items) => Some(toml::Value::Array(
+            items.into_iter().filter_map(json_to_toml).collect(),
+        )),
+        serde_json::Value::Object(map) => Some(toml::Value::Table(
+            map.into_iter()
+                .filter_map(|(k, v)| Some((k, json_to_toml(v)?)))
+                .collect(),
+        )),
+    }
+}
+
+/// Keeps `value` under `key` in `layout.toml`, leaving the rest as it is:
+/// written a second after the changes stop. `None` / `null` removes `key`
+/// since TOML has no null value.
 pub fn store(root: &Path, key: &str, value: impl serde::Serialize) {
     let value = serde_json::to_value(value).expect("layout values serialize");
-    pending()
-        .entry(root.to_owned())
-        .or_insert_with(|| Waiting {
-            layout: on_disk(root),
-            folder: root.is_dir(),
-        })
-        .layout[key] = value;
+    let mut pending = pending();
+    let waiting = pending.entry(root.to_owned()).or_insert_with(|| Waiting {
+        layout: on_disk(root),
+        folder: root.is_dir(),
+    });
+    match json_to_toml(value) {
+        Some(value) => {
+            waiting.layout.insert(key.to_owned(), value);
+        }
+        None => {
+            waiting.layout.remove(key);
+        }
+    }
+    drop(pending);
     writer().send(()).ok();
 }
 
 /// The file as it is: nothing for a missing one, and one that isn't a
 /// layout set aside.
-fn on_disk(root: &Path) -> serde_json::Value {
+fn on_disk(root: &Path) -> toml::Table {
     let path = root.join(LAYOUT);
-    let empty = || serde_json::Value::Object(Default::default());
-    let Ok(bytes) = std::fs::read(&path) else {
-        return empty();
+    let Ok(text) = std::fs::read_to_string(&path) else {
+        return toml::Table::new();
     };
-    match serde_json::from_slice::<serde_json::Value>(&bytes) {
-        Ok(layout) if layout.is_object() => layout,
-        _ => {
-            tracing::warn!("layout.json isn't a layout; keeping it as {SET_ASIDE}");
+    match toml::from_str::<toml::Table>(&text) {
+        Ok(layout) => layout,
+        Err(_) => {
+            tracing::warn!("layout.toml isn't a layout; keeping it as {SET_ASIDE}");
             if let Err(error) = std::fs::rename(&path, root.join(SET_ASIDE)) {
-                tracing::warn!(%error, "could not set layout.json aside");
+                tracing::warn!(%error, "could not set layout.toml aside");
             }
-            empty()
+            toml::Table::new()
         }
     }
 }
@@ -1227,8 +1256,8 @@ fn write(root: &Path, waiting: &Waiting) {
     if waiting.folder && !root.is_dir() {
         return;
     }
-    let bytes = serde_json::to_vec(&waiting.layout).expect("layout serializes");
-    if let Err(error) = yapfast_core::layout_file::write(root, &bytes) {
+    let text = toml::to_string_pretty(&waiting.layout).expect("layout serializes");
+    if let Err(error) = yapfast_core::layout_file::write(root, text.as_bytes()) {
         tracing::warn!(%error, "could not keep the window's layout");
     }
 }
@@ -1241,11 +1270,11 @@ mod writing {
     fn changes_together_write_once_and_reading_writes_them_first() {
         let folder = tempfile::tempdir().expect("a folder");
         let root = folder.path();
-        std::fs::write(root.join(LAYOUT), r#"{"theme": "sakura"}"#).expect("the layout");
+        std::fs::write(root.join(LAYOUT), "theme = \"sakura\"\n").expect("the layout");
         store(root, "members_hidden", true);
         store(root, "zoom", 1.25);
         let on_disk = std::fs::read_to_string(root.join(LAYOUT)).expect("the file");
-        assert_eq!(on_disk, r#"{"theme": "sakura"}"#, "not yet written");
+        assert_eq!(on_disk, "theme = \"sakura\"\n", "not yet written");
         let layout = Layout::read(root);
         assert!(layout.members_hidden);
         assert_eq!(layout.zoom, Some(1.25));
@@ -1256,11 +1285,11 @@ mod writing {
     fn a_file_that_isnt_a_layout_is_set_aside_not_overwritten() {
         let folder = tempfile::tempdir().expect("a folder");
         let root = folder.path();
-        std::fs::write(root.join(LAYOUT), b"{\"theme\": \"sak").expect("the layout");
+        std::fs::write(root.join(LAYOUT), b"theme = \"sak").expect("the layout");
         store(root, "zoom", 1.25);
         flush(root);
         let aside = std::fs::read(root.join(SET_ASIDE)).expect("set aside");
-        assert_eq!(aside, b"{\"theme\": \"sak");
+        assert_eq!(aside, b"theme = \"sak");
         assert_eq!(Layout::read(root).zoom, Some(1.25));
     }
 

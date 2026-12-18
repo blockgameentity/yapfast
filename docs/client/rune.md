@@ -144,7 +144,7 @@ of modules, as `view/` is, rather than one long file.
   cards (bio, roles, badges, connections, mutuals, notes, block/friend
   actions), Friends & Requests screens, Inbox panel (Unreads & Recent
   Mentions with filters), MFA verification prompt modal, and Settings
-  modal (`Ctrl+,`) persisting theme & layout preferences to `layout.json`.
+  modal (`Ctrl+,`) persisting theme & layout preferences to `layout.toml`.
 
 The fake Discord server with `--extra 100 --images 3` supplies an image
 for every third extra message in the general channel.

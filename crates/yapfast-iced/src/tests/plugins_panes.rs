@@ -427,7 +427,10 @@ fn a_row_drag_is_armed_only_for_a_plugin_that_takes_it() {
     press(&mut app, &open);
     assert!(app.row_drag.is_none(), "no plugin takes rows dragged");
     let source = super::folder_plugin_with(
-        r#""row_drags": ["beside"], "permissions": { "capabilities": ["channels.decorate"] },"#,
+        r#"row_drags = ["beside"]
+
+[permissions]
+capabilities = ["channels.decorate"]"#,
     );
     super::load(&mut app, source.path());
     assert!(app.layout.row_drags, "rows arm a drag");

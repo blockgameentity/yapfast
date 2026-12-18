@@ -55,8 +55,8 @@ pub struct Group {
 }
 
 pub static DEFAULTS: LazyLock<Keymap> = LazyLock::new(|| {
-    serde_json::from_str(include_str!("../../../assets/keybinds/default.json"))
-        .expect("assets/keybinds/default.json contains a valid built-in keymap")
+    toml::from_str(include_str!("../../../assets/keybinds/default.toml"))
+        .expect("assets/keybinds/default.toml contains a valid built-in keymap")
 });
 
 #[derive(Deserialize)]

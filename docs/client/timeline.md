@@ -229,7 +229,7 @@ slash command, where one may write, is written in the composer
   members, roles and channels, a tick by those picked; a menu of one
   option sends the one clicked, one of several what changed when it
   closes, by a press outside or Escape.
-- With `collapse_long` in `layout.json`, a long message folds to its first
+- With `collapse_long` in `layout.toml`, a long message folds to its first
   lines with Show more.
 - Under the pointer a message shows its hover bar: the three reactions
   this device uses most, Add reaction, Edit (one's own) or Reply, Forward,

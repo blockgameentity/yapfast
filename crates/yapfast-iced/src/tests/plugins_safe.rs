@@ -28,8 +28,12 @@ fn crashed_folder() -> tempfile::TempDir {
             reference: String::new(),
             rev: "0".repeat(40),
             manifest: format!(
-                r#"{{ "api": 1, "id": "{STORED}", "name": "Crashy", "version": "0.1.0",
-                     "wasm": "plugin.wasm" }}"#
+                r#"api = 1
+id = "{STORED}"
+name = "Crashy"
+version = "0.1.0"
+wasm = "plugin.wasm"
+"#
             ),
             module: std::fs::read(
                 Path::new(env!("CARGO_MANIFEST_DIR")).join("../../testing/plugins/echo.wasm"),
@@ -53,8 +57,8 @@ fn crashed_folder() -> tempfile::TempDir {
         ..Record::default()
     };
     std::fs::write(
-        sessions.join("4242-1.json"),
-        serde_json::to_vec(&record).expect("JSON"),
+        sessions.join("4242-1.toml"),
+        toml::to_string_pretty(&record).expect("TOML"),
     )
     .expect("a dead run's record");
     folder
@@ -182,14 +186,26 @@ fn settings_search_finds_a_plugins_setting_and_opens_it() {
 
     let (mut app, _data) = preview();
     let source = folder_plugin_with(
-        r#""settings": [
-            { "key": "h_volume", "type": "heading", "label": "Volume" },
-            { "key": "notification_volume", "type": "slider", "label": "Notification volume",
-              "description": "How loud a message notification plays.",
-              "min": 0, "max": 100, "step": 1, "default": 100 },
-            { "key": "quiet", "type": "bool", "label": "Quiet hours",
-              "description": "Mutes the volume at night." }
-        ],"#,
+        r#"[[settings]]
+key = "h_volume"
+type = "heading"
+label = "Volume"
+
+[[settings]]
+key = "notification_volume"
+type = "slider"
+label = "Notification volume"
+description = "How loud a message notification plays."
+min = 0
+max = 100
+step = 1
+default = 100
+
+[[settings]]
+key = "quiet"
+type = "bool"
+label = "Quiet hours"
+description = "Mutes the volume at night.""#,
     );
     load(&mut app, source.path());
     app.shell.frame.height = 1400.0;

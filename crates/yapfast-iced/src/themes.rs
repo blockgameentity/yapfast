@@ -3749,8 +3749,8 @@ fn earlier_version(folder: &Path, previous: &install::Entry) -> String {
                 .join(&previous.store)
                 .join(yapfast_core::themes::MANIFEST)
         })
-        .and_then(|manifest| std::fs::read(manifest).ok())
-        .and_then(|bytes| serde_json::from_slice::<serde_json::Value>(&bytes).ok())
+        .and_then(|manifest| std::fs::read_to_string(manifest).ok())
+        .and_then(|text| toml::from_str::<toml::Value>(&text).ok())
         .and_then(|manifest| manifest.get("version")?.as_str().map(str::to_owned))
         // A version is short and plain; anything else isn't shown.
         .filter(|version| {
@@ -4155,8 +4155,15 @@ mod tests {
             format!("{version}-commit"),
             yapfast_core::themes::check::Files {
                 manifest: format!(
-                    r##"{{ "theme_api": 1, "id": "com.example.plum", "name": "Plum", "version": "{version}",
-                    "variants": {{ "dark": {{ "base": "yap", "colours": {{ "chat": "{chat}" }} }} }} }}"##
+                    r##"theme_api = 1
+id = "com.example.plum"
+name = "Plum"
+version = "{version}"
+
+[variants.dark]
+base = "yap"
+colours = {{ chat = "{chat}" }}
+"##
                 ),
                 ..Default::default()
             },
@@ -4171,20 +4178,21 @@ mod tests {
             "main".into(),
             "options-commit".into(),
             yapfast_core::themes::check::Files {
-                manifest: r##"{
-                    "theme_api": 1,
-                    "id": "com.example.plum",
-                    "name": "Plum",
-                    "version": "1.0.0",
-                    "options": [{
-                        "id": "wide",
-                        "label": "Wide rail",
-                        "kind": "toggle",
-                        "default": false,
-                        "on": { "layout.rail": "right" }
-                    }],
-                    "variants": { "dark": { "base": "yap" } }
-                }"##
+                manifest: r##"theme_api = 1
+id = "com.example.plum"
+name = "Plum"
+version = "1.0.0"
+
+[[options]]
+id = "wide"
+label = "Wide rail"
+kind = "toggle"
+default = false
+on = { "layout.rail" = "right" }
+
+[variants.dark]
+base = "yap"
+"##
                 .into(),
                 ..Default::default()
             },
@@ -4199,16 +4207,17 @@ mod tests {
             "main".into(),
             "dual-commit".into(),
             yapfast_core::themes::check::Files {
-                manifest: r##"{
-                    "theme_api": 1,
-                    "id": "com.example.plum",
-                    "name": "Plum",
-                    "version": "1.0.0",
-                    "variants": {
-                        "dark": { "base": "yap" },
-                        "light": { "base": "sakura" }
-                    }
-                }"##
+                manifest: r##"theme_api = 1
+id = "com.example.plum"
+name = "Plum"
+version = "1.0.0"
+
+[variants.dark]
+base = "yap"
+
+[variants.light]
+base = "sakura"
+"##
                 .into(),
                 ..Default::default()
             },
@@ -4415,7 +4424,7 @@ mod tests {
         };
         assert!(!data.path().join(relative).exists());
         let themes = Themes::read(data.path(), &layout);
-        assert!(data.path().join(relative).join("theme.json").is_file());
+        assert!(data.path().join(relative).join("theme.toml").is_file());
         assert_eq!(themes.companions.len(), 1);
         assert_eq!(themes.chosen_id(), "custom:1");
     }
@@ -4458,14 +4467,19 @@ mod tests {
         std::fs::write(
             folder.path().join(LAYOUT),
             format!(
-                r#"{{
-                    "theme": "sakura",
-                    "previous_theme": "yap",
-                    "theme_options": {{ "{layout_id}": {{ "kept": true }} }},
-                    "theme_content": ["{layout_id}"],
-                    "theme_sounds": {{ "{layout_id}": {{ "on": false, "interface": true, "volume": 37 }} }},
-                    "zoom": 1.2
-                }}"#
+                r#"theme = "sakura"
+previous_theme = "yap"
+theme_content = ["{layout_id}"]
+zoom = 1.2
+
+[theme_options."{layout_id}"]
+kept = true
+
+[theme_sounds."{layout_id}"]
+on = false
+interface = true
+volume = 37
+"#
             ),
         )
         .unwrap();
@@ -4618,8 +4632,8 @@ mod tests {
     fn theme_dev_reads_a_failing_folder_once_per_save_and_the_emergency_key_stops_it() {
         let data = tempfile::tempdir().unwrap();
         let dev = tempfile::tempdir().unwrap();
-        let manifest = dev.path().join("theme.json");
-        std::fs::write(&manifest, "{ not a theme").unwrap();
+        let manifest = dev.path().join("theme.toml");
+        std::fs::write(&manifest, "[not a theme").unwrap();
         let layout = Layout::default();
         let mut themes = Themes::start_with(
             data.path(),
@@ -4635,8 +4649,18 @@ mod tests {
 
         std::fs::write(
             &manifest,
-            r##"{ "theme_api": 1, "id": "com.example.dev", "name": "Dev", "version": "1.0.0",
-                "variants": { "dark": { "base": "yap", "colours": { "chat": "#2a1a3a" } } } }"##,
+            r##"
+theme_api = 1
+id = "com.example.dev"
+name = "Dev"
+version = "1.0.0"
+
+[variants.dark]
+base = "yap"
+
+[variants.dark.colours]
+chat = "#2a1a3a"
+"##,
         )
         .unwrap();
         let later = std::time::SystemTime::now() + std::time::Duration::from_secs(5);
@@ -4672,10 +4696,20 @@ mod tests {
             "main".into(),
             "transition-commit".into(),
             yapfast_core::themes::check::Files {
-                manifest: r##"{ "theme_api": 1, "id": "com.example.plum", "name": "Plum",
-                    "version": "1.0.0", "art": { "transition": { "kind": "fade", "duration": 260 } },
-                    "variants": { "dark": { "base": "yap", "colours": { "chat": "#2a1a3a" } } } }"##
-                    .into(),
+                manifest: r##"theme_api = 1
+id = "com.example.plum"
+name = "Plum"
+version = "1.0.0"
+
+[art.transition]
+kind = "fade"
+duration = 260
+
+[variants.dark]
+base = "yap"
+colours = { chat = "#2a1a3a" }
+"##
+                .into(),
                 ..Default::default()
             },
         )
@@ -4885,11 +4919,7 @@ mod tests {
                 .id,
             "bonfire"
         );
-        std::fs::write(
-            folder.path().join(LAYOUT),
-            r#"{"theme": "gone", "zoom": 1.2}"#,
-        )
-        .unwrap();
+        std::fs::write(folder.path().join(LAYOUT), "theme = \"gone\"\nzoom = 1.2\n").unwrap();
         assert_eq!(
             Themes::read(folder.path(), &Layout::read(folder.path()))
                 .shown()
@@ -4903,8 +4933,14 @@ mod tests {
         let folder = tempfile::tempdir().unwrap();
         std::fs::write(
             folder.path().join(LAYOUT),
-            r##"{"zoom": 1.2, "custom_themes": [{"id": "custom:1", "name": "Plum",
-                "base": "sakura", "colours": {"chat": "#2a1a3a"}}]}"##,
+            r##"zoom = 1.2
+
+[[custom_themes]]
+id = "custom:1"
+name = "Plum"
+base = "sakura"
+colours = { chat = "#2a1a3a" }
+"##,
         )
         .unwrap();
         let mut themes = Themes::read(folder.path(), &Layout::read(folder.path()));
@@ -4913,10 +4949,10 @@ mod tests {
         assert_eq!(plum.chat, crate::style::hex(0x2a1a3a));
         themes.choose(folder.path(), "custom:1");
         crate::layout::flush(folder.path());
-        let written: serde_json::Value =
-            serde_json::from_slice(&std::fs::read(folder.path().join(LAYOUT)).unwrap()).unwrap();
-        assert_eq!(written["theme"], "custom:1");
-        assert_eq!(written["zoom"], 1.2);
+        let written: toml::Value =
+            toml::from_str(&std::fs::read_to_string(folder.path().join(LAYOUT)).unwrap()).unwrap();
+        assert_eq!(written["theme"].as_str(), Some("custom:1"));
+        assert_eq!(written["zoom"].as_float(), Some(1.2));
         assert_eq!(
             Themes::read(folder.path(), &Layout::read(folder.path())).shown(),
             plum
@@ -4978,18 +5014,15 @@ mod tests {
     #[test]
     fn a_package_is_resolved_over_its_base_before_it_reaches_the_kit() {
         let package = yapfast_core::themes::Package::parse(
-            r##"{
-                "theme_api": 1,
-                "id": "dev.example.plum",
-                "name": "Plum",
-                "version": "1.0.0",
-                "variants": {
-                    "dark": {
-                        "base": "yap",
-                        "colours": { "chat": "#2a1a3a", "accent": "#c04080" }
-                    }
-                }
-            }"##,
+            r##"theme_api = 1
+id = "dev.example.plum"
+name = "Plum"
+version = "1.0.0"
+
+[variants.dark]
+base = "yap"
+colours = { chat = "#2a1a3a", accent = "#c04080" }
+"##,
         )
         .expect("a package");
         let resolved = package
@@ -5008,48 +5041,64 @@ mod tests {
     #[test]
     fn resolved_shapes_spacing_and_motion_reach_the_kit_theme() {
         let package = yapfast_core::themes::Package::parse(
-            r##"{
-                "theme_api": 1,
-                "id": "dev.example.metrics",
-                "name": "Metrics",
-                "version": "1.0.0",
-                "colours": {
-                    "chat": "linear(135deg, #102030, #405060)",
-                    "members": "#203040",
-                    "composer": "#304050"
-                },
-                "shape": {
-                    "button": { "radius": 13, "border": 2, "border_colour": "#c04080" },
-                    "avatar": { "radius": 20 },
-                    "row": { "radius": 4, "inset": [8, 2], "stripe": { "colour": "#ffffff11", "lists": ["messages"] } },
-                    "label": { "ground": "#224466", "text": "#ddeeff", "case": "upper" },
-                    "card": { "inset_top": 12 },
-                    "card_section": { "ground": "#182838", "bar": "#446688", "bar_text": "#ffffff", "case": "lower" },
-                    "radii": { "small": 3, "medium": 7, "large": 11 },
-                    "outline_width": 1.5,
-                    "borders": { "dialog": { "style": "dotted", "gap": 3, "width": 2, "colour": "#141414" } }
-                },
-                "spacing": {
-                    "message_gap": 5,
-                    "channel_row_height": 39,
-                    "sidebar_width": 333
-                },
-                "type": {
-                    "body": { "size": 17, "weight": 300 },
-                    "headings": { "size": 20, "weight": 800, "uppercase": true, "header_size": 22, "title_size": 28 },
-                    "names": { "size": 16, "weight": 700 }
-                },
-                "layout": {
-                    "channel_rows": { "height": 41 },
-                    "member_rows": { "height": 52 }
-                },
-                "art": { "footer_height": 72, "surfaces": {
-                    "chat": { "texture": "paper", "reserve": { "left": 24, "bottom": 16 } },
-                    "footer": { "texture": "paper" }
-                } },
-                "motion": { "quick": 90, "popup": 240, "hover_in": 70, "hover_out": 110, "curve": "linear", "hover": "lift", "press": "scale", "open": "zoom" },
-                "variants": { "dark": { "base": "yap" } }
-            }"##,
+            r##"theme_api = 1
+id = "dev.example.metrics"
+name = "Metrics"
+version = "1.0.0"
+
+[colours]
+chat = "linear(135deg, #102030, #405060)"
+members = "#203040"
+composer = "#304050"
+
+[shape]
+outline_width = 1.5
+button = { radius = 13, border = 2, border_colour = "#c04080" }
+avatar = { radius = 20 }
+row = { radius = 4, inset = [8, 2], stripe = { colour = "#ffffff11", lists = ["messages"] } }
+label = { ground = "#224466", text = "#ddeeff", case = "upper" }
+card = { inset_top = 12 }
+card_section = { ground = "#182838", bar = "#446688", bar_text = "#ffffff", case = "lower" }
+radii = { small = 3, medium = 7, large = 11 }
+borders = { dialog = { style = "dotted", gap = 3, width = 2, colour = "#141414" } }
+
+[spacing]
+message_gap = 5
+channel_row_height = 39
+sidebar_width = 333
+
+[type]
+body = { size = 17, weight = 300 }
+headings = { size = 20, weight = 800, uppercase = true, header_size = 22, title_size = 28 }
+names = { size = 16, weight = 700 }
+
+[layout]
+channel_rows = { height = 41 }
+member_rows = { height = 52 }
+
+[art]
+footer_height = 72
+
+[art.surfaces.chat]
+texture = "paper"
+reserve = { left = 24, bottom = 16 }
+
+[art.surfaces.footer]
+texture = "paper"
+
+[motion]
+quick = 90
+popup = 240
+hover_in = 70
+hover_out = 110
+curve = "linear"
+hover = "lift"
+press = "scale"
+open = "zoom"
+
+[variants.dark]
+base = "yap"
+"##,
         )
         .expect("a package");
         let resolved = package
@@ -5175,10 +5224,10 @@ mod tests {
         assert!(layout.theme.is_none());
         assert_eq!(layout.previous_theme.as_deref(), Some("sakura"));
         assert_eq!(themes.previous(), Some(("sakura", "Sakura")));
-        let written: serde_json::Value =
-            serde_json::from_slice(&std::fs::read(folder.path().join(LAYOUT)).unwrap()).unwrap();
-        assert!(written["theme"].is_null());
-        assert_eq!(written["previous_theme"], "sakura");
+        let written: toml::Value =
+            toml::from_str(&std::fs::read_to_string(folder.path().join(LAYOUT)).unwrap()).unwrap();
+        assert!(written.get("theme").is_none());
+        assert_eq!(written["previous_theme"].as_str(), Some("sakura"));
     }
 
     #[test]
@@ -5186,7 +5235,7 @@ mod tests {
         let folder = tempfile::tempdir().unwrap();
         std::fs::write(
             folder.path().join(LAYOUT),
-            r#"{"theme":"sakura","previous_theme":"yap","zoom":1.2}"#,
+            "theme = \"sakura\"\nprevious_theme = \"yap\"\nzoom = 1.2\n",
         )
         .unwrap();
         let mut themes = Themes::read(folder.path(), &Layout::read(folder.path()));
@@ -5229,17 +5278,20 @@ mod tests {
     #[test]
     fn procedural_overlays_keep_their_scope_and_performance_cost() {
         let package = yapfast_core::themes::Package::parse(
-            r##"{
-                "theme_api": 1,
-                "id": "dev.example.overlays",
-                "name": "Overlays",
-                "version": "1.0.0",
-                "art": { "overlays": [
-                    { "kind": "scanlines", "size": 4 },
-                    { "kind": "flare", "on": "chat", "heavy": true }
-                ] },
-                "variants": { "dark": { "base": "yap" } }
-            }"##,
+            r##"theme_api = 1
+id = "dev.example.overlays"
+name = "Overlays"
+version = "1.0.0"
+
+[art]
+overlays = [
+    { kind = "scanlines", size = 4 },
+    { kind = "flare", on = "chat", heavy = true },
+]
+
+[variants.dark]
+base = "yap"
+"##,
         )
         .expect("an overlay package");
         let resolved = package
@@ -5349,25 +5401,31 @@ mod tests {
         assert_eq!(Pace::Still.cap_fps(60), 0);
 
         let package = yapfast_core::themes::Package::parse(
-            r##"{
-                "theme_api": 1,
-                "id": "dev.example.parity",
-                "name": "Parity",
-                "version": "1.0.0",
-                "based_on": "Bonfire",
-                "colours": {
-                    "accent-text": "#ffe082",
-                    "on-tooltip": "#112233",
-                    "composer-focus": "#445566",
-                    "row-selected-text": "#778899",
-                    "card-button": "#101010",
-                    "mention-chip": "#223344",
-                    "scrim": "#010203"
-                },
-                "art": { "surfaces": { "tooltip": { "texture": "paper", "reserve": { "left": 8, "right": 8 } } } },
-                "motion": { "unfocused": "still" },
-                "variants": { "dark": { "base": "yap" } }
-            }"##,
+            r##"theme_api = 1
+id = "dev.example.parity"
+name = "Parity"
+version = "1.0.0"
+based_on = "Bonfire"
+
+[colours]
+accent-text = "#ffe082"
+on-tooltip = "#112233"
+composer-focus = "#445566"
+row-selected-text = "#778899"
+card-button = "#101010"
+mention-chip = "#223344"
+scrim = "#010203"
+
+[art.surfaces.tooltip]
+texture = "paper"
+reserve = { left = 8, right = 8 }
+
+[motion]
+unfocused = "still"
+
+[variants.dark]
+base = "yap"
+"##,
         )
         .expect("package");
         let resolved = package

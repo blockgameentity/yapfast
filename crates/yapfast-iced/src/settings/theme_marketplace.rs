@@ -1215,13 +1215,15 @@ mod tests {
             "main".into(),
             "0123456789abcdef0123456789abcdef01234567".into(),
             Files {
-                manifest: r##"{
-                    "theme_api": 1,
-                    "id": "com.example.plum",
-                    "name": "Plum",
-                    "version": "1.0.0",
-                    "variants": { "dark": { "base": "yap", "colours": { "chat": "#2a1a3a" } } }
-                }"##
+                manifest: r##"theme_api = 1
+id = "com.example.plum"
+name = "Plum"
+version = "1.0.0"
+
+[variants.dark]
+base = "yap"
+colours = { chat = "#2a1a3a" }
+"##
                 .into(),
                 ..Files::default()
             },

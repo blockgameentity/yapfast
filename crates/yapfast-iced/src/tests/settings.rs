@@ -32,11 +32,10 @@ pub(super) fn open(app: &mut App, section: Section) {
 }
 
 pub(super) fn stored(folder: &tempfile::TempDir) -> serde_json::Value {
-    serde_json::from_slice(&{
-        crate::layout::flush(folder.path());
-        std::fs::read(folder.path().join("layout.json")).expect("the layout")
-    })
-    .expect("JSON")
+    crate::layout::flush(folder.path());
+    let text = std::fs::read_to_string(folder.path().join("layout.toml")).expect("the layout");
+    let value: toml::Value = toml::from_str(&text).expect("TOML");
+    serde_json::to_value(value).expect("JSON view")
 }
 
 /// Advanced is a Plugins tab, not controls appended to every other tab.
@@ -112,11 +111,13 @@ fn local_plugins_are_installed_from_settings() {
     )
     .expect("a plugin's module");
     std::fs::write(
-        source.path().join("yapfast-plugin.json"),
-        r#"{
-            "api": 1, "id": "local.settings-test", "name": "Settings test",
-            "version": "0.1.0", "wasm": "echo.wasm"
-        }"#,
+        source.path().join("yapfast-plugin.toml"),
+        r#"api = 1
+id = "local.settings-test"
+name = "Settings test"
+version = "0.1.0"
+wasm = "echo.wasm"
+"#,
     )
     .expect("a manifest");
     open(&mut app, Section::Plugins);
@@ -434,9 +435,15 @@ fn install_small_package(folder: &tempfile::TempDir) {
         "main".into(),
         "0123456789abcdef0123456789abcdef01234567".into(),
         yapfast_core::themes::check::Files {
-            manifest: r##"{ "theme_api": 1, "id": "dev.example.small", "name": "Small",
-                "version": "1.0.0", "variants": { "dark": { "base": "yap" } } }"##
-                .into(),
+            manifest: r#"theme_api = 1
+id = "dev.example.small"
+name = "Small"
+version = "1.0.0"
+
+[variants.dark]
+base = "yap"
+"#
+            .into(),
             ..Default::default()
         },
     )
@@ -505,8 +512,14 @@ fn ctrl_shift_t_stops_the_dev_theme_and_keeps_the_palette_theme() {
     let dev = tempfile::tempdir_in(local()).expect("dev folder");
     std::fs::write(
         dev.path().join(yapfast_core::themes::MANIFEST),
-        r##"{ "theme_api": 1, "id": "dev.example.dev", "name": "Dev",
-            "version": "1.0.0", "variants": { "dark": { "base": "yap" } } }"##,
+        r#"theme_api = 1
+id = "dev.example.dev"
+name = "Dev"
+version = "1.0.0"
+
+[variants.dark]
+base = "yap"
+"#,
     )
     .unwrap();
     app.themes
@@ -598,69 +611,89 @@ fn an_installed_theme_applies_and_turns_off_from_themes() {
     .unwrap();
     std::fs::write(
         source.join(yapfast_core::themes::MANIFEST),
-        r##"{
-            "theme_api": 1,
-            "id": "dev.example.plum",
-            "name": "Plum package",
-            "version": "1.0.0",
-            "authors": ["Ada", "Lin"],
-            "description": "A quiet plum theme.",
-            "options": [{
-                "id": "roomy", "label": "Roomy messages", "kind": "toggle",
-                "default": false, "on": { "spacing.message_gap": 12 }
-            }],
-            "future_sparkle": true,
-            "art": {
-                "particles": [{ "preset": "sparkles", "on": "theme.applied" }]
-            },
-            "sounds": {
-                "message": "sounds/tick.wav",
-                "hover": "sounds/tick.wav"
-            },
-            "variants": {
-                "dark": {
-                    "base": "yap",
-                    "colours": { "chat": "#2a1a3a" },
-                    "layout": {
-                        "composer": "top",
-                        "messages": "bubbles",
-                        "chat_max_width": 720,
-                        "chat_avatars": false,
-                        "bubbles": { "radius": 18, "padding": [14, 7] },
-                        "rail_tiles": {
-                            "shape": "ticket", "width": 56, "height": 40,
-                            "radius": 6, "gap": 7, "pad": 3,
-                            "label": "inside", "label_size": 9,
-                            "label_colour": "#f4eaff", "label_ground": "#341e4f",
-                            "label_case": "upper", "pill": "unread",
-                            "hover": "lift", "hover_amount": 2,
-                            "selected": { "offset": [2, 1] },
-                            "badge": { "ground": "#ff7eb6", "ink": "#341e4f", "radius": 5 }
-                        },
-                        "channel_rows": {
-                            "height": 41, "gap": 5, "size": 14, "case": "upper", "inset": 10,
-                            "reserve": 12,
-                            "separator": { "colour": "#5a476e", "width": 1, "inset": [4, 6] },
-                            "ink": { "selected": "#ffffff" },
-                            "icon": { "size": 18, "gap": 6 },
-                            "selected": { "underline": { "colour": "#ff7eb6", "width": 2, "offset": 3 } },
-                            "meta": { "voice": "voice · {n}", "size": 10,
-                                "badge": { "ground": "#ff7eb6", "ink": "#341e4f", "radius": 5 } }
-                        },
-                        "member_rows": {
-                            "height": 52, "gap": 4, "size": 15, "case": "lower", "reserve": 15,
-                            "separator": { "colour": "#5a476e", "width": 1, "inset": [5, 7] },
-                            "avatar": { "size": 36, "gap": 9 },
-                            "margin": [6, 7], "inset": [10, 11], "activity": "hidden",
-                            "status": "text", "sub": "none",
-                            "meta": { "online": "here", "playing": "playing {activity}", "size": 10 },
-                            "badge": { "text": "P{online}", "ground": "#ff7eb6", "ink": "#341e4f" }
-                        }
-                    }
-                },
-                "light": { "base": "sakura" }
-            }
-        }"##,
+        r##"theme_api = 1
+id = "dev.example.plum"
+name = "Plum package"
+version = "1.0.0"
+authors = ["Ada", "Lin"]
+description = "A quiet plum theme."
+future_sparkle = true
+
+[[options]]
+id = "roomy"
+label = "Roomy messages"
+kind = "toggle"
+default = false
+on = { "spacing.message_gap" = 12 }
+
+[art]
+particles = [{ preset = "sparkles", on = "theme.applied" }]
+
+[sounds]
+message = "sounds/tick.wav"
+hover = "sounds/tick.wav"
+
+[variants.dark]
+base = "yap"
+colours = { chat = "#2a1a3a" }
+
+[variants.dark.layout]
+composer = "top"
+messages = "bubbles"
+chat_max_width = 720
+chat_avatars = false
+bubbles = { radius = 18, padding = [14, 7] }
+
+[variants.dark.layout.rail_tiles]
+shape = "ticket"
+width = 56
+height = 40
+radius = 6
+gap = 7
+pad = 3
+label = "inside"
+label_size = 9
+label_colour = "#f4eaff"
+label_ground = "#341e4f"
+label_case = "upper"
+pill = "unread"
+hover = "lift"
+hover_amount = 2
+selected = { offset = [2, 1] }
+badge = { ground = "#ff7eb6", ink = "#341e4f", radius = 5 }
+
+[variants.dark.layout.channel_rows]
+height = 41
+gap = 5
+size = 14
+case = "upper"
+inset = 10
+reserve = 12
+separator = { colour = "#5a476e", width = 1, inset = [4, 6] }
+ink = { selected = "#ffffff" }
+icon = { size = 18, gap = 6 }
+selected = { underline = { colour = "#ff7eb6", width = 2, offset = 3 } }
+meta = { voice = "voice · {n}", size = 10, badge = { ground = "#ff7eb6", ink = "#341e4f", radius = 5 } }
+
+[variants.dark.layout.member_rows]
+height = 52
+gap = 4
+size = 15
+case = "lower"
+reserve = 15
+separator = { colour = "#5a476e", width = 1, inset = [5, 7] }
+avatar = { size = 36, gap = 9 }
+margin = [6, 7]
+inset = [10, 11]
+activity = "hidden"
+status = "text"
+sub = "none"
+meta = { online = "here", playing = "playing {activity}", size = 10 }
+badge = { text = "P{online}", ground = "#ff7eb6", ink = "#341e4f" }
+
+[variants.light]
+base = "sakura"
+"##,
     )
     .unwrap();
     let fetched = yapfast_core::themes::install::Fetched::local(&source).unwrap();
@@ -837,13 +870,14 @@ fn a_refused_installed_theme_stays_visible_with_the_precise_reason() {
     std::fs::create_dir(&source).unwrap();
     std::fs::write(
         source.join(yapfast_core::themes::MANIFEST),
-        r##"{
-            "theme_api": 1,
-            "id": "dev.example.changed",
-            "name": "Changed",
-            "version": "1.0.0",
-            "variants": { "dark": { "base": "yap" } }
-        }"##,
+        r#"theme_api = 1
+id = "dev.example.changed"
+name = "Changed"
+version = "1.0.0"
+
+[variants.dark]
+base = "yap"
+"#,
     )
     .unwrap();
     let fetched = yapfast_core::themes::install::Fetched::local(&source).unwrap();
@@ -851,7 +885,7 @@ fn a_refused_installed_theme_stays_visible_with_the_precise_reason() {
     themes.install(&fetched).unwrap();
     let installed = themes.installed();
     let stored_manifest = installed[0].folder.join(yapfast_core::themes::MANIFEST);
-    std::fs::write(stored_manifest, "{}").unwrap();
+    std::fs::write(stored_manifest, "theme_api = 1\n").unwrap();
 
     let mut app = start(&folder, true);
     open(&mut app, Section::Themes);
@@ -859,7 +893,7 @@ fn a_refused_installed_theme_stays_visible_with_the_precise_reason() {
     assert_eq!(app.themes.refused.len(), 1);
     assert!(shows(&app, "THEMES THAT COULDN'T BE OPENED"));
     assert!(shows(&app, "dev.example.changed"));
-    assert!(shows(&app, "its theme.json changed since it was installed"));
+    assert!(shows(&app, "its theme.toml changed since it was installed"));
 }
 
 #[test]
@@ -1106,7 +1140,7 @@ fn the_guided_creator_previews_undoes_exports_and_keeps_its_recipe() {
         Some(exported.path().to_owned()),
     ))));
     let exported = exported.path().join("guided-plum");
-    assert!(exported.join("theme.json").is_file());
+    assert!(exported.join("theme.toml").is_file());
     assert!(exported.join("LICENSE").is_file());
     assert!(exported.join("fonts/DisplayName-Mainframe.ttf").is_file());
     assert!(exported.join(&imported_font).is_file());
@@ -1143,7 +1177,7 @@ fn the_guided_creator_previews_undoes_exports_and_keeps_its_recipe() {
     assert_eq!(custom["creator"]["blur"], 62);
     assert_eq!(custom["creator"]["dim"], 47);
     assert_eq!(custom["colours"]["chat"], "#102030");
-    assert!(folder.path().join("themes/creator/1/theme.json").is_file());
+    assert!(folder.path().join("themes/creator/1/theme.toml").is_file());
     assert!(folder.path().join("themes/creator/1/LICENSE").is_file());
 
     let mut restarted = start(&folder, true);
@@ -1465,7 +1499,7 @@ fn creator_save_migrates_an_external_folder_without_touching_it() {
         app.themes.custom[0].folder.as_deref(),
         Some("themes/creator/1")
     );
-    assert!(folder.path().join("themes/creator/1/theme.json").is_file());
+    assert!(folder.path().join("themes/creator/1/theme.toml").is_file());
 }
 
 #[test]
@@ -1507,11 +1541,11 @@ fn a_custom_theme_is_exported_from_the_editor_and_imported_by_another_install() 
     let _ = app.update(theme(ThemeEvent::Copy));
     assert!(shows(&app, "Copied the theme to the clipboard."));
     let (file_name, text) = file(&app).expect("a theme to export");
-    assert_eq!(file_name, "Night - Shift.yapfast-theme.json");
+    assert_eq!(file_name, "Night - Shift.yapfast-theme.toml");
     let path = files.path().join(&file_name);
     std::fs::write(&path, &text).expect("the file");
     let _ = app.update(theme(ThemeEvent::Exported(file_name.clone(), Ok(()))));
-    assert!(shows(&app, "Exported to Night - Shift.yapfast-theme.json."));
+    assert!(shows(&app, "Exported to Night - Shift.yapfast-theme.toml."));
     assert_eq!(note(&app).map(|(_, wrong)| wrong), Some(false));
     let _ = app.update(theme(ThemeEvent::Exported(
         file_name,
@@ -1566,12 +1600,12 @@ fn a_custom_theme_is_exported_from_the_editor_and_imported_by_another_install() 
 
     // A file that isn't a theme, or can't be read, changes nothing but the
     // note.
-    let junk = files.path().join("junk.json");
-    std::fs::write(&junk, "{}").expect("the file");
+    let junk = files.path().join("junk.toml");
+    std::fs::write(&junk, "").expect("the file");
     let _ = other.update(theme(ThemeEvent::Imported(junk)));
     assert!(shows(&other, "That is not a Yapfast theme."));
     assert_eq!(note(&other).map(|(_, wrong)| wrong), Some(true));
-    let missing = files.path().join("missing.json");
+    let missing = files.path().join("missing.toml");
     let _ = other.update(theme(ThemeEvent::Imported(missing)));
     assert!(note(&other).is_some_and(|(note, wrong)| wrong && note.starts_with("Couldn't read")));
     assert_eq!(other.theme.id, "custom:3");
@@ -2163,7 +2197,7 @@ fn a_new_setting_is_tagged_until_its_page_is_left() {
     use crate::settings::{Event as Settings, Section};
     // A layout from before the tags: everything tagged since is new.
     let folder = tempfile::tempdir_in(super::local()).expect("test folder");
-    std::fs::write(folder.path().join("layout.json"), b"{}").expect("layout");
+    std::fs::write(folder.path().join("layout.toml"), b"").expect("layout");
     let mut app = start(&folder, true);
     // Use the same full-page fixture as the other Settings view checks. With
     // Themes restored to the Slint build, the deliberately short
@@ -2175,11 +2209,11 @@ fn a_new_setting_is_tagged_until_its_page_is_left() {
     // Leaving About sees them, and the layout keeps it.
     let _ = app.update(crate::app::settings(Settings::Open(Section::Account)));
     assert!(!shows(&app, "NEW"));
-    let layout: serde_json::Value = serde_json::from_slice(&{
+    let layout: toml::Value = toml::from_str(&{
         crate::layout::flush(folder.path());
-        std::fs::read(folder.path().join("layout.json")).expect("the layout")
+        std::fs::read_to_string(folder.path().join("layout.toml")).expect("the layout")
     })
-    .expect("JSON");
+    .expect("TOML");
     let seen: Vec<&str> = layout["seen_new"]
         .as_array()
         .expect("seen")
@@ -2234,12 +2268,12 @@ fn the_theme_command_switches_the_colours_and_keeps_the_choice() {
     assert_eq!(app.theme.id, "sakura");
     assert!(!app.theme.dark);
     assert_eq!(app.theme().palette().background, app.theme.chat);
-    let layout: serde_json::Value = serde_json::from_slice(&{
+    let layout: toml::Value = toml::from_str(&{
         crate::layout::flush(folder.path());
-        std::fs::read(folder.path().join("layout.json")).expect("the layout")
+        std::fs::read_to_string(folder.path().join("layout.toml")).expect("the layout")
     })
-    .expect("JSON");
-    assert_eq!(layout["theme"], "sakura");
+    .expect("TOML");
+    assert_eq!(layout["theme"].as_str(), Some("sakura"));
     // A theme Yapfast doesn't have changes nothing.
     let _ = app.update(Message::Control("theme gone".into()));
     assert_eq!(app.theme.id, "sakura");
@@ -2254,8 +2288,8 @@ fn the_theme_command_switches_the_colours_and_keeps_the_choice() {
 fn accessibility_keeps_the_text_size_and_the_animations() {
     let folder = tempfile::tempdir_in(local()).expect("test folder");
     std::fs::write(
-        folder.path().join("layout.json"),
-        br#"{"text_size":2,"animate":"never"}"#,
+        folder.path().join("layout.toml"),
+        "text_size = 2\nanimate = \"never\"\n",
     )
     .expect("an older layout");
     let mut app = start(&folder, true);
@@ -2430,24 +2464,34 @@ fn theme_performance_reduced_motion_and_readable_text_are_kept_in_the_layout() {
     assert!(app.layout.reduce_motion);
     assert!(app.layout.readable_text);
     crate::layout::flush(folder.path());
-    let layout: serde_json::Value =
-        serde_json::from_slice(&std::fs::read(folder.path().join("layout.json")).unwrap()).unwrap();
-    assert_eq!(layout["theme_performance"], "light");
+    let layout: toml::Value =
+        toml::from_str(&std::fs::read_to_string(folder.path().join("layout.toml")).unwrap())
+            .unwrap();
+    assert_eq!(layout["theme_performance"].as_str(), Some("light"));
     assert_eq!(
         start(&folder, true).layout.theme_performance,
         yapfast_core::themes::Performance::Light
     );
-    assert_eq!(layout["reduce_motion"], true);
-    assert_eq!(layout["readable_text"], true);
+    assert_eq!(layout["reduce_motion"].as_bool(), Some(true));
+    assert_eq!(layout["readable_text"].as_bool(), Some(true));
 }
 
 #[test]
 fn a_custom_theme_in_the_layout_shows_from_the_start() {
     let folder = tempfile::tempdir_in(local()).expect("test folder");
     std::fs::write(
-        folder.path().join("layout.json"),
-        r##"{"theme": "custom:1", "custom_themes": [{"id": "custom:1", "name": "Plum",
-            "base": "yap", "colours": {"chat": "#2a1a3a", "accent": "#c04080"}}]}"##,
+        folder.path().join("layout.toml"),
+        r##"theme = "custom:1"
+
+[[custom_themes]]
+id = "custom:1"
+name = "Plum"
+base = "yap"
+
+[custom_themes.colours]
+chat = "#2a1a3a"
+accent = "#c04080"
+"##,
     )
     .expect("the layout");
     let app = start(&folder, true);
@@ -2461,8 +2505,8 @@ fn a_custom_theme_in_the_layout_shows_from_the_start() {
 fn a_layout_key_of_the_wrong_kind_loses_only_itself() {
     let folder = tempfile::tempdir_in(local()).expect("test folder");
     std::fs::write(
-        folder.path().join("layout.json"),
-        r#"{"theme": "sakura", "collapse_long": "yes", "members_hidden": true}"#,
+        folder.path().join("layout.toml"),
+        "theme = \"sakura\"\ncollapse_long = \"yes\"\nmembers_hidden = true\n",
     )
     .expect("the layout");
     let app = start(&folder, true);
@@ -2768,9 +2812,15 @@ fn a_theme_review_shows_the_whole_window_in_the_stock_look() {
         "main".into(),
         "0123456789abcdef0123456789abcdef01234567".into(),
         yapfast_core::themes::check::Files {
-            manifest: r##"{ "theme_api": 1, "id": "com.example.plum", "name": "Plum",
-                "version": "1.0.0", "variants": { "dark": { "base": "yap" } } }"##
-                .into(),
+            manifest: r#"theme_api = 1
+id = "com.example.plum"
+name = "Plum"
+version = "1.0.0"
+
+[variants.dark]
+base = "yap"
+"#
+            .into(),
             ..Default::default()
         },
     )

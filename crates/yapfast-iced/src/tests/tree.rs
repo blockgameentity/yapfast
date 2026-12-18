@@ -35,7 +35,8 @@ fn tree_theme_in(folder: &tempfile::TempDir) -> App {
         });
         std::fs::write(
             source.join(yapfast_core::themes::MANIFEST),
-            serde_json::to_vec(&manifest).expect("manifest JSON"),
+            toml::to_string_pretty(&toml::Value::try_from(&manifest).expect("toml value"))
+                .expect("manifest TOML"),
         )
         .expect("theme manifest");
         let fetched = yapfast_core::themes::install::Fetched::local(&source).expect("package");
@@ -43,8 +44,8 @@ fn tree_theme_in(folder: &tempfile::TempDir) -> App {
             .install(&fetched)
             .expect("installed package");
         std::fs::write(
-            folder.path().join("layout.json"),
-            br#"{"theme":"installed:dev.example.tree"}"#,
+            folder.path().join("layout.toml"),
+            "theme = \"installed:dev.example.tree\"\n",
         )
         .expect("chosen theme");
     }

@@ -669,15 +669,16 @@ fn sidebar_connectors_curve_into_text_threads_and_forum_posts() {
     std::fs::create_dir_all(&source).expect("theme source");
     std::fs::write(
         source.join(yapfast_core::themes::MANIFEST),
-        serde_json::to_vec(&serde_json::json!({
-            "theme_api": 1, "id": "dev.example.tall", "name": "Tall", "version": "1.0.0",
-            "variants": { "dark": {
-                "base": "bonfire",
-                "spacing": { "channel_row_height": 40 },
-                "layout": { "channel_rows": { "gap": 6 } }
-            } }
-        }))
-        .expect("manifest JSON"),
+        r#"theme_api = 1
+id = "dev.example.tall"
+name = "Tall"
+version = "1.0.0"
+
+[variants.dark]
+base = "bonfire"
+spacing = { channel_row_height = 40 }
+layout = { channel_rows = { gap = 6 } }
+"#,
     )
     .expect("theme manifest");
     let fetched = yapfast_core::themes::install::Fetched::local(&source).expect("local package");

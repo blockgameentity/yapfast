@@ -282,7 +282,7 @@ each whole, so that LIVE and the mute marks keep their room and nothing
 is drawn over them (`NameLine` in the kit, as the member list's).
 
 Open folders, folded categories and Developer Mode (which shows Copy ID)
-are kept in the data folder's `layout.json` (`layout.rs`), and so is what
+are kept in the data folder's `layout.toml` (`layout.rs`), and so is what
 the core counts of this device's use, handed back to it as the window
 opens (`Layout::remember`, `Layout::keep_uses`): each server's channel
 last open, which a click on the server opens again, how often each
@@ -295,7 +295,7 @@ changes stop (reading it, and the window ending, write what waits first),
 through a file beside it renamed over it (`yapfast_core::layout_file`).
 A key that doesn't read loses
 only itself, and a file that isn't a layout is kept aside as
-`layout.json.unread` rather than overwritten.
+`layout.toml.unread` rather than overwritten.
 
 A link, a mention or any other way into a conversation in another server
 or the DMs shows that conversation at once, as Discord's client goes
