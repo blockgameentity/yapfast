@@ -121,6 +121,27 @@ pub fn view(w: &Window) -> El {
                 .px(8.0)
                 .py(6.0)
                 .gap(2.0)
+                .child(
+                    row()
+                        .key("sidebar/switcher")
+                        .role("button")
+                        .label(tr("Find or start a conversation"))
+                        .focusable(true)
+                        .w_full()
+                        .h(28.0)
+                        .px(8.0)
+                        .items_center()
+                        .radius(6.0)
+                        .fill(look.field)
+                        .hover(look.hover)
+                        .on_press(|w: &mut Window| w.dispatch(Action::ToggleSwitcher))
+                        .child(
+                            text(tr("Find or start a conversation"))
+                                .font(type_::SMALL)
+                                .color(look.faint)
+                                .truncate(),
+                        ),
+                )
                 .child(nav_row(
                     "dm/friends",
                     tr("Friends"),
@@ -135,7 +156,7 @@ pub fn view(w: &Window) -> El {
                 )),
         );
     }
-    sidebar.child(list).child(account(w))
+    sidebar.child(list).child(super::account::bar(w))
 }
 
 fn heading_row(look: &Look, heading: &str) -> El {
@@ -198,34 +219,4 @@ fn room_row(w: &Window, room: &ChatRoom) -> El {
         item = item.child(count_pill(look, room.mentions));
     }
     el().w_full().h(ROW).child(item)
-}
-
-/// The account's name at the sidebar's foot.
-fn account(w: &Window) -> El {
-    let look = &w.look;
-    let state = w.client.state();
-    let name = state
-        .account_name
-        .clone()
-        .or_else(|| state.account.clone())
-        .unwrap_or_else(|| tr("Preview").to_owned());
-    row()
-        .key("sidebar/account")
-        .w_full()
-        .h(52.0)
-        .px(8.0)
-        .gap(8.0)
-        .items_center()
-        .fill(look.rail)
-        .child(
-            w.icon(state.account_avatar.as_deref(), 32.0, 16.0)
-                .unwrap_or_else(|| initials(look, &name, 32.0)),
-        )
-        .child(
-            text(name)
-                .font(type_::NAME)
-                .color(look.text)
-                .grow(1.0)
-                .truncate(),
-        )
 }

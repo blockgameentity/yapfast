@@ -3,6 +3,7 @@
 //! the window takes in, and keeps what didn't change (keyed elements,
 //! virtualized rows), so a view only reads.
 
+pub(crate) mod account;
 mod actions;
 mod attachment;
 mod channels;
@@ -19,7 +20,9 @@ mod profile;
 pub mod qr;
 mod rail;
 mod requests;
+pub(crate) mod settings;
 mod signin;
+pub(crate) mod switcher;
 mod timeline;
 mod viewer;
 
@@ -62,10 +65,24 @@ pub fn view(w: &Window, cx: &mut Cx<Window>) -> El {
     } else if members {
         workspace = workspace.child(members::view(w));
     }
-    if state.viewer.is_none() && state.forwarding.is_none() {
+    let has_overlay = state.viewer.is_some()
+        || state.forwarding.is_some()
+        || state.switcher.is_some()
+        || w.settings.open
+        || w.account_ui.open;
+    if !has_overlay {
         return workspace;
     }
     let mut root = el().w_full().h_full().child(workspace);
+    if w.account_ui.open {
+        root = root.child(account::popover(w));
+    }
+    if w.settings.open {
+        root = root.child(settings::view(w));
+    }
+    if state.switcher.is_some() {
+        root = root.child(switcher::view(w));
+    }
     if let Some(forwarding) = &state.forwarding {
         root = root.child(forward::view(w, forwarding));
     }

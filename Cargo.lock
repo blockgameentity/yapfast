@@ -13843,6 +13843,7 @@ dependencies = [
  "anyhow",
  "qrcode",
  "rune",
+ "serde_json",
  "tokio",
  "tracing",
  "yapfast-core",

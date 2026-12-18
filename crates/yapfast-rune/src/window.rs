@@ -16,12 +16,14 @@ use crate::{
     client::Client,
     lists::Lists,
     look::Look,
+    prefs::Prefs,
     pump::{Inbound, Pump},
     view::qr,
 };
 
 pub struct Window {
     pub client: Client,
+    pub prefs: Prefs,
     pub look: Look,
     pump: Pump,
     /// The open room's composer, and which selection its text belongs to,
@@ -40,6 +42,9 @@ pub struct Window {
     pub lists: Lists,
     pub roster: crate::view::members::Roster,
     pub friends: crate::view::friends::FriendsState,
+    pub account_ui: crate::view::account::AccountUi,
+    pub switcher: crate::view::switcher::SwitcherUi,
+    pub settings: crate::view::settings::SettingsUi,
     pub member_menu: Option<String>,
     pub profile_note: TextEdit,
     pub profile_note_user: Option<String>,
@@ -60,7 +65,12 @@ pub struct Window {
 }
 
 impl Window {
-    pub fn new(client: Client) -> Self {
+    pub fn new(mut client: Client) -> Self {
+        let prefs = Prefs::load(client.root());
+        let look = Look::from_id(prefs.theme.as_deref()).1;
+        for action in prefs.startup_actions() {
+            client.dispatch(action);
+        }
         let composer = TextEdit::new(client.state().draft());
         let told_draft = composer.text.clone();
         let composer_selection = client.state().selection_version;
@@ -68,7 +78,8 @@ impl Window {
         lists.follow(client.state());
         Self {
             client,
-            look: Look::default(),
+            prefs,
+            look,
             pump: Pump::default(),
             composer,
             composer_selection,
@@ -78,6 +89,9 @@ impl Window {
             lists,
             roster: Default::default(),
             friends: Default::default(),
+            account_ui: Default::default(),
+            switcher: Default::default(),
+            settings: Default::default(),
             member_menu: None,
             profile_note: TextEdit::new(""),
             profile_note_user: None,
@@ -125,10 +139,13 @@ impl Window {
         changed |= self.sync_composer();
         self.sync_editor();
         self.sync_forward();
+        self.sync_switcher();
         self.sync_profile_note();
         self.profile_pictures();
         self.follow();
         let state = self.client.state();
+        self.account_ui
+            .sync(state.custom_status.as_ref().map(|c| c.text.as_str()));
         if (state.preview || state.account.is_some() || state.discord_linked)
             && !self.token.text.is_empty()
         {
@@ -164,9 +181,26 @@ impl Window {
         self.follow();
     }
 
-    /// Global key shortcuts: Escape dismisses the topmost overlay or side panel;
-    /// Left/Right step through the image viewer when open.
+    /// Global key shortcuts: Ctrl+K (quick switcher), Ctrl+, (settings),
+    /// viewer/switcher navigation, and Escape dismissing the topmost layer.
     pub fn on_key(&mut self, event: &KeyEvent, _: &mut Tx) -> bool {
+        let signed_in = self.client.state().preview || self.client.state().account.is_some();
+        if signed_in
+            && event.mods.primary()
+            && !event.mods.alt
+            && let Key::Text(text) = &event.key
+        {
+            if text.eq_ignore_ascii_case("k") {
+                self.account_ui.open = false;
+                self.dispatch(Action::ToggleSwitcher);
+                return true;
+            }
+            if text == "," {
+                self.account_ui.open = false;
+                self.toggle_settings();
+                return true;
+            }
+        }
         if self.client.state().viewer.is_some() {
             match event.key {
                 Key::Escape => {
@@ -184,9 +218,42 @@ impl Window {
                 _ => {}
             }
         }
+        if self.client.state().switcher.is_some() {
+            match event.key {
+                Key::Escape => {
+                    self.dispatch(Action::CloseSwitcher);
+                    return true;
+                }
+                Key::Down => {
+                    self.step_switcher(1);
+                    return true;
+                }
+                Key::Up => {
+                    self.step_switcher(-1);
+                    return true;
+                }
+                Key::Tab => {
+                    self.step_switcher(if event.mods.shift { -1 } else { 1 });
+                    return true;
+                }
+                Key::Enter => {
+                    self.go_switcher();
+                    return true;
+                }
+                _ => {}
+            }
+        }
         if event.key == Key::Escape {
             if self.client.state().forwarding.is_some() {
                 self.dispatch(Action::CloseForward);
+                return true;
+            }
+            if self.settings.open {
+                self.settings.open = false;
+                return true;
+            }
+            if self.account_ui.open {
+                self.account_ui.open = false;
                 return true;
             }
             if self.leaving.take().is_some() {

@@ -44,6 +44,10 @@ impl Client {
         &self.runtime
     }
 
+    pub fn root(&self) -> &std::path::Path {
+        &self.root
+    }
+
     pub fn state(&self) -> &AppState {
         &self.app.state
     }

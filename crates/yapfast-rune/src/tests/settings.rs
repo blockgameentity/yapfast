@@ -1,0 +1,174 @@
+//! Headless tests for account popover, Quick Switcher (Ctrl+K), Settings modal,
+//! and layout.json preference persistence.
+
+use rune::{Key, KeyEvent, Mods};
+use yapfast_core::theme::BUILT_IN;
+
+use super::{press, preview, signed_out_in};
+use crate::look::Look;
+
+fn key(runtime: &mut rune::Runtime<crate::window::Window>, key: Key, mods: Mods) {
+    runtime.key(KeyEvent { key, mods });
+    runtime.frame(1.0 / 60.0);
+}
+
+#[test]
+fn quick_switcher_opens_with_ctrl_k_navigates_and_closes() {
+    let mut runtime = preview();
+    let initial = runtime
+        .state
+        .client
+        .state()
+        .selected
+        .clone()
+        .expect("open room");
+
+    key(
+        &mut runtime,
+        Key::Text("k".into()),
+        Mods {
+            cmd: true,
+            ctrl: true,
+            ..Default::default()
+        },
+    );
+    assert!(runtime.state.client.state().switcher.is_some());
+    assert!(runtime.find("switcher").is_some(), "switcher opens");
+
+    key(&mut runtime, Key::Down, Mods::default());
+    assert!(
+        runtime.state.switcher.chosen <= runtime.state.client.state().switcher_places().len(),
+        "selection stays in bounds"
+    );
+
+    key(&mut runtime, Key::Escape, Mods::default());
+    assert!(runtime.state.client.state().switcher.is_none());
+    assert!(runtime.find("switcher").is_none());
+
+    // Open again via Ctrl+K, search for another room, and jump with Enter.
+    key(
+        &mut runtime,
+        Key::Text("k".into()),
+        Mods {
+            cmd: true,
+            ctrl: true,
+            ..Default::default()
+        },
+    );
+    let (other_id, other_name) = runtime
+        .state
+        .client
+        .state()
+        .rooms
+        .iter()
+        .find(|r| r.id != initial && !r.voice)
+        .map(|r| (r.id.clone(), r.name.clone()))
+        .expect("another preview room");
+    press(&mut runtime, "switcher/input");
+    runtime.paste(&other_name);
+    runtime.frame(1.0 / 60.0);
+    runtime.frame(1.0 / 60.0);
+    assert!(
+        runtime.find(&format!("switcher/item/{other_id}")).is_some(),
+        "filtered room shows in switcher"
+    );
+    key(&mut runtime, Key::Enter, Mods::default());
+    assert!(runtime.state.client.state().switcher.is_none());
+    assert_eq!(
+        runtime.state.client.state().selected.as_deref(),
+        Some(other_id.as_str())
+    );
+}
+
+#[test]
+fn account_popover_opens_and_closes_on_escape() {
+    let mut runtime = preview();
+    press(&mut runtime, "account/card");
+    assert!(runtime.state.account_ui.open);
+    assert!(runtime.find("account/popover").is_some());
+    assert!(runtime.find("account/status/online").is_some());
+    assert!(runtime.find("account/status/dnd").is_some());
+
+    key(&mut runtime, Key::Escape, Mods::default());
+    assert!(!runtime.state.account_ui.open);
+    assert!(runtime.find("account/popover").is_none());
+}
+
+#[test]
+fn settings_persists_theme_and_toggles_preserving_unknown_layout_keys() {
+    let runtime = preview();
+    let root = runtime.state.client.root().to_path_buf();
+
+    // Seed an unrelated Iced key in layout.json before opening Settings.
+    let layout_path = root.join(yapfast_core::layout_file::LAYOUT);
+    std::fs::create_dir_all(&root).expect("temp dir");
+    std::fs::write(&layout_path, r#"{"zoom": 1.25}"#).expect("seed layout.json");
+
+    // Re-open window against the same data folder so Prefs loads the seeded file.
+    let mut runtime = signed_out_in(root.clone());
+    press(&mut runtime, "signin/preview");
+
+    // Open Settings via Ctrl+,
+    key(
+        &mut runtime,
+        Key::Text(",".into()),
+        Mods {
+            cmd: true,
+            ctrl: true,
+            ..Default::default()
+        },
+    );
+    assert!(runtime.state.settings.open);
+    assert!(runtime.find("settings").is_some());
+
+    // Switch to Appearance and pick a different built-in theme + Compact mode.
+    press(&mut runtime, "settings/nav/appearance");
+    let target_theme = BUILT_IN
+        .iter()
+        .find(|b| b.id != "bonfire")
+        .expect("second built-in theme")
+        .id;
+    press(&mut runtime, &format!("settings/theme/{target_theme}"));
+    assert_eq!(runtime.state.prefs.theme.as_deref(), Some(target_theme));
+    let expected = Look::from_id(Some(target_theme)).1;
+    assert_eq!(runtime.state.look.chat, expected.chat);
+
+    press(&mut runtime, "settings/compact");
+    assert!(runtime.state.prefs.message_display_compact);
+
+    // Switch to Advanced and enable Developer Mode.
+    press(&mut runtime, "settings/nav/advanced");
+    press(&mut runtime, "settings/developer-mode");
+    assert!(runtime.state.prefs.developer_mode);
+
+    // Verify layout.json kept the unknown Iced key alongside our new values.
+    let raw: serde_json::Value =
+        serde_json::from_slice(&std::fs::read(&layout_path).expect("read layout.json"))
+            .expect("valid json");
+    assert_eq!(raw.get("zoom").and_then(|v| v.as_f64()), Some(1.25));
+    assert_eq!(
+        raw.get("theme").and_then(|v| v.as_str()),
+        Some(target_theme)
+    );
+    assert_eq!(
+        raw.get("message_display_compact").and_then(|v| v.as_bool()),
+        Some(true)
+    );
+    assert_eq!(
+        raw.get("developer_mode").and_then(|v| v.as_bool()),
+        Some(true)
+    );
+
+    // A fresh Window picks up the saved theme and flags on startup.
+    let reloaded = signed_out_in(root.clone());
+    assert_eq!(reloaded.state.prefs.theme.as_deref(), Some(target_theme));
+    assert!(reloaded.state.prefs.message_display_compact);
+    assert!(reloaded.state.prefs.developer_mode);
+
+    // Close Settings on Escape.
+    key(&mut runtime, Key::Escape, Mods::default());
+    assert!(!runtime.state.settings.open);
+    assert!(runtime.find("settings").is_none());
+
+    let _ = std::fs::remove_dir_all(&root);
+}

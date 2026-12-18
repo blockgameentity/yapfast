@@ -8,6 +8,7 @@ use yapfast_core::{application::Action, runtime::BackgroundRuntime};
 
 mod messages;
 mod people;
+mod settings;
 
 use crate::{client::Client, view, window::Window};
 
@@ -18,8 +19,15 @@ fn preview() -> Runtime<Window> {
 }
 
 fn signed_out() -> Runtime<Window> {
+    static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+    let id = NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    let root = std::env::temp_dir().join(format!("yapfast-rune-tests-{}-{id}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&root);
+    signed_out_in(root)
+}
+
+fn signed_out_in(root: std::path::PathBuf) -> Runtime<Window> {
     let runtime = Arc::new(BackgroundRuntime::new().expect("a Tokio runtime"));
-    let root = std::env::temp_dir().join("yapfast-rune-tests");
     let client = Client::new(runtime, root);
     let mut spec = AppSpec::without_init("Yapfast", crate::SIZE, view::view);
     spec.setup = Some(Window::setup);

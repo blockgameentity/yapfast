@@ -52,15 +52,20 @@ impl Look {
             avatar: colour(theme.avatar),
         }
     }
+    pub fn from_id(id: Option<&str>) -> (&'static str, Self) {
+        let wanted = id.unwrap_or(DEFAULT);
+        let built_in = BUILT_IN
+            .iter()
+            .find(|built_in| built_in.id == wanted)
+            .or_else(|| BUILT_IN.iter().find(|built_in| built_in.id == DEFAULT))
+            .unwrap_or(&BUILT_IN[0]);
+        (built_in.id, Self::of(&built_in.theme))
+    }
 }
 
 impl Default for Look {
     fn default() -> Self {
-        let built_in = BUILT_IN
-            .iter()
-            .find(|built_in| built_in.id == DEFAULT)
-            .unwrap_or(&BUILT_IN[0]);
-        Self::of(&built_in.theme)
+        Self::from_id(None).1
     }
 }
 

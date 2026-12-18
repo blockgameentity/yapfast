@@ -222,7 +222,10 @@ fn message_row(w: &Window, message: &Arc<ChatMessage>, joined: bool) -> El {
         }
         body = body.child(chips);
     }
-    let lead = if joined {
+    let compact = w.prefs.message_display_compact;
+    let lead = if compact {
+        el().w(0.0)
+    } else if joined {
         el().w(AVATAR)
     } else {
         let face = w
@@ -244,13 +247,14 @@ fn message_row(w: &Window, message: &Arc<ChatMessage>, joined: bool) -> El {
                 })
         }
     };
+    let top_pad = if compact || joined { 2.0 } else { 16.0 };
     let container = row()
         .key("message")
         .w_full()
         .px(GUTTER)
-        .pt(if joined { 2.0 } else { 16.0 })
+        .pt(top_pad)
         .pb(2.0)
-        .gap(GUTTER)
+        .gap(if compact { 0.0 } else { GUTTER })
         .hover(look.hover.alpha(0.5))
         .child(lead);
     super::actions::message(w, message, body, container)

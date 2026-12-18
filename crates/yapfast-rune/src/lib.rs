@@ -12,6 +12,7 @@ mod client;
 mod lists;
 mod look;
 mod pictures;
+mod prefs;
 mod pump;
 mod view;
 mod window;
