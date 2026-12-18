@@ -460,16 +460,11 @@ fn run_desktop(
     }
     yapfast_core::keep_discord_files(&root);
     let runtime = std::sync::Arc::new(runtime);
+    let shell = desktop::Shell::new(runtime.clone(), preview, instance);
     #[cfg(feature = "rune")]
     if rune_window::chosen() {
-        return rune_window::run(
-            runtime,
-            root,
-            preview,
-            start.renderer.map(|renderer| renderer == "gpu"),
-        );
+        return rune_window::run(runtime, root, preview, &start, &shell);
     }
-    let shell = desktop::Shell::new(runtime.clone(), preview, instance);
     let ran = yapfast_iced::run(
         runtime,
         root,

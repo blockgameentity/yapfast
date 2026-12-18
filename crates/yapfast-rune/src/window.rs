@@ -28,6 +28,8 @@ pub struct Window {
     pub gpu: bool,
     pub look: Look,
     pub(crate) pump: Pump,
+    /// The tray, notifications and the rest of the desktop around the window.
+    pub(crate) around: crate::desktop::Around,
     /// The open room's composer, and which selection its text belongs to,
     /// so moving to another room shows that room's draft rather than
     /// carrying this one's text over (`AppState::selection_version`).
@@ -100,6 +102,7 @@ impl Window {
             gpu,
             look,
             pump: Pump::default(),
+            around: Default::default(),
             composer,
             composer_selection,
             told_draft,
@@ -140,10 +143,17 @@ impl Window {
         }
     }
 
+    /// The window with the desktop around it, for a start of Yapfast.
+    pub fn with_desktop(mut self, around: crate::desktop::Around) -> Self {
+        self.around = around;
+        self
+    }
+
     /// Rune's waker, once: the backend started before the window ran is
     /// followed from here.
     pub fn setup(&mut self, waker: rune::Waker) {
         self.pump.set_waker(waker);
+        self.start_desktop();
         self.rail_pictures();
         self.follow();
     }
@@ -166,6 +176,7 @@ impl Window {
                     self.client
                         .dispatch(Action::PickServerPicture { kind, path });
                 }
+                Inbound::Heard(heard) => self.heard(heard),
             }
             self.follow();
         }
@@ -184,6 +195,7 @@ impl Window {
         self.sync_person_dialog();
         self.sync_profile_note();
         self.profile_pictures();
+        self.sync_desktop();
         self.follow();
         let state = self.client.state();
         self.account_ui

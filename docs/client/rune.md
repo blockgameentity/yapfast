@@ -80,6 +80,22 @@ on the core’s preview
   which applies them. Nothing polls on a timer, so an idle window does no
   work. A new backend's stream replaces the last one's, whose late events
   are dropped.
+- `desktop.rs` is the desktop around the window: the root crate's
+  `desktop::Shell`, the same the iced window takes, through
+  `yapfast_core::desktop::Desktop`. It starts the tray and notifications
+  once Rune gives the waker; what they hear (the tray's menu, a
+  notification's click, a later start of Yapfast handing over) comes
+  through the pump. Opening, bringing forward and quitting happen on the
+  hearing thread through Rune's `AppHandle`, so they work while the window
+  is closed into the tray. After each change it shows the core's
+  notifications while the window isn't focused, plays its sounds (Settings →
+  Sounds' set and volumes, from `layout.json`), copies its pictures, and
+  tells the tray's dot and the Linux launcher's count only when they
+  change. Closing the window closes it into the tray where one shows the
+  icon and Close to tray is on (Rune keeps running, `App::keep_running`);
+  otherwise Yapfast quits.
+- `links.rs` opens Discord's own links in Yapfast: one clicked in a
+  message, and one a later start handed over, once Discord is online.
 - `window.rs` is the window's state: the client, the composer's and the
   token field's `TextEdit`s, the QR code's picture and the lists. `poll`
   takes in events, then keeps the composer and the core's draft in step:
@@ -100,12 +116,15 @@ on the core’s preview
   `signin.rs`, `rail.rs`, `channels.rs`, `conversation.rs`, `timeline.rs`,
   `actions.rs`, `attachment.rs`, `embed.rs`, `markdown.rs`, `poll.rs`,
   `viewer.rs`, `forward.rs`, `panels.rs`, `members.rs`, `profile.rs`,
-  `friends.rs`, `requests.rs`, `account.rs`, `switcher.rs`, `settings.rs`,
+  `friends.rs`, `requests.rs`, `account.rs`, `switcher.rs`,
   `voice.rs`, `threads.rs`, `aside.rs`, `forum.rs`, `composer_tools.rs`,
   `new_dm.rs`, `servers.rs`, `server_dialogs.rs`, `discover.rs`,
   `onboarding.rs`, `interactions.rs`, `interaction_modals.rs`, `inbox.rs`,
   `mfa.rs`, `person_dialog.rs` and the shared primitives in `kit.rs`.
-  `server_settings/` is a folder of its own: the frame, nav and bar in
+  `settings/` is User Settings: the frame and nav in `mod.rs`, a module
+  per group of pages; Window's and Advanced's switches for starting at
+  sign-in and Discord's links ask the desktop as Settings opens, not each
+  frame. `server_settings/` is a folder of its own: the frame, nav and bar in
   `mod.rs`, the controls its pages share in `form.rs`, and a module per
   group of pages. The sidebar, timeline,
   member list and friends list use `virtual_rows`, which build only the
@@ -174,6 +193,14 @@ of modules, as `view/` is, rather than one long file.
   actions), Friends & Requests screens, Inbox panel (Unreads & Recent
   Mentions with filters), MFA verification prompt modal, and Settings
   modal (`Ctrl+,`) persisting theme & layout preferences to `layout.json`.
+- The desktop: the tray icon with its dot for unread mentions and direct
+  messages, and its menu (Open Yapfast, Restart, Quit; Disconnect during a
+  call); closing into it; notifications, which open their conversation;
+  Yapfast's sounds; a later start bringing the window forward with the
+  Discord link it was given; the Linux launcher's unread count; copying a
+  picture. Settings has Notifications (on, and whether they say what
+  messages say) and Window (starting at sign-in and minimized, Close to
+  tray, Discord's links).
 
 The fake Discord server with `--extra 100 --images 3` supplies an image
 for every third extra message in the general channel.
@@ -197,9 +224,13 @@ Remaining areas before making Rune the default desktop window:
    selection (`Effect::ListDevices`, `Effect::PreviewCamera`).
 4. Server Settings' Roles, Emoji, Stickers, Soundboard, Integrations and
    Server Template pages, and channel permission overrides.
-5. Desktop integration (`Desktop` shell): system tray, OS notifications,
-   clipboard read/write, global keybinds, auto-updates, single-instance
-   hand-over, and sound playback.
+5. The rest of the desktop: global keybinds and push to talk, updates
+   (the tray's Check for updates, About), pasted files and pictures, files
+   dragged onto the window, the window's icon on X11 and the taskbar's
+   count on Windows, the custom sound set, streamer mode's keeping back of
+   notifications and sounds, plugins' notifications, starting in the tray
+   without first showing the window, and `scripts/ui-session`'s window
+   commands (`window close`), which iced's test control file drives.
 6. Plugin screens, slots, and overlays (`yapfast-plugin-host`).
 7. Final cutover: make Rune the default window and remove `yapfast-iced`,
    `yapfast-iced-kit`, and the iced patches under `vendor/`.

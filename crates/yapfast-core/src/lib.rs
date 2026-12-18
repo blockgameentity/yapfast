@@ -32,6 +32,7 @@ mod declick;
 pub mod decode;
 #[cfg(feature = "discord")]
 mod dereverb;
+pub mod desktop;
 pub mod discord;
 #[cfg(feature = "discord")]
 pub mod discord_audio;

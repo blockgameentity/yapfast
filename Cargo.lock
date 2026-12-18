@@ -13844,6 +13844,7 @@ dependencies = [
  "qrcode",
  "rfd",
  "rune",
+ "serde",
  "serde_json",
  "tokio",
  "tracing",

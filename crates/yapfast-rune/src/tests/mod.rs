@@ -6,6 +6,7 @@ use std::sync::Arc;
 use rune::{App, AppSpec, Env, Key, KeyEvent, Mods, Runtime};
 use yapfast_core::{application::Action, runtime::BackgroundRuntime};
 
+mod desktop;
 mod interactions;
 mod messages;
 mod people;

@@ -49,7 +49,9 @@ its tests in `tests/`. The menus a right click opens are in `menus.rs`,
 `place_menus.rs` and `person_menu.rs`. The widgets, fonts and icons are
 `crates/yapfast-iced-kit`. The root crate's `src/` holds `main.rs` and one
 module per part of the desktop, which `desktop.rs` hands the window as its
-`Desktop`.
+desktop: `yapfast_core::desktop::Desktop`, the parts that don't need the
+window, which the Rune window (`crates/yapfast-rune`) takes too, and
+yapfast-iced's `Desktop` on top of it, the parts that act on iced's window.
 
 The Discord connection is `crates/yapfast-discord/src/service.rs`, with its
 parts in `service/`: `tracker.rs` keeps the account's servers, voice, DMs,

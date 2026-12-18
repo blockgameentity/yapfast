@@ -10,9 +10,10 @@ use tokio::sync::mpsc::UnboundedReceiver;
 use yapfast_core::{
     application::{Action, AppState, Application, Effect},
     backend::Backend,
-    chat::Event,
+    chat::{Alert, Event},
     discord_link::Progress,
     runtime::{BackgroundRuntime, BackgroundTask},
+    sounds::Sound,
 };
 
 pub struct Client {
@@ -27,6 +28,24 @@ pub struct Client {
     link_progress: Option<UnboundedReceiver<Progress>>,
     /// An external URL the core asked to confirm before opening.
     ask_to_open: Option<String>,
+    /// What the core asked of the desktop since the window last looked.
+    for_desktop: ForDesktop,
+}
+
+/// Notifications, sounds and a copied picture, for the desktop around the
+/// window (`desktop.rs`) to show, play and copy.
+#[derive(Default)]
+pub struct ForDesktop {
+    pub alerts: Vec<Alert>,
+    /// Each at a share of its loudness, from 0 to 1.
+    pub sounds: Vec<(Sound, f32)>,
+    pub picture: Option<Vec<u8>>,
+}
+
+impl ForDesktop {
+    pub fn is_empty(&self) -> bool {
+        self.alerts.is_empty() && self.sounds.is_empty() && self.picture.is_none()
+    }
 }
 
 impl Client {
@@ -40,6 +59,7 @@ impl Client {
             linking: None,
             link_progress: None,
             ask_to_open: None,
+            for_desktop: ForDesktop::default(),
         }
     }
 
@@ -47,7 +67,6 @@ impl Client {
         &self.runtime
     }
 
-    #[cfg(test)]
     pub fn root(&self) -> &std::path::Path {
         &self.root
     }
@@ -69,6 +88,12 @@ impl Client {
     /// An external link the core asked to confirm before leaving Yapfast.
     pub fn take_ask_to_open(&mut self) -> Option<String> {
         self.ask_to_open.take()
+    }
+
+    /// What the core asked of the desktop since the last call; nothing
+    /// allocated while it asked nothing.
+    pub fn take_for_desktop(&mut self) -> Option<ForDesktop> {
+        (!self.for_desktop.is_empty()).then(|| std::mem::take(&mut self.for_desktop))
     }
 
     pub fn dispatch(&mut self, action: Action) {
@@ -120,8 +145,12 @@ impl Client {
                 }
                 Effect::OpenPage(page) => open_page(&page),
                 Effect::AskToOpen(url) => self.ask_to_open = Some(url),
-                // Sounds, notifications, clipboard, plugins and camera preview
-                // follow with the platform hooks that drive them.
+                Effect::Notify(alert) => self.for_desktop.alerts.push(alert),
+                Effect::Sound(sound) => self.for_desktop.sounds.push((sound, 1.0)),
+                Effect::SoundAt(sound, share) => self.for_desktop.sounds.push((sound, share)),
+                Effect::CopyPicture(bytes) => self.for_desktop.picture = Some(bytes),
+                // Plugins and camera preview follow with the parts of the
+                // window that use them.
                 _ => {}
             }
         }

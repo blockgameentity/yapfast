@@ -1,0 +1,340 @@
+//! The desktop around the window (`yapfast_core::desktop`, which the root
+//! crate's `src/desktop.rs` fills in): the tray and its menu, closing into
+//! it, notifications and what a click on one opens, a later start of
+//! Yapfast handing over its link, the unread count on a Linux launcher,
+//! Yapfast's sounds and copied pictures. Without the root crate, as in the
+//! tests, the desktop is `Nothing`, and each does nothing.
+
+use std::sync::Arc;
+
+use rune::{AppHandle, CloseResponse, Tx};
+use yapfast_core::{
+    application::Action,
+    chat::Alert,
+    desktop::{Desktop, Heard, Nothing, Notifier, Tray, TrayChoice},
+    sounds::{self, Sound},
+    voice,
+};
+
+use crate::window::Window;
+
+pub struct Around {
+    desktop: Arc<dyn Desktop>,
+    /// Opens, brings forward and closes the window from any thread; none
+    /// in the tests, which have no window.
+    handle: Option<AppHandle<Window>>,
+    tray: Option<Box<dyn Tray>>,
+    notifier: Option<Box<dyn Notifier>>,
+    started: bool,
+    /// This start goes to the tray (`--background`), where there is one.
+    background: bool,
+    /// The window is open, rather than closed into the tray.
+    pub shown: bool,
+    /// The window has the system's focus.
+    pub focused: bool,
+    /// Yapfast's sounds play; not in the tests.
+    sounds: bool,
+    /// What the tray last showed (unread, in a call), and the launcher's
+    /// count with the room list's revision it was counted at, so a frame
+    /// changing neither tells neither.
+    tray_shown: Option<(bool, bool)>,
+    #[cfg(target_os = "linux")]
+    launcher: Option<(u64, i64)>,
+    /// A Discord link handed over, until Discord is online to open it.
+    pending_link: Option<String>,
+}
+
+impl Default for Around {
+    fn default() -> Self {
+        Self {
+            desktop: Arc::new(Nothing),
+            handle: None,
+            tray: None,
+            notifier: None,
+            started: false,
+            background: false,
+            shown: true,
+            focused: false,
+            sounds: false,
+            tray_shown: None,
+            #[cfg(target_os = "linux")]
+            launcher: None,
+            pending_link: None,
+        }
+    }
+}
+
+impl Around {
+    /// The desktop for a start of the window, and the link it was started
+    /// with.
+    pub fn new(
+        desktop: Arc<dyn Desktop>,
+        handle: AppHandle<Window>,
+        link: Option<String>,
+        background: bool,
+    ) -> Self {
+        Self {
+            desktop,
+            handle: Some(handle),
+            background,
+            sounds: true,
+            pending_link: link,
+            ..Self::default()
+        }
+    }
+
+    /// The desktop alone, without a window to open: the tests'.
+    #[cfg(test)]
+    pub fn for_tests(desktop: Arc<dyn Desktop>) -> Self {
+        Self {
+            desktop,
+            ..Self::default()
+        }
+    }
+
+    pub fn desktop(&self) -> &dyn Desktop {
+        self.desktop.as_ref()
+    }
+
+    /// A tray shows the icon now, so the window can close into it.
+    fn tray_available(&self) -> bool {
+        self.tray.as_ref().is_some_and(|tray| tray.available())
+    }
+}
+
+/// What the desktop heard that must happen even while the window is
+/// closed, on the thread that heard it: opening, bringing forward or
+/// quitting. The rest reaches [`Window::heard`] once the window wakes.
+fn first(handle: &AppHandle<Window>, desktop: &dyn Desktop, heard: &Heard) {
+    match heard {
+        Heard::Tray(TrayChoice::Open) => match desktop.tray_token() {
+            Some(token) => handle.activate(token),
+            None => handle.open(),
+        },
+        Heard::Opened(_) => handle.open(),
+        Heard::Launched { token, .. } => match token {
+            Some(token) => handle.activate(token.clone()),
+            None => handle.open(),
+        },
+        Heard::Tray(TrayChoice::Restart) => handle.relaunch(),
+        Heard::Tray(TrayChoice::Quit) => handle.quit(),
+        _ => {}
+    }
+}
+
+impl Window {
+    /// Starts the tray, notifications and listening for later starts, once
+    /// Rune has given the waker; again for a window opened from the tray,
+    /// which does nothing.
+    pub(crate) fn start_desktop(&mut self) {
+        if self.around.started {
+            return;
+        }
+        let handle = self.around.handle.clone();
+        let desktop = self.around.desktop.clone();
+        let Some(tell) = self.pump.tell(move |heard| {
+            if let Some(handle) = &handle {
+                first(handle, desktop.as_ref(), heard);
+            }
+        }) else {
+            return;
+        };
+        self.around.started = true;
+        let desktop = self.around.desktop.clone();
+        desktop.start(tell.clone());
+        let root = self.client.root();
+        let (source, choice) = self.prefs.tray_artwork();
+        self.around.tray = desktop.tray(tell.clone(), root, source, choice);
+        self.around.notifier = desktop.notifier(root, tell);
+        // Windows knows at once whether the icon went in. On Linux the bus
+        // says a moment later, and without a tray `Available` opens the
+        // window again.
+        let in_tray = self.around.background
+            && self
+                .around
+                .tray
+                .as_ref()
+                .is_some_and(|tray| !cfg!(windows) || tray.available());
+        if in_tray && let Some(handle) = &self.around.handle {
+            tracing::info!("started in the tray");
+            self.around.shown = false;
+            self.client.dispatch(Action::WindowFocused(false));
+            handle.close();
+        }
+    }
+
+    /// What the desktop heard, once the window woke for it.
+    pub(crate) fn heard(&mut self, heard: Heard) {
+        match heard {
+            Heard::Tray(TrayChoice::Disconnect) => {
+                self.dispatch(Action::Voice(voice::Command::Leave));
+            }
+            Heard::Tray(TrayChoice::Available) => {
+                // Without a tray to open it from, the window can't stay closed.
+                if !self.around.shown
+                    && !self.around.tray_available()
+                    && let Some(handle) = &self.around.handle
+                {
+                    tracing::info!("the tray went; opening the window");
+                    handle.open();
+                }
+            }
+            Heard::Tray(choice) => tracing::debug!(?choice, "the tray asked"),
+            Heard::Opened(room) => {
+                self.settings.open = false;
+                self.dispatch(Action::OpenChat(room));
+            }
+            Heard::Launched { link, .. } => {
+                tracing::info!("Yapfast started again; showing the window");
+                if let Some(link) = link {
+                    self.around.pending_link = Some(link);
+                }
+            }
+            Heard::Updates | Heard::Drag(_) => {}
+        }
+    }
+
+    /// After the core's state changed: what it asked of the desktop, the
+    /// tray's dot and the launcher's count, and a handed-over link once it
+    /// can open.
+    pub(crate) fn sync_desktop(&mut self) {
+        if let Some(asked) = self.client.take_for_desktop() {
+            for (sound, share) in asked.sounds {
+                self.play(sound, share);
+            }
+            for alert in asked.alerts {
+                self.alert(alert);
+            }
+            if let Some(bytes) = asked.picture {
+                self.around.desktop.copy_picture(bytes);
+            }
+        }
+        if let Some(tray) = &self.around.tray {
+            let shown = (
+                self.desktop_unread(1) > 0,
+                self.client.state().voice.active(),
+            );
+            if self.around.tray_shown != Some(shown) {
+                self.around.tray_shown = Some(shown);
+                tray.show(shown.0, shown.1);
+            }
+        }
+        #[cfg(target_os = "linux")]
+        self.sync_launcher();
+        self.open_pending_link();
+    }
+
+    /// Unread mentions and direct messages, up to `limit`, as the tray's
+    /// dot and the launcher's count say them.
+    fn desktop_unread(&self, limit: u64) -> u64 {
+        let mut total = 0u64;
+        for room in &self.client.state().rooms {
+            let unread_dm = if room.direct && !room.muted {
+                room.unread
+            } else {
+                0
+            };
+            total = total.saturating_add(room.mentions.max(unread_dm));
+            if total >= limit {
+                return limit;
+            }
+        }
+        total
+    }
+
+    #[cfg(target_os = "linux")]
+    fn sync_launcher(&mut self) {
+        let revision = self.client.state().list_changes;
+        if self
+            .around
+            .launcher
+            .is_some_and(|(seen, _)| seen == revision)
+        {
+            return;
+        }
+        let count = self.desktop_unread(i64::MAX as u64) as i64;
+        let told = self.around.launcher.map(|(_, count)| count);
+        self.around.launcher = Some((revision, count));
+        if told != Some(count) {
+            self.around.desktop.launcher_unread(count);
+        }
+    }
+
+    /// A link a later start handed over, once Discord is online and no
+    /// dialog is in the way. One the core can't open goes to the browser,
+    /// after asking, as a clicked one would.
+    fn open_pending_link(&mut self) {
+        let state = self.client.state();
+        if self.around.pending_link.is_none() || !state.discord_online || state.dialog_open() {
+            return;
+        }
+        let Some(link) = self.around.pending_link.take() else {
+            return;
+        };
+        match crate::links::discord_action(self.client.state(), &link) {
+            Some(action) => self.dispatch(action),
+            None => tracing::warn!("a later start handed Yapfast a link it can't open"),
+        }
+    }
+
+    /// A new message the core says to tell of: it sounds unless it's in the
+    /// conversation in front (a call rings instead), and while Yapfast
+    /// isn't in front a notification shows, as the settings allow.
+    pub(crate) fn alert(&self, alert: Alert) {
+        let focused = self.around.focused;
+        let reading = focused && self.client.state().selected.as_ref() == Some(&alert.room);
+        if !alert.call && !reading && !alert.quiet {
+            let share = alert.volume.map_or(1.0, |volume| f32::from(volume) / 100.0);
+            let sound = if alert.mention {
+                Sound::Mention
+            } else {
+                Sound::Message
+            };
+            self.play(sound, share);
+        }
+        if self.prefs.notifications
+            && !focused
+            && let Some(notifier) = &self.around.notifier
+        {
+            notifier.show(alert, self.prefs.notification_text);
+        }
+    }
+
+    /// One of Yapfast's sounds at `share` of its loudness, as Settings →
+    /// Sounds has it; none while deafened in a call, but deafening's own.
+    fn play(&self, sound: Sound, share: f32) {
+        let voice = &self.client.state().voice;
+        if !self.around.sounds
+            || voice.active() && voice.deafened && !matches!(sound, Sound::Deafen | Sound::Undeafen)
+        {
+            return;
+        }
+        let prefs = &self.prefs.sounds;
+        let gain = prefs.gain(sound) * share.clamp(0.0, 1.0);
+        sounds::play(prefs.sound_set, sound, gain, voice.speaker.as_deref());
+    }
+
+    /// Rune's `on_focus`: the core counts what's read and notifies by it.
+    pub fn on_focus(&mut self, focused: bool, _: &mut Tx) {
+        self.around.focused = focused;
+        self.client.dispatch(Action::WindowFocused(focused));
+    }
+
+    /// Rune's `on_close_request`: the window closes into the tray where
+    /// one shows the icon and the setting allows, dropping what it drew;
+    /// otherwise Yapfast quits.
+    pub fn on_close_request(&mut self, tx: &mut Tx) -> CloseResponse {
+        if self.prefs.close_to_tray && self.around.tray_available() {
+            tracing::info!("closing into the tray");
+            self.around.shown = false;
+            self.around.focused = false;
+            self.client.dispatch(Action::WindowFocused(false));
+            self.client.dispatch(Action::ReleasePreviews);
+            self.around.desktop.release_memory();
+        } else {
+            tracing::info!("window closed without a tray to close to; quitting");
+            tx.quit();
+        }
+        CloseResponse::Close
+    }
+}

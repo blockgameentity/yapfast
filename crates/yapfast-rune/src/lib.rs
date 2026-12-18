@@ -9,6 +9,8 @@
 //! rail and sidebar list, and [`view`] draws it all.
 
 mod client;
+mod desktop;
+mod links;
 mod lists;
 mod look;
 mod pictures;
@@ -23,7 +25,7 @@ mod tests;
 use std::{path::PathBuf, sync::Arc};
 
 use rune::{App, AppSpec, CpuFirst};
-use yapfast_core::{application::Action, runtime::BackgroundRuntime};
+use yapfast_core::{application::Action, desktop::Desktop, runtime::BackgroundRuntime};
 
 use crate::{client::Client, prefs::Prefs, window::Window};
 
@@ -37,12 +39,20 @@ pub struct Options {
     pub rune_args: Vec<String>,
     /// `--renderer gpu|software` for this start, over Advanced's setting.
     pub gpu: Option<bool>,
+    /// The tray, notifications and the rest of the desktop, which the root
+    /// crate fills in.
+    pub desktop: Arc<dyn Desktop>,
+    /// Start in the tray (`--background`), where there is one.
+    pub background: bool,
+    /// A Discord link this start was given (`--open-link`).
+    pub open_link: Option<String>,
 }
 
 /// The window's size at start, as yapfast-iced's.
 const SIZE: (f32, f32) = (1120.0, 760.0);
 
-/// Opens the window and runs until it closes.
+/// Opens the window and runs until Yapfast quits: the window closing, or
+/// the tray's Quit while it's closed into the tray.
 pub fn run(runtime: Arc<BackgroundRuntime>, root: PathBuf, options: Options) -> anyhow::Result<()> {
     pictures::install();
     let restore = !options.preview && yapfast_core::chat::can_restore(&root);
@@ -59,10 +69,26 @@ pub fn run(runtime: Arc<BackgroundRuntime>, root: PathBuf, options: Options) -> 
     spec.setup = Some(Window::setup);
     spec.poll = Some(Window::poll);
     spec.on_key = Some(Window::on_key);
+    // The desktop entry's name, which the desktop finds the icon by.
+    let app_id = options.desktop.app_id();
+    if !app_id.is_empty() {
+        rune::set_app_id(app_id);
+    }
     tracing::info!(preview = options.preview, gpu, "starting the Rune window");
-    App::new(spec)
+    // Closing the window leaves Yapfast running in the tray where there
+    // is one; `Window::on_close_request` quits otherwise.
+    let app = App::new(spec)
         .cpu_first(renderer(gpu))
-        .init(move || Window::with_prefs(client, prefs, gpu))
+        .keep_running()
+        .on_focus(Window::on_focus)
+        .on_close_request(Window::on_close_request);
+    let around = desktop::Around::new(
+        options.desktop,
+        app.handle(),
+        options.open_link,
+        options.background,
+    );
+    app.init(move || Window::with_prefs(client, prefs, gpu).with_desktop(around))
         .args(options.rune_args)
         .try_run()
         .map_err(|error| anyhow::anyhow!("the Rune window failed: {error}"))

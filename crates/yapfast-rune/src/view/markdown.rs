@@ -247,6 +247,8 @@ pub(super) fn follow(w: &mut Window, id: &str) {
             mention::Target::User(user) => w.dispatch(Action::ShowProfile { user, large: false }),
             _ => {}
         }
+    } else if let Some(action) = crate::links::discord_action(w.client.state(), id) {
+        w.dispatch(action);
     } else if let Some(url) = links::masked(id) {
         w.leaving = Some(url.to_owned());
     } else if links::openable(id) {

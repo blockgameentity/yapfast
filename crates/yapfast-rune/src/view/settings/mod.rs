@@ -1,0 +1,227 @@
+//! User Settings overlay (`Ctrl+,` or Account bar gear button).
+//! Persists window preferences to `layout.json` via `Prefs` and dispatches
+//! core preference and voice-device actions immediately.
+
+mod desktop;
+mod pages;
+mod voice;
+
+use rune::{El, ScrollSpec, col, el, row, text};
+use yapfast_core::{application::Action, i18n::tr};
+
+use super::kit::{Kind, button, line};
+use crate::{look::type_, window::Window};
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Section {
+    #[default]
+    Account,
+    Appearance,
+    Messages,
+    Notifications,
+    Voice,
+    Window,
+    Advanced,
+}
+
+impl Section {
+    const ALL: [Self; 7] = [
+        Self::Account,
+        Self::Appearance,
+        Self::Messages,
+        Self::Notifications,
+        Self::Voice,
+        Self::Window,
+        Self::Advanced,
+    ];
+
+    fn key(self) -> &'static str {
+        match self {
+            Self::Account => "account",
+            Self::Appearance => "appearance",
+            Self::Messages => "messages",
+            Self::Notifications => "notifications",
+            Self::Window => "window",
+            Self::Voice => "voice",
+            Self::Advanced => "advanced",
+        }
+    }
+
+    fn label(self) -> &'static str {
+        match self {
+            Self::Account => tr("My Account"),
+            Self::Appearance => tr("Appearance"),
+            Self::Messages => tr("Messages"),
+            Self::Notifications => tr("Notifications"),
+            Self::Window => tr("Window"),
+            Self::Voice => tr("Voice & Video"),
+            Self::Advanced => tr("Advanced"),
+        }
+    }
+}
+
+#[derive(Default)]
+pub struct SettingsUi {
+    pub open: bool,
+    pub section: Section,
+    pub platform: desktop::Platform,
+}
+
+impl Window {
+    pub fn open_settings(&mut self) {
+        self.settings.open = true;
+        self.read_platform();
+        self.dispatch(Action::Voice(yapfast_core::voice::Command::Devices));
+    }
+
+    pub fn toggle_settings(&mut self) {
+        if self.settings.open {
+            self.settings.open = false;
+        } else {
+            self.open_settings();
+        }
+    }
+}
+
+pub fn view(w: &Window) -> El {
+    let look = &w.look;
+    let mut nav = col()
+        .w(220.0)
+        .h_full()
+        .padding(12.0)
+        .gap(4.0)
+        .fill(look.rail);
+    for section in Section::ALL {
+        let active = w.settings.section == section;
+        nav = nav.child(
+            row()
+                .key(format!("settings/nav/{}", section.key()))
+                .role("button")
+                .label(section.label())
+                .focusable(true)
+                .w_full()
+                .h(34.0)
+                .px(10.0)
+                .items_center()
+                .radius(6.0)
+                .fill(if active { look.active } else { look.rail })
+                .hover(look.hover)
+                .on_press(move |w: &mut Window| w.settings.section = section)
+                .child(
+                    text(section.label())
+                        .font(if active { type_::NAME } else { type_::ROW })
+                        .color(if active { look.text } else { look.secondary })
+                        .truncate(),
+                ),
+        );
+    }
+
+    let page = match w.settings.section {
+        Section::Account => pages::account_page(w),
+        Section::Appearance => pages::appearance_page(w),
+        Section::Messages => pages::messages_page(w),
+        Section::Notifications => desktop::notifications_page(w),
+        Section::Voice => voice::voice_page(w),
+        Section::Window => desktop::window_page(w),
+        Section::Advanced => voice::advanced_page(w),
+    };
+
+    let right = col()
+        .grow(1.0)
+        .min_w(0.0)
+        .h_full()
+        .min_h(0.0)
+        .fill(look.chat)
+        .child(
+            row()
+                .w_full()
+                .h(52.0)
+                .px(20.0)
+                .items_center()
+                .child(
+                    text(w.settings.section.label())
+                        .font(type_::TITLE)
+                        .color(look.text)
+                        .grow(1.0),
+                )
+                .child(button(
+                    look,
+                    "settings/close",
+                    tr("Close"),
+                    Kind::Plain,
+                    Some(|w| w.settings.open = false),
+                )),
+        )
+        .child(line(look))
+        .child(
+            col()
+                .key("settings/body")
+                .w_full()
+                .grow(1.0)
+                .min_h(0.0)
+                .scroll(ScrollSpec {
+                    stick_bottom: false,
+                })
+                .child(col().w_full().padding(20.0).gap(14.0).child(page)),
+        );
+
+    let card = row()
+        .key("settings")
+        .w(820.0)
+        .h(620.0)
+        .radius(12.0)
+        .fill(look.chat)
+        .child(nav)
+        .child(right);
+
+    col()
+        .key("settings/backdrop")
+        .absolute(0.0, 0.0)
+        .w_full()
+        .h_full()
+        .fill(look.rail.alpha(0.75))
+        .center()
+        .child(card)
+}
+
+pub(super) fn toggle_row(
+    w: &Window,
+    key: &str,
+    label: &str,
+    on: bool,
+    on_toggle: fn(&mut Window),
+) -> El {
+    let look = &w.look;
+    row()
+        .key(key)
+        .role("button")
+        .label(label)
+        .focusable(true)
+        .w_full()
+        .px(12.0)
+        .py(10.0)
+        .gap(12.0)
+        .items_center()
+        .radius(8.0)
+        .fill(look.raised)
+        .hover(look.hover)
+        .on_press(on_toggle)
+        .child(
+            text(label)
+                .font(type_::ROW)
+                .color(look.text)
+                .grow(1.0)
+                .wrap(),
+        )
+        .child(
+            el().px(10.0)
+                .py(4.0)
+                .radius(12.0)
+                .fill(if on { look.accent } else { look.sidebar })
+                .child(
+                    text(if on { "ON" } else { "OFF" })
+                        .font(type_::SMALL)
+                        .color(if on { look.on_accent } else { look.muted }),
+                ),
+        )
+}

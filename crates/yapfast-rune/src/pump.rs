@@ -13,6 +13,7 @@ use rune::Waker;
 use tokio::sync::mpsc::UnboundedReceiver;
 use yapfast_core::{
     chat::{Event, ServerPicture},
+    desktop::{Heard, Tell},
     discord_link::Progress,
     i18n::tr,
     runtime::{BackgroundRuntime, BackgroundTask},
@@ -29,6 +30,9 @@ pub enum Inbound {
     Link(Progress),
     /// A picture chosen in the system's file dialog for a server's settings.
     Picked(ServerPicture, PathBuf),
+    /// What the desktop heard: the tray, a notification's click, a later
+    /// start of Yapfast.
+    Heard(Heard),
 }
 
 pub struct Pump {
@@ -163,6 +167,22 @@ impl Pump {
         }));
     }
 
+    /// Hands what the desktop hears, from its own threads, to the window's
+    /// `poll`: always delivered, whichever backend runs. `first` runs on
+    /// the hearing thread before the window wakes, for what has to happen
+    /// even while the window is closed (opening it). None until Rune gives
+    /// the waker.
+    pub fn tell(&self, first: impl Fn(&Heard) + Send + Sync + 'static) -> Option<Tell> {
+        let waker = self.waker.clone()?;
+        let sender = self.sender.clone();
+        Some(std::sync::Arc::new(move |heard: Heard| {
+            first(&heard);
+            if sender.send((0, Inbound::Heard(heard))).is_ok() {
+                waker();
+            }
+        }))
+    }
+
     /// Linking stopped: its task goes.
     pub fn stop_linking(&mut self) {
         if self.linking.take().is_some() {
@@ -176,7 +196,7 @@ impl Pump {
         self.receiver.try_iter().find_map(|(source, inbound)| {
             let current = match inbound {
                 Inbound::Link(_) => self.link_generation,
-                Inbound::Picked(..) => return Some(inbound),
+                Inbound::Picked(..) | Inbound::Heard(_) => return Some(inbound),
                 Inbound::Events(_) | Inbound::Stopped => self.generation,
             };
             (source == current).then_some(inbound)

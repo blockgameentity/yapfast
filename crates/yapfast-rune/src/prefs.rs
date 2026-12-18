@@ -2,13 +2,18 @@
 //! Reads and writes the same top-level keys as `yapfast-iced`, leaving any
 //! unknown keys untouched so switching between windows preserves everything.
 
-use std::path::{Path, PathBuf};
+use std::{
+    collections::BTreeMap,
+    path::{Path, PathBuf},
+};
 
 use serde_json::{Map, Value};
 use yapfast_core::{
     application::Action,
+    desktop::{IconChoice, IconTarget},
     i18n::{Language, set_language},
     layout_file::{self, LAYOUT},
+    sounds::{self, Sound, SoundSet},
 };
 
 #[derive(Clone, Debug)]
@@ -30,6 +35,52 @@ pub struct Prefs {
     /// draws on the GPU unless this is on. Its own key, not iced's
     /// `gpu_rendering`, whose default is the CPU.
     pub software_rendering: bool,
+    /// Notifications while Yapfast isn't in front, and whether they say
+    /// what the message says.
+    pub notifications: bool,
+    pub notification_text: bool,
+    /// Closing the window leaves Yapfast in the tray, where there is one.
+    pub close_to_tray: bool,
+    /// The desktop icons' artwork, as iced's Appearance keeps it.
+    pub application_icon: IconChoice,
+    pub tray_icon: Option<IconChoice>,
+    pub tray_uses_application_icon: Option<bool>,
+    pub sounds: SoundPrefs,
+}
+
+/// How loud Yapfast's sounds play and on what instrument, as Settings →
+/// Sounds keeps them.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct SoundPrefs {
+    pub sound_set: SoundSet,
+    pub sound_volume: Option<u8>,
+    pub adjust_each_sound: bool,
+    pub each_sound: BTreeMap<Sound, u8>,
+}
+
+impl SoundPrefs {
+    fn read(raw: &Map<String, Value>) -> Self {
+        Self {
+            sound_set: parsed(raw, "sound_set").unwrap_or_default(),
+            sound_volume: parsed(raw, "sound_volume"),
+            adjust_each_sound: raw
+                .get("adjust_each_sound")
+                .and_then(Value::as_bool)
+                .unwrap_or(false),
+            each_sound: parsed(raw, "each_sound").unwrap_or_default(),
+        }
+    }
+
+    /// How loud `sound` plays, as a gain.
+    pub fn gain(&self, sound: Sound) -> f32 {
+        let each = self
+            .each_sound
+            .get(&sound)
+            .copied()
+            .filter(|_| self.adjust_each_sound)
+            .unwrap_or(100);
+        sounds::gain(self.sound_volume.unwrap_or(100)) * sounds::gain(each)
+    }
 }
 
 impl Prefs {
@@ -52,6 +103,8 @@ impl Prefs {
         let flag =
             |key: &str, default: bool| raw.get(key).and_then(Value::as_bool).unwrap_or(default);
 
+        let icon = |key: &str| parsed::<IconChoice>(&raw, key);
+
         let interface_language = string("interface_language");
         if let Some(code) = &interface_language
             && let Some(lang) = Language::from_code(code)
@@ -73,6 +126,15 @@ impl Prefs {
             unmute_on_join: flag("unmute_on_join", true),
             deafen_on_join: flag("deafen_on_join", false),
             software_rendering: flag("software_rendering", false),
+            notifications: flag("notifications", true),
+            notification_text: flag("notification_text", true),
+            close_to_tray: flag("close_to_tray", true),
+            application_icon: icon("application_icon").unwrap_or_default(),
+            tray_icon: icon("tray_icon"),
+            tray_uses_application_icon: raw
+                .get("tray_uses_application_icon")
+                .and_then(Value::as_bool),
+            sounds: SoundPrefs::read(&raw),
             raw,
         }
     }
@@ -163,6 +225,36 @@ impl Prefs {
         self.set_bool("software_rendering", on);
     }
 
+    pub fn set_notifications(&mut self, on: bool) {
+        self.notifications = on;
+        self.set_bool("notifications", on);
+    }
+
+    pub fn set_notification_text(&mut self, on: bool) {
+        self.notification_text = on;
+        self.set_bool("notification_text", on);
+    }
+
+    pub fn set_close_to_tray(&mut self, on: bool) {
+        self.close_to_tray = on;
+        self.set_bool("close_to_tray", on);
+    }
+
+    /// The tray's artwork: the application icon's unless it has its own.
+    /// Matching presets share; two Custom choices are separate files.
+    pub fn tray_artwork(&self) -> (IconTarget, &IconChoice) {
+        let shared = self.tray_uses_application_icon.unwrap_or_else(|| {
+            self.tray_icon
+                .as_ref()
+                .is_none_or(|tray| *tray != IconChoice::Custom && *tray == self.application_icon)
+        });
+        match &self.tray_icon {
+            _ if shared => (IconTarget::Application, &self.application_icon),
+            Some(tray) => (IconTarget::Tray, tray),
+            None => (IconTarget::Tray, &IconChoice::Default),
+        }
+    }
+
     fn set_bool(&mut self, key: &str, value: bool) {
         self.raw.insert(key.into(), Value::Bool(value));
         self.save();
@@ -175,4 +267,9 @@ impl Prefs {
             tracing::warn!(%error, "could not write layout.json");
         }
     }
+}
+
+/// `key`'s value as iced's layout wrote it, if it reads as one.
+fn parsed<T: serde::de::DeserializeOwned>(raw: &Map<String, Value>, key: &str) -> Option<T> {
+    T::deserialize(raw.get(key)?).ok()
 }
