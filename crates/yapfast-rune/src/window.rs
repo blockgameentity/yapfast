@@ -241,6 +241,10 @@ impl Window {
         self.profile_pictures();
         self.sync_desktop();
         changed |= self.sync_updates(now, tx);
+        if crate::pictures::has_active() {
+            let reduced = self.around.desktop().reduced_motion().unwrap_or(false);
+            changed |= crate::pictures::tick(now, reduced, tx);
+        }
         self.follow();
         let state = self.client.state();
         self.account_ui
