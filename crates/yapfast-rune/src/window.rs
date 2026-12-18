@@ -45,6 +45,9 @@ pub struct Window {
     pub account_ui: crate::view::account::AccountUi,
     pub switcher: crate::view::switcher::SwitcherUi,
     pub settings: crate::view::settings::SettingsUi,
+    pub threads_ui: crate::view::threads::ThreadsUi,
+    pub forum_ui: crate::view::forum::ForumUi,
+    pub composer_tools: crate::view::composer_tools::ComposerToolsUi,
     pub member_menu: Option<String>,
     pub profile_note: TextEdit,
     pub profile_note_user: Option<String>,
@@ -92,6 +95,9 @@ impl Window {
             account_ui: Default::default(),
             switcher: Default::default(),
             settings: Default::default(),
+            threads_ui: Default::default(),
+            forum_ui: Default::default(),
+            composer_tools: Default::default(),
             member_menu: None,
             profile_note: TextEdit::new(""),
             profile_note_user: None,
@@ -140,6 +146,9 @@ impl Window {
         self.sync_editor();
         self.sync_forward();
         self.sync_switcher();
+        self.sync_threads();
+        self.sync_forum();
+        self.sync_composer_tools();
         self.sync_profile_note();
         self.profile_pictures();
         self.follow();
@@ -252,12 +261,24 @@ impl Window {
                 self.dispatch(Action::CancelVoiceSwitch);
                 return true;
             }
+            if self.client.state().poll_draft.is_some() {
+                self.dispatch(Action::ClosePollDraft);
+                return true;
+            }
+            if self.client.state().new_dm.is_some() {
+                self.dispatch(Action::CloseNewDm);
+                return true;
+            }
             if self.settings.open {
                 self.settings.open = false;
                 return true;
             }
             if self.account_ui.open {
                 self.account_ui.open = false;
+                return true;
+            }
+            if self.composer_tools.tools_open {
+                self.composer_tools.tools_open = false;
                 return true;
             }
             if self.leaving.take().is_some() {
@@ -272,6 +293,22 @@ impl Window {
             }
             if self.client.state().compose().is_some() {
                 self.dispatch(Action::CancelCompose);
+                return true;
+            }
+            if self.client.state().new_post().is_some() {
+                self.dispatch(Action::CloseNewPost);
+                return true;
+            }
+            if self.client.state().new_thread().is_some() {
+                self.dispatch(Action::CloseNewThread);
+                return true;
+            }
+            if self.client.state().aside.is_some() {
+                self.dispatch(Action::CloseAside);
+                return true;
+            }
+            if self.client.state().thread_list().is_some() {
+                self.dispatch(Action::ShowThreads(false));
                 return true;
             }
             if self.client.state().profile.is_some() {
@@ -303,6 +340,8 @@ impl Window {
             self.leaving = None;
             self.menu = None;
             self.member_menu = None;
+            self.composer_tools.tools_open = false;
+            self.composer_tools.told_mention = None;
             self.composer
                 .replace_text(self.client.state().draft().to_owned());
             self.told_draft.clone_from(&self.composer.text);

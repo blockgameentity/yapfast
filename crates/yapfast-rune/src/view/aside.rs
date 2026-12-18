@@ -1,0 +1,176 @@
+//! Side panel displaying an open Discord thread (`AppState::aside`) alongside
+//! the current channel, with its timeline, history loader, and composer.
+
+use rune::{Align, El, ScrollSpec, col, el, row, text, text_input};
+use yapfast_core::{
+    application::{Action, Compose},
+    chat::ChatMessage,
+    i18n::{self, tr},
+};
+
+use super::kit::{Kind, line, small_button};
+use crate::{
+    look::{Look, rgb, type_},
+    window::Window,
+};
+
+const PANEL_WIDTH: f32 = 380.0;
+
+/// Side panel displaying `AppState::aside` alongside the channel.
+pub fn panel(w: &Window) -> El {
+    let look = &w.look;
+    let state = w.client.state();
+    let Some(aside) = state.aside.as_ref() else {
+        return el();
+    };
+    let room = state.aside_room();
+    let title = room.map_or(aside.room.as_str(), |r| r.name.as_str());
+    let read_only = !state.can_write_in(&aside.room);
+
+    let header = row()
+        .w_full()
+        .h(48.0)
+        .px(12.0)
+        .gap(6.0)
+        .items_center()
+        .child(text("🧵").font(type_::ROW).color(look.faint))
+        .child(
+            text(title.to_owned())
+                .font(type_::TITLE)
+                .color(look.text)
+                .grow(1.0)
+                .truncate(),
+        )
+        .child(small_button(
+            look,
+            "aside/expand",
+            tr("Expand"),
+            Kind::Plain,
+            |w| w.dispatch(Action::ExpandAside),
+        ))
+        .child(small_button(look, "aside/close", "×", Kind::Plain, |w| {
+            w.dispatch(Action::CloseAside);
+        }));
+
+    let mut list = col().w_full().padding(12.0).gap(10.0);
+    if !aside.history_start && !aside.loading_history && aside.ready {
+        list = list.child(small_button(
+            look,
+            "aside/earlier",
+            "Load earlier",
+            Kind::Plain,
+            |w| w.dispatch(Action::AsideEarlier),
+        ));
+    }
+    if aside.messages.is_empty() {
+        let empty = if aside.ready {
+            "No messages in this thread yet."
+        } else {
+            "Loading thread…"
+        };
+        list = list.child(text(empty).font(type_::SMALL).color(look.muted));
+    } else {
+        for message in aside.messages.iter() {
+            list = list.child(aside_message(look, message));
+        }
+    }
+
+    let mut composer_box = col().w_full().px(12.0).py(8.0).gap(6.0);
+    if let Some(Compose::Reply { author, .. }) = state.aside_compose() {
+        composer_box = composer_box.child(
+            row()
+                .w_full()
+                .items_center()
+                .gap(6.0)
+                .child(
+                    text(format!("Replying to {author}"))
+                        .font(type_::SMALL)
+                        .color(look.secondary)
+                        .grow(1.0)
+                        .truncate(),
+                )
+                .child(small_button(
+                    look,
+                    "aside/cancel-reply",
+                    "×",
+                    Kind::Plain,
+                    |w| w.dispatch(Action::CancelAsideCompose),
+                )),
+        );
+    }
+    let placeholder = if read_only {
+        tr("You do not have permission to send messages in this channel.").to_owned()
+    } else {
+        i18n::fill(tr("Message {}"), &[&title])
+    };
+    let mut input = text_input(&w.threads_ui.aside_composer, type_::ROW)
+        .key("aside/composer")
+        .label(tr("Message"))
+        .placeholder(placeholder, look.faint)
+        .align_y(Align::Center)
+        .color(look.text)
+        .w_full()
+        .h(38.0)
+        .px(12.0)
+        .radius(8.0)
+        .fill(look.field);
+    if !read_only {
+        input = input
+            .on_edit(|w: &mut Window| &mut w.threads_ui.aside_composer)
+            .on_submit(|w: &mut Window, _| w.send_aside());
+    }
+    composer_box = composer_box.child(input);
+
+    col()
+        .key("aside/panel")
+        .w(PANEL_WIDTH)
+        .h_full()
+        .min_h(0.0)
+        .fill(look.sidebar)
+        .child(header)
+        .child(line(look))
+        .child(
+            col()
+                .w_full()
+                .grow(1.0)
+                .min_h(0.0)
+                .scroll(ScrollSpec { stick_bottom: true })
+                .child(list),
+        )
+        .child(line(look))
+        .child(composer_box)
+}
+
+fn aside_message(look: &Look, message: &ChatMessage) -> El {
+    let name_ink = message.color.map_or(look.text, rgb);
+    col()
+        .key(format!("aside/msg/{}", message.item))
+        .w_full()
+        .gap(2.0)
+        .child(
+            row()
+                .gap(6.0)
+                .items_center()
+                .child(
+                    text(message.author.clone())
+                        .font(type_::NAME)
+                        .color(name_ink)
+                        .truncate(),
+                )
+                .child(
+                    text(message.time.clone())
+                        .font(type_::SMALL)
+                        .color(look.faint),
+                ),
+        )
+        .child(
+            text(message.body.clone())
+                .font(type_::ROW)
+                .color(if message.deleted {
+                    look.muted
+                } else {
+                    look.text
+                })
+                .wrap(),
+        )
+}

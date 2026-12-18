@@ -32,13 +32,35 @@ pub fn view(w: &Window) -> El {
         Navigation::DirectMessages => tr("Direct Messages").to_owned(),
         Navigation::Favorites => tr("Favorites").to_owned(),
     };
-    let header = row()
+    let mut header = row()
         .key("sidebar/header")
         .w_full()
         .h(48.0)
         .px(16.0)
+        .gap(8.0)
         .items_center()
-        .child(text(title).font(type_::TITLE).color(look.text).truncate());
+        .child(
+            text(title)
+                .font(type_::TITLE)
+                .color(look.text)
+                .grow(1.0)
+                .truncate(),
+        );
+    if state.navigation == Navigation::DirectMessages {
+        header = header.child(
+            row()
+                .key("dm/new")
+                .role("button")
+                .label("New DM")
+                .focusable(true)
+                .size(28.0, 28.0)
+                .center()
+                .radius(6.0)
+                .hover(look.hover)
+                .on_press(|w: &mut Window| w.dispatch(Action::OpenNewDm))
+                .child(text("+").font(type_::TITLE).color(look.secondary)),
+        );
+    }
     let count = w.lists.rows.len();
     let rows = col()
         .key("sidebar/rows")
@@ -189,9 +211,15 @@ fn room_row(w: &Window, room: &ChatRoom) -> El {
             .unwrap_or_else(|| initials(look, &room.name, 24.0))
     } else {
         el().w(20.0).center().child(
-            text(if room.voice { "🔊" } else { "#" })
-                .font(type_::ROW)
-                .color(look.faint),
+            text(if room.voice {
+                "🔊"
+            } else if room.forum {
+                "💬"
+            } else {
+                "#"
+            })
+            .font(type_::ROW)
+            .color(look.faint),
         )
     };
     let id = room.id.clone();

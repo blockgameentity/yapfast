@@ -31,6 +31,8 @@ pub fn view(w: &Window, members: bool) -> El {
         "@"
     } else if room.voice {
         "🔊"
+    } else if room.forum {
+        "💬"
     } else {
         "#"
     };
@@ -91,6 +93,26 @@ pub fn view(w: &Window, members: bool) -> El {
                     w.dispatch(yapfast_core::application::Action::RequestJoinVoice(
                         call_id.clone(),
                     ));
+                }),
+        );
+    }
+    if state.threads_channel().is_some() {
+        let open = state.thread_list().is_some();
+        header = header.child(
+            row()
+                .key("threads/toggle")
+                .role("button")
+                .label(tr("Threads"))
+                .focusable(true)
+                .px(10.0)
+                .h(30.0)
+                .center()
+                .radius(6.0)
+                .fill(if open { look.active } else { look.chat })
+                .hover(look.hover)
+                .child(text(tr("Threads")).font(type_::SMALL).color(look.secondary))
+                .on_press(move |w: &mut Window| {
+                    w.dispatch(yapfast_core::application::Action::ShowThreads(!open));
                 }),
         );
     }
@@ -244,6 +266,11 @@ pub fn view(w: &Window, members: bool) -> El {
     if room.voice && !state.voice_chat {
         return conversation.child(super::voice::stage(w, room));
     }
+    if room.forum
+        && let Some(forum) = state.forum()
+    {
+        return conversation.child(super::forum::view(w, room, forum));
+    }
     conversation = conversation.child(timeline::view(w));
     if state.detached {
         conversation = conversation.child(detached_bar(w));
@@ -299,9 +326,10 @@ fn composer(w: &Window, name: &str, read_only: bool) -> El {
         .placeholder(placeholder, look.faint)
         .align_y(Align::Center)
         .color(look.text)
-        .w_full()
+        .grow(1.0)
+        .min_w(0.0)
         .min_h(44.0)
-        .px(16.0)
+        .px(12.0)
         .py(12.0)
         .radius(8.0)
         .fill(look.field);
@@ -310,22 +338,44 @@ fn composer(w: &Window, name: &str, read_only: bool) -> El {
             .on_edit(|w: &mut Window| &mut w.composer)
             .on_submit(|w: &mut Window, _| w.send());
     }
+    let mut input_row = row().w_full().gap(8.0).items_center();
+    if !read_only {
+        let tools_open = w.composer_tools.tools_open;
+        input_row = input_row.child(
+            row()
+                .key("composer/tools-toggle")
+                .role("button")
+                .label(tr("Add"))
+                .focusable(true)
+                .size(36.0, 36.0)
+                .center()
+                .radius(8.0)
+                .fill(if tools_open { look.active } else { look.field })
+                .hover(look.hover)
+                .on_press(|w: &mut Window| {
+                    w.composer_tools.tools_open = !w.composer_tools.tools_open;
+                })
+                .child(text("+").font(type_::TITLE).color(look.secondary)),
+        );
+    }
+    input_row = input_row.child(field);
     // Who else is typing, as the core words it.
     let typing: String = state.typing_line().iter().map(|piece| piece.0).collect();
-    col()
-        .key("composer/frame")
-        .w_full()
-        .px(16.0)
-        .pb(8.0)
-        .child(field)
-        .child(
-            el().h(20.0).child(
-                text(typing)
-                    .font(type_::SMALL)
-                    .color(look.secondary)
-                    .truncate(),
-            ),
-        )
+    let mut frame = col().key("composer/frame").w_full();
+    if let Some(mentions) = super::composer_tools::mentions_bar(w) {
+        frame = frame.child(mentions);
+    }
+    if let Some(tools) = super::composer_tools::tools_bar(w) {
+        frame = frame.child(tools);
+    }
+    frame.child(row().w_full().px(16.0).child(input_row)).child(
+        el().w_full().h(20.0).px(16.0).pb(4.0).child(
+            text(typing)
+                .font(type_::SMALL)
+                .color(look.secondary)
+                .truncate(),
+        ),
+    )
 }
 
 /// Show the actual destination even when the message used a different label.

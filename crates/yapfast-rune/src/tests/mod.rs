@@ -9,6 +9,7 @@ use yapfast_core::{application::Action, runtime::BackgroundRuntime};
 mod messages;
 mod people;
 mod settings;
+mod threads;
 mod voice;
 
 use crate::{client::Client, view, window::Window};

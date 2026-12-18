@@ -117,6 +117,17 @@ pub fn message(w: &Window, message: &ChatMessage, mut body: El, row_el: El) -> E
                 Some("forward/search"),
             ));
         }
+        if message.thread.is_none() && w.client.app.can_start_threads() {
+            actions = actions.child(choice(
+                "thread",
+                tr("Create Thread"),
+                |item| Action::NewThread {
+                    message: Some(item),
+                    from: yapfast_core::application::ThreadFrom::Message,
+                },
+                Some("new-thread/name"),
+            ));
+        }
         if message.can_delete {
             actions = actions.child(choice("delete", tr("Delete"), Action::RequestDelete, None));
         }
