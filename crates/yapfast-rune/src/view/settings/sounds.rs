@@ -150,6 +150,16 @@ pub(super) fn sounds_page(w: &Window) -> El {
         .child(volume_row)
         .child(toggle_row(
             w,
+            "settings/custom-sound-set",
+            tr("Use custom sound set"),
+            prefs.custom_sound_set,
+            |w| {
+                let on = !w.prefs.sounds.custom_sound_set;
+                w.prefs.set_custom_sound_set(on);
+            },
+        ))
+        .child(toggle_row(
+            w,
             "settings/adjust-each-sound",
             tr("Adjust each sound separately"),
             prefs.adjust_each_sound,
@@ -159,36 +169,97 @@ pub(super) fn sounds_page(w: &Window) -> El {
             },
         ));
 
-    if prefs.adjust_each_sound {
+    if let Some(error) = &w.around.custom_sound_error {
+        page = page.child(
+            text(error.as_str())
+                .key("settings/custom-sound-error")
+                .font(type_::SMALL)
+                .color(look.danger)
+                .w_full()
+                .wrap(),
+        );
+    }
+
+    if prefs.adjust_each_sound || prefs.custom_sound_set {
         let mut list = col().w_full().gap(6.0);
         for sound in Sound::ALL {
             let level = prefs.each_sound.get(&sound).copied().unwrap_or(100);
             let s_key = sound_key(sound);
             let down = level.saturating_sub(10);
             let up = level.saturating_add(10).min(100);
-            list = list.child(
-                row()
-                    .key(format!("settings/sound/{s_key}"))
-                    .w_full()
-                    .px(12.0)
-                    .py(8.0)
-                    .gap(8.0)
-                    .items_center()
-                    .radius(6.0)
-                    .fill(look.raised)
-                    .child(
-                        text(sound_label(sound))
-                            .font(type_::ROW)
-                            .color(look.text)
-                            .grow(1.0),
-                    )
-                    .child(small_button(
-                        look,
-                        format!("settings/sound-play/{s_key}"),
-                        "▶",
-                        Kind::Plain,
-                        move |w| w.play(sound, 1.0),
-                    ))
+            let slot = yapfast_core::themes::media::SoundSlot::of_sound(sound);
+            let has_file = w.around.custom_sounds.contains_key(&slot);
+            let use_file = prefs.custom_choice(slot) == crate::custom_sounds::Choice::File;
+            let mut item = row()
+                .key(format!("settings/sound/{s_key}"))
+                .w_full()
+                .px(12.0)
+                .py(8.0)
+                .gap(8.0)
+                .items_center()
+                .radius(6.0)
+                .fill(look.raised)
+                .child(
+                    text(sound_label(sound))
+                        .font(type_::ROW)
+                        .color(look.text)
+                        .grow(1.0),
+                )
+                .child(small_button(
+                    look,
+                    format!("settings/sound-play/{s_key}"),
+                    "▶",
+                    Kind::Plain,
+                    move |w| w.play(sound, 1.0),
+                ));
+
+            if prefs.custom_sound_set {
+                if has_file {
+                    item = item
+                        .child(small_button(
+                            look,
+                            format!("settings/sound-mode/{s_key}"),
+                            if use_file {
+                                tr("Custom")
+                            } else {
+                                tr("Default")
+                            },
+                            if use_file { Kind::Primary } else { Kind::Plain },
+                            move |w| {
+                                let next = if w.prefs.sounds.custom_choice(slot)
+                                    == crate::custom_sounds::Choice::File
+                                {
+                                    crate::custom_sounds::Choice::Default
+                                } else {
+                                    crate::custom_sounds::Choice::File
+                                };
+                                w.prefs.set_custom_sound_choice(slot, next);
+                                w.play(sound, 1.0);
+                            },
+                        ))
+                        .child(small_button(
+                            look,
+                            format!("settings/sound-remove/{s_key}"),
+                            tr("Remove"),
+                            Kind::Plain,
+                            move |w| w.remove_custom_sound(slot),
+                        ));
+                }
+                item = item.child(small_button(
+                    look,
+                    format!("settings/sound-upload/{s_key}"),
+                    tr("Choose file"),
+                    Kind::Plain,
+                    move |w| {
+                        let runtime = w.client.runtime().clone();
+                        let root = w.client.root().to_path_buf();
+                        w.pump.pick_custom_sound(&runtime, root, slot);
+                    },
+                ));
+            }
+
+            if prefs.adjust_each_sound {
+                item = item
                     .child(small_button(
                         look,
                         format!("settings/sound-down/{s_key}"),
@@ -213,8 +284,9 @@ pub(super) fn sounds_page(w: &Window) -> El {
                             w.prefs.set_each_sound(sound, up);
                             w.play(sound, 1.0);
                         },
-                    )),
-            );
+                    ));
+            }
+            list = list.child(item);
         }
         page = page.child(list);
     }

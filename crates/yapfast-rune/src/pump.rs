@@ -34,6 +34,11 @@ pub enum Inbound {
     Picked(ServerPicture, PathBuf),
     /// An audio file chosen in the system's file dialog for the server soundboard.
     PickedSound(PathBuf),
+    /// A custom app sound decoded and saved off the UI thread.
+    CustomSound(
+        yapfast_core::themes::media::SoundSlot,
+        Result<std::sync::Arc<[i16]>, String>,
+    ),
     /// Files chosen in the system's file dialog to attach to a message.
     Attached(UploadPlace, Vec<PathBuf>),
     /// A path chosen in the system's save dialog for an attachment.
@@ -216,6 +221,41 @@ impl Pump {
                     .send((0, Inbound::PickedSound(file.path().to_owned())))
                     .is_ok()
             {
+                waker();
+            }
+        }));
+    }
+
+    /// The system's file dialog for a custom app sound file, decoded and saved off the UI thread.
+    pub fn pick_custom_sound(
+        &mut self,
+        runtime: &BackgroundRuntime,
+        root: PathBuf,
+        slot: yapfast_core::themes::media::SoundSlot,
+    ) {
+        let Some(waker) = self.waker.clone() else {
+            return;
+        };
+        let sender = self.sender.clone();
+        self.picking = Some(runtime.spawn(async move {
+            let chosen = rfd::AsyncFileDialog::new()
+                .set_title(tr("Choose sound"))
+                .add_filter(tr("Audio"), &["wav", "mp3", "ogg", "flac"])
+                .pick_file()
+                .await;
+            let Some(file) = chosen else {
+                return;
+            };
+            let path = file.path().to_owned();
+            let result = tokio::task::spawn_blocking(move || {
+                let samples = crate::custom_sounds::decode(slot, &path)?;
+                crate::custom_sounds::save(&root, slot, &samples)
+                    .map_err(|error| format!("Couldn't save sound: {error}"))?;
+                Ok(samples)
+            })
+            .await
+            .unwrap_or_else(|error| Err(format!("Sound decode failed: {error}")));
+            if sender.send((0, Inbound::CustomSound(slot, result))).is_ok() {
                 waker();
             }
         }));
@@ -417,6 +457,7 @@ impl Pump {
                 Inbound::Link(_) => self.link_generation,
                 Inbound::Picked(..)
                 | Inbound::PickedSound(_)
+                | Inbound::CustomSound(..)
                 | Inbound::Attached(..)
                 | Inbound::SaveAttachment { .. }
                 | Inbound::UploadPreview(..)

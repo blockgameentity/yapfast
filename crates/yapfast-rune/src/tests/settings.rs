@@ -203,16 +203,18 @@ fn sounds_and_streamer_mode_settings_persist_and_preserve_unknown_keys() {
     );
     press(&mut runtime, "settings/sound-volume-down");
     assert_eq!(runtime.state.prefs.sounds.sound_volume, Some(90));
+    press(&mut runtime, "settings/custom-sound-set");
+    assert!(runtime.state.prefs.sounds.custom_sound_set);
     press(&mut runtime, "settings/adjust-each-sound");
     assert!(runtime.state.prefs.sounds.adjust_each_sound);
-    press(&mut runtime, "settings/sound-down/message");
+    press(&mut runtime, "settings/sound-down/join");
     assert_eq!(
         runtime
             .state
             .prefs
             .sounds
             .each_sound
-            .get(&yapfast_core::sounds::Sound::Message),
+            .get(&yapfast_core::sounds::Sound::Join),
         Some(&90)
     );
 
@@ -236,6 +238,10 @@ fn sounds_and_streamer_mode_settings_persist_and_preserve_unknown_keys() {
             .expect("valid json");
     assert_eq!(raw.get("sound_set").and_then(|v| v.as_str()), Some("felt"));
     assert_eq!(raw.get("sound_volume").and_then(|v| v.as_u64()), Some(90));
+    assert_eq!(
+        raw.get("custom_sound_set").and_then(|v| v.as_bool()),
+        Some(true)
+    );
     assert_eq!(
         raw.pointer("/streamer_mode/peek").and_then(|v| v.as_bool()),
         Some(false)

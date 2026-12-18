@@ -42,6 +42,10 @@ pub struct Around {
     taskbar: Option<(u64, u32)>,
     /// Cached desktop reduced-motion preference (avoids querying D-Bus every frame).
     reduced_motion: bool,
+    /// Decoded custom sound files loaded from `<root>/custom-sounds/`.
+    pub(crate) custom_sounds: crate::custom_sounds::CustomSounds,
+    /// Last error when decoding or saving a custom sound file.
+    pub(crate) custom_sound_error: Option<String>,
     /// A Discord link handed over, until Discord is online to open it.
     pending_link: Option<String>,
 }
@@ -61,6 +65,8 @@ impl Default for Around {
             tray_shown: None,
             taskbar: None,
             reduced_motion: false,
+            custom_sounds: Default::default(),
+            custom_sound_error: None,
             pending_link: None,
         }
     }
@@ -176,6 +182,7 @@ impl Window {
         self.around.started = true;
         let desktop = self.around.desktop.clone();
         self.around.reduced_motion = desktop.reduced_motion().unwrap_or(false);
+        self.around.custom_sounds = crate::custom_sounds::load(self.client.root());
         desktop.start(tell.clone());
         let root = self.client.root();
         let (source, choice) = self.prefs.tray_artwork();
@@ -365,7 +372,47 @@ impl Window {
         }
         let prefs = &self.prefs.sounds;
         let gain = prefs.gain(sound) * share.clamp(0.0, 1.0);
+        if prefs.custom_sound_set {
+            let slot = yapfast_core::themes::media::SoundSlot::of_sound(sound);
+            if prefs.custom_choice(slot) == crate::custom_sounds::Choice::File
+                && let Some(samples) = self.around.custom_sounds.get(&slot)
+            {
+                sounds::play_decoded(samples.clone(), gain, voice.speaker.as_deref());
+                return;
+            }
+        }
         sounds::play(prefs.sound_set, sound, gain, voice.speaker.as_deref());
+    }
+
+    /// Stores a newly decoded custom sound file or displays its decode/save error.
+    pub(crate) fn custom_sound_ready(
+        &mut self,
+        slot: yapfast_core::themes::media::SoundSlot,
+        result: Result<Arc<[i16]>, String>,
+    ) {
+        match result {
+            Ok(samples) => {
+                self.around.custom_sound_error = None;
+                self.around.custom_sounds.insert(slot, samples);
+                self.prefs
+                    .set_custom_sound_choice(slot, crate::custom_sounds::Choice::File);
+            }
+            Err(error) => {
+                self.around.custom_sound_error = Some(error);
+            }
+        }
+    }
+
+    /// Removes a custom sound file and reverts its slot to the default sound.
+    pub(crate) fn remove_custom_sound(&mut self, slot: yapfast_core::themes::media::SoundSlot) {
+        if let Err(error) = crate::custom_sounds::remove(self.client.root(), slot) {
+            self.around.custom_sound_error = Some(format!("Couldn't remove sound: {error}"));
+            return;
+        }
+        self.around.custom_sound_error = None;
+        self.around.custom_sounds.remove(&slot);
+        self.prefs
+            .set_custom_sound_choice(slot, crate::custom_sounds::Choice::Default);
     }
 
     /// Rune's `on_focus`: the core counts what's read and notifies by it.

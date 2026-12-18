@@ -112,6 +112,9 @@ pub struct SoundPrefs {
     pub sound_volume: Option<u8>,
     pub adjust_each_sound: bool,
     pub each_sound: BTreeMap<Sound, u8>,
+    pub custom_sound_set: bool,
+    pub custom_sound_choices:
+        BTreeMap<yapfast_core::themes::media::SoundSlot, crate::custom_sounds::Choice>,
 }
 
 impl SoundPrefs {
@@ -124,6 +127,11 @@ impl SoundPrefs {
                 .and_then(Value::as_bool)
                 .unwrap_or(false),
             each_sound: parsed(raw, "each_sound").unwrap_or_default(),
+            custom_sound_set: raw
+                .get("custom_sound_set")
+                .and_then(Value::as_bool)
+                .unwrap_or(false),
+            custom_sound_choices: parsed(raw, "custom_sound_choices").unwrap_or_default(),
         }
     }
 
@@ -136,6 +144,16 @@ impl SoundPrefs {
             .filter(|_| self.adjust_each_sound)
             .unwrap_or(100);
         sounds::gain(self.sound_volume.unwrap_or(100)) * sounds::gain(each)
+    }
+
+    pub fn custom_choice(
+        &self,
+        slot: yapfast_core::themes::media::SoundSlot,
+    ) -> crate::custom_sounds::Choice {
+        self.custom_sound_choices
+            .get(&slot)
+            .copied()
+            .unwrap_or_default()
     }
 }
 
@@ -429,6 +447,25 @@ impl Prefs {
         self.sounds.each_sound.insert(sound, volume);
         let each = self.sounds.each_sound.clone();
         self.set_value("each_sound", &each);
+    }
+
+    pub fn set_custom_sound_set(&mut self, on: bool) {
+        self.sounds.custom_sound_set = on;
+        self.set_bool("custom_sound_set", on);
+    }
+
+    pub fn set_custom_sound_choice(
+        &mut self,
+        slot: yapfast_core::themes::media::SoundSlot,
+        choice: crate::custom_sounds::Choice,
+    ) {
+        if choice == crate::custom_sounds::Choice::Default {
+            self.sounds.custom_sound_choices.remove(&slot);
+        } else {
+            self.sounds.custom_sound_choices.insert(slot, choice);
+        }
+        let choices = self.sounds.custom_sound_choices.clone();
+        self.set_value("custom_sound_choices", &choices);
     }
 
     pub fn set_streamer_on(&mut self, on: bool) {

@@ -10,6 +10,7 @@
 
 mod away;
 mod client;
+mod custom_sounds;
 mod desktop;
 mod keybinds;
 mod links;

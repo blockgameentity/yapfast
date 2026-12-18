@@ -201,6 +201,9 @@ impl Window {
                         yapfast_core::application::SoundInput::PickFile(path),
                     ));
                 }
+                Inbound::CustomSound(slot, result) => {
+                    self.custom_sound_ready(slot, result);
+                }
                 Inbound::Attached(place, paths) => self.stage_picked(place, paths),
                 Inbound::SaveAttachment { item, index, path } => {
                     self.client
