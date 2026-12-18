@@ -4,6 +4,10 @@
   and [Scope and review](CONTRIBUTING.md#scope-and-review) for branch names,
   focused diffs, and Conventional Commits.
 - Follow the [Rust design principles](docs/code-style.md#rust-design-principles).
+- Keep code files (Rust and other source) to 400–600 lines; 600 is the hard
+  cap. Split a file by responsibility before it passes 600. A file already
+  over the cap doesn't grow: move what you add, or what you touch, into a
+  module of its own.
 - For [dependency changes](CONTRIBUTING.md#dependency-changes), run
   `cargo audit` and `cargo machete` as that section gives them.
 - Review the final diff. In the PR, link the GitHub or Discord issue, report
