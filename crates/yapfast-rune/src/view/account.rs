@@ -139,6 +139,17 @@ pub fn bar(w: &Window) -> El {
         .on_press(|w: &mut Window| w.toggle_settings())
         .child(text("⚙").font(type_::TITLE).color(look.secondary));
 
+    let identity = if let Some(custom) = crate::plugins::plugin_account_identity(w) {
+        row()
+            .key("plugin-slot/account-identity")
+            .grow(1.0)
+            .min_w(0.0)
+            .items_center()
+            .child(custom)
+    } else {
+        identity
+    };
+
     row()
         .key("sidebar/account")
         .w_full()

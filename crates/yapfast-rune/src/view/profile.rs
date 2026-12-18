@@ -56,6 +56,14 @@ pub fn view(w: &Window, view: &ProfileView) -> El {
         }
         details = details.child(badges);
     }
+    if let Some(extra_badges) = crate::plugins::plugin_profile_badges(w, &profile.id) {
+        details = details.child(
+            row()
+                .key("plugin-slot/profile-badges")
+                .w_full()
+                .child(extra_badges),
+        );
+    }
     if let Some(actions) = actions(w, profile) {
         details = details.child(actions);
     }
@@ -75,6 +83,14 @@ pub fn view(w: &Window, view: &ProfileView) -> El {
         details = body(w, profile, details);
     }
     details = relations(w, profile, details);
+    if let Some(extra_section) = crate::plugins::plugin_profile_section(w, &profile.id) {
+        details = details.child(
+            col()
+                .key("plugin-slot/profile-section")
+                .w_full()
+                .child(extra_section),
+        );
+    }
     if !state.preview
         && !profile.id.is_empty()
         && !profile.id.starts_with('@')

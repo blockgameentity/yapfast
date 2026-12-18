@@ -88,33 +88,27 @@ pub(crate) fn call_actions(w: &Window) -> Option<El> {
     Some(row().key("plugin-slot/call-actions").gap(6.0).child(inner))
 }
 
-#[allow(dead_code, reason = "ready for voice dock slot integration")]
 pub(crate) fn voice_panel(w: &Window) -> Option<El> {
     let inner = render_slot(w, Slot::VoicePanel, true)?;
     Some(row().key("plugin-slot/voice-panel").gap(6.0).child(inner))
 }
 
-#[allow(dead_code, reason = "ready for profile card slot integration")]
 pub(crate) fn profile_badges(w: &Window, user_id: &str) -> Option<El> {
     render_slot_for(w, Slot::ProfileBadges, user_id, true)
 }
 
-#[allow(dead_code, reason = "ready for profile card slot integration")]
 pub(crate) fn profile_section(w: &Window, user_id: &str) -> Option<El> {
     render_slot_for(w, Slot::ProfileSection, user_id, false)
 }
 
-#[allow(dead_code, reason = "ready for message row slot integration")]
 pub(crate) fn message(w: &Window, message_id: &str) -> Option<El> {
     render_slot_for(w, Slot::Message, message_id, false)
 }
 
-#[allow(dead_code, reason = "ready for sidebar banner replacement slot")]
 pub(crate) fn sidebar_banner(w: &Window) -> Option<El> {
     render_slot(w, Slot::SidebarBanner, false)
 }
 
-#[allow(dead_code, reason = "ready for account identity replacement slot")]
 pub(crate) fn account_identity(w: &Window) -> Option<El> {
     render_slot(w, Slot::AccountIdentity, true)
 }

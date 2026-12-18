@@ -115,6 +115,16 @@ pub fn view(w: &Window) -> El {
         .fill(look.sidebar)
         .child(header)
         .child(line(look));
+    if let Some(banner) = crate::plugins::plugin_sidebar_banner(w) {
+        sidebar = sidebar.child(
+            col()
+                .key("plugin-slot/sidebar-banner")
+                .w_full()
+                .px(8.0)
+                .pt(6.0)
+                .child(banner),
+        );
+    }
     if let Navigation::Server(server_id) = &state.navigation
         && state.discord_online
         && state

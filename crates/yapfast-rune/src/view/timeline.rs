@@ -186,6 +186,9 @@ fn message_row(w: &Window, message: &Arc<ChatMessage>, joined: bool) -> El {
     if let Some(thread) = &message.thread {
         body = body.child(super::threads::message_link(w, thread));
     }
+    if let Some(extra) = crate::plugins::plugin_message(w, &message.item) {
+        body = body.child(extra);
+    }
     if !message.reactions.is_empty() {
         let mut chips = row().gap(4.0).pt(4.0);
         for reaction in &message.reactions {

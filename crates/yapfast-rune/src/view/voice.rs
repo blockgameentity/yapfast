@@ -150,6 +150,10 @@ pub fn dock(w: &Window) -> Option<El> {
             );
     }
 
+    if let Some(extra) = crate::plugins::plugin_voice_panel(w) {
+        box_el = box_el.child(extra);
+    }
+
     Some(col().w_full().child(line(look)).child(box_el))
 }
 

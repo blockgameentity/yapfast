@@ -340,3 +340,55 @@ fn plugin_overlay_sprite_renders_and_is_clickable() {
     assert!(runtime.find("plugin-overlay/com.example.pet/cat").is_some());
     press(&mut runtime, "plugin-overlay/com.example.pet/cat");
 }
+
+#[test]
+fn remaining_plugin_slots_render() {
+    let mut runtime = preview();
+    let mut slots = Slots::new(vec![PluginName {
+        id: "com.example.more".into(),
+        name: "More Slots".into(),
+    }]);
+    let btn = |label: &str| Tree {
+        rows: vec![Row {
+            cells: vec![Cell {
+                kind: Kind::Button,
+                id: "b".into(),
+                text: label.into(),
+                enabled: true,
+                ..Default::default()
+            }],
+            ..Default::default()
+        }],
+        ..Default::default()
+    };
+    slots.set("com.example.more", Slot::SidebarBanner, btn("Side banner"));
+    slots.set("com.example.more", Slot::AccountIdentity, btn("Custom me"));
+    slots.set("com.example.more", Slot::VoicePanel, btn("Voice extra"));
+
+    let first_msg = runtime
+        .state
+        .client
+        .state()
+        .messages
+        .first()
+        .map(|m| m.item.clone());
+    if let Some(msg_id) = &first_msg {
+        let mut msg_tree = btn("Msg action");
+        msg_tree.subject = Some(msg_id.clone());
+        slots.set("com.example.more", Slot::Message, msg_tree);
+    }
+
+    runtime.state.client.app.state.plugin_slots = Some(Box::new(slots));
+    runtime.invalidate();
+    runtime.frame(1.0 / 60.0);
+
+    assert!(runtime.find("plugin-slot/sidebar-banner").is_some());
+    assert!(runtime.find("plugin-slot/account-identity").is_some());
+    assert!(
+        runtime.find("account/card").is_none(),
+        "AccountIdentity replaces default account card"
+    );
+    if first_msg.is_some() {
+        assert!(runtime.find("pt/com.example.more/Message/0/0/0").is_some());
+    }
+}

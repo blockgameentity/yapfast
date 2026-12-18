@@ -287,6 +287,36 @@ pub(crate) fn plugin_call_actions(w: &Window) -> Option<El> {
     slots::call_actions(w)
 }
 
+#[cfg(feature = "plugins")]
+pub(crate) fn plugin_voice_panel(w: &Window) -> Option<El> {
+    slots::voice_panel(w)
+}
+
+#[cfg(feature = "plugins")]
+pub(crate) fn plugin_profile_badges(w: &Window, user_id: &str) -> Option<El> {
+    slots::profile_badges(w, user_id)
+}
+
+#[cfg(feature = "plugins")]
+pub(crate) fn plugin_profile_section(w: &Window, user_id: &str) -> Option<El> {
+    slots::profile_section(w, user_id)
+}
+
+#[cfg(feature = "plugins")]
+pub(crate) fn plugin_message(w: &Window, message_id: &str) -> Option<El> {
+    slots::message(w, message_id)
+}
+
+#[cfg(feature = "plugins")]
+pub(crate) fn plugin_sidebar_banner(w: &Window) -> Option<El> {
+    slots::sidebar_banner(w)
+}
+
+#[cfg(feature = "plugins")]
+pub(crate) fn plugin_account_identity(w: &Window) -> Option<El> {
+    slots::account_identity(w)
+}
+
 #[cfg(not(feature = "plugins"))]
 impl Window {
     pub(crate) fn sync_plugins(&mut self, _: &mut rune::Tx) {}
@@ -313,5 +343,35 @@ pub(crate) fn plugin_composer(_: &Window) -> Option<rune::El> {
 
 #[cfg(not(feature = "plugins"))]
 pub(crate) fn plugin_call_actions(_: &Window) -> Option<rune::El> {
+    None
+}
+
+#[cfg(not(feature = "plugins"))]
+pub(crate) fn plugin_voice_panel(_: &Window) -> Option<rune::El> {
+    None
+}
+
+#[cfg(not(feature = "plugins"))]
+pub(crate) fn plugin_profile_badges(_: &Window, _: &str) -> Option<rune::El> {
+    None
+}
+
+#[cfg(not(feature = "plugins"))]
+pub(crate) fn plugin_profile_section(_: &Window, _: &str) -> Option<rune::El> {
+    None
+}
+
+#[cfg(not(feature = "plugins"))]
+pub(crate) fn plugin_message(_: &Window, _: &str) -> Option<rune::El> {
+    None
+}
+
+#[cfg(not(feature = "plugins"))]
+pub(crate) fn plugin_sidebar_banner(_: &Window) -> Option<rune::El> {
+    None
+}
+
+#[cfg(not(feature = "plugins"))]
+pub(crate) fn plugin_account_identity(_: &Window) -> Option<rune::El> {
     None
 }
