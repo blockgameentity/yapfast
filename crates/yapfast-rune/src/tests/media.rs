@@ -89,6 +89,8 @@ fn video_and_audio_attachments_show_playback_cards_and_controls() {
 
     assert!(rt.find(&format!("video/active/{item}/0")).is_some());
     assert!(rt.find(&format!("media/controls/{item}/0")).is_some());
+    assert!(rt.find(&format!("media/vol-down/{item}/0")).is_some());
+    assert!(rt.find(&format!("media/vol-up/{item}/0")).is_some());
     press(&mut rt, &format!("media/stop/{item}/0"));
     assert!(rt.state.client.state().video.is_none());
 }

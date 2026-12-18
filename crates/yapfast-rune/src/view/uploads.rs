@@ -61,6 +61,26 @@ impl Window {
         self.pump.pick_attachments(&runtime, place);
     }
 
+    /// Read files or pictures from the clipboard (if any) and stage them on the
+    /// active composer. Leaves text pasting to Rune's focused `TextEdit`.
+    pub fn try_paste_attachments(&mut self) {
+        let state = self.client.state();
+        let place = if state.new_thread().is_some() && self.can_attach_at(Place::First) {
+            Place::First
+        } else if state.aside.is_some() && self.can_attach_at(Place::Aside) {
+            Place::Aside
+        } else if self.can_attach_at(Place::Channel) {
+            Place::Channel
+        } else {
+            return;
+        };
+        let Some(reader) = self.around.desktop().paste_reader() else {
+            return;
+        };
+        let runtime = self.client.runtime().clone();
+        self.pump.read_paste(&runtime, place, reader);
+    }
+
     /// Handle files dropped onto `place` (or chosen via dialog when `from_drop` is false).
     pub fn stage_dropped(&mut self, place: Place, paths: &[PathBuf]) {
         self.uploads.dragging = None;

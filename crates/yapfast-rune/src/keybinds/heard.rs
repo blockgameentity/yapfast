@@ -34,6 +34,13 @@ impl Window {
         {
             return true;
         }
+        if self.keybinds.recording.is_none()
+            && event.mods.primary()
+            && !event.mods.alt
+            && matches!(&event.key, Key::Text(t) if t.eq_ignore_ascii_case("v"))
+        {
+            self.try_paste_attachments();
+        }
         let text = match &event.key {
             Key::Text(text) => Some(text.as_str()),
             _ => None,

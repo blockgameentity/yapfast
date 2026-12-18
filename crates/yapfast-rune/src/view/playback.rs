@@ -377,6 +377,39 @@ fn controls_bar(
             )
             .label(if muted { tr("Unmute") } else { tr("Mute") }),
         );
+    let vol_pct = if muted {
+        0
+    } else {
+        (video.volume * 100.0).round() as u8
+    };
+    let vol_down = (video.volume - 0.1).clamp(0.0, 1.0);
+    let vol_up = (video.volume + 0.1).clamp(0.0, 1.0);
+    bar = bar
+        .child(
+            small_button(
+                look,
+                format!("media/vol-down/{item}/{index}"),
+                "−",
+                Kind::Plain,
+                move |w| w.dispatch(Action::Video(VideoCommand::Volume(vol_down))),
+            )
+            .label(tr("Volume down")),
+        )
+        .child(
+            text(format!("{vol_pct}%"))
+                .font(type_::SMALL)
+                .color(look.muted),
+        )
+        .child(
+            small_button(
+                look,
+                format!("media/vol-up/{item}/{index}"),
+                "+",
+                Kind::Plain,
+                move |w| w.dispatch(Action::Video(VideoCommand::Volume(vol_up))),
+            )
+            .label(tr("Volume up")),
+        );
     if !file.audio {
         bar = bar.child(small_button(
             look,

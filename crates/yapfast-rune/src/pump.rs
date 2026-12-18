@@ -241,6 +241,29 @@ impl Pump {
         }));
     }
 
+    /// Reads pasted files or pictures from the desktop clipboard off the UI
+    /// thread and delivers them as [`Inbound::Attached`].
+    pub fn read_paste(
+        &mut self,
+        runtime: &BackgroundRuntime,
+        place: UploadPlace,
+        reader: yapfast_core::desktop::PasteReader,
+    ) {
+        let Some(waker) = self.waker.clone() else {
+            return;
+        };
+        let sender = self.sender.clone();
+        self.picking = Some(runtime.spawn(async move {
+            let paths = tokio::task::spawn_blocking(reader).await.ok().flatten();
+            if let Some(paths) = paths
+                && !paths.is_empty()
+                && sender.send((0, Inbound::Attached(place, paths))).is_ok()
+            {
+                waker();
+            }
+        }));
+    }
+
     /// The system's save dialog for downloading a message attachment.
     pub fn pick_save_attachment(
         &mut self,
