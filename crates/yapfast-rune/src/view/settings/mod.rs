@@ -6,6 +6,7 @@ mod about;
 mod desktop;
 mod keybinds;
 mod pages;
+mod sounds;
 mod voice;
 
 use rune::{El, ScrollSpec, col, el, row, text};
@@ -21,21 +22,25 @@ pub enum Section {
     Appearance,
     Messages,
     Notifications,
+    Sounds,
     Voice,
     Keybinds,
+    StreamerMode,
     Window,
     Advanced,
     About,
 }
 
 impl Section {
-    const ALL: [Self; 9] = [
+    const ALL: [Self; 11] = [
         Self::Account,
         Self::Appearance,
         Self::Messages,
         Self::Notifications,
+        Self::Sounds,
         Self::Voice,
         Self::Keybinds,
+        Self::StreamerMode,
         Self::Window,
         Self::Advanced,
         Self::About,
@@ -47,8 +52,10 @@ impl Section {
             Self::Appearance => "appearance",
             Self::Messages => "messages",
             Self::Notifications => "notifications",
+            Self::Sounds => "sounds",
             Self::Window => "window",
             Self::Keybinds => "keybinds",
+            Self::StreamerMode => "streamer-mode",
             Self::Voice => "voice",
             Self::Advanced => "advanced",
             Self::About => "about",
@@ -61,8 +68,10 @@ impl Section {
             Self::Appearance => tr("Appearance"),
             Self::Messages => tr("Messages"),
             Self::Notifications => tr("Notifications"),
+            Self::Sounds => tr("Sounds"),
             Self::Window => tr("Window"),
             Self::Keybinds => tr("Keybinds"),
+            Self::StreamerMode => tr("Streamer Mode"),
             Self::Voice => tr("Voice & Video"),
             Self::Advanced => tr("Advanced"),
             Self::About => tr("About"),
@@ -141,9 +150,11 @@ pub fn view(w: &Window) -> El {
         Section::Appearance => pages::appearance_page(w),
         Section::Messages => pages::messages_page(w),
         Section::Notifications => desktop::notifications_page(w),
+        Section::Sounds => sounds::sounds_page(w),
         Section::Voice => voice::voice_page(w),
         Section::Window => desktop::window_page(w),
         Section::Keybinds => keybinds::keybinds_page(w),
+        Section::StreamerMode => sounds::streamer_page(w),
         Section::Advanced => voice::advanced_page(w),
         Section::About => about::about_page(w),
     };

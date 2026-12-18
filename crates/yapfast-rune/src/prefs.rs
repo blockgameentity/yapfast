@@ -50,6 +50,8 @@ pub struct Prefs {
     pub tray_icon: Option<IconChoice>,
     pub tray_uses_application_icon: Option<bool>,
     pub sounds: SoundPrefs,
+    /// Streamer Mode settings (`layout.json`'s `streamer_mode`).
+    pub streamer: StreamerPrefs,
     /// Voice's settings and the keybinds.
     pub voice: VoicePrefs,
     /// About: looking for releases, nightlies among them, the release
@@ -58,6 +60,46 @@ pub struct Prefs {
     pub update_nightlies: bool,
     pub skipped_update: Option<String>,
     pub announced_update: Option<String>,
+}
+
+/// Subset of `layout.json`'s `streamer_mode` used by the Rune window.
+#[derive(Clone, Debug, PartialEq)]
+pub struct StreamerPrefs {
+    pub on: bool,
+    pub while_sharing: bool,
+    pub silence_sounds: bool,
+    pub silence_notifications: bool,
+}
+
+impl Default for StreamerPrefs {
+    fn default() -> Self {
+        Self {
+            on: false,
+            while_sharing: true,
+            silence_sounds: false,
+            silence_notifications: false,
+        }
+    }
+}
+
+impl StreamerPrefs {
+    fn read(raw: &Map<String, Value>) -> Self {
+        let Some(obj) = raw.get("streamer_mode").and_then(Value::as_object) else {
+            return Self::default();
+        };
+        let flag =
+            |key: &str, default: bool| obj.get(key).and_then(Value::as_bool).unwrap_or(default);
+        Self {
+            on: flag("on", false),
+            while_sharing: flag("while_sharing", true),
+            silence_sounds: flag("silence_sounds", false),
+            silence_notifications: flag("silence_notifications", false),
+        }
+    }
+
+    pub fn active(&self, sharing: bool) -> bool {
+        self.on || (self.while_sharing && sharing)
+    }
 }
 
 /// How loud Yapfast's sounds play and on what instrument, as Settings →
@@ -147,6 +189,7 @@ impl Prefs {
                 .get("tray_uses_application_icon")
                 .and_then(Value::as_bool),
             sounds: SoundPrefs::read(&raw),
+            streamer: StreamerPrefs::read(&raw),
             voice: VoicePrefs::read(&raw),
             check_for_updates: flag("check_for_updates", false),
             update_nightlies: flag("update_nightlies", false),
@@ -360,6 +403,63 @@ impl Prefs {
             Some(tray) => (IconTarget::Tray, tray),
             None => (IconTarget::Tray, &IconChoice::Default),
         }
+    }
+
+    pub fn set_sound_set(&mut self, set: SoundSet) {
+        self.sounds.sound_set = set;
+        self.set_value("sound_set", &set);
+    }
+
+    pub fn set_sound_volume(&mut self, volume: u8) {
+        let volume = volume.min(100);
+        self.sounds.sound_volume = Some(volume);
+        self.set_value("sound_volume", &volume);
+    }
+
+    pub fn set_adjust_each_sound(&mut self, on: bool) {
+        self.sounds.adjust_each_sound = on;
+        self.set_bool("adjust_each_sound", on);
+    }
+
+    pub fn set_each_sound(&mut self, sound: Sound, volume: u8) {
+        let volume = volume.min(100);
+        self.sounds.each_sound.insert(sound, volume);
+        let each = self.sounds.each_sound.clone();
+        self.set_value("each_sound", &each);
+    }
+
+    pub fn set_streamer_on(&mut self, on: bool) {
+        self.streamer.on = on;
+        self.set_streamer_bool("on", on);
+    }
+
+    pub fn set_streamer_while_sharing(&mut self, on: bool) {
+        self.streamer.while_sharing = on;
+        self.set_streamer_bool("while_sharing", on);
+    }
+
+    pub fn set_streamer_silence_sounds(&mut self, on: bool) {
+        self.streamer.silence_sounds = on;
+        self.set_streamer_bool("silence_sounds", on);
+    }
+
+    pub fn set_streamer_silence_notifications(&mut self, on: bool) {
+        self.streamer.silence_notifications = on;
+        self.set_streamer_bool("silence_notifications", on);
+    }
+
+    fn set_streamer_bool(&mut self, key: &str, value: bool) {
+        let entry = self
+            .raw
+            .entry("streamer_mode".to_owned())
+            .or_insert_with(|| Value::Object(Map::new()));
+        if !entry.is_object() {
+            *entry = Value::Object(Map::new());
+        }
+        if let Some(obj) = entry.as_object_mut() {
+            obj.insert(key.to_owned(), Value::Bool(value));
+        }
+        self.save();
     }
 
     fn set_bool(&mut self, key: &str, value: bool) {

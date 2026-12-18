@@ -97,6 +97,11 @@ impl Window {
         }
     }
 
+    #[cfg(test)]
+    pub(crate) fn keybind_toggled_for_test(&mut self, action: Action) {
+        self.keybind_toggled(action);
+    }
+
     /// A toggling keybind went down.
     fn keybind_toggled(&mut self, action: Action) {
         tracing::debug!(?action, "keybind toggled");
@@ -115,10 +120,13 @@ impl Window {
                 self.prefs.set_push_to_talk(talk);
                 self.watch_keybinds();
             }
-            // Streamer mode and plugins aren't in the Rune window yet;
-            // holding keybinds the watcher runs itself.
-            Action::ToggleStreamerMode
-            | Action::PluginBinding(_)
+            Action::ToggleStreamerMode => {
+                let on = !self.prefs.streamer.on;
+                self.prefs.set_streamer_on(on);
+            }
+            // Plugin keybinds aren't in the Rune window yet; holding keybinds
+            // the watcher runs itself.
+            Action::PluginBinding(_)
             | Action::Unassigned
             | Action::PushToTalk
             | Action::PushToMute

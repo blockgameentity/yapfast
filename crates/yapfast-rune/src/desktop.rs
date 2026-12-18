@@ -319,7 +319,10 @@ impl Window {
             };
             self.play(sound, share);
         }
+        let sharing = self.client.state().voice.sharing.is_some();
+        let streamer = self.prefs.streamer.active(sharing);
         if self.prefs.notifications
+            && !(streamer && self.prefs.streamer.silence_notifications)
             && !focused
             && let Some(notifier) = &self.around.notifier
         {
@@ -328,10 +331,13 @@ impl Window {
     }
 
     /// One of Yapfast's sounds at `share` of its loudness, as Settings →
-    /// Sounds has it; none while deafened in a call, but deafening's own.
-    fn play(&self, sound: Sound, share: f32) {
+    /// Sounds has it; none while deafened in a call, but deafening's own,
+    /// or while streamer mode silences sounds.
+    pub(crate) fn play(&self, sound: Sound, share: f32) {
         let voice = &self.client.state().voice;
+        let streamer = self.prefs.streamer.active(voice.sharing.is_some());
         if !self.around.sounds
+            || (streamer && self.prefs.streamer.silence_sounds)
             || voice.active() && voice.deafened && !matches!(sound, Sound::Deafen | Sound::Undeafen)
         {
             return;

@@ -179,3 +179,72 @@ fn settings_persists_theme_and_toggles_preserving_unknown_layout_keys() {
 
     let _ = std::fs::remove_dir_all(&root);
 }
+
+#[test]
+fn sounds_and_streamer_mode_settings_persist_and_preserve_unknown_keys() {
+    let runtime = preview();
+    let root = runtime.state.client.root().to_path_buf();
+    let layout_path = root.join(yapfast_core::layout_file::LAYOUT);
+    std::fs::create_dir_all(&root).expect("temp dir");
+    std::fs::write(&layout_path, r#"{"streamer_mode":{"peek":false}}"#).expect("seed layout");
+
+    let mut runtime = signed_out_in(root.clone());
+    press(&mut runtime, "signin/preview");
+    runtime.state.open_settings();
+    runtime.invalidate();
+    runtime.frame(1.0 / 60.0);
+
+    // Sounds page: pick Felt, adjust master volume, enable per-sound adjustment.
+    press(&mut runtime, "settings/nav/sounds");
+    press(&mut runtime, "settings/sound-set/felt");
+    assert_eq!(
+        runtime.state.prefs.sounds.sound_set,
+        yapfast_core::sounds::SoundSet::Felt
+    );
+    press(&mut runtime, "settings/sound-volume-down");
+    assert_eq!(runtime.state.prefs.sounds.sound_volume, Some(90));
+    press(&mut runtime, "settings/adjust-each-sound");
+    assert!(runtime.state.prefs.sounds.adjust_each_sound);
+    press(&mut runtime, "settings/sound-down/message");
+    assert_eq!(
+        runtime
+            .state
+            .prefs
+            .sounds
+            .each_sound
+            .get(&yapfast_core::sounds::Sound::Message),
+        Some(&90)
+    );
+
+    // Streamer Mode page: enable, silence sounds & notifications.
+    press(&mut runtime, "settings/nav/streamer-mode");
+    press(&mut runtime, "settings/streamer-on");
+    press(&mut runtime, "settings/streamer-silence-sounds");
+    press(&mut runtime, "settings/streamer-silence-notifications");
+    assert!(runtime.state.prefs.streamer.on);
+    assert!(runtime.find("settings/streamer-active").is_some());
+
+    // ToggleStreamerMode keybind turns it back off.
+    runtime
+        .state
+        .keybind_toggled_for_test(yapfast_core::keybinds::Action::ToggleStreamerMode);
+    assert!(!runtime.state.prefs.streamer.on);
+
+    // Unknown streamer_mode keys survive persistence.
+    let raw: serde_json::Value =
+        serde_json::from_slice(&std::fs::read(&layout_path).expect("read layout.json"))
+            .expect("valid json");
+    assert_eq!(raw.get("sound_set").and_then(|v| v.as_str()), Some("felt"));
+    assert_eq!(raw.get("sound_volume").and_then(|v| v.as_u64()), Some(90));
+    assert_eq!(
+        raw.pointer("/streamer_mode/peek").and_then(|v| v.as_bool()),
+        Some(false)
+    );
+    assert_eq!(
+        raw.pointer("/streamer_mode/silence_notifications")
+            .and_then(|v| v.as_bool()),
+        Some(true)
+    );
+
+    let _ = std::fs::remove_dir_all(&root);
+}
