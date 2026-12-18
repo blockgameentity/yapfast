@@ -26,6 +26,7 @@ mod new_dm;
 mod onboarding;
 mod panels;
 pub(crate) mod person_dialog;
+pub(crate) mod picker;
 mod poll;
 mod profile;
 pub mod qr;
@@ -133,6 +134,7 @@ pub fn view(w: &Window, cx: &mut Cx<Window>) -> El {
         || state.person_dialog.is_some()
         || state.switcher.is_some()
         || w.settings.open
+        || w.picker.open
         || w.account_ui.open
         || server_menu_id.is_some();
     if !has_overlay {
@@ -144,6 +146,9 @@ pub fn view(w: &Window, cx: &mut Cx<Window>) -> El {
     }
     if w.account_ui.open {
         root = root.child(account::popover(w));
+    }
+    if w.picker.open {
+        root = root.child(picker::modal(w));
     }
     if w.settings.open {
         root = root.child(settings::view(w));

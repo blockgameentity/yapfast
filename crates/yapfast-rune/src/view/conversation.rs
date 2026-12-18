@@ -396,6 +396,25 @@ fn composer(w: &Window, name: &str, read_only: bool) -> El {
         }
     }
     input_row = input_row.child(field);
+    if !read_only {
+        let picker_open = w.picker.open;
+        input_row = input_row.child(
+            row()
+                .key("composer/emoji-toggle")
+                .role("button")
+                .label(tr("Emoji"))
+                .focusable(true)
+                .size(36.0, 36.0)
+                .center()
+                .radius(8.0)
+                .fill(if picker_open { look.active } else { look.field })
+                .hover(look.hover)
+                .on_press(|w: &mut Window| {
+                    w.open_picker(super::picker::PickerTab::Emoji);
+                })
+                .child(text("😊").font(type_::ROW).color(look.secondary)),
+        );
+    }
     // Who else is typing, as the core words it.
     let typing: String = state.typing_line().iter().map(|piece| piece.0).collect();
     let mut frame = col().key("composer/frame").w_full();

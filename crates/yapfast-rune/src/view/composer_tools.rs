@@ -276,6 +276,31 @@ pub fn tools_bar(w: &Window) -> Option<El> {
             },
         ));
     }
+    strip = strip.child(small_button(
+        look,
+        "composer/open-emoji",
+        tr("Emoji"),
+        Kind::Plain,
+        |w| w.open_picker(super::picker::PickerTab::Emoji),
+    ));
+    if w.client.state().can_pick_gifs() {
+        strip = strip.child(small_button(
+            look,
+            "composer/open-gifs",
+            tr("GIFs"),
+            Kind::Plain,
+            |w| w.open_picker(super::picker::PickerTab::Gifs),
+        ));
+    }
+    if w.client.state().can_pick_stickers() {
+        strip = strip.child(small_button(
+            look,
+            "composer/open-stickers",
+            tr("Stickers"),
+            Kind::Plain,
+            |w| w.open_picker(super::picker::PickerTab::Stickers),
+        ));
+    }
     for &emoji in QUICK_EMOJI {
         strip = strip.child(small_button(
             look,

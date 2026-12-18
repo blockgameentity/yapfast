@@ -64,6 +64,7 @@ pub struct Window {
     pub server_settings_ui: crate::view::server_settings::ServerSettingsUi,
     pub person_text: crate::view::person_dialog::PersonText,
     pub uploads: crate::view::uploads::UploadsUi,
+    pub picker: crate::view::picker::PickerUi,
     pub member_menu: Option<String>,
     pub profile_note: TextEdit,
     pub profile_note_user: Option<String>,
@@ -132,6 +133,7 @@ impl Window {
             server_settings_ui: Default::default(),
             person_text: Default::default(),
             uploads: Default::default(),
+            picker: Default::default(),
             member_menu: None,
             profile_note: TextEdit::new(""),
             profile_note_user: None,
@@ -207,6 +209,7 @@ impl Window {
         self.sync_forum();
         self.sync_composer_tools();
         self.sync_uploads();
+        self.sync_picker();
         self.sync_servers();
         self.sync_discover();
         self.sync_interactions();
@@ -392,6 +395,10 @@ impl Window {
             }
             if self.client.state().new_dm.is_some() {
                 self.dispatch(Action::CloseNewDm);
+                return true;
+            }
+            if self.picker.open {
+                self.close_picker();
                 return true;
             }
             if self.settings.open {

@@ -11,6 +11,7 @@ mod interactions;
 mod keybinds;
 mod messages;
 mod people;
+mod picker;
 mod server_settings;
 mod servers;
 mod settings;
