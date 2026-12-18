@@ -54,20 +54,6 @@ pub(super) fn voice_page(w: &Window) -> El {
     col()
         .w_full()
         .gap(14.0)
-        .child(device_list(
-            "Input Device",
-            "mic",
-            &voice.microphones,
-            voice.microphone.as_deref(),
-            voice::Command::Microphone,
-        ))
-        .child(device_list(
-            "Output Device",
-            "speaker",
-            &voice.speakers,
-            voice.speaker.as_deref(),
-            voice::Command::Speaker,
-        ))
         .child(toggle_row(
             w,
             "settings/unmute-on-join",
@@ -89,6 +75,35 @@ pub(super) fn voice_page(w: &Window) -> El {
             },
         ))
         .child(input_mode(w))
+        .child(device_list(
+            "Input Device",
+            "mic",
+            &voice.microphones,
+            voice.microphone.as_deref(),
+            voice::Command::Microphone,
+        ))
+        .child(device_list(
+            "Output Device",
+            "speaker",
+            &voice.speakers,
+            voice.speaker.as_deref(),
+            voice::Command::Speaker,
+        ))
+        .child(device_list(
+            "Camera",
+            "camera",
+            &voice.cameras,
+            voice.camera.as_deref(),
+            voice::Command::Camera,
+        ))
+        .child(crate::view::call_video::camera_preview_card(w))
+        .child(row().child(crate::view::kit::small_button(
+            look,
+            "settings/refresh-devices",
+            tr("Refresh"),
+            crate::view::kit::Kind::Plain,
+            |w| w.dispatch(Action::Voice(voice::Command::Devices)),
+        )))
 }
 
 /// Input Mode: push to talk, with its keys and where it works as the

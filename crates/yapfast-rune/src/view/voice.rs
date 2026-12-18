@@ -201,6 +201,9 @@ pub fn stage(w: &Window, room: &ChatRoom) -> El {
 
     let mut tiles = col().w_full().gap(8.0);
     if in_here {
+        if let Some(media) = super::call_video::media_section(w) {
+            tiles = tiles.child(media);
+        }
         if voice.participants.is_empty() {
             tiles = tiles.child(
                 text(phase_label(voice.phase))
@@ -209,16 +212,18 @@ pub fn stage(w: &Window, room: &ChatRoom) -> El {
             );
         } else {
             for person in &voice.participants {
+                let watching = voice.watching.iter().any(|s| s.user == person.id);
                 tiles = tiles.child(participant_row(
                     w,
                     ParticipantTile {
                         id: &person.id,
                         name: &person.user,
-                        avatar_url: None,
+                        avatar_url: person.avatar.as_deref(),
                         speaking: person.speaking,
                         muted: person.muted || person.server_muted || person.speaking_blocked,
                         deafened: person.deafened || person.server_deafened,
                         streaming: person.streaming,
+                        can_watch: person.streaming && !person.local && !watching,
                     },
                 ));
             }
@@ -241,6 +246,7 @@ pub fn stage(w: &Window, room: &ChatRoom) -> El {
                     muted: person.muted || person.server_muted || person.speaking_blocked,
                     deafened: person.deafened || person.server_deafened,
                     streaming: person.streaming,
+                    can_watch: false,
                 },
             ));
         }
@@ -251,6 +257,7 @@ pub fn stage(w: &Window, room: &ChatRoom) -> El {
         let muted = voice.muted;
         let deafened = voice.deafened;
         let cam_on = voice.camera_phase != CameraPhase::Off;
+        let sharing = voice.sharing.is_some();
         controls = controls
             .child(button(
                 look,
@@ -280,6 +287,24 @@ pub fn stage(w: &Window, room: &ChatRoom) -> El {
                 if cam_on { "Camera Off" } else { "Camera" },
                 if cam_on { Kind::Primary } else { Kind::Plain },
                 move |w| w.dispatch(Action::Voice(voice::Command::Video(!cam_on))),
+            ))
+            .child(small_button(
+                look,
+                "stage/share",
+                if sharing {
+                    "Stop Sharing"
+                } else {
+                    "Share Screen"
+                },
+                if sharing { Kind::Primary } else { Kind::Plain },
+                move |w| {
+                    let cmd = if sharing {
+                        voice::Command::StopLive
+                    } else {
+                        super::call_video::go_live_command()
+                    };
+                    w.dispatch(Action::Voice(cmd));
+                },
             ))
             .child(
                 button(
@@ -332,6 +357,7 @@ struct ParticipantTile<'a> {
     muted: bool,
     deafened: bool,
     streaming: bool,
+    can_watch: bool,
 }
 
 fn participant_row(w: &Window, p: ParticipantTile<'_>) -> El {
@@ -354,6 +380,16 @@ fn participant_row(w: &Window, p: ParticipantTile<'_>) -> El {
                 .fill(look.danger)
                 .child(text("LIVE").font(type_::SMALL).color(look.on_danger)),
         );
+    }
+    if p.can_watch {
+        let id = p.id.to_owned();
+        badges = badges.child(small_button(
+            look,
+            format!("voice/watch/{}", p.id),
+            tr("Watch"),
+            Kind::Primary,
+            move |w| w.dispatch(Action::Voice(voice::Command::Watch(id.clone()))),
+        ));
     }
     if p.muted {
         badges = badges.child(text(tr("Mute")).font(type_::SMALL).color(look.danger));

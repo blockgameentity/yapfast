@@ -66,6 +66,7 @@ pub struct Window {
     pub uploads: crate::view::uploads::UploadsUi,
     pub picker: crate::view::picker::PickerUi,
     pub playback: crate::view::playback::PlaybackUi,
+    pub call_video: crate::view::call_video::CallVideoUi,
     pub member_menu: Option<String>,
     pub profile_note: TextEdit,
     pub profile_note_user: Option<String>,
@@ -136,6 +137,7 @@ impl Window {
             uploads: Default::default(),
             picker: Default::default(),
             playback: Default::default(),
+            call_video: Default::default(),
             member_menu: None,
             profile_note: TextEdit::new(""),
             profile_note_user: None,
@@ -202,6 +204,9 @@ impl Window {
                     self.client
                         .dispatch(Action::SetCommandOption { index, value });
                 }
+                Inbound::Devices(result) => {
+                    self.client.app.preview_devices(result);
+                }
                 Inbound::Heard(heard) => self.heard(heard),
                 Inbound::Keybind(count, told) => self.keybind_told(count, told),
             }
@@ -217,6 +222,7 @@ impl Window {
         self.sync_uploads();
         self.sync_picker();
         changed |= self.sync_video();
+        changed |= self.sync_call_video();
         self.sync_servers();
         self.sync_discover();
         self.sync_interactions();

@@ -7,6 +7,7 @@ pub(crate) mod account;
 mod actions;
 mod aside;
 mod attachment;
+pub(crate) mod call_video;
 mod channels;
 mod commands;
 pub(crate) mod composer_tools;

@@ -47,6 +47,8 @@ pub enum Inbound {
         index: usize,
         value: String,
     },
+    /// Audio and camera devices listed off the UI thread.
+    Devices(Result<yapfast_core::voice::Devices, String>),
     /// What the desktop heard: the tray, a notification's click, a later
     /// start of Yapfast.
     Heard(Heard),
@@ -68,6 +70,8 @@ pub struct Pump {
     picking: Option<BackgroundTask<()>>,
     /// The save dialog, while it's open; another replaces it.
     saving: Option<BackgroundTask<()>>,
+    /// Device enumeration task, kept alive until delivered.
+    devices: Option<BackgroundTask<()>>,
     /// Staged image thumbnail decoders, kept alive until delivered.
     previews: std::collections::HashMap<PathBuf, BackgroundTask<()>>,
 }
@@ -85,6 +89,7 @@ impl Default for Pump {
             linking: None,
             picking: None,
             saving: None,
+            devices: None,
             previews: std::collections::HashMap::new(),
         }
     }
@@ -332,6 +337,24 @@ impl Pump {
         })
     }
 
+    /// Lists audio and camera devices off the UI thread, sending the result
+    /// back as [`Inbound::Devices`].
+    pub fn list_devices(&mut self, runtime: &BackgroundRuntime) {
+        let Some(waker) = self.waker.clone() else {
+            return;
+        };
+        let sender = self.sender.clone();
+        self.devices = Some(runtime.spawn(async move {
+            let result = tokio::task::spawn_blocking(yapfast_core::voice::list_devices)
+                .await
+                .map_err(|e| e.to_string())
+                .and_then(|r| r.map_err(|e| e.to_string()));
+            if sender.send((0, Inbound::Devices(result))).is_ok() {
+                waker();
+            }
+        }));
+    }
+
     /// Linking stopped: its task goes.
     pub fn stop_linking(&mut self) {
         if self.linking.take().is_some() {
@@ -350,6 +373,7 @@ impl Pump {
                 | Inbound::SaveAttachment { .. }
                 | Inbound::UploadPreview(..)
                 | Inbound::CommandFile { .. }
+                | Inbound::Devices(_)
                 | Inbound::Heard(_)
                 | Inbound::Keybind(..) => {
                     return Some(inbound);

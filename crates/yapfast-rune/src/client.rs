@@ -28,6 +28,10 @@ pub struct Client {
     link_progress: Option<UnboundedReceiver<Progress>>,
     /// An external URL the core asked to confirm before opening.
     ask_to_open: Option<String>,
+    /// Queued request to refresh audio/video devices.
+    list_devices: bool,
+    /// Pending camera preview change from `Effect::PreviewCamera`.
+    preview_camera: Option<Option<(Option<String>, yapfast_core::picture::Feed)>>,
     /// What the core asked of the desktop since the window last looked.
     for_desktop: ForDesktop,
 }
@@ -59,6 +63,8 @@ impl Client {
             linking: None,
             link_progress: None,
             ask_to_open: None,
+            list_devices: false,
+            preview_camera: None,
             for_desktop: ForDesktop::default(),
         }
     }
@@ -88,6 +94,18 @@ impl Client {
     /// An external link the core asked to confirm before leaving Yapfast.
     pub fn take_ask_to_open(&mut self) -> Option<String> {
         self.ask_to_open.take()
+    }
+
+    /// Returns true once when the core asked to list audio/video devices.
+    pub fn take_list_devices(&mut self) -> bool {
+        std::mem::take(&mut self.list_devices)
+    }
+
+    /// Returns the newest camera preview request from the core, if any.
+    pub fn take_preview_camera(
+        &mut self,
+    ) -> Option<Option<(Option<String>, yapfast_core::picture::Feed)>> {
+        self.preview_camera.take()
     }
 
     /// What the core asked of the desktop since the last call; nothing
@@ -149,9 +167,8 @@ impl Client {
                 Effect::Sound(sound) => self.for_desktop.sounds.push((sound, 1.0)),
                 Effect::SoundAt(sound, share) => self.for_desktop.sounds.push((sound, share)),
                 Effect::CopyPicture(bytes) => self.for_desktop.picture = Some(bytes),
-                // Plugins and camera preview follow with the parts of the
-                // window that use them.
-                _ => {}
+                Effect::ListDevices => self.list_devices = true,
+                Effect::PreviewCamera(camera) => self.preview_camera = Some(camera),
             }
         }
     }

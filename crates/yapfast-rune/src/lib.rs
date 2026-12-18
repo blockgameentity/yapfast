@@ -67,6 +67,7 @@ pub fn run(
     options: Options,
 ) -> anyhow::Result<Exit> {
     pictures::install();
+    view::call_video::install_frames();
     let restore = !options.preview && yapfast_core::chat::can_restore(&root);
     let prefs = Prefs::load(&root);
     prefs.voice.apply();
