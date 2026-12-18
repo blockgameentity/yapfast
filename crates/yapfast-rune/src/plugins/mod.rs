@@ -9,7 +9,11 @@ pub(crate) mod files;
 #[cfg(feature = "plugins")]
 pub(crate) mod keys;
 #[cfg(feature = "plugins")]
+pub(crate) mod overlay;
+#[cfg(feature = "plugins")]
 pub(crate) mod safe_mode;
+#[cfg(feature = "plugins")]
+pub(crate) mod slots;
 #[cfg(feature = "plugins")]
 pub(crate) mod toasts;
 #[cfg(feature = "plugins")]
@@ -194,6 +198,9 @@ impl Window {
         if self.plugins_ui.confirm_open.take().is_some() {
             return true;
         }
+        if slots::dismiss_dialog(self) {
+            return true;
+        }
         let state = self.client.state();
         if let Some(ask) = &state.plugin_sign_in {
             let plugin = ask.plugin.clone();
@@ -240,6 +247,8 @@ impl Window {
             || state.plugin_recording.is_some()
             || state.plugin_agent.is_some()
             || state.plugin_activity.is_some()
+            || slots::has_dialog(self)
+            || overlay::has_any(self)
             || toasts::has_visible(self)
     }
 
@@ -247,14 +256,35 @@ impl Window {
         if let Some(bar) = toasts::status_bars(self) {
             root = root.child(bar);
         }
+        if let Some(sprites) = overlay::layer(self) {
+            root = root.child(sprites);
+        }
         if let Some(stack) = toasts::layer(self) {
             root = root.child(stack);
+        }
+        if let Some(slot_dialog) = slots::dialog(self) {
+            root = root.child(slot_dialog);
         }
         if let Some(dialog) = safe_mode::active_dialog(self) {
             root = root.child(dialog);
         }
         root
     }
+}
+
+#[cfg(feature = "plugins")]
+pub(crate) fn plugin_banner(w: &Window) -> Option<El> {
+    slots::banner(w)
+}
+
+#[cfg(feature = "plugins")]
+pub(crate) fn plugin_composer(w: &Window) -> Option<El> {
+    slots::composer(w)
+}
+
+#[cfg(feature = "plugins")]
+pub(crate) fn plugin_call_actions(w: &Window) -> Option<El> {
+    slots::call_actions(w)
 }
 
 #[cfg(not(feature = "plugins"))]
@@ -269,4 +299,19 @@ impl Window {
     pub(crate) fn plugin_overlays(&self, root: rune::El) -> rune::El {
         root
     }
+}
+
+#[cfg(not(feature = "plugins"))]
+pub(crate) fn plugin_banner(_: &Window) -> Option<rune::El> {
+    None
+}
+
+#[cfg(not(feature = "plugins"))]
+pub(crate) fn plugin_composer(_: &Window) -> Option<rune::El> {
+    None
+}
+
+#[cfg(not(feature = "plugins"))]
+pub(crate) fn plugin_call_actions(_: &Window) -> Option<rune::El> {
+    None
 }

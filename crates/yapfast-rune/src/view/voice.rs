@@ -316,6 +316,9 @@ pub fn stage(w: &Window, room: &ChatRoom) -> El {
                 )
                 .fill(look.danger),
             );
+        if let Some(extra) = crate::plugins::plugin_call_actions(w) {
+            controls = controls.child(extra);
+        }
     } else if state.can_join_voice(&room.id) {
         let join_id = room.id.clone();
         controls = controls.child(small_button(

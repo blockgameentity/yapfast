@@ -264,6 +264,9 @@ pub fn view(w: &Window, members: bool) -> El {
     if let Some(banner) = super::voice::incoming_banner(w) {
         conversation = conversation.child(banner);
     }
+    if let Some(banner) = crate::plugins::plugin_banner(w) {
+        conversation = conversation.child(banner);
+    }
     if state.preview {
         conversation = conversation.child(
             row()
@@ -433,6 +436,9 @@ fn composer(w: &Window, name: &str, read_only: bool) -> El {
     }
     if let Some(tray) = super::uploads::tray(w) {
         frame = frame.child(tray);
+    }
+    if let Some(extra) = crate::plugins::plugin_composer(w) {
+        frame = frame.child(extra);
     }
     frame.child(row().w_full().px(16.0).child(input_row)).child(
         el().w_full().h(20.0).px(16.0).pb(4.0).child(

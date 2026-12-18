@@ -211,3 +211,132 @@ fn plugins_settings_lists_filters_opens_detail_and_confirms_uninstall() {
             .is_some()
     );
 }
+
+#[test]
+fn plugin_slots_render_and_dialog_dismisses_on_escape() {
+    use yapfast_core::plugins::page::{Installed, Origin, Status, View as PageView};
+
+    let mut runtime = preview();
+    let mut slots = Slots::new(vec![PluginName {
+        id: "com.example.slot".into(),
+        name: "Slot Plugin".into(),
+    }]);
+    let make_tree = |label: &str, subject: Option<&str>| Tree {
+        subject: subject.map(str::to_owned),
+        rows: vec![Row {
+            cells: vec![Cell {
+                kind: Kind::Text,
+                id: "lbl".into(),
+                text: label.into(),
+                ..Default::default()
+            }],
+            ..Default::default()
+        }],
+        ..Default::default()
+    };
+    slots.set(
+        "com.example.slot",
+        Slot::Banner,
+        make_tree("Banner text", None),
+    );
+    slots.set(
+        "com.example.slot",
+        Slot::Composer,
+        make_tree("Composer text", None),
+    );
+    slots.set(
+        "com.example.slot",
+        Slot::SettingsPage,
+        Tree {
+            rows: vec![Row {
+                cells: vec![Cell {
+                    kind: Kind::Button,
+                    id: "btn".into(),
+                    text: "Custom settings".into(),
+                    enabled: true,
+                    ..Default::default()
+                }],
+                ..Default::default()
+            }],
+            ..Default::default()
+        },
+    );
+    slots.set(
+        "com.example.slot",
+        Slot::Dialog,
+        make_tree("Dialog body", Some("dlg-1")),
+    );
+    runtime.state.client.app.state.plugin_slots = Some(Box::new(slots));
+    runtime.invalidate();
+    runtime.frame(1.0 / 60.0);
+
+    assert!(runtime.find("plugin-dialog").is_some());
+    assert!(runtime.find("plugin-dialog/close").is_some());
+    assert!(runtime.find("plugin-slot/banner").is_some());
+    assert!(runtime.find("plugin-slot/composer").is_some());
+
+    // Open plugin detail view and verify Slot::SettingsPage renders.
+    runtime
+        .state
+        .open_settings_on(crate::view::settings::Section::Plugins);
+    let _ = runtime.state.client.take_plugin_page_dirty();
+    runtime.state.plugins_ui.page = Some(PageView {
+        installed: vec![Installed {
+            id: "com.example.slot".into(),
+            name: "Slot Plugin".into(),
+            version: "1.0.0".into(),
+            enabled: true,
+            status: Status::Running,
+            origin: Origin::Marketplace,
+            ..Default::default()
+        }],
+        ..Default::default()
+    });
+    runtime.state.plugins_ui.selected = Some("com.example.slot".into());
+    runtime.invalidate();
+    runtime.frame(1.0 / 60.0);
+    assert!(
+        runtime
+            .find("pt/com.example.slot/SettingsPage/0/0/0")
+            .is_some()
+    );
+
+    // Close dialog via Escape (plugin_escape returns true and dispatches Dismissed).
+    escape(&mut runtime);
+}
+
+#[test]
+fn plugin_overlay_sprite_renders_and_is_clickable() {
+    use std::sync::Arc;
+    use yapfast_plugin_api::call::{OverlaySet, OverlaySprite};
+
+    let mut runtime = preview();
+    let set = OverlaySet {
+        sprites: vec![OverlaySprite {
+            id: "cat".into(),
+            image: "cat.png".into(),
+            x: 12.0,
+            y: 24.0,
+            width: Some(48.0),
+            height: Some(48.0),
+            crop: None,
+            opacity: Some(0.9),
+            clickable: true,
+        }],
+        fps: 0,
+        pointer: false,
+    };
+    runtime
+        .state
+        .client
+        .app
+        .state
+        .plugin_overlays
+        .insert("com.example.pet".into(), Arc::new(set));
+    runtime.invalidate();
+    runtime.frame(1.0 / 60.0);
+
+    assert!(runtime.find("plugin-overlays").is_some());
+    assert!(runtime.find("plugin-overlay/com.example.pet/cat").is_some());
+    press(&mut runtime, "plugin-overlay/com.example.pet/cat");
+}

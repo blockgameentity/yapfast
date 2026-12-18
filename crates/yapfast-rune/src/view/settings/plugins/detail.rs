@@ -194,6 +194,11 @@ pub(super) fn view(w: &Window, plugin: &Installed) -> El {
     // Scope section
     out = out.child(scope_section(w, plugin));
 
+    // Plugin's custom SettingsPage slot
+    if let Some(custom) = crate::plugins::slots::settings_page(w, &plugin.id) {
+        out = out.child(line(look)).child(custom);
+    }
+
     // Settings form section
     if let Some(refused) = &plugin.settings_refused {
         out = out.child(
