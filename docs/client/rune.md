@@ -80,6 +80,11 @@ on the core’s preview
 - `lists.rs` works out what the rail and the sidebar list only when the
   core's rooms or servers change (`list_changes`) or another place opens,
   sharing the core's rooms by `Arc`.
+- `pictures.rs` installs the core’s pixel buffer before starting the backend.
+  Each decoded vector moves into an `Arc<[u8]>` with one conversion copy.
+  The first row to draw it creates a Rune handle sharing those bytes.
+  Rune’s visible row ranges drive DM and author avatar requests, attachment
+  decoding and history paging. Visibility alone does not mark a room read.
 - `look.rs` reads the core's built-in themes (`yapfast_core::theme`), the
   same colours the iced window draws, into Rune's.
 - `view/` draws: `signin.rs`, `rail.rs`, `channels.rs`, `conversation.rs`
@@ -97,22 +102,28 @@ of modules, as `view/` is, rather than one long file.
   per code), a pasted token, the keyring question, the captcha, and the
   local preview.
 - The rail: Direct Messages and the servers with their mention counts,
-  each by its initials.
+  with icons or fallback initials.
 - The sidebar: a server's channels under their categories, or the DMs,
-  with unread and mention marks, and the account's name.
+  with unread and mention marks, DM avatars and the account’s picture.
 - The conversation: its header, its messages grouped by sender, replies'
-  first line, reactions as emoji or `:name:`, "(edited)", earlier history
-  on a button, who is typing, and the composer, which keeps a draft per
-  room and sends with Return.
+  first line, reactions as emoji or `:name:`, "(edited)", author avatars,
+  inline attachment previews, typing indicators and per-room drafts.
+  Return sends the message. Clicking covered text reveals all text spoilers
+  in that message. Each attachment spoiler opens separately. Switching
+  rooms covers them again. Earlier history loads near the top, with a
+  button to retry.
+
+The fake Discord server with `--extra 100 --images 3` supplies an image
+for every third extra message in the general channel.
+
+![Inline previews in the Rune timeline](../images/rune-attachments.webp)
 
 ## Still to port
 
 In about the order they come, each with its iced module as the reference:
 
-1. Pictures: avatars, server icons and attachments from the core's decoded
-   buffers (`Pixels::from_shared`, no copy), and asking for them as rows
-   show (`pictures.rs`); the row-visibility reports that load previews and
-   older history as the timeline scrolls (`Client::visible`).
+1. Animated avatars, group DM composites, the attachment viewer and
+   downloads. Inline pictures currently show the first frame.
 2. Messages in full: Markdown and mentions (`markdown.rs`), embeds,
    attachments, stickers, the hover bar, replies, editing and deleting
    (`message/`, `edit.rs`).

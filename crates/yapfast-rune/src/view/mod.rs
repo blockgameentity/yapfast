@@ -3,6 +3,7 @@
 //! the window takes in, and keeps what didn't change (keyed elements,
 //! virtualized rows), so a view only reads.
 
+mod attachment;
 mod channels;
 mod conversation;
 mod kit;

@@ -11,6 +11,7 @@
 mod client;
 mod lists;
 mod look;
+mod pictures;
 mod pump;
 mod view;
 mod window;
@@ -40,6 +41,7 @@ const SIZE: (f32, f32) = (1120.0, 760.0);
 
 /// Opens the window and runs until it closes.
 pub fn run(runtime: Arc<BackgroundRuntime>, root: PathBuf, options: Options) -> anyhow::Result<()> {
+    pictures::install();
     let restore = !options.preview && yapfast_core::chat::can_restore(&root);
     let mut client = Client::new(runtime, root);
     if options.preview {

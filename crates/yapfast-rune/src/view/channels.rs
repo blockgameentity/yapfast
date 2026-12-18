@@ -58,7 +58,8 @@ pub fn view(w: &Window) -> El {
                 Some(Row::Room(room)) => room_row(w, room),
                 None => el(),
             },
-        );
+        )
+        .on_visible_rows(Window::sidebar_visible);
     let list = col()
         .key("sidebar/list")
         .w_full()
@@ -102,7 +103,8 @@ fn room_row(w: &Window, room: &ChatRoom) -> El {
         look.muted
     };
     let lead = if room.direct {
-        initials(look, &room.name, 24.0)
+        w.icon(room.avatar.as_deref(), 24.0, 12.0)
+            .unwrap_or_else(|| initials(look, &room.name, 24.0))
     } else {
         el().w(20.0).center().child(
             text(if room.voice { "🔊" } else { "#" })
@@ -158,7 +160,10 @@ fn account(w: &Window) -> El {
         .gap(8.0)
         .items_center()
         .fill(look.rail)
-        .child(initials(look, &name, 32.0))
+        .child(
+            w.icon(state.account_avatar.as_deref(), 32.0, 16.0)
+                .unwrap_or_else(|| initials(look, &name, 32.0)),
+        )
         .child(
             text(name)
                 .font(type_::NAME)

@@ -1,5 +1,5 @@
-//! The rail down the left: Direct Messages, then the servers, each by its
-//! initials until pictures are ported (docs/client/navigation.md). A
+//! The rail down the left: Direct Messages, then the servers, with initials
+//! for missing icons (docs/client/navigation.md). A
 //! server's pill shows while it's open; its mentions in a red count.
 
 use rune::{El, ScrollSpec, col, el, row, text};
@@ -31,7 +31,7 @@ pub fn view(w: &Window) -> El {
             look,
             "rail/dms",
             tr("Direct Messages"),
-            "DM",
+            label(look, "DM", home),
             home,
             w.lists.dm_mentions,
             |w: &mut Window| w.dispatch(Action::Navigate(Navigation::DirectMessages)),
@@ -44,7 +44,12 @@ pub fn view(w: &Window) -> El {
             look,
             &format!("rail/{}", server.id),
             &server.name,
-            &short_name(&server.name),
+            w.icon(
+                server.icon.as_deref(),
+                ICON,
+                if open { 16.0 } else { ICON / 2.0 },
+            )
+            .unwrap_or_else(|| label(look, &short_name(&server.name), open)),
             open,
             w.lists
                 .server_mentions
@@ -73,7 +78,7 @@ fn item(
     look: &Look,
     key: &str,
     name: &str,
-    short: &str,
+    face: El,
     open: bool,
     mentions: u64,
     press: impl Fn(&mut Window) + 'static,
@@ -96,11 +101,7 @@ fn item(
         .hover(look.accent)
         .center()
         .on_press(press)
-        .child(text(short.to_owned()).font(type_::ROW).color(if open {
-            look.on_accent
-        } else {
-            look.text
-        }))
+        .child(face)
         .child(pill);
     if mentions > 0 {
         icon = icon.child(count_pill(look, mentions).absolute(ICON - 18.0, ICON - 16.0));
@@ -115,4 +116,10 @@ fn short_name(name: &str) -> String {
         .filter_map(|word| word.chars().next())
         .take(3)
         .collect()
+}
+
+fn label(look: &Look, short: &str, open: bool) -> El {
+    text(short.to_owned())
+        .font(type_::ROW)
+        .color(if open { look.on_accent } else { look.text })
 }

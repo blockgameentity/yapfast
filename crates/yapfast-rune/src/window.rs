@@ -33,6 +33,8 @@ pub struct Window {
     pub qr: qr::Code,
     /// What the rail and the sidebar list.
     pub lists: Lists,
+    /// Text and attachment spoilers uncovered in the open conversation.
+    pub revealed: std::collections::HashSet<String>,
 }
 
 impl Window {
@@ -52,6 +54,7 @@ impl Window {
             token: TextEdit::new("").secure(),
             qr: qr::Code::default(),
             lists,
+            revealed: Default::default(),
         }
     }
 
@@ -59,6 +62,7 @@ impl Window {
     /// followed from here.
     pub fn setup(&mut self, waker: rune::Waker) {
         self.pump.set_waker(waker);
+        self.rail_pictures();
         self.follow();
     }
 
@@ -93,7 +97,9 @@ impl Window {
             _ => None,
         };
         self.qr.follow(address);
-        self.lists.follow(self.client.state());
+        if self.lists.follow(self.client.state()) {
+            self.rail_pictures();
+        }
         changed
     }
 
@@ -121,6 +127,7 @@ impl Window {
         let selection = self.client.state().selection_version;
         if selection != self.composer_selection {
             self.composer_selection = selection;
+            self.revealed.clear();
             self.composer
                 .replace_text(self.client.state().draft().to_owned());
             self.told_draft.clone_from(&self.composer.text);

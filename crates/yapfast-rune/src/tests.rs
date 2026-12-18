@@ -117,3 +117,61 @@ fn entering_preview_discards_the_pasted_token() {
     assert!(runtime.state.token.text.is_empty());
     assert!(runtime.find("preview/banner").is_some());
 }
+
+#[test]
+fn an_attachment_stays_covered_until_pressed_and_is_covered_again_on_room_change() {
+    use yapfast_core::chat::Attachment;
+    let mut runtime = preview();
+    let state = &mut runtime.state.client.app.state;
+    let other = state
+        .rooms
+        .iter()
+        .find(|room| !room.voice && Some(&room.id) != state.selected.as_ref())
+        .unwrap()
+        .id
+        .clone();
+    let message = Arc::make_mut(Arc::make_mut(&mut state.messages).last_mut().unwrap());
+    let key = format!("spoiler/{}/0", message.item);
+    message.attachments.push(Attachment {
+        name: "hidden.png".into(),
+        size: None,
+        image: true,
+        dimensions: None,
+        preview: None,
+        preview_failed: false,
+        placement: Default::default(),
+        from_embed: false,
+        spoiler: true,
+        video: false,
+        audio: false,
+        gif: None,
+        url: None,
+        description: None,
+    });
+    runtime.invalidate();
+    runtime.frame(1.0 / 60.0);
+    press(&mut runtime, &key);
+    assert!(runtime.state.revealed.contains(&key));
+    assert!(runtime.find(&key).is_none());
+    runtime.state.dispatch(Action::SelectRoom(other));
+    runtime.frame(1.0 / 60.0);
+    assert!(runtime.state.revealed.is_empty());
+}
+
+#[test]
+fn text_spoilers_are_revealed_only_for_the_clicked_message() {
+    let mut runtime = preview();
+    let messages = Arc::make_mut(&mut runtime.state.client.app.state.messages);
+    let mut keys = Vec::new();
+    for message in messages.iter_mut().take(2) {
+        let message = Arc::make_mut(message);
+        message.spoilers = true;
+        message.body = "Try ||one|| and ||two||".into();
+        keys.push(format!("text-spoiler/{}", message.item));
+    }
+    runtime.invalidate();
+    runtime.frame(1.0 / 60.0);
+    press(&mut runtime, &keys[0]);
+    assert!(runtime.find(&keys[0]).is_none());
+    assert!(runtime.find(&keys[1]).is_some());
+}

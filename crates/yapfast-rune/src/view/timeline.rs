@@ -7,11 +7,11 @@
 use std::sync::Arc;
 
 use rune::{El, GrowthSpec, ScrollSpec, col, el, row, text};
-use yapfast_core::{application::Action, chat::ChatMessage, i18n::tr};
+use yapfast_core::{application::Action, chat::ChatMessage, i18n::tr, spoiler};
 
 use super::kit::{Kind, button, initials};
 use crate::{
-    look::{Look, rgb, type_},
+    look::{rgb, type_},
     window::Window,
 };
 
@@ -62,12 +62,13 @@ pub fn view(w: &Window) -> El {
                             .checked_sub(1)
                             .and_then(|before| messages.get(before))
                             .is_some_and(|before| joins(before, message));
-                        message_row(&w.look, message, joined)
+                        message_row(w, message, joined)
                     }
                     None => el(),
                 }
             },
-        );
+        )
+        .on_visible_rows(Window::timeline_visible);
     col()
         .key("timeline")
         .w_full()
@@ -87,7 +88,8 @@ fn joins(before: &ChatMessage, message: &ChatMessage) -> bool {
         && message.timestamp.saturating_sub(before.timestamp) < GROUP
 }
 
-fn message_row(look: &Look, message: &Arc<ChatMessage>, joined: bool) -> El {
+fn message_row(w: &Window, message: &Arc<ChatMessage>, joined: bool) -> El {
+    let look = &w.look;
     let body_ink = if message.deleted {
         look.muted
     } else {
@@ -127,13 +129,38 @@ fn message_row(look: &Look, message: &Arc<ChatMessage>, joined: bool) -> El {
         );
     }
     if !message.body.is_empty() {
-        body = body.child(
-            text(message.body.clone())
+        let words = |value: String| {
+            text(value)
                 .font(type_::BODY)
                 .color(body_ink)
                 .wrap()
-                .w_full(),
-        );
+                .w_full()
+        };
+        let content = if message.spoilers && spoiler::any(&message.body) {
+            let key = format!("text-spoiler/{}", message.item);
+            if w.revealed.contains(&key) {
+                words(spoiler::mark(&message.body, &message.item, 0, |_| true))
+            } else {
+                words(spoiler::hide(&message.body))
+                    .key(&key)
+                    .role("button")
+                    .focusable(true)
+                    .hover(look.hover)
+                    .on_press(move |w: &mut Window| {
+                        w.revealed.insert(key.clone());
+                    })
+            }
+        } else {
+            words(message.body.clone())
+        };
+        body = body.child(content);
+    }
+    if !message.deleted {
+        for (index, file) in message.attachments.iter().enumerate() {
+            if file.placement == yapfast_core::chat::Placement::Message {
+                body = body.child(super::attachment::view(w, &message.item, index, file));
+            }
+        }
     }
     if message.edited {
         body = body.child(text(tr("(edited)")).font(type_::SMALL).color(look.faint));
@@ -171,7 +198,8 @@ fn message_row(look: &Look, message: &Arc<ChatMessage>, joined: bool) -> El {
     let lead = if joined {
         el().w(AVATAR)
     } else {
-        initials(look, &message.author, AVATAR)
+        w.icon(message.avatar.as_deref(), AVATAR, AVATAR / 2.0)
+            .unwrap_or_else(|| initials(look, &message.author, AVATAR))
     };
     row()
         .key("message")

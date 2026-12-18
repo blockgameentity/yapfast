@@ -31,11 +31,11 @@ pub struct Lists {
 impl Lists {
     /// Makes the lists again when the rooms, the servers or the open place
     /// changed.
-    pub fn follow(&mut self, state: &AppState) {
+    pub fn follow(&mut self, state: &AppState) -> bool {
         if self.made_from.as_ref().is_some_and(|(version, place)| {
             *version == state.list_changes && *place == state.navigation
         }) {
-            return;
+            return false;
         }
         self.made_from = Some((state.list_changes, state.navigation.clone()));
         let rooms: HashMap<&str, &Arc<ChatRoom>> = state
@@ -63,6 +63,7 @@ impl Lists {
             .map(|room| room.mentions)
             .sum();
         self.rows = rows(state, &rooms);
+        true
     }
 }
 
