@@ -87,12 +87,18 @@ on the core’s preview
   decoding and history paging. Visibility alone does not mark a room read.
 - `look.rs` reads the core's built-in themes (`yapfast_core::theme`), the
   same colours the iced window draws, into Rune's.
-- `view/` draws: `signin.rs`, `rail.rs`, `channels.rs`, `conversation.rs`
-  (the header and the composer), `timeline.rs`, `members.rs`, `profile.rs`,
-  `friends.rs`, `requests.rs` and the small shared pieces in `kit.rs`. The
-  sidebar, timeline, member list and friends list are `virtual_rows`, which
-  build only the rows in view; the timeline follows the newest message while
-  it's scrolled to the end.
+- `view/` is split into focused modules (each kept under the 600-line cap):
+  `signin.rs`, `rail.rs`, `channels.rs`, `conversation.rs`, `timeline.rs`,
+  `actions.rs`, `attachment.rs`, `embed.rs`, `markdown.rs`, `poll.rs`,
+  `viewer.rs`, `forward.rs`, `panels.rs`, `members.rs`, `profile.rs`,
+  `friends.rs`, `requests.rs`, `account.rs`, `switcher.rs`, `settings.rs`,
+  `voice.rs`, `threads.rs`, `aside.rs`, `forum.rs`, `composer_tools.rs`,
+  `new_dm.rs`, `servers.rs`, `server_dialogs.rs`, `discover.rs`,
+  `onboarding.rs`, `interactions.rs`, `interaction_modals.rs`, `inbox.rs`,
+  `mfa.rs` and the shared primitives in `kit.rs`. The sidebar, timeline,
+  member list and friends list use `virtual_rows`, which build only the
+  rows in view; the timeline follows the newest message while it's
+  scrolled to the end.
 
 Keep each file under 600 lines (`AGENTS.md`): an area grows into a folder
 of modules, as `view/` is, rather than one long file.
@@ -102,40 +108,43 @@ of modules, as `view/` is, rather than one long file.
 - Sign-in: linking Discord by QR code (drawn from the core's address once
   per code), a pasted token, the keyring question, the captcha, and the
   local preview.
-- The rail: Direct Messages and the servers with their mention counts,
-  with icons or fallback initials.
-- The sidebar: a server's channels under their categories, or the DMs
-  with **Friends** and **Requests** screens, unread and mention marks,
-  DM avatars and the account’s picture.
-- The conversation: its header, its messages grouped by sender, replies'
-  first line, reactions as emoji or `:name:`, "(edited)", author avatars,
-  inline attachment previews, typing indicators and per-room drafts.
-  Return sends the message. Earlier history loads near the top, with a
-  button to retry.
-- Message bodies and embeds share the core’s Markdown parser with Iced.
-  Rune lays out headings, quotes, lists, inline styles, fenced code and
-  coloured mentions. Channel mentions open accessible rooms, user mentions
-  and author avatars open profiles, and a web link asks before opening the
-  browser while showing its actual destination.
-- Select a text or attachment spoiler to reveal just that spoiler. Switching
-  rooms covers it again. Blocked and ignored messages stay collapsed until
-  you choose Show Message.
-- Right-click a message or choose **More** on its row to reply, react
-  with 👍, edit or request deletion where permitted. Select a reaction
-  to toggle it. The inline editor leaves the draft and reply intact.
-  Return saves the edit. Deleting a message requires confirmation.
-- The member list toggles from the channel header, virtualizes large
-  Discord member lists using Discord's row positions for unloaded rows,
-  reports visible ranges and avatars on demand, and opens a person's
-  profile on click or a compact action bar on right-click.
-- Profile cards open beside the conversation or Friends list (and toggle
-  from a 1-on-1 DM header), showing banners, avatars with presence, bio
-  Markdown, roles, badges, connections, mutual servers and friends,
-  editable private notes, and message / friend / block actions with
-  confirmation.
-- The **Friends** screen supports Online, All, Blocked, search filtering,
-  messaging, opening profiles and Add Friend; **Requests** lists incoming
-  friend and message requests, sent requests and collapsible spam.
+- The rail & navigation: Direct Messages, servers with mention badges and
+  icons/initials, **Add Server** (`+`) and **Discover** (`🧭`) buttons,
+  Quick Switcher (`Ctrl+K`), and `Alt+Left` / `Alt+Right` navigation
+  history.
+- The sidebar: server header menu (Invite People, Create Channel, Browse
+  Channels, Leave Server), collapsible categories and channels, **Browse
+  Channels**, **Friends** and **Requests** screens, **New DM** modal,
+  unread/mention marks, DM avatars, voice dock, and the account bar with
+  status/custom status popover.
+- The conversation: header with voice/call, Threads, Pins, Members/Profile,
+  Search and Inbox controls; global status banners (Discord stopped /
+  relink, dismissible notices, voice errors); grouped messages, replies,
+  reactions, "(edited)", author avatars, inline attachment previews,
+  image viewer lightbox, polls (voting + ending confirmation + poll
+  creator modal), forwarding modal, pins & search side panels, detached
+  timeline Jump-to-Present bar, typing indicators, mention autocomplete
+  (`@`/`#`), composer quick tools (`+`), and per-room drafts.
+- Message bodies, embeds & bot components: shared Markdown parser with
+  headings, quotes, lists, inline styles, fenced code, coloured mentions,
+  spoilers, blocked/ignored reveals, link confirmation, and interactive bot
+  message component cards (buttons, select menus, and `INTERACTION_MODAL`
+  forms).
+- Threads & Forums: message thread cards, thread list panel, right-hand
+  Aside thread panel with synced draft/reply, New Thread form, and Forum
+  channel view with tag filters and inline New Post form.
+- Voice & Calls: voice dock with Mute/Deafen/Disconnect controls, voice
+  stage with participants and Voice/Chat toggle, incoming DM call banner
+  (Accept/Decline), and voice channel switch confirmation modal.
+- Server lifecycle & Discovery: Create Server, Join Server (with invite
+  lookup & preview), Invite People, Leave Server/Group, Channel create /
+  duplicate / delete modals, Server Discovery search/categories, Browse
+  Channels, and Onboarding / Rules Screening.
+- People, Inbox, Settings & Security: virtualized member list, profile
+  cards (bio, roles, badges, connections, mutuals, notes, block/friend
+  actions), Friends & Requests screens, Inbox panel (Unreads & Recent
+  Mentions with filters), MFA verification prompt modal, and Settings
+  modal (`Ctrl+,`) persisting theme & layout preferences to `layout.json`.
 
 The fake Discord server with `--extra 100 --images 3` supplies an image
 for every third extra message in the general channel.
@@ -149,25 +158,19 @@ the status bot’s card with a thumbnail, code and inline fields.
 
 ## Still to port
 
-In about the order they come, each with its iced module as the reference:
+Remaining areas before making Rune the default desktop window:
 
-1. Animated avatars, group DM composites, the attachment viewer and
-   downloads. Inline pictures currently show the first frame.
-2. Remaining message features include custom emoji pictures, polls,
-   interactive bot components, role cards, forwarding, pins and search.
-3. Full profile modals, cosmetics/frames, server discovery, and remaining
-   server/channel/member moderation menus (`profile/full.rs`, `menus.rs`,
-   `place_menus.rs`, `person_menu.rs`).
-4. The composer in full: uploads, the expression picker, mentions and
-   commands (`composer.rs`, `picker/`, `suggest.rs`, `commands.rs`).
-5. Calls, video and streams (`call/`, `video.rs`, `playback.rs`).
-6. Settings and server and channel settings (`settings/`,
-   `server_settings/`), dialogs (`dialogs.rs` and the rest), themes and
-   their packages (`themes.rs`), the yapfast-iced-kit pieces they need, and
-   translations' fonts.
-7. The desktop: the `Desktop` the root crate gives the window (tray,
-   notifications, links, keybinds, updates, the window's place), with
-   Rune's own tray, notifications and single instance where they fit.
-8. Plugins' screens, slots and overlays.
-9. Then the Rune window becomes the default, and `yapfast-iced`,
-   `yapfast-iced-kit` and the iced patches under `vendor/` go.
+1. Animated avatars/stickers, group DM composite icons, custom emoji
+   bitmaps, file uploads / drag-and-drop, and attachment downloads.
+2. Full expression picker (GIFs, stickers, custom emoji grid), slash
+   command builder UI, and audio/video voice message playback.
+3. Video calls, camera preview, screen share rendering, and audio device
+   selection (`Effect::ListDevices`, `Effect::PreviewCamera`).
+4. Full multi-tab Server Settings (`server_settings/`), channel permission
+   overrides, and member moderation dialogs (timeout / kick / ban).
+5. Desktop integration (`Desktop` shell): system tray, OS notifications,
+   clipboard read/write, global keybinds, auto-updates, single-instance
+   hand-over, and sound playback.
+6. Plugin screens, slots, and overlays (`yapfast-plugin-host`).
+7. Final cutover: make Rune the default window and remove `yapfast-iced`,
+   `yapfast-iced-kit`, and the iced patches under `vendor/`.

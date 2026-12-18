@@ -1,0 +1,379 @@
+//! Modal views for bot select menus (`AppState::select_menu`) and bot forms
+//! (`AppState::interaction_modal`).
+
+use rune::{Align, El, ScrollSpec, col, el, row, text, text_input};
+use yapfast_core::{
+    application::{Action, InteractionModal, ModalField, SelectMenu},
+    i18n::tr,
+};
+
+use super::kit::{Kind, button, line, small_button};
+use crate::{
+    look::{rgb, type_},
+    window::Window,
+};
+
+const TEXT_INPUT: u64 = 4;
+const TEXT_DISPLAY: u64 = 10;
+const FILE_UPLOAD: u64 = 19;
+const RADIO_GROUP: u64 = 21;
+const CHECKBOX_GROUP: u64 = 22;
+const CHECKBOX: u64 = 23;
+
+/// Modal picker for an open bot select menu (`AppState::select_menu`).
+pub fn select_modal(w: &Window, menu: &SelectMenu) -> El {
+    let look = &w.look;
+    let title = if menu.label.is_empty() {
+        "Select an option".to_owned()
+    } else {
+        menu.label.clone()
+    };
+    let mut list = col().w_full().gap(4.0);
+    for (idx, choice) in menu.choices.iter().enumerate() {
+        let mut label_col = col().grow(1.0).gap(2.0).child(
+            text(if choice.emoji.is_empty() {
+                choice.label.clone()
+            } else {
+                format!("{} {}", choice.emoji, choice.label)
+            })
+            .font(type_::ROW)
+            .color(look.text)
+            .truncate(),
+        );
+        if !choice.description.is_empty() {
+            label_col = label_col.child(
+                text(choice.description.clone())
+                    .font(type_::SMALL)
+                    .color(look.muted)
+                    .truncate(),
+            );
+        }
+        list = list.child(
+            row()
+                .key(format!("select/choice/{idx}"))
+                .role("button")
+                .label(&choice.label)
+                .focusable(true)
+                .w_full()
+                .px(10.0)
+                .py(8.0)
+                .items_center()
+                .gap(8.0)
+                .radius(6.0)
+                .fill(if choice.selected {
+                    look.active
+                } else {
+                    look.chat
+                })
+                .hover(look.hover)
+                .child(label_col)
+                .child(
+                    text(if choice.selected { "✓" } else { "" })
+                        .font(type_::ROW)
+                        .color(look.accent),
+                )
+                .on_press(move |w: &mut Window| w.dispatch(Action::ToggleSelect(idx))),
+        );
+    }
+
+    let mut footer = row().w_full().justify_end().gap(8.0).child(button(
+        look,
+        "select/close",
+        tr("Close"),
+        Kind::Plain,
+        Some(|w| w.dispatch(Action::CloseSelect)),
+    ));
+    if menu.max > 1 {
+        footer = footer.child(button(
+            look,
+            "select/submit",
+            tr("Submit"),
+            Kind::Primary,
+            Some(|w| w.dispatch(Action::SubmitSelect)),
+        ));
+    }
+
+    let modal = col()
+        .key("select/modal")
+        .w(420.0)
+        .h(420.0)
+        .padding(16.0)
+        .gap(10.0)
+        .radius(12.0)
+        .fill(look.sidebar)
+        .child(text(title).font(type_::TITLE).color(look.text))
+        .child(
+            text_input(&w.interactions_ui.select_query, type_::ROW)
+                .key("select/search")
+                .label("Filter options")
+                .placeholder("Search…", look.faint)
+                .align_y(Align::Center)
+                .color(look.text)
+                .w_full()
+                .h(34.0)
+                .px(10.0)
+                .radius(6.0)
+                .fill(look.field)
+                .on_edit(|w: &mut Window| &mut w.interactions_ui.select_query),
+        )
+        .child(
+            col()
+                .w_full()
+                .grow(1.0)
+                .min_h(0.0)
+                .scroll(ScrollSpec::default())
+                .child(list),
+        )
+        .child(line(look))
+        .child(footer);
+
+    backdrop("select/backdrop", modal, |w| {
+        w.dispatch(Action::CloseSelect);
+    })
+}
+
+/// Modal form shown when a bot opens an `INTERACTION_MODAL_CREATE` dialog.
+pub fn interaction_modal(w: &Window, modal: &InteractionModal) -> El {
+    let look = &w.look;
+    let mut fields_col = col().w_full().gap(10.0);
+    for (idx, field) in modal.fields.iter().enumerate() {
+        fields_col = fields_col.child(modal_field(w, idx, field));
+    }
+    if let Some(err) = &modal.error {
+        fields_col = fields_col.child(text(err.clone()).font(type_::SMALL).color(look.danger));
+    }
+
+    let can_submit = modal.supported && !modal.saving();
+    let box_el = col()
+        .key("bot-modal/container")
+        .w(480.0)
+        .h(480.0)
+        .padding(16.0)
+        .gap(12.0)
+        .radius(12.0)
+        .fill(look.sidebar)
+        .child(
+            row()
+                .w_full()
+                .items_center()
+                .child(
+                    text(modal.title.clone())
+                        .font(type_::TITLE)
+                        .color(look.text)
+                        .grow(1.0)
+                        .truncate(),
+                )
+                .child(small_button(
+                    look,
+                    "bot-modal/close",
+                    "×",
+                    Kind::Plain,
+                    |w| {
+                        w.dispatch(Action::CloseModal);
+                    },
+                )),
+        )
+        .child(
+            col()
+                .w_full()
+                .grow(1.0)
+                .min_h(0.0)
+                .scroll(ScrollSpec::default())
+                .child(fields_col),
+        )
+        .child(line(look))
+        .child(
+            row()
+                .w_full()
+                .justify_end()
+                .gap(8.0)
+                .child(button(
+                    look,
+                    "bot-modal/cancel",
+                    tr("Cancel"),
+                    Kind::Plain,
+                    Some(|w| w.dispatch(Action::CloseModal)),
+                ))
+                .child(button(
+                    look,
+                    "bot-modal/submit",
+                    tr("Submit"),
+                    Kind::Primary,
+                    can_submit.then_some(|w: &mut Window| w.dispatch(Action::SubmitModal)),
+                )),
+        );
+    backdrop("bot-modal/backdrop", box_el, |w| {
+        w.dispatch(Action::CloseModal);
+    })
+}
+
+fn modal_field(w: &Window, idx: usize, field: &ModalField) -> El {
+    let look = &w.look;
+    if field.kind == TEXT_DISPLAY {
+        return text(field.value.clone())
+            .font(type_::ROW)
+            .color(look.secondary)
+            .wrap();
+    }
+    let mut group = col().w_full().gap(4.0);
+    if !field.label.is_empty() {
+        let title = if field.required {
+            format!("{} *", field.label)
+        } else {
+            field.label.clone()
+        };
+        group = group.child(text(title).font(type_::HEADING).color(look.text));
+    }
+    if !field.description.is_empty() {
+        group = group.child(
+            text(field.description.clone())
+                .font(type_::SMALL)
+                .color(look.muted)
+                .wrap(),
+        );
+    }
+
+    match field.kind {
+        TEXT_INPUT => {
+            if let Some(edit) = w.interactions_ui.modal_inputs.get(idx) {
+                let mut input = text_input(edit, type_::ROW)
+                    .key(format!("bot-modal/field/{idx}"))
+                    .label(&field.label)
+                    .placeholder(&field.placeholder, look.faint)
+                    .color(look.text)
+                    .w_full()
+                    .px(10.0)
+                    .radius(6.0)
+                    .fill(look.field)
+                    .on_edit(move |w: &mut Window| &mut w.interactions_ui.modal_inputs[idx]);
+                input = if field.paragraph {
+                    input.h(80.0).py(8.0)
+                } else {
+                    input.h(36.0).align_y(Align::Center)
+                };
+                group = group.child(input);
+            }
+        }
+        3 | 5..=8 => {
+            let summary = if field.values.is_empty() {
+                if field.placeholder.is_empty() {
+                    "Select…".to_owned()
+                } else {
+                    field.placeholder.clone()
+                }
+            } else {
+                field.values.join(", ")
+            };
+            group = group.child(
+                row()
+                    .key(format!("bot-modal/select/{idx}"))
+                    .role("button")
+                    .label(&summary)
+                    .focusable(true)
+                    .w_full()
+                    .h(36.0)
+                    .px(10.0)
+                    .items_center()
+                    .radius(6.0)
+                    .fill(look.field)
+                    .hover(look.hover)
+                    .child(
+                        text(summary)
+                            .font(type_::ROW)
+                            .color(look.text)
+                            .grow(1.0)
+                            .truncate(),
+                    )
+                    .child(text("▾").font(type_::SMALL).color(look.muted))
+                    .on_press(move |w: &mut Window| w.dispatch(Action::OpenModalSelect(idx))),
+            );
+        }
+        RADIO_GROUP | CHECKBOX_GROUP => {
+            for (oi, opt) in field.options.iter().enumerate() {
+                let picked = field.values.contains(&opt.value);
+                let val = opt.value.clone();
+                group = group.child(
+                    row()
+                        .key(format!("bot-modal/opt/{idx}/{oi}"))
+                        .role("button")
+                        .label(&opt.label)
+                        .focusable(true)
+                        .w_full()
+                        .px(10.0)
+                        .py(6.0)
+                        .items_center()
+                        .gap(8.0)
+                        .radius(6.0)
+                        .fill(if picked { look.active } else { look.field })
+                        .hover(look.hover)
+                        .child(
+                            text(if picked { "☑" } else { "☐" })
+                                .font(type_::ROW)
+                                .color(look.accent),
+                        )
+                        .child(
+                            text(opt.label.clone())
+                                .font(type_::ROW)
+                                .color(look.text)
+                                .grow(1.0),
+                        )
+                        .on_press(move |w: &mut Window| {
+                            w.dispatch(Action::SetModalField {
+                                index: idx,
+                                value: val.clone(),
+                            });
+                        }),
+                );
+            }
+        }
+        CHECKBOX => {
+            let checked = field.checked;
+            group = group.child(small_button(
+                look,
+                format!("bot-modal/check/{idx}"),
+                if checked {
+                    "☑ Checked"
+                } else {
+                    "☐ Unchecked"
+                },
+                if checked { Kind::Primary } else { Kind::Plain },
+                move |w| {
+                    w.dispatch(Action::SetModalField {
+                        index: idx,
+                        value: String::new(),
+                    });
+                },
+            ));
+        }
+        FILE_UPLOAD => {
+            group = group.child(
+                text(format!("{} file(s) attached", field.files.len()))
+                    .font(type_::SMALL)
+                    .color(look.muted),
+            );
+        }
+        _ => {
+            group = group.child(
+                text("This field type is not supported yet.")
+                    .font(type_::SMALL)
+                    .color(look.danger),
+            );
+        }
+    }
+    group
+}
+
+fn backdrop(key: &str, modal: El, dismiss: fn(&mut Window)) -> El {
+    el().w_full()
+        .h_full()
+        .absolute(0.0, 0.0)
+        .child(
+            el().key(key)
+                .w_full()
+                .h_full()
+                .absolute(0.0, 0.0)
+                .fill(rgb(0x000000).alpha(0.55))
+                .on_press(dismiss),
+        )
+        .child(el().w_full().h_full().center().child(modal))
+}

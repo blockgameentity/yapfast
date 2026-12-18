@@ -177,6 +177,9 @@ fn message_row(w: &Window, message: &Arc<ChatMessage>, joined: bool) -> El {
     if let Some(poll) = &message.poll {
         body = body.child(super::poll::view(w, message, poll));
     }
+    if let Some(cards) = super::interactions::message_cards(w, message) {
+        body = body.child(cards);
+    }
     if let Some(thread) = &message.thread {
         body = body.child(super::threads::message_link(w, thread));
     }

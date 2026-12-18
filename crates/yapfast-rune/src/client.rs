@@ -25,6 +25,8 @@ pub struct Client {
     /// Linking a Discord account, while it runs: dropping it stops it.
     linking: Option<BackgroundTask<()>>,
     link_progress: Option<UnboundedReceiver<Progress>>,
+    /// An external URL the core asked to confirm before opening.
+    ask_to_open: Option<String>,
 }
 
 impl Client {
@@ -37,6 +39,7 @@ impl Client {
             events: None,
             linking: None,
             link_progress: None,
+            ask_to_open: None,
         }
     }
 
@@ -60,6 +63,11 @@ impl Client {
     /// Linking's progress once linking has started, for the pump.
     pub fn take_linking(&mut self) -> Option<UnboundedReceiver<Progress>> {
         self.link_progress.take()
+    }
+
+    /// An external link the core asked to confirm before leaving Yapfast.
+    pub fn take_ask_to_open(&mut self) -> Option<String> {
+        self.ask_to_open.take()
     }
 
     pub fn dispatch(&mut self, action: Action) {
@@ -110,9 +118,9 @@ impl Client {
                     self.link_progress = None;
                 }
                 Effect::OpenPage(page) => open_page(&page),
-                // Sounds, notifications, the clipboard, plugins and the
-                // leaving dialog come with the parts of the window that
-                // show them.
+                Effect::AskToOpen(url) => self.ask_to_open = Some(url),
+                // Sounds, notifications, clipboard, plugins and camera preview
+                // follow with the platform hooks that drive them.
                 _ => {}
             }
         }

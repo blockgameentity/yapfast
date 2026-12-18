@@ -232,6 +232,22 @@ pub fn view(w: &Window, members: bool) -> El {
                 }),
         );
     }
+    let inbox_open = w.inbox_ui.open;
+    header = header.child(
+        row()
+            .key("inbox/toggle")
+            .role("button")
+            .label(tr("Inbox"))
+            .focusable(true)
+            .px(10.0)
+            .h(30.0)
+            .center()
+            .radius(6.0)
+            .fill(if inbox_open { look.active } else { look.chat })
+            .hover(look.hover)
+            .child(text(tr("Inbox")).font(type_::SMALL).color(look.secondary))
+            .on_press(|w: &mut Window| w.toggle_inbox()),
+    );
     let mut conversation = col()
         .key("conversation")
         .grow(1.0)
@@ -242,6 +258,9 @@ pub fn view(w: &Window, members: bool) -> El {
         .fill(look.chat)
         .child(header)
         .child(line(look));
+    if let Some(banners) = super::mfa::global_banners(w) {
+        conversation = conversation.child(banners);
+    }
     if let Some(banner) = super::voice::incoming_banner(w) {
         conversation = conversation.child(banner);
     }

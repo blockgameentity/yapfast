@@ -15,9 +15,13 @@ mod embed;
 pub(crate) mod forum;
 mod forward;
 pub(crate) mod friends;
+pub(crate) mod inbox;
+mod interaction_modals;
+pub(crate) mod interactions;
 mod kit;
 mod markdown;
 pub(crate) mod members;
+pub(crate) mod mfa;
 mod new_dm;
 mod onboarding;
 mod panels;
@@ -76,7 +80,9 @@ pub fn view(w: &Window, cx: &mut Cx<Window>) -> El {
         .child(rail::view(w))
         .child(channels::view(w))
         .child(main);
-    if let Some(profile) = &state.profile {
+    if w.inbox_ui.open {
+        workspace = workspace.child(inbox::panel(w));
+    } else if let Some(profile) = &state.profile {
         workspace = workspace.child(profile::view(w, profile));
     } else if let Some(pins) = &state.pins {
         workspace = workspace.child(panels::pins(w, pins));
@@ -109,6 +115,9 @@ pub fn view(w: &Window, cx: &mut Cx<Window>) -> El {
         || state.invite.is_some()
         || state.leave.is_some()
         || state.channel_dialog.is_some()
+        || state.interaction_modal.is_some()
+        || state.select_menu.is_some()
+        || !state.mfa.is_empty()
         || state.switcher.is_some()
         || w.settings.open
         || w.account_ui.open
@@ -149,6 +158,15 @@ pub fn view(w: &Window, cx: &mut Cx<Window>) -> El {
     }
     if let Some(dialog) = &state.channel_dialog {
         root = root.child(server_dialogs::channel_modal(w, dialog));
+    }
+    if let Some(modal) = &state.interaction_modal {
+        root = root.child(interaction_modals::interaction_modal(w, modal));
+    }
+    if let Some(menu) = &state.select_menu {
+        root = root.child(interaction_modals::select_modal(w, menu));
+    }
+    if let Some(prompt) = state.mfa.first() {
+        root = root.child(mfa::modal(w, prompt));
     }
     if let Some(target) = &state.switch_voice {
         root = root.child(voice::switch_modal(w, target));

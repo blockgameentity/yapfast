@@ -50,6 +50,9 @@ pub struct Window {
     pub composer_tools: crate::view::composer_tools::ComposerToolsUi,
     pub servers_ui: crate::view::servers::ServersUi,
     pub discover_ui: crate::view::discover::DiscoverUi,
+    pub interactions_ui: crate::view::interactions::InteractionsUi,
+    pub inbox_ui: crate::view::inbox::InboxUi,
+    pub mfa_ui: crate::view::mfa::MfaUi,
     pub member_menu: Option<String>,
     pub profile_note: TextEdit,
     pub profile_note_user: Option<String>,
@@ -102,6 +105,9 @@ impl Window {
             composer_tools: Default::default(),
             servers_ui: Default::default(),
             discover_ui: Default::default(),
+            interactions_ui: Default::default(),
+            inbox_ui: Default::default(),
+            mfa_ui: Default::default(),
             member_menu: None,
             profile_note: TextEdit::new(""),
             profile_note_user: None,
@@ -155,6 +161,8 @@ impl Window {
         self.sync_composer_tools();
         self.sync_servers();
         self.sync_discover();
+        self.sync_interactions();
+        self.sync_mfa();
         self.sync_profile_note();
         self.profile_pictures();
         self.follow();
@@ -200,6 +208,19 @@ impl Window {
     /// viewer/switcher navigation, and Escape dismissing the topmost layer.
     pub fn on_key(&mut self, event: &KeyEvent, _: &mut Tx) -> bool {
         let signed_in = self.client.state().preview || self.client.state().account.is_some();
+        if signed_in && event.mods.alt && !event.mods.primary() {
+            match event.key {
+                Key::Left => {
+                    self.dispatch(Action::NavigateBack);
+                    return true;
+                }
+                Key::Right => {
+                    self.dispatch(Action::NavigateForward);
+                    return true;
+                }
+                _ => {}
+            }
+        }
         if signed_in
             && event.mods.primary()
             && !event.mods.alt
@@ -259,6 +280,18 @@ impl Window {
             }
         }
         if event.key == Key::Escape {
+            if !self.client.state().mfa.is_empty() {
+                self.dispatch(Action::CancelMfa);
+                return true;
+            }
+            if self.client.state().select_menu.is_some() {
+                self.dispatch(Action::CloseSelect);
+                return true;
+            }
+            if self.client.state().interaction_modal.is_some() {
+                self.dispatch(Action::CloseModal);
+                return true;
+            }
             if self.client.state().forwarding.is_some() {
                 self.dispatch(Action::CloseForward);
                 return true;
@@ -341,6 +374,10 @@ impl Window {
                 self.dispatch(Action::ShowThreads(false));
                 return true;
             }
+            if self.inbox_ui.open {
+                self.close_inbox();
+                return true;
+            }
             if self.client.state().profile.is_some() {
                 self.save_profile_note();
                 self.dispatch(Action::CloseProfile);
@@ -395,6 +432,9 @@ impl Window {
     /// A backend or a linking started since the last look: the pump
     /// follows it in place of the one before.
     fn follow(&mut self) {
+        if let Some(url) = self.client.take_ask_to_open() {
+            self.leaving = Some(url);
+        }
         if !self.pump.ready() {
             return;
         }
