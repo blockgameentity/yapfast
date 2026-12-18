@@ -95,7 +95,10 @@ on the core’s preview
   `voice.rs`, `threads.rs`, `aside.rs`, `forum.rs`, `composer_tools.rs`,
   `new_dm.rs`, `servers.rs`, `server_dialogs.rs`, `discover.rs`,
   `onboarding.rs`, `interactions.rs`, `interaction_modals.rs`, `inbox.rs`,
-  `mfa.rs` and the shared primitives in `kit.rs`. The sidebar, timeline,
+  `mfa.rs`, `person_dialog.rs` and the shared primitives in `kit.rs`.
+  `server_settings/` is a folder of its own: the frame, nav and bar in
+  `mod.rs`, the controls its pages share in `form.rs`, and a module per
+  group of pages. The sidebar, timeline,
   member list and friends list use `virtual_rows`, which build only the
   rows in view; the timeline follows the newest message while it's
   scrolled to the end.
@@ -140,6 +143,23 @@ of modules, as `view/` is, rather than one long file.
   lookup & preview), Invite People, Leave Server/Group, Channel create /
   duplicate / delete modals, Server Discovery search/categories, Browse
   Channels, and Onboarding / Rules Screening.
+- Server Settings (server header menu → Server Settings, for an account
+  that may change something): the pages this account may open, under
+  Discord's groups, with Delete Server for its owner; Server Profile (name,
+  icon through the system's file dialog, description), Engagement, Boost
+  Perks (banner and invite background), Members (search, order, pages,
+  each row's moderation), Invites with Security Actions, Safety Setup,
+  Audit Log and Bans; Discord's unsaved-changes bar, reddening when
+  leaving was refused; Delete Server and Transfer Ownership dialogs. The
+  core holds every page (`ServerSettings`); the window keeps only the
+  fields being typed and the open dropdown, and lets go of them as the
+  settings close. Roles, Emoji, Stickers, Soundboard, Integrations and
+  Server Template say to change them in the iced window for now.
+- The person dialog (`AppState::person_dialog`): notes, nicknames,
+  unfriending, blocking, and a member's Timeout (with its length), Kick and
+  Ban (with how much of their messages go), each with the reason for the
+  audit log. A member's menu, in the member list or on Members, offers the
+  moderation the core lists for this account.
 - People, Inbox, Settings & Security: virtualized member list, profile
   cards (bio, roles, badges, connections, mutuals, notes, block/friend
   actions), Friends & Requests screens, Inbox panel (Unreads & Recent
@@ -166,8 +186,8 @@ Remaining areas before making Rune the default desktop window:
    command builder UI, and audio/video voice message playback.
 3. Video calls, camera preview, screen share rendering, and audio device
    selection (`Effect::ListDevices`, `Effect::PreviewCamera`).
-4. Full multi-tab Server Settings (`server_settings/`), channel permission
-   overrides, and member moderation dialogs (timeout / kick / ban).
+4. Server Settings' Roles, Emoji, Stickers, Soundboard, Integrations and
+   Server Template pages, and channel permission overrides.
 5. Desktop integration (`Desktop` shell): system tray, OS notifications,
    clipboard read/write, global keybinds, auto-updates, single-instance
    hand-over, and sound playback.

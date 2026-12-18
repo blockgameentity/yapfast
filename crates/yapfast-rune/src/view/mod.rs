@@ -25,12 +25,14 @@ pub(crate) mod mfa;
 mod new_dm;
 mod onboarding;
 mod panels;
+pub(crate) mod person_dialog;
 mod poll;
 mod profile;
 pub mod qr;
 mod rail;
 mod requests;
 mod server_dialogs;
+pub(crate) mod server_settings;
 pub(crate) mod servers;
 pub(crate) mod settings;
 mod signin;
@@ -118,6 +120,8 @@ pub fn view(w: &Window, cx: &mut Cx<Window>) -> El {
         || state.interaction_modal.is_some()
         || state.select_menu.is_some()
         || !state.mfa.is_empty()
+        || state.server_settings.is_some()
+        || state.person_dialog.is_some()
         || state.switcher.is_some()
         || w.settings.open
         || w.account_ui.open
@@ -164,6 +168,12 @@ pub fn view(w: &Window, cx: &mut Cx<Window>) -> El {
     }
     if let Some(menu) = &state.select_menu {
         root = root.child(interaction_modals::select_modal(w, menu));
+    }
+    if let Some(settings) = &state.server_settings {
+        root = root.child(server_settings::view(w, settings));
+    }
+    if let Some(dialog) = &state.person_dialog {
+        root = root.child(person_dialog::modal(w, dialog));
     }
     if let Some(prompt) = state.mfa.first() {
         root = root.child(mfa::modal(w, prompt));

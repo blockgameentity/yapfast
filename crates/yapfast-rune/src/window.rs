@@ -25,7 +25,7 @@ pub struct Window {
     pub client: Client,
     pub prefs: Prefs,
     pub look: Look,
-    pump: Pump,
+    pub(crate) pump: Pump,
     /// The open room's composer, and which selection its text belongs to,
     /// so moving to another room shows that room's draft rather than
     /// carrying this one's text over (`AppState::selection_version`).
@@ -53,6 +53,8 @@ pub struct Window {
     pub interactions_ui: crate::view::interactions::InteractionsUi,
     pub inbox_ui: crate::view::inbox::InboxUi,
     pub mfa_ui: crate::view::mfa::MfaUi,
+    pub server_settings_ui: crate::view::server_settings::ServerSettingsUi,
+    pub person_text: crate::view::person_dialog::PersonText,
     pub member_menu: Option<String>,
     pub profile_note: TextEdit,
     pub profile_note_user: Option<String>,
@@ -108,6 +110,8 @@ impl Window {
             interactions_ui: Default::default(),
             inbox_ui: Default::default(),
             mfa_ui: Default::default(),
+            server_settings_ui: Default::default(),
+            person_text: Default::default(),
             member_menu: None,
             profile_note: TextEdit::new(""),
             profile_note_user: None,
@@ -149,6 +153,10 @@ impl Window {
                 }
                 Inbound::Stopped => self.client.stopped(),
                 Inbound::Link(step) => self.client.linking(step),
+                Inbound::Picked(kind, path) => {
+                    self.client
+                        .dispatch(Action::PickServerPicture { kind, path });
+                }
             }
             self.follow();
         }
@@ -163,6 +171,8 @@ impl Window {
         self.sync_discover();
         self.sync_interactions();
         self.sync_mfa();
+        self.sync_server_settings();
+        self.sync_person_dialog();
         self.sync_profile_note();
         self.profile_pictures();
         self.follow();
@@ -282,6 +292,13 @@ impl Window {
         if event.key == Key::Escape {
             if !self.client.state().mfa.is_empty() {
                 self.dispatch(Action::CancelMfa);
+                return true;
+            }
+            if self.client.state().person_dialog.is_some() {
+                self.dispatch(Action::ClosePersonDialog);
+                return true;
+            }
+            if self.escape_server_settings() {
                 return true;
             }
             if self.client.state().select_menu.is_some() {

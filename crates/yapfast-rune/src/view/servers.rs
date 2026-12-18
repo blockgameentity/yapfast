@@ -139,6 +139,8 @@ pub fn server_menu(w: &Window, server_id: &str) -> El {
     let inv_id = server_id.to_owned();
     let chan_id = server_id.to_owned();
     let leave_id = server_id.to_owned();
+    let settings_id = server_id.to_owned();
+    let has_settings = !w.client.app.settings_sections(server_id).is_empty();
 
     let mut menu = col()
         .key("server/menu")
@@ -170,6 +172,18 @@ pub fn server_menu(w: &Window, server_id: &str) -> El {
                 });
             },
         ));
+    if has_settings {
+        menu = menu.child(menu_item(
+            look,
+            "server/menu-settings",
+            tr("Server Settings"),
+            false,
+            move |w| {
+                w.servers_ui.server_menu_open = false;
+                w.dispatch(Action::OpenServerSettings(settings_id.clone()));
+            },
+        ));
+    }
     if community {
         menu = menu.child(menu_item(
             look,

@@ -4,13 +4,17 @@
 //! whose `poll` takes them ([`Pump::next`]). No timer polls: an idle window
 //! does nothing until something arrives.
 
-use std::sync::mpsc::{Receiver, Sender, channel};
+use std::{
+    path::PathBuf,
+    sync::mpsc::{Receiver, Sender, channel},
+};
 
 use rune::Waker;
 use tokio::sync::mpsc::UnboundedReceiver;
 use yapfast_core::{
-    chat::Event,
+    chat::{Event, ServerPicture},
     discord_link::Progress,
+    i18n::tr,
     runtime::{BackgroundRuntime, BackgroundTask},
 };
 
@@ -23,6 +27,8 @@ pub enum Inbound {
     /// The backend's events ended: it stopped.
     Stopped,
     Link(Progress),
+    /// A picture chosen in the system's file dialog for a server's settings.
+    Picked(ServerPicture, PathBuf),
 }
 
 pub struct Pump {
@@ -35,6 +41,8 @@ pub struct Pump {
     /// The tasks receiving, which stop when dropped.
     backend: Option<BackgroundTask<()>>,
     linking: Option<BackgroundTask<()>>,
+    /// The file dialog, while it's open; another replaces it.
+    picking: Option<BackgroundTask<()>>,
 }
 
 impl Default for Pump {
@@ -48,6 +56,7 @@ impl Default for Pump {
             link_generation: 0,
             backend: None,
             linking: None,
+            picking: None,
         }
     }
 }
@@ -116,6 +125,44 @@ impl Pump {
         }));
     }
 
+    /// The system's file dialog (the desktop portal on Linux) for one of a
+    /// server's pictures, on the runtime so the window keeps drawing; what's
+    /// chosen comes back as [`Inbound::Picked`], nothing if it's cancelled.
+    pub fn pick_picture(&mut self, runtime: &BackgroundRuntime, kind: ServerPicture) {
+        let Some(waker) = self.waker.clone() else {
+            return;
+        };
+        let sender = self.sender.clone();
+        self.picking = Some(runtime.spawn(async move {
+            let title = match kind {
+                ServerPicture::Icon => tr("Change Server Icon"),
+                ServerPicture::Banner => tr("Upload Server Banner"),
+                ServerPicture::Splash => tr("Upload Invite Background"),
+                ServerPicture::RoleIcon => tr("Choose Role Icon"),
+                ServerPicture::Emoji => tr("Upload Emoji"),
+                ServerPicture::Sticker => tr("Upload Sticker"),
+            };
+            // Discord's stickers are PNG, APNG, JPEG or GIF.
+            let kinds: &[&str] = if kind == ServerPicture::Sticker {
+                &["png", "apng", "jpg", "jpeg", "gif"]
+            } else {
+                &["png", "jpg", "jpeg", "gif", "webp"]
+            };
+            let chosen = rfd::AsyncFileDialog::new()
+                .set_title(title)
+                .add_filter(tr("Pictures"), kinds)
+                .pick_file()
+                .await;
+            if let Some(file) = chosen
+                && sender
+                    .send((0, Inbound::Picked(kind, file.path().to_owned())))
+                    .is_ok()
+            {
+                waker();
+            }
+        }));
+    }
+
     /// Linking stopped: its task goes.
     pub fn stop_linking(&mut self) {
         if self.linking.take().is_some() {
@@ -129,6 +176,7 @@ impl Pump {
         self.receiver.try_iter().find_map(|(source, inbound)| {
             let current = match inbound {
                 Inbound::Link(_) => self.link_generation,
+                Inbound::Picked(..) => return Some(inbound),
                 Inbound::Events(_) | Inbound::Stopped => self.generation,
             };
             (source == current).then_some(inbound)

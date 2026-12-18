@@ -13842,6 +13842,7 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "qrcode",
+ "rfd",
  "rune",
  "serde_json",
  "tokio",

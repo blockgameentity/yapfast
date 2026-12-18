@@ -33,3 +33,6 @@ serde_json.workspace = true
 # The code Discord's phone app scans to link an account, as yapfast-iced
 # makes it.
 qrcode = { version = "0.15", default-features = false }
+# The file dialog a server's pictures are chosen in, through the desktop's
+# portal on Linux; the version and features yapfast-iced builds.
+rfd = { version = "0.18", default-features = false, features = ["xdg-portal"] }

@@ -9,6 +9,7 @@ use yapfast_core::{application::Action, runtime::BackgroundRuntime};
 mod interactions;
 mod messages;
 mod people;
+mod server_settings;
 mod servers;
 mod settings;
 mod threads;

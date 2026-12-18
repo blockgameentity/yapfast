@@ -237,6 +237,9 @@ fn member_menu(w: &Window) -> Option<El> {
             },
         ));
     }
+    for button in super::person_dialog::moderation(w, user) {
+        buttons = buttons.child(button);
+    }
     Some(
         col()
             .key("member-menu")
