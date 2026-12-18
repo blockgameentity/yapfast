@@ -25,6 +25,20 @@ pub fn target(link: &str) -> Option<(&str, usize)> {
 /// were clicked, which show as written. They count from `first`, for a part of
 /// a message after others with spoilers of their own.
 pub fn mark(markdown: &str, item: &str, first: usize, revealed: impl Fn(usize) -> bool) -> String {
+    mark_with(markdown, item, first, revealed, |inner| {
+        escape(&plain(inner))
+    })
+}
+
+/// A selectable renderer supplies a placeholder so copying the text or
+/// reading its accessibility tree cannot disclose an unrevealed spoiler.
+pub(crate) fn mark_with(
+    markdown: &str,
+    item: &str,
+    first: usize,
+    revealed: impl Fn(usize) -> bool,
+    label: impl Fn(&str) -> String,
+) -> String {
     let mut out = String::with_capacity(markdown.len());
     let mut last = 0;
     for (index, span) in (first..).zip(spans(markdown)) {
@@ -33,7 +47,7 @@ pub fn mark(markdown: &str, item: &str, first: usize, revealed: impl Fn(usize) -
         if revealed(index) {
             out.push_str(inner);
         } else {
-            let _ = write!(out, "[{}](<{}>)", escape(&plain(inner)), link(item, index));
+            let _ = write!(out, "[{}](<{}>)", label(inner), link(item, index));
         }
         last = span.end;
     }
