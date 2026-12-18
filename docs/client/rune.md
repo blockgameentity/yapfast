@@ -7,8 +7,12 @@ headless tooling. The new window is
 the same way the iced window does (`Action`s in, `AppState` and the
 backend's events out; see [architecture](../architecture.md)), so drafts,
 sending, history and the network stay the core's and the window only draws
-them. Until it does everything the iced window does, both are built, and the
+them. Rune is opt-in. The
 iced window stays the default.
+
+The same local preview in Iced (left) and Rune (right) at 1120×760.
+
+![The two windows showing the general channel](../images/rune-comparison.webp)
 
 ## Running it
 
@@ -50,7 +54,8 @@ the fake's server, `"composer"` for the composer, and
 element tree with every key. Unset `WAYLAND_DISPLAY` and `DISPLAY` for such
 runs: a failed start then can't open the crash dialog on the desktop.
 
-`cargo test -p yapfast-rune` runs the window headless on the core's preview
+`cargo test --locked --profile fast -p yapfast-rune` runs the window headless
+on the core’s preview
 (`src/tests.rs`), pressing and typing as a person would.
 
 ## How it's built
