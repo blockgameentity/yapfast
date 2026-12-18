@@ -8,18 +8,22 @@ mod attachment;
 mod channels;
 mod conversation;
 mod embed;
+mod forward;
 pub(crate) mod friends;
 mod kit;
 mod markdown;
 pub(crate) mod members;
+mod panels;
+mod poll;
 mod profile;
 pub mod qr;
 mod rail;
 mod requests;
 mod signin;
 mod timeline;
+mod viewer;
 
-use rune::{Cx, El, row};
+use rune::{Cx, El, el, row};
 use yapfast_core::application::Navigation;
 
 use crate::window::Window;
@@ -32,6 +36,7 @@ pub fn view(w: &Window, cx: &mut Cx<Window>) -> El {
     let dm_screen = (state.navigation == Navigation::DirectMessages && state.selected.is_none())
         .then_some(state.dm_screen)
         .flatten();
+    let search = state.search_shown();
     let members = dm_screen.is_none()
         && state.lists_members()
         && w.roster.open.unwrap_or(cx.window_size().0 >= 1000.0);
@@ -39,7 +44,7 @@ pub fn view(w: &Window, cx: &mut Cx<Window>) -> El {
         Some(screen) => friends::view(w, screen),
         None => conversation::view(w, members),
     };
-    let workspace = row()
+    let mut workspace = row()
         .key("workspace")
         .w_full()
         .h_full()
@@ -49,10 +54,23 @@ pub fn view(w: &Window, cx: &mut Cx<Window>) -> El {
         .child(channels::view(w))
         .child(main);
     if let Some(profile) = &state.profile {
-        workspace.child(profile::view(w, profile))
+        workspace = workspace.child(profile::view(w, profile));
+    } else if let Some(pins) = &state.pins {
+        workspace = workspace.child(panels::pins(w, pins));
+    } else if let Some(search) = search {
+        workspace = workspace.child(panels::search(w, search));
     } else if members {
-        workspace.child(members::view(w))
-    } else {
-        workspace
+        workspace = workspace.child(members::view(w));
     }
+    if state.viewer.is_none() && state.forwarding.is_none() {
+        return workspace;
+    }
+    let mut root = el().w_full().h_full().child(workspace);
+    if let Some(forwarding) = &state.forwarding {
+        root = root.child(forward::view(w, forwarding));
+    }
+    if let Some(v) = &state.viewer {
+        root = root.child(viewer::view(w, v));
+    }
+    root
 }

@@ -6,6 +6,7 @@ use std::sync::Arc;
 use rune::{App, AppSpec, Env, Key, KeyEvent, Mods, Runtime};
 use yapfast_core::{application::Action, runtime::BackgroundRuntime};
 
+mod messages;
 mod people;
 
 use crate::{client::Client, view, window::Window};
@@ -23,6 +24,7 @@ fn signed_out() -> Runtime<Window> {
     let mut spec = AppSpec::without_init("Yapfast", crate::SIZE, view::view);
     spec.setup = Some(Window::setup);
     spec.poll = Some(Window::poll);
+    spec.on_key = Some(Window::on_key);
     let mut runtime = App::new(spec)
         .init(move || Window::new(client))
         .headless_runtime(

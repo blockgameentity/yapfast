@@ -53,6 +53,7 @@ pub fn run(runtime: Arc<BackgroundRuntime>, root: PathBuf, options: Options) -> 
     spec.min_size = Some((800.0, 560.0));
     spec.setup = Some(Window::setup);
     spec.poll = Some(Window::poll);
+    spec.on_key = Some(Window::on_key);
     tracing::info!(preview = options.preview, "starting the Rune window");
     App::new(spec)
         .init(move || Window::new(client))

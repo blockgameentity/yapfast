@@ -174,6 +174,9 @@ fn message_row(w: &Window, message: &Arc<ChatMessage>, joined: bool) -> El {
     if message.edited {
         body = body.child(text(tr("(edited)")).font(type_::SMALL).color(look.faint));
     }
+    if let Some(poll) = &message.poll {
+        body = body.child(super::poll::view(w, message, poll));
+    }
     if !message.reactions.is_empty() {
         let mut chips = row().gap(4.0).pt(4.0);
         for reaction in &message.reactions {

@@ -42,8 +42,37 @@ pub fn view(w: &Window, members: bool) -> El {
                 .color(look.text)
                 .truncate(),
         );
+    header = header.child(el().grow(1.0));
+    if room.capabilities.pins {
+        let open = state.pins.is_some();
+        header = header.child(
+            row()
+                .key("pins/toggle")
+                .role("button")
+                .label(tr("Pins"))
+                .focusable(true)
+                .px(10.0)
+                .h(30.0)
+                .center()
+                .radius(6.0)
+                .fill(if open { look.active } else { look.chat })
+                .hover(look.hover)
+                .child(text(tr("Pins")).font(type_::SMALL).color(look.secondary))
+                .on_press(move |w: &mut Window| {
+                    if !open && w.client.state().profile.is_some() {
+                        w.save_profile_note();
+                        w.dispatch(yapfast_core::application::Action::CloseProfile);
+                    }
+                    w.dispatch(yapfast_core::application::Action::ShowPins(!open));
+                }),
+        );
+    }
     if state.lists_members() {
-        header = header.child(el().grow(1.0)).child(
+        let active = members
+            && state.profile.is_none()
+            && state.pins.is_none()
+            && state.search_shown().is_none();
+        header = header.child(
             row()
                 .key("members/toggle")
                 .role("button")
@@ -53,22 +82,30 @@ pub fn view(w: &Window, members: bool) -> El {
                 .h(30.0)
                 .center()
                 .radius(6.0)
-                .fill(if members { look.active } else { look.chat })
+                .fill(if active { look.active } else { look.chat })
                 .hover(look.hover)
                 .child(text(tr("Members")).font(type_::SMALL).color(look.secondary))
                 .on_press(move |w: &mut Window| {
-                    let profile = w.client.state().profile.is_some();
-                    if profile {
+                    let covered = w.client.state().profile.is_some()
+                        || w.client.state().pins.is_some()
+                        || w.client.state().search_shown().is_some();
+                    if w.client.state().profile.is_some() {
                         w.save_profile_note();
                         w.dispatch(yapfast_core::application::Action::CloseProfile);
                     }
-                    w.roster.open = Some(profile || !members);
+                    if w.client.state().pins.is_some() {
+                        w.dispatch(yapfast_core::application::Action::ShowPins(false));
+                    }
+                    if w.client.state().search_shown().is_some() {
+                        w.dispatch(yapfast_core::application::Action::Search(String::new()));
+                    }
+                    w.roster.open = Some(covered || !members);
                 }),
         );
     } else if room.direct && room.person.is_some() {
         let open = state.profile.is_some();
         let dm = room.id.clone();
-        header = header.child(el().grow(1.0)).child(
+        header = header.child(
             row()
                 .key("profile/toggle")
                 .role("button")
@@ -87,6 +124,37 @@ pub fn view(w: &Window, members: bool) -> El {
                         w.dispatch(yapfast_core::application::Action::CloseProfile);
                     } else {
                         w.dispatch(yapfast_core::application::Action::ShowDmProfile(dm.clone()));
+                    }
+                }),
+        );
+    }
+    if state.search_place().is_some() {
+        header = header.child(
+            text_input(&w.search_input, type_::SMALL)
+                .key("search/input")
+                .label(tr("Search"))
+                .placeholder(tr("Search"), look.faint)
+                .align_y(Align::Center)
+                .color(look.text)
+                .w(180.0)
+                .h(30.0)
+                .px(10.0)
+                .radius(6.0)
+                .fill(look.field)
+                .on_edit(|w: &mut Window| &mut w.search_input)
+                .on_submit(|w: &mut Window, _| {
+                    let query = w.search_input.text.trim().to_owned();
+                    if query.is_empty() {
+                        w.dispatch(yapfast_core::application::Action::Search(String::new()));
+                    } else {
+                        if w.client.state().profile.is_some() {
+                            w.save_profile_note();
+                            w.dispatch(yapfast_core::application::Action::CloseProfile);
+                        }
+                        if w.client.state().pins.is_some() {
+                            w.dispatch(yapfast_core::application::Action::ShowPins(false));
+                        }
+                        w.dispatch(yapfast_core::application::Action::Search(query));
                     }
                 }),
         );
@@ -120,6 +188,9 @@ pub fn view(w: &Window, members: bool) -> El {
         );
     }
     conversation = conversation.child(timeline::view(w));
+    if state.detached {
+        conversation = conversation.child(detached_bar(w));
+    }
     if let Some(url) = &w.leaving {
         conversation.child(leaving(w, url))
     } else {
@@ -128,6 +199,33 @@ pub fn view(w: &Window, members: bool) -> El {
             composer(w, &room.name, room.read_only),
         ))
     }
+}
+
+fn detached_bar(w: &Window) -> El {
+    use super::kit::{Kind, small_button};
+    let look = &w.look;
+    row()
+        .key("timeline/detached")
+        .w_full()
+        .px(16.0)
+        .py(8.0)
+        .gap(12.0)
+        .items_center()
+        .fill(look.raised)
+        .child(
+            text(tr("You're viewing older messages"))
+                .font(type_::SMALL)
+                .color(look.secondary)
+                .grow(1.0)
+                .truncate(),
+        )
+        .child(small_button(
+            look,
+            "timeline/jump-present",
+            tr("Jump to present"),
+            Kind::Primary,
+            |w| w.dispatch(yapfast_core::application::Action::JumpToPresent),
+        ))
 }
 
 fn composer(w: &Window, name: &str, read_only: bool) -> El {

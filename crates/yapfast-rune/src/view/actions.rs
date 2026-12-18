@@ -40,12 +40,17 @@ pub fn message(w: &Window, message: &ChatMessage, mut body: El, row_el: El) -> E
         return row_el.child(body.child(prompt));
     }
     if message.deleted
-        || !(message.can_edit || message.can_reply || message.can_delete || message.can_react)
+        || !(message.can_edit
+            || message.can_reply
+            || message.can_delete
+            || message.can_react
+            || message.can_pin
+            || message.can_forward)
     {
         return row_el.child(body);
     }
     if w.menu.as_ref() == Some(item) {
-        let mut actions = row().gap(4.0).items_center();
+        let mut actions = row().gap(4.0).items_center().wrap();
         let choice =
             |name: &str, label: &str, action: fn(String) -> Action, focus: Option<&'static str>| {
                 let item = item.clone();
@@ -94,6 +99,22 @@ pub fn message(w: &Window, message: &ChatMessage, mut body: El, row_el: El) -> E
                     key: "👍".into(),
                 },
                 None,
+            ));
+        }
+        if message.can_pin {
+            let label = if message.pinned {
+                tr("Unpin")
+            } else {
+                tr("Pin")
+            };
+            actions = actions.child(choice("pin", label, Action::PinMessage, None));
+        }
+        if message.can_forward {
+            actions = actions.child(choice(
+                "forward",
+                tr("Forward"),
+                Action::StartForward,
+                Some("forward/search"),
             ));
         }
         if message.can_delete {

@@ -36,11 +36,25 @@ pub fn view(w: &Window, item: &str, index: usize, file: &Attachment) -> El {
             _ => (400.0, 300.0),
         };
         let scale = (max_w / width).min(max_h / height).min(1.0);
-        return image
+        let mut el = image
             .size(width * scale, height * scale)
             .max_w_full()
             .radius(8.0)
             .label(file.description.as_deref().unwrap_or(&file.name));
+        if file.image {
+            let item = item.to_owned();
+            el = el
+                .key(format!("image/{item}/{index}"))
+                .role("button")
+                .focusable(true)
+                .on_press(move |w: &mut Window| {
+                    w.dispatch(yapfast_core::application::Action::ViewImage {
+                        item: item.clone(),
+                        index,
+                    });
+                });
+        }
+        return el;
     }
     card(look, &file.name)
 }

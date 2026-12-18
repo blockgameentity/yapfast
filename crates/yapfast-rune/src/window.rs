@@ -6,7 +6,7 @@
 
 use std::sync::Weak;
 
-use rune::{TextEdit, Tx};
+use rune::{Key, KeyEvent, TextEdit, Tx};
 use yapfast_core::{
     application::{Action, DiscordLink, ProfileView},
     chat::RelationshipChange,
@@ -50,6 +50,11 @@ pub struct Window {
     pub menu: Option<String>,
     pub editing: Option<String>,
     pub editor: TextEdit,
+    pub search_input: TextEdit,
+    pub forward_search: TextEdit,
+    pub forward_note: TextEdit,
+    pub(crate) forward_open: bool,
+    pub(crate) told_forward_query: String,
     /// Text and attachment spoilers uncovered in the open conversation.
     pub revealed: std::collections::HashSet<String>,
 }
@@ -83,6 +88,11 @@ impl Window {
             menu: None,
             editing: None,
             editor: TextEdit::new(""),
+            search_input: TextEdit::new(""),
+            forward_search: TextEdit::new(""),
+            forward_note: TextEdit::new(""),
+            forward_open: false,
+            told_forward_query: String::new(),
             revealed: Default::default(),
         }
     }
@@ -114,6 +124,7 @@ impl Window {
         }
         changed |= self.sync_composer();
         self.sync_editor();
+        self.sync_forward();
         self.sync_profile_note();
         self.profile_pictures();
         self.follow();
@@ -151,6 +162,62 @@ impl Window {
     pub fn dispatch(&mut self, action: Action) {
         self.client.dispatch(action);
         self.follow();
+    }
+
+    /// Global key shortcuts: Escape dismisses the topmost overlay or side panel;
+    /// Left/Right step through the image viewer when open.
+    pub fn on_key(&mut self, event: &KeyEvent, _: &mut Tx) -> bool {
+        if self.client.state().viewer.is_some() {
+            match event.key {
+                Key::Escape => {
+                    self.dispatch(Action::CloseImage);
+                    return true;
+                }
+                Key::Left => {
+                    self.dispatch(Action::StepImage(-1));
+                    return true;
+                }
+                Key::Right => {
+                    self.dispatch(Action::StepImage(1));
+                    return true;
+                }
+                _ => {}
+            }
+        }
+        if event.key == Key::Escape {
+            if self.client.state().forwarding.is_some() {
+                self.dispatch(Action::CloseForward);
+                return true;
+            }
+            if self.leaving.take().is_some() {
+                return true;
+            }
+            if self.menu.take().is_some() || self.member_menu.take().is_some() {
+                return true;
+            }
+            if self.client.state().edit().is_some() {
+                self.dispatch(Action::CancelEdit);
+                return true;
+            }
+            if self.client.state().compose().is_some() {
+                self.dispatch(Action::CancelCompose);
+                return true;
+            }
+            if self.client.state().profile.is_some() {
+                self.save_profile_note();
+                self.dispatch(Action::CloseProfile);
+                return true;
+            }
+            if self.client.state().pins.is_some() {
+                self.dispatch(Action::ShowPins(false));
+                return true;
+            }
+            if self.client.state().search_shown().is_some() {
+                self.dispatch(Action::Search(String::new()));
+                return true;
+            }
+        }
+        false
     }
 
     /// A new room's draft replaces the composer's text, as does a draft the
