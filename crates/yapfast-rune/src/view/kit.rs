@@ -15,6 +15,7 @@ use crate::{
 pub enum Kind {
     Primary,
     Plain,
+    Danger,
 }
 
 /// A labelled button; `press` is none while it's unavailable.
@@ -28,6 +29,7 @@ pub fn button(
     let (ground, ink) = match kind {
         Kind::Primary => (look.accent, look.on_accent),
         Kind::Plain => (look.raised, look.text),
+        Kind::Danger => (look.danger, look.on_accent),
     };
     let enabled = press.is_some();
     let mut button = row()
@@ -59,6 +61,7 @@ pub fn small_button(
     let (ground, ink) = match kind {
         Kind::Primary => (look.accent, look.on_accent),
         Kind::Plain => (look.raised, look.text),
+        Kind::Danger => (look.danger, look.on_accent),
     };
     row()
         .key(key.into())

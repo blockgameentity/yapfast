@@ -42,6 +42,11 @@ pub enum Inbound {
     },
     /// A staged image's thumbnail preview finished decoding.
     UploadPreview(PathBuf, Option<std::sync::Arc<Picture>>),
+    /// A file chosen for a slash command's attachment option.
+    CommandFile {
+        index: usize,
+        value: String,
+    },
     /// What the desktop heard: the tray, a notification's click, a later
     /// start of Yapfast.
     Heard(Heard),
@@ -278,6 +283,29 @@ impl Pump {
         self.previews.retain(|path, _| keep(path));
     }
 
+    /// The system's file dialog for a slash command's attachment option.
+    pub fn pick_command_file(&mut self, runtime: &BackgroundRuntime, index: usize) {
+        let Some(waker) = self.waker.clone() else {
+            return;
+        };
+        let sender = self.sender.clone();
+        self.picking = Some(runtime.spawn(async move {
+            let chosen = rfd::AsyncFileDialog::new()
+                .set_title(tr("Choose a file"))
+                .pick_file()
+                .await;
+            if let Some(file) = chosen {
+                let value = file.path().to_string_lossy().into_owned();
+                if sender
+                    .send((0, Inbound::CommandFile { index, value }))
+                    .is_ok()
+                {
+                    waker();
+                }
+            }
+        }));
+    }
+
     /// Hands what the desktop hears, from its own threads, to the window's
     /// `poll`: always delivered, whichever backend runs. `first` runs on
     /// the hearing thread before the window wakes, for what has to happen
@@ -321,6 +349,7 @@ impl Pump {
                 | Inbound::Attached(..)
                 | Inbound::SaveAttachment { .. }
                 | Inbound::UploadPreview(..)
+                | Inbound::CommandFile { .. }
                 | Inbound::Heard(_)
                 | Inbound::Keybind(..) => {
                     return Some(inbound);

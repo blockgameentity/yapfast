@@ -196,6 +196,10 @@ impl Window {
                     self.pump.finish_preview(&path);
                     self.upload_preview(path, picture);
                 }
+                Inbound::CommandFile { index, value } => {
+                    self.client
+                        .dispatch(Action::SetCommandOption { index, value });
+                }
                 Inbound::Heard(heard) => self.heard(heard),
                 Inbound::Keybind(count, told) => self.keybind_told(count, told),
             }
@@ -421,6 +425,12 @@ impl Window {
                 return true;
             }
             if self.menu.take().is_some() || self.member_menu.take().is_some() {
+                return true;
+            }
+            if self.client.state().command_draft().is_some()
+                || self.client.state().slash_query().is_some()
+            {
+                self.dispatch(Action::CloseCommand(false));
                 return true;
             }
             if self.client.state().edit().is_some() {

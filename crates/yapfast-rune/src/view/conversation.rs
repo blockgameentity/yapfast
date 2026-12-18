@@ -336,6 +336,8 @@ fn composer(w: &Window, name: &str, read_only: bool) -> El {
     let state = w.client.state();
     let placeholder = if read_only {
         tr("You do not have permission to send messages in this channel.").to_owned()
+    } else if let Some(cmd_placeholder) = super::commands::placeholder(w) {
+        cmd_placeholder
     } else {
         i18n::fill(tr("Message {}"), &[&name])
     };
@@ -418,8 +420,13 @@ fn composer(w: &Window, name: &str, read_only: bool) -> El {
     // Who else is typing, as the core words it.
     let typing: String = state.typing_line().iter().map(|piece| piece.0).collect();
     let mut frame = col().key("composer/frame").w_full();
-    if let Some(mentions) = super::composer_tools::mentions_bar(w) {
+    if let Some(commands) = super::commands::list_bar(w) {
+        frame = frame.child(commands);
+    } else if let Some(mentions) = super::composer_tools::mentions_bar(w) {
         frame = frame.child(mentions);
+    }
+    if let Some(pills) = super::commands::pills_bar(w) {
+        frame = frame.child(pills);
     }
     if let Some(tools) = super::composer_tools::tools_bar(w) {
         frame = frame.child(tools);

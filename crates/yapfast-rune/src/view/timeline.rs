@@ -174,6 +174,9 @@ fn message_row(w: &Window, message: &Arc<ChatMessage>, joined: bool) -> El {
     if message.edited {
         body = body.child(text(tr("(edited)")).font(type_::SMALL).color(look.faint));
     }
+    if let Some(voice) = &message.voice {
+        body = body.child(super::voice_message::view(w, message, voice));
+    }
     if let Some(poll) = &message.poll {
         body = body.child(super::poll::view(w, message, poll));
     }

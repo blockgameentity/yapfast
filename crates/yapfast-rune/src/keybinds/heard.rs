@@ -23,6 +23,17 @@ impl Window {
         if tx.key_repeat() {
             return self.keybinds.recording.is_some();
         }
+        if self.keybinds.recording.is_none()
+            && event.key == Key::Tab
+            && !event.mods.primary()
+            && !event.mods.alt
+            && self.client.state().viewer.is_none()
+            && self.client.state().switcher.is_none()
+            && self.client.state().command_draft().is_some()
+            && self.step_command_option(event.mods.shift)
+        {
+            return true;
+        }
         let text = match &event.key {
             Key::Text(text) => Some(text.as_str()),
             _ => None,

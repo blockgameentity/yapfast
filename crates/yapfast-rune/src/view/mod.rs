@@ -8,6 +8,7 @@ mod actions;
 mod aside;
 mod attachment;
 mod channels;
+mod commands;
 pub(crate) mod composer_tools;
 mod conversation;
 pub(crate) mod discover;
@@ -43,6 +44,7 @@ mod timeline;
 pub(crate) mod uploads;
 mod viewer;
 mod voice;
+mod voice_message;
 
 use rune::{Cx, El, el, row};
 use yapfast_core::application::{DmScreen, Navigation};
