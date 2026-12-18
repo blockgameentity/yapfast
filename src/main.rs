@@ -39,6 +39,8 @@ mod paste;
 mod protocol;
 #[cfg(feature = "desktop")]
 mod relaunch;
+#[cfg(feature = "rune")]
+mod rune_window;
 #[cfg(all(feature = "desktop", target_os = "linux"))]
 mod taskbar;
 
@@ -458,6 +460,10 @@ fn run_desktop(
     }
     yapfast_core::keep_discord_files(&root);
     let runtime = std::sync::Arc::new(runtime);
+    #[cfg(feature = "rune")]
+    if rune_window::chosen() {
+        return rune_window::run(runtime, root, preview);
+    }
     let shell = desktop::Shell::new(runtime.clone(), preview, instance);
     let ran = yapfast_iced::run(
         runtime,

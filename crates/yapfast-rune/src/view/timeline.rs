@@ -1,0 +1,195 @@
+//! The open conversation's messages, newest at the foot, virtualized: only
+//! the rows in view and a few beyond are built, and the list follows the
+//! newest while it's scrolled to the end (docs/client/timeline.md). A
+//! message from the one who wrote the message before, within a few minutes,
+//! sits under it without their name again.
+
+use std::sync::Arc;
+
+use rune::{El, GrowthSpec, ScrollSpec, col, el, row, text};
+use yapfast_core::{application::Action, chat::ChatMessage, i18n::tr};
+
+use super::kit::{Kind, button, initials};
+use crate::{
+    look::{Look, rgb, type_},
+    window::Window,
+};
+
+/// How long after a message another of the same sender's joins it, in
+/// milliseconds, as Discord groups them.
+const GROUP: u64 = 7 * 60 * 1000;
+const AVATAR: f32 = 40.0;
+const GUTTER: f32 = 16.0;
+
+pub fn view(w: &Window) -> El {
+    let look = &w.look;
+    let state = w.client.state();
+    let messages = &state.messages;
+    let mut stack = col().key("timeline/top").w_full().pt(16.0);
+    if !state.history_start && !messages.is_empty() {
+        let label = if state.loading_history {
+            tr("Loading...")
+        } else {
+            "Load earlier messages"
+        };
+        stack = stack.child(row().w_full().justify_center().py(8.0).child(button(
+            look,
+            "timeline/earlier",
+            label,
+            Kind::Plain,
+            (!state.loading_history).then_some(|w: &mut Window| w.dispatch(Action::Earlier)),
+        )));
+    }
+    let rows = col()
+        .key("timeline/rows")
+        .w_full()
+        .growth(GrowthSpec::default())
+        .virtual_rows(
+            messages.len(),
+            48.0,
+            |w: &Window, index| {
+                w.client
+                    .state()
+                    .messages
+                    .get(index)
+                    .map_or("".into(), |message| message.item.as_str().into())
+            },
+            |w: &Window, index| {
+                let messages = &w.client.state().messages;
+                match messages.get(index) {
+                    Some(message) => {
+                        let joined = index
+                            .checked_sub(1)
+                            .and_then(|before| messages.get(before))
+                            .is_some_and(|before| joins(before, message));
+                        message_row(&w.look, message, joined)
+                    }
+                    None => el(),
+                }
+            },
+        );
+    col()
+        .key("timeline")
+        .w_full()
+        .grow(1.0)
+        .min_h(0.0)
+        .scroll(ScrollSpec { stick_bottom: true })
+        .child(stack)
+        .child(rows)
+        .child(el().h(16.0))
+}
+
+/// Whether `message` sits under `before` without its sender's name again.
+fn joins(before: &ChatMessage, message: &ChatMessage) -> bool {
+    before.sender == message.sender
+        && message.reply.is_none()
+        && !before.deleted
+        && message.timestamp.saturating_sub(before.timestamp) < GROUP
+}
+
+fn message_row(look: &Look, message: &Arc<ChatMessage>, joined: bool) -> El {
+    let body_ink = if message.deleted {
+        look.muted
+    } else {
+        look.text
+    };
+    let mut body = col().grow(1.0).shrink().min_w(0.0).gap(2.0);
+    if !joined {
+        let name_ink = message.color.map_or(look.text, rgb);
+        let mut head = row().gap(8.0).items_center().child(
+            text(message.author.clone())
+                .font(type_::NAME)
+                .color(name_ink)
+                .truncate(),
+        );
+        if message.bot || message.webhook {
+            head = head.child(
+                el().px(4.0)
+                    .radius(4.0)
+                    .fill(look.accent)
+                    .child(text(tr("APP")).font(type_::SMALL).color(look.on_accent)),
+            );
+        }
+        body = body.child(
+            head.child(
+                text(message.time.clone())
+                    .font(type_::SMALL)
+                    .color(look.faint),
+            ),
+        );
+    }
+    if let Some(reply) = &message.reply {
+        body = body.child(
+            text(format!("↪ {}: {}", reply.author, reply.body))
+                .font(type_::SMALL)
+                .color(look.muted)
+                .truncate(),
+        );
+    }
+    if !message.body.is_empty() {
+        body = body.child(
+            text(message.body.clone())
+                .font(type_::BODY)
+                .color(body_ink)
+                .wrap()
+                .w_full(),
+        );
+    }
+    if message.edited {
+        body = body.child(text(tr("(edited)")).font(type_::SMALL).color(look.faint));
+    }
+    if !message.reactions.is_empty() {
+        let mut chips = row().gap(4.0).pt(4.0);
+        for reaction in &message.reactions {
+            let ground = if reaction.mine {
+                look.accent.alpha(0.2)
+            } else {
+                look.raised
+            };
+            chips = chips.child(
+                row()
+                    .h(24.0)
+                    .px(8.0)
+                    .gap(4.0)
+                    .items_center()
+                    .radius(8.0)
+                    .fill(ground)
+                    .child(
+                        text(reaction_label(&reaction.key))
+                            .font(type_::SMALL)
+                            .color(look.text),
+                    )
+                    .child(
+                        text(reaction.count.to_string())
+                            .font(type_::SMALL)
+                            .color(look.secondary),
+                    ),
+            );
+        }
+        body = body.child(chips);
+    }
+    let lead = if joined {
+        el().w(AVATAR)
+    } else {
+        initials(look, &message.author, AVATAR)
+    };
+    row()
+        .key("message")
+        .w_full()
+        .px(GUTTER)
+        .pt(if joined { 2.0 } else { 16.0 })
+        .pb(2.0)
+        .gap(GUTTER)
+        .hover(look.hover.alpha(0.5))
+        .child(lead)
+        .child(body)
+}
+
+/// A reaction's emoji, or a custom emoji's name until its picture is
+/// ported (`name:id`).
+fn reaction_label(key: &str) -> String {
+    match key.split_once(':') {
+        Some((name, _)) => format!(":{name}:"),
+        None => key.to_owned(),
+    }
+}

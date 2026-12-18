@@ -1,6 +1,6 @@
 # Application core and client UI
 
-Yapfast's Cargo workspace has nine packages: the executable and the crates that
+Yapfast's Cargo workspace has ten packages: the executable and the crates that
 build into its process, the three that make up the plugin system, one of which
 is a binary of its own, and the stand-ins the test display runs beside the
 window. The root `yapfast` package is the executable: the command-line entry
@@ -15,6 +15,9 @@ login, the gateway, the HTTP API and voice.
 [`crates/yapfast-iced-kit`](../crates/yapfast-iced-kit) is what its screens are
 built from (the theme, controls, forms, dialog frames and its own widgets),
 knowing nothing of the core.
+[`crates/yapfast-rune`](../crates/yapfast-rune) is the window again, in
+[Rune](https://github.com/anomalyco/rune), replacing the iced one area by
+area; see [the Rune window](client/rune.md).
 [`crates/yapfast-plugin-api`](../crates/yapfast-plugin-api) holds the wire types
 Yapfast and the plugin helper both build,
 [`crates/yapfast-plugins`](../crates/yapfast-plugins) holds the plugin system's

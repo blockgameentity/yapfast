@@ -32,3 +32,4 @@ How it's made:
 | [The vendored toolkit](toolkit.md) | The patches to iced's renderers and cosmic-text |
 | [Tests](tests.md) | The headless simulator, where a test goes and what to know writing one |
 | [Not there yet](open.md) | What the window doesn't do yet |
+| [The Rune window](rune.md) | The window in Rune that replaces this one: running it, how it's built, what's ported |

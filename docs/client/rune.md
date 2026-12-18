@@ -1,0 +1,128 @@
+# The Rune window
+
+Yapfast's window is moving from iced to [Rune](https://github.com/anomalyco/rune),
+a GPU-rendered Rust UI framework with its own layout, text, windowing and
+headless tooling. The new window is
+[`crates/yapfast-rune`](../../crates/yapfast-rune). It drives `yapfast-core`
+the same way the iced window does (`Action`s in, `AppState` and the
+backend's events out; see [architecture](../architecture.md)), so drafts,
+sending, history and the network stay the core's and the window only draws
+them. Until it does everything the iced window does, both are built, and the
+iced window stays the default.
+
+## Running it
+
+The root crate's `rune` feature builds the Rune window beside the iced one,
+and `YAPFAST_UI=rune` chooses it for a start:
+
+```sh
+nix develop path:./nix --command cargo build --locked --profile fast --features rune
+YAPFAST_UI=rune ./target/fast/yapfast --preview
+```
+
+Without the variable the same build opens the iced window. The Rune window
+has none of the desktop around it yet (`src/rune_window.rs` starts it before
+the desktop's `Shell` is made): no tray, notifications, keybinds, updates or
+single-instance hand-over.
+
+### Headless, for screenshots and checks
+
+Rune renders a window headless with its real renderer and layout, on a
+virtual clock, with no display. A build that isn't a debug one needs
+`yapfast-rune`'s `tooling` feature for it, and Yapfast passes Rune its flags
+from `YAPFAST_RUNE_ARGS`, as Yapfast owns its command line:
+
+```sh
+cargo build --locked --profile fast --features rune,yapfast-rune/tooling
+YAPFAST_UI=rune YAPFAST_RUNE_ARGS="--snap shot.png --settle --size 1120x760" \
+  ./target/fast/yapfast --preview --data-dir .local/rune-preview
+```
+
+Against the fake Discord, so nothing reaches Discord, start
+`bun testing/fake_discord.ts --port PORT` and set
+`YAPFAST_DISCORD_TEST_SERVER=http://127.0.0.1:PORT` (with
+`YAPFAST_DISCORD_TEST_UNLINKED=1` for the sign-in screen). The backend's
+events come in real time, so add `--realtime --at 4` to snap once they
+did. `--script steps.json` drives it: steps name elements by key, such as
+`{"t": 2.5, "type": "tap", "key": "rail/discord:1400000000000000100"}` to open
+the fake's server, `"composer"` for the composer, and
+`{"type": "key", "name": "Enter"}` to send. `--tree tree.json` writes the
+element tree with every key. Unset `WAYLAND_DISPLAY` and `DISPLAY` for such
+runs: a failed start then can't open the crash dialog on the desktop.
+
+`cargo test -p yapfast-rune` runs the window headless on the core's preview
+(`src/tests.rs`), pressing and typing as a person would.
+
+## How it's built
+
+- `lib.rs` starts the core's client (the preview, a saved session, or
+  nothing for the sign-in screen) and runs Rune's `App` on it.
+- `client.rs` is the loop between the core and the backend: `dispatch` and
+  `apply` run the core and carry out its effects. Effects of parts not ported
+  yet (sounds, notifications, the clipboard, plugins) are dropped there.
+- `pump.rs` carries the backend's events and linking's progress to the
+  window's thread: a task per stream receives on the core's Tokio runtime,
+  hands batches to a channel and wakes Rune. Rune calls the window's `poll`,
+  which applies them. Nothing polls on a timer, so an idle window does no
+  work. A new backend's stream replaces the last one's, whose late events
+  are dropped.
+- `window.rs` is the window's state: the client, the composer's and the
+  token field's `TextEdit`s, the QR code's picture and the lists. `poll`
+  takes in events, then keeps the composer and the core's draft in step:
+  typing sends `Action::SetDraft`; a new room (`selection_version`) or a
+  draft the core changed itself (a sent message's, once the network took
+  it) replaces the composer's text.
+- `lists.rs` works out what the rail and the sidebar list only when the
+  core's rooms or servers change (`list_changes`) or another place opens,
+  sharing the core's rooms by `Arc`.
+- `look.rs` reads the core's built-in themes (`yapfast_core::theme`), the
+  same colours the iced window draws, into Rune's.
+- `view/` draws: `signin.rs`, `rail.rs`, `channels.rs`, `conversation.rs`
+  (the header and the composer), `timeline.rs` and the small shared pieces
+  in `kit.rs`. The sidebar and the timeline are `virtual_rows`, which build
+  only the rows in view; the timeline follows the newest message while it's
+  scrolled to the end.
+
+Keep each file under 600 lines (`AGENTS.md`): an area grows into a folder
+of modules, as `view/` is, rather than one long file.
+
+## What it does so far
+
+- Sign-in: linking Discord by QR code (drawn from the core's address once
+  per code), a pasted token, the keyring question, the captcha, and the
+  local preview.
+- The rail: Direct Messages and the servers with their mention counts,
+  each by its initials.
+- The sidebar: a server's channels under their categories, or the DMs,
+  with unread and mention marks, and the account's name.
+- The conversation: its header, its messages grouped by sender, replies'
+  first line, reactions as emoji or `:name:`, "(edited)", earlier history
+  on a button, who is typing, and the composer, which keeps a draft per
+  room and sends with Return.
+
+## Still to port
+
+In about the order they come, each with its iced module as the reference:
+
+1. Pictures: avatars, server icons and attachments from the core's decoded
+   buffers (`Pixels::from_shared`, no copy), and asking for them as rows
+   show (`pictures.rs`); the row-visibility reports that load previews and
+   older history as the timeline scrolls (`Client::visible`).
+2. Messages in full: Markdown and mentions (`markdown.rs`), embeds,
+   attachments, stickers, the hover bar, replies, editing and deleting
+   (`message/`, `edit.rs`).
+3. The member list, profiles, menus and the people screens (`members.rs`,
+   `profile/`, `menus.rs`, `friends/`).
+4. The composer in full: uploads, the expression picker, mentions and
+   commands (`composer.rs`, `picker/`, `suggest.rs`, `commands.rs`).
+5. Calls, video and streams (`call/`, `video.rs`, `playback.rs`).
+6. Settings and server and channel settings (`settings/`,
+   `server_settings/`), dialogs (`dialogs.rs` and the rest), themes and
+   their packages (`themes.rs`), the yapfast-iced-kit pieces they need, and
+   translations' fonts.
+7. The desktop: the `Desktop` the root crate gives the window (tray,
+   notifications, links, keybinds, updates, the window's place), with
+   Rune's own tray, notifications and single instance where they fit.
+8. Plugins' screens, slots and overlays.
+9. Then the Rune window becomes the default, and `yapfast-iced`,
+   `yapfast-iced-kit` and the iced patches under `vendor/` go.

@@ -1,0 +1,169 @@
+//! The sidebar beside the rail: the open server's channels under their
+//! categories, or the DM list, and the account's card at its foot
+//! (docs/client/navigation.md). Rows are virtualized, so a server with
+//! hundreds of channels builds only those in view.
+
+use rune::{El, GrowthSpec, ScrollSpec, col, el, row, text};
+use yapfast_core::{
+    application::{Action, Navigation},
+    chat::ChatRoom,
+    i18n::tr,
+};
+
+use super::kit::{count_pill, initials, line};
+use crate::{
+    lists::Row,
+    look::{Look, type_},
+    window::Window,
+};
+
+pub const WIDTH: f32 = 240.0;
+const ROW: f32 = 34.0;
+
+pub fn view(w: &Window) -> El {
+    let look = &w.look;
+    let state = w.client.state();
+    let title = match &state.navigation {
+        Navigation::Server(id) => state
+            .servers
+            .iter()
+            .find(|server| server.id == *id)
+            .map_or_else(String::new, |server| server.name.clone()),
+        Navigation::DirectMessages => tr("Direct Messages").to_owned(),
+        Navigation::Favorites => tr("Favorites").to_owned(),
+    };
+    let header = row()
+        .key("sidebar/header")
+        .w_full()
+        .h(48.0)
+        .px(16.0)
+        .items_center()
+        .child(text(title).font(type_::TITLE).color(look.text).truncate());
+    let count = w.lists.rows.len();
+    let rows = col()
+        .key("sidebar/rows")
+        .w_full()
+        .px(8.0)
+        .growth(GrowthSpec::default())
+        .virtual_rows(
+            count,
+            ROW,
+            |w: &Window, index| match w.lists.rows.get(index) {
+                Some(Row::Room(room)) => room.id.as_str().into(),
+                Some(Row::Heading(heading)) => format!("heading/{heading}").into(),
+                None => "".into(),
+            },
+            |w: &Window, index| match w.lists.rows.get(index) {
+                Some(Row::Heading(heading)) => heading_row(&w.look, heading),
+                Some(Row::Room(room)) => room_row(w, room),
+                None => el(),
+            },
+        );
+    let list = col()
+        .key("sidebar/list")
+        .w_full()
+        .grow(1.0)
+        .min_h(0.0)
+        .scroll(ScrollSpec {
+            stick_bottom: false,
+        })
+        .child(rows);
+    col()
+        .key("sidebar")
+        .w(WIDTH)
+        .h_full()
+        .min_h(0.0)
+        .fill(look.sidebar)
+        .child(header)
+        .child(line(look))
+        .child(list)
+        .child(account(w))
+}
+
+fn heading_row(look: &Look, heading: &str) -> El {
+    row().w_full().h(ROW).px(8.0).pt(12.0).items_center().child(
+        text(heading.to_owned())
+            .font(type_::HEADING)
+            .color(look.muted)
+            .truncate(),
+    )
+}
+
+fn room_row(w: &Window, room: &ChatRoom) -> El {
+    let look = &w.look;
+    let state = w.client.state();
+    let open = state.selected.as_deref() == Some(room.id.as_str());
+    let unread = room.unread > 0 && !room.muted;
+    let ink = if open || unread {
+        look.text
+    } else if room.muted {
+        look.faint
+    } else {
+        look.muted
+    };
+    let lead = if room.direct {
+        initials(look, &room.name, 24.0)
+    } else {
+        el().w(20.0).center().child(
+            text(if room.voice { "🔊" } else { "#" })
+                .font(type_::ROW)
+                .color(look.faint),
+        )
+    };
+    let id = room.id.clone();
+    let mut item = row()
+        .key("row")
+        .role("button")
+        .label(room.name.as_str())
+        .focusable(true)
+        .w_full()
+        .h(ROW - 2.0)
+        .px(8.0)
+        .gap(8.0)
+        .items_center()
+        .radius(6.0)
+        .hover(look.hover)
+        .on_press(move |w: &mut Window| w.dispatch(Action::SelectRoom(id.clone())))
+        .child(lead)
+        .child(
+            text(room.name.clone())
+                .font(if unread { type_::NAME } else { type_::ROW })
+                .color(ink)
+                .grow(1.0)
+                .truncate(),
+        );
+    if open {
+        item = item.fill(look.active);
+    }
+    if room.mentions > 0 {
+        item = item.child(count_pill(look, room.mentions));
+    }
+    el().w_full().h(ROW).child(item)
+}
+
+/// The account's name at the sidebar's foot.
+fn account(w: &Window) -> El {
+    let look = &w.look;
+    let state = w.client.state();
+    let name = state
+        .account_name
+        .clone()
+        .or_else(|| state.account.clone())
+        .unwrap_or_else(|| tr("Preview").to_owned());
+    row()
+        .key("sidebar/account")
+        .w_full()
+        .h(52.0)
+        .px(8.0)
+        .gap(8.0)
+        .items_center()
+        .fill(look.rail)
+        .child(initials(look, &name, 32.0))
+        .child(
+            text(name)
+                .font(type_::NAME)
+                .color(look.text)
+                .grow(1.0)
+                .truncate(),
+        )
+}
