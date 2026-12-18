@@ -532,9 +532,36 @@ fn voice_page(w: &Window) -> El {
 
 fn advanced_page(w: &Window) -> El {
     let look = &w.look;
+    let gpu_setting = !w.prefs.software_rendering;
+    let renderer_note = if gpu_setting == w.gpu {
+        if w.gpu {
+            tr("Yapfast draws with the GPU, and with the CPU if no GPU starts.")
+        } else {
+            tr("Yapfast draws with the CPU.")
+        }
+    } else {
+        tr("Takes effect when Yapfast starts again.")
+    };
     col()
         .w_full()
         .gap(12.0)
+        .child(toggle_row(
+            w,
+            "settings/gpu-rendering",
+            tr("Render with the GPU"),
+            gpu_setting,
+            |w| {
+                let software = !w.prefs.software_rendering;
+                w.prefs.set_software_rendering(software);
+            },
+        ))
+        .child(
+            text(renderer_note)
+                .font(type_::SMALL)
+                .color(look.muted)
+                .w_full()
+                .wrap(),
+        )
         .child(toggle_row(
             w,
             "settings/developer-mode",

@@ -12,10 +12,25 @@ pub fn chosen() -> bool {
     std::env::var("YAPFAST_UI").is_ok_and(|ui| ui == "rune")
 }
 
-pub fn run(runtime: Arc<BackgroundRuntime>, root: PathBuf, preview: bool) -> anyhow::Result<()> {
+/// `gpu` is `--renderer` for this start, if given; otherwise the Rune
+/// window's setting chooses, the GPU by default.
+pub fn run(
+    runtime: Arc<BackgroundRuntime>,
+    root: PathBuf,
+    preview: bool,
+    gpu: Option<bool>,
+) -> anyhow::Result<()> {
     // Rune's own flags, such as `--snap out.png`, separated by spaces.
     let rune_args = std::env::var("YAPFAST_RUNE_ARGS")
         .map(|args| args.split_whitespace().map(str::to_owned).collect())
         .unwrap_or_default();
-    yapfast_rune::run(runtime, root, yapfast_rune::Options { preview, rune_args })
+    yapfast_rune::run(
+        runtime,
+        root,
+        yapfast_rune::Options {
+            preview,
+            rune_args,
+            gpu,
+        },
+    )
 }

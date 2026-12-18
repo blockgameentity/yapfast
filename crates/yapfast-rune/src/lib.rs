@@ -22,10 +22,10 @@ mod tests;
 
 use std::{path::PathBuf, sync::Arc};
 
-use rune::{App, AppSpec};
+use rune::{App, AppSpec, CpuFirst};
 use yapfast_core::{application::Action, runtime::BackgroundRuntime};
 
-use crate::{client::Client, window::Window};
+use crate::{client::Client, prefs::Prefs, window::Window};
 
 /// How the window starts.
 pub struct Options {
@@ -35,6 +35,8 @@ pub struct Options {
     /// `YAPFAST_RUNE_ARGS`: Yapfast owns its command line, so Rune reads
     /// only these.
     pub rune_args: Vec<String>,
+    /// `--renderer gpu|software` for this start, over Advanced's setting.
+    pub gpu: Option<bool>,
 }
 
 /// The window's size at start, as yapfast-iced's.
@@ -44,6 +46,8 @@ const SIZE: (f32, f32) = (1120.0, 760.0);
 pub fn run(runtime: Arc<BackgroundRuntime>, root: PathBuf, options: Options) -> anyhow::Result<()> {
     pictures::install();
     let restore = !options.preview && yapfast_core::chat::can_restore(&root);
+    let prefs = Prefs::load(&root);
+    let gpu = options.gpu.unwrap_or(!prefs.software_rendering);
     let mut client = Client::new(runtime, root);
     if options.preview {
         client.dispatch(Action::Preview);
@@ -55,10 +59,30 @@ pub fn run(runtime: Arc<BackgroundRuntime>, root: PathBuf, options: Options) -> 
     spec.setup = Some(Window::setup);
     spec.poll = Some(Window::poll);
     spec.on_key = Some(Window::on_key);
-    tracing::info!(preview = options.preview, "starting the Rune window");
+    tracing::info!(preview = options.preview, gpu, "starting the Rune window");
     App::new(spec)
-        .init(move || Window::new(client))
+        .cpu_first(renderer(gpu))
+        .init(move || Window::with_prefs(client, prefs, gpu))
         .args(options.rune_args)
         .try_run()
         .map_err(|error| anyhow::anyhow!("the Rune window failed: {error}"))
+}
+
+/// How Rune draws: on the GPU, falling back to its CPU painter by itself
+/// when no GPU starts (`CpuFirst::Gpu`); or, chosen in Advanced or with
+/// `--renderer software`, only ever on the CPU (`CpuFirst::Only`).
+/// `RUNE_CPU_FIRST` still overrides either, for debugging.
+fn renderer(gpu: bool) -> CpuFirst {
+    if gpu { CpuFirst::Gpu } else { CpuFirst::Only }
+}
+
+#[cfg(test)]
+mod renderer_tests {
+    use super::*;
+
+    #[test]
+    fn the_gpu_draws_unless_software_is_chosen() {
+        assert_eq!(renderer(true), CpuFirst::Gpu);
+        assert_eq!(renderer(false), CpuFirst::Only);
+    }
 }

@@ -24,10 +24,19 @@ nix develop path:./nix --command cargo build --locked --profile fast --features 
 YAPFAST_UI=rune ./target/fast/yapfast --preview
 ```
 
-Without the variable the same build opens the iced window. The Rune window
-has none of the desktop around it yet (`src/rune_window.rs` starts it before
-the desktop's `Shell` is made): no tray, notifications, keybinds, updates or
-single-instance hand-over.
+Without the variable the same build opens the iced window. The Rune
+window draws on the GPU (Rune's `CpuFirst::Gpu`), falling back to Rune's CPU
+painter by itself when no GPU starts. Settings → Advanced → Render with the
+GPU turns that off from the next start (`software_rendering` in
+`layout.json`, its own key, apart from the iced window's `gpu_rendering`),
+and `--renderer gpu|software` chooses for one start over the setting. With
+software chosen, only the CPU painter draws (`CpuFirst::Only`).
+`RUNE_CPU_FIRST` still overrides both, for debugging. `scripts/ui-session`
+starts with `--renderer software` unless given `--renderer gpu`.
+
+The Rune window has none of the desktop around it yet (`src/rune_window.rs`
+starts it before the desktop's `Shell` is made): no tray, notifications,
+keybinds, updates or single-instance hand-over.
 
 ### Headless, for screenshots and checks
 

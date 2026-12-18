@@ -26,6 +26,10 @@ pub struct Prefs {
     pub sync_discord_reads: bool,
     pub unmute_on_join: bool,
     pub deafen_on_join: bool,
+    /// Advanced's software rendering, from the next start: the Rune window
+    /// draws on the GPU unless this is on. Its own key, not iced's
+    /// `gpu_rendering`, whose default is the CPU.
+    pub software_rendering: bool,
 }
 
 impl Prefs {
@@ -68,6 +72,7 @@ impl Prefs {
             sync_discord_reads: flag("sync_discord_reads", true),
             unmute_on_join: flag("unmute_on_join", true),
             deafen_on_join: flag("deafen_on_join", false),
+            software_rendering: flag("software_rendering", false),
             raw,
         }
     }
@@ -153,13 +158,18 @@ impl Prefs {
         self.set_bool("deafen_on_join", on);
     }
 
+    pub fn set_software_rendering(&mut self, on: bool) {
+        self.software_rendering = on;
+        self.set_bool("software_rendering", on);
+    }
+
     fn set_bool(&mut self, key: &str, value: bool) {
         self.raw.insert(key.into(), Value::Bool(value));
         self.save();
     }
 
     fn save(&self) {
-        if let Ok(bytes) = serde_json::to_vec_pretty(&Value::Object(self.raw.clone()))
+        if let Ok(bytes) = serde_json::to_vec_pretty(&self.raw)
             && let Err(error) = layout_file::write(&self.root, &bytes)
         {
             tracing::warn!(%error, "could not write layout.json");

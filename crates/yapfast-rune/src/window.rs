@@ -24,6 +24,8 @@ use crate::{
 pub struct Window {
     pub client: Client,
     pub prefs: Prefs,
+    /// This start draws on the GPU; Advanced's setting applies from the next.
+    pub gpu: bool,
     pub look: Look,
     pub(crate) pump: Pump,
     /// The open room's composer, and which selection its text belongs to,
@@ -75,8 +77,14 @@ pub struct Window {
 }
 
 impl Window {
-    pub fn new(mut client: Client) -> Self {
+    #[cfg(test)]
+    pub fn new(client: Client) -> Self {
         let prefs = Prefs::load(client.root());
+        Self::with_prefs(client, prefs, true)
+    }
+
+    /// The window over `prefs` as `run` loaded them, drawing on the GPU or not.
+    pub fn with_prefs(mut client: Client, prefs: Prefs, gpu: bool) -> Self {
         let look = Look::from_id(prefs.theme.as_deref()).1;
         for action in prefs.startup_actions() {
             client.dispatch(action);
@@ -89,6 +97,7 @@ impl Window {
         Self {
             client,
             prefs,
+            gpu,
             look,
             pump: Pump::default(),
             composer,

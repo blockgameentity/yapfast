@@ -141,6 +141,12 @@ fn settings_persists_theme_and_toggles_preserving_unknown_layout_keys() {
     press(&mut runtime, "settings/developer-mode");
     assert!(runtime.state.prefs.developer_mode);
 
+    // The GPU draws by default; software rendering is kept for the next start.
+    assert!(runtime.state.gpu && !runtime.state.prefs.software_rendering);
+    press(&mut runtime, "settings/gpu-rendering");
+    assert!(runtime.state.prefs.software_rendering);
+    assert!(runtime.state.gpu, "this start keeps its renderer");
+
     // Verify layout.json kept the unknown Iced key alongside our new values.
     let raw: serde_json::Value =
         serde_json::from_slice(&std::fs::read(&layout_path).expect("read layout.json"))
@@ -164,6 +170,7 @@ fn settings_persists_theme_and_toggles_preserving_unknown_layout_keys() {
     assert_eq!(reloaded.state.prefs.theme.as_deref(), Some(target_theme));
     assert!(reloaded.state.prefs.message_display_compact);
     assert!(reloaded.state.prefs.developer_mode);
+    assert!(reloaded.state.prefs.software_rendering);
 
     // Close Settings on Escape.
     key(&mut runtime, Key::Escape, Mods::default());

@@ -462,7 +462,12 @@ fn run_desktop(
     let runtime = std::sync::Arc::new(runtime);
     #[cfg(feature = "rune")]
     if rune_window::chosen() {
-        return rune_window::run(runtime, root, preview);
+        return rune_window::run(
+            runtime,
+            root,
+            preview,
+            start.renderer.map(|renderer| renderer == "gpu"),
+        );
     }
     let shell = desktop::Shell::new(runtime.clone(), preview, instance);
     let ran = yapfast_iced::run(
