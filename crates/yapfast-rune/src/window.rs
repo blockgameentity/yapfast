@@ -172,6 +172,7 @@ impl Window {
     /// followed from here.
     pub fn setup(&mut self, waker: rune::Waker) {
         self.pump.set_waker(waker);
+        self.pump.watch_control(self.client.runtime());
         self.start_desktop();
         self.watch_keybinds();
         self.rail_pictures();
@@ -222,6 +223,7 @@ impl Window {
                 }
                 Inbound::Heard(heard) => self.heard(heard),
                 Inbound::Keybind(count, told) => self.keybind_told(count, told),
+                Inbound::Control(command) => self.run_control(&command, tx),
             }
             self.follow();
         }

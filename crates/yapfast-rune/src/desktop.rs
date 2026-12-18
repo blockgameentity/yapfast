@@ -132,6 +132,21 @@ impl Around {
         }
     }
 
+    pub(crate) fn open_window(&mut self) {
+        self.shown = true;
+        if let Some(handle) = &self.handle {
+            handle.open();
+        }
+    }
+
+    pub(crate) fn close_window(&mut self) {
+        self.shown = false;
+        self.focused = false;
+        if let Some(handle) = &self.handle {
+            handle.close();
+        }
+    }
+
     /// A tray shows the icon now, so the window can close into it.
     fn tray_available(&self) -> bool {
         self.tray.as_ref().is_some_and(|tray| tray.available())

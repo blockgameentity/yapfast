@@ -240,23 +240,21 @@ the status bot’s card with a thumbnail, code and inline fields.
 
 ## Still to port
 
+Most of the desktop client is now ported to `yapfast-rune` (animated GIF/APNG/WebP/Lottie
+pictures with reduced motion, group DM composite icons, custom emoji bitmaps,
+uploads/drag-and-drop/clipboard paste, attachment downloads, full expression picker,
+slash command builder, voice/video playback with volume and fullscreen overlay,
+video calls/camera preview/screen share/device selection, Server Settings' Roles, Emoji,
+Stickers, Soundboard, Integrations and Server Template pages, channel permission
+overrides, Sounds/custom sound sets/Streamer Mode, cross-platform `rune-shell` taskbar
+badge, `Tx::open_url`, `rune::login_item`, `rune::set_app_icon`, `App::windowless()`
+tray start, `rune::power::system_idle_time()` away detection, and
+`YAPFAST_UI_TEST_CONTROL` for `scripts/ui-session`).
+
 Remaining areas before making Rune the default desktop window:
 
-1. Animated avatars/stickers, group DM composite icons, custom emoji
-   bitmaps, file uploads / drag-and-drop, and attachment downloads.
-2. Full expression picker (GIFs, stickers, custom emoji grid), slash
-   command builder UI, and audio/video voice message playback.
-3. Video calls, camera preview, screen share rendering, and audio device
-   selection (`Effect::ListDevices`, `Effect::PreviewCamera`).
-4. Server Settings' Roles, Emoji, Stickers, Soundboard, Integrations and
-   Server Template pages, and channel permission overrides.
-5. The rest of the desktop: pasted files and pictures, files
-   dragged onto the window, the window's icon on X11 and the taskbar's
-   count on Windows, the custom sound set, streamer mode (its keeping back
-   of notifications and sounds, and its keybind), keybinds' mouse buttons
-   (Windows), plugins' notifications and keybinds, starting in the tray
-   without first showing the window, and `scripts/ui-session`'s window
-   commands (`window close`), which iced's test control file drives.
-6. Plugin screens, slots, and overlays (`yapfast-plugin-host`).
-7. Final cutover: make Rune the default window and remove `yapfast-iced`,
-   `yapfast-iced-kit`, and the iced patches under `vendor/`.
+1. Keybinds' mouse buttons (Windows).
+2. Plugin screens, slots, overlays, notifications, and keybinds (`yapfast-plugin-host`).
+3. Final cutover: make Rune the default window, remove `yapfast-iced`,
+   `yapfast-iced-kit`, and the iced patches under `vendor/`, and replace any
+   remaining bespoke `src/` desktop glue beyond `rune-shell` with crates.io packages.

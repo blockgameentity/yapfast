@@ -182,6 +182,13 @@ impl Client {
                 Effect::CopyPicture(bytes) => self.for_desktop.picture = Some(bytes),
                 Effect::ListDevices => self.list_devices = true,
                 Effect::PreviewCamera(camera) => self.preview_camera = Some(camera),
+                // `yapfast-core/plugins` adds CopyText, ConfirmOpen, and Plugin
+                // when unified with the root crate; plugins aren't ported to Rune yet.
+                #[allow(
+                    unreachable_patterns,
+                    reason = "yapfast-core/plugins adds Effect variants when unified with the root crate"
+                )]
+                _ => tracing::debug!("ignoring unported core effect in Rune window"),
             }
         }
     }

@@ -61,6 +61,8 @@ pub enum Inbound {
     Heard(Heard),
     /// What the keybinds' watcher told, by the watch's count.
     Keybind(u64, crate::keybinds::Told),
+    /// A command line from `YAPFAST_UI_TEST_CONTROL` on the isolated test display.
+    Control(String),
 }
 
 pub struct Pump {
@@ -79,6 +81,8 @@ pub struct Pump {
     saving: Option<BackgroundTask<()>>,
     /// Device enumeration task, kept alive until delivered.
     devices: Option<BackgroundTask<()>>,
+    /// Test control file watcher (`scripts/ui-session`), when enabled.
+    control: Option<BackgroundTask<()>>,
     /// Staged image thumbnail decoders, kept alive until delivered.
     previews: std::collections::HashMap<PathBuf, BackgroundTask<()>>,
 }
@@ -97,6 +101,7 @@ impl Default for Pump {
             picking: None,
             saving: None,
             devices: None,
+            control: None,
             previews: std::collections::HashMap::new(),
         }
     }
@@ -110,6 +115,22 @@ impl Pump {
 
     pub fn ready(&self) -> bool {
         self.waker.is_some()
+    }
+
+    /// Starts watching `YAPFAST_UI_TEST_CONTROL` when running on the isolated test display.
+    pub fn watch_control(&mut self, runtime: &BackgroundRuntime) {
+        let Some(path) = crate::control_file::path() else {
+            return;
+        };
+        let Some(waker) = self.waker.clone() else {
+            return;
+        };
+        let sender = self.sender.clone();
+        self.control = Some(crate::control_file::watch(runtime, path, move |line| {
+            if sender.send((0, Inbound::Control(line))).is_ok() {
+                waker();
+            }
+        }));
     }
 
     /// Follows a new backend's events in place of the last one's.
@@ -464,7 +485,8 @@ impl Pump {
                 | Inbound::CommandFile { .. }
                 | Inbound::Devices(_)
                 | Inbound::Heard(_)
-                | Inbound::Keybind(..) => {
+                | Inbound::Keybind(..)
+                | Inbound::Control(_) => {
                     return Some(inbound);
                 }
                 Inbound::Events(_) | Inbound::Stopped => self.generation,
