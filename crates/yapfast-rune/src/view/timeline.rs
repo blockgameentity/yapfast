@@ -194,6 +194,16 @@ fn message_row(w: &Window, message: &Arc<ChatMessage>, joined: bool) -> El {
             } else {
                 look.raised
             };
+            let face = message
+                .emoji
+                .iter()
+                .find(|emoji| emoji.text == reaction.key)
+                .and_then(|emoji| w.icon(Some(&emoji.picture), 16.0, 2.0))
+                .unwrap_or_else(|| {
+                    text(reaction_label(&reaction.key))
+                        .font(type_::SMALL)
+                        .color(look.text)
+                });
             let mut chip = row()
                 .h(24.0)
                 .px(8.0)
@@ -201,11 +211,7 @@ fn message_row(w: &Window, message: &Arc<ChatMessage>, joined: bool) -> El {
                 .items_center()
                 .radius(8.0)
                 .fill(ground)
-                .child(
-                    text(reaction_label(&reaction.key))
-                        .font(type_::SMALL)
-                        .color(look.text),
-                )
+                .child(face)
                 .child(
                     text(reaction.count.to_string())
                         .font(type_::SMALL)

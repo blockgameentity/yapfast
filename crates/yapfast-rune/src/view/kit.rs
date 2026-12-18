@@ -160,3 +160,27 @@ pub fn count_pill(look: &Look, count: u64) -> El {
         .center()
         .child(text(shown).font(type_::SMALL).color(look.on_danger))
 }
+
+pub fn group_avatar(
+    w: &Window,
+    avatars: &[yapfast_core::chat::GroupAvatar; 2],
+    side: f32,
+    ring: Color,
+) -> El {
+    let sub = (side * 0.7).round();
+    let offset = side - sub;
+    let first = w
+        .icon(Some(&avatars[0].avatar), sub, sub / 2.0)
+        .unwrap_or_else(|| initials(&w.look, &avatars[0].name, sub));
+    let second = w
+        .icon(Some(&avatars[1].avatar), sub, sub / 2.0)
+        .unwrap_or_else(|| initials(&w.look, &avatars[1].name, sub));
+    el().size(side, side).child(first).child(
+        el().absolute(offset, offset)
+            .size(sub, sub)
+            .radius(sub / 2.0)
+            .fill(ring)
+            .padding(1.0)
+            .child(second.size(sub - 2.0, sub - 2.0).radius((sub - 2.0) / 2.0)),
+    )
+}

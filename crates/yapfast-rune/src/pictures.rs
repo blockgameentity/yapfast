@@ -100,10 +100,20 @@ impl Window {
 
     pub fn sidebar_visible(&mut self, range: Range<usize>) -> bool {
         let rows = self.lists.rows.get(range).unwrap_or_default();
-        let urls = self.missing(rows.iter().filter_map(|row| match row {
-            Row::Room(room) if room.direct => room.avatar.as_deref(),
-            _ => None,
-        }));
+        let mut wanted = Vec::new();
+        for row in rows {
+            if let Row::Room(room) = row
+                && room.direct
+            {
+                if let Some(url) = room.avatar.as_deref() {
+                    wanted.push(url);
+                } else if let Some(group) = &room.group_avatars {
+                    wanted.push(group[0].avatar.as_str());
+                    wanted.push(group[1].avatar.as_str());
+                }
+            }
+        }
+        let urls = self.missing(wanted.into_iter());
         self.load(urls);
         false
     }
@@ -142,7 +152,12 @@ impl Window {
         }
         let near =
             &state.messages[range.start.saturating_sub(6)..range.end.saturating_add(6).min(len)];
-        let urls = self.missing(near.iter().filter_map(|m| m.avatar.as_deref()));
+        let urls = self.missing(near.iter().flat_map(|m| {
+            m.avatar
+                .as_deref()
+                .into_iter()
+                .chain(m.emoji.iter().map(|e| e.picture.as_str()))
+        }));
         let report = Action::VisibleMessages {
             room: room.clone(),
             items: near.iter().map(|m| m.item.clone()).collect(),

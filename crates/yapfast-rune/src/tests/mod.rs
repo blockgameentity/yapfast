@@ -10,6 +10,7 @@ mod commands;
 mod desktop;
 mod interactions;
 mod keybinds;
+mod media;
 mod messages;
 mod people;
 mod picker;

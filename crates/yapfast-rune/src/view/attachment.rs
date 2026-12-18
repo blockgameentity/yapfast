@@ -21,6 +21,12 @@ pub fn view(w: &Window, item: &str, index: usize, file: &Attachment) -> El {
             return spoiler_card(look, &key);
         }
     }
+    if file.video {
+        return super::playback::video_card(w, item, index, file);
+    }
+    if file.audio {
+        return super::playback::audio_card(w, item, index, file);
+    }
     if let Some(picture) = &file.preview
         && let Some(image) = pictures::image(picture)
     {

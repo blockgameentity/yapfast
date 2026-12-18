@@ -65,6 +65,7 @@ pub struct Window {
     pub person_text: crate::view::person_dialog::PersonText,
     pub uploads: crate::view::uploads::UploadsUi,
     pub picker: crate::view::picker::PickerUi,
+    pub playback: crate::view::playback::PlaybackUi,
     pub member_menu: Option<String>,
     pub profile_note: TextEdit,
     pub profile_note_user: Option<String>,
@@ -134,6 +135,7 @@ impl Window {
             person_text: Default::default(),
             uploads: Default::default(),
             picker: Default::default(),
+            playback: Default::default(),
             member_menu: None,
             profile_note: TextEdit::new(""),
             profile_note_user: None,
@@ -214,6 +216,7 @@ impl Window {
         self.sync_composer_tools();
         self.sync_uploads();
         self.sync_picker();
+        changed |= self.sync_video();
         self.sync_servers();
         self.sync_discover();
         self.sync_interactions();

@@ -28,6 +28,7 @@ mod onboarding;
 mod panels;
 pub(crate) mod person_dialog;
 pub(crate) mod picker;
+pub(crate) mod playback;
 mod poll;
 mod profile;
 pub mod qr;

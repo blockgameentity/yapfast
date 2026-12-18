@@ -255,8 +255,13 @@ fn room_row(w: &Window, room: &ChatRoom) -> El {
         look.muted
     };
     let lead = if room.direct {
-        w.icon(room.avatar.as_deref(), 24.0, 12.0)
-            .unwrap_or_else(|| initials(look, &room.name, 24.0))
+        if let Some(picture) = w.icon(room.avatar.as_deref(), 24.0, 12.0) {
+            picture
+        } else if let Some(group) = &room.group_avatars {
+            super::kit::group_avatar(w, group, 24.0, look.sidebar)
+        } else {
+            initials(look, &room.name, 24.0)
+        }
     } else {
         el().w(20.0).center().child(
             text(if room.voice {
