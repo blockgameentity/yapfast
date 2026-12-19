@@ -14,6 +14,10 @@ use crate::{
 
 /// The green of a speaker while this account is in a call there.
 const LIVE: u32 = 0x23a559;
+/// The pill's heights: tile open, pointed at, unread.
+const PILL_OPEN: f32 = 40.0;
+const PILL_POINTED: f32 = 20.0;
+const PILL_UNREAD: f32 = 8.0;
 
 /// A folder's colour at some opacity.
 pub fn tinted(tint: u32, alpha: f32) -> Color {
@@ -54,19 +58,7 @@ pub struct Marks {
 /// A tile's frame: the pill beside it, the mentions on its foot and the
 /// speaker on its head.
 fn shell(look: &Look, key: &str, name: &str, face: El, marks: Marks, rest: f32) -> El {
-    let pill_height = if marks.selected {
-        40.0
-    } else if marks.unread {
-        8.0
-    } else {
-        0.0
-    };
-    let pill = el()
-        .w(4.0)
-        .h(pill_height)
-        .radius(2.0)
-        .fill(look.text)
-        .absolute(-14.0, (ICON - pill_height) / 2.0);
+    let pills = pills(look, key, &marks);
     let ground = match marks.tint {
         Some(tint) => tinted(tint, if marks.selected { 0.5 } else { 0.3 }),
         None if marks.selected => look.accent,
@@ -83,8 +75,11 @@ fn shell(look: &Look, key: &str, name: &str, face: El, marks: Marks, rest: f32) 
         .fill(ground)
         .hover(marks.tint.map_or(look.accent, |tint| tinted(tint, 0.55)))
         .center()
-        .child(face)
-        .child(pill);
+        .hover_group()
+        .child(face);
+    for pill in pills {
+        icon = icon.child(pill);
+    }
     if marks.mentions > 0 {
         icon = icon.child(count_pill(look, marks.mentions).absolute(ICON - 18.0, ICON - 16.0));
     }
@@ -218,4 +213,36 @@ pub fn item(w: &Window, item: &Item) -> El {
             });
     }
     row().child(drag::arm(w, tile, item))
+}
+
+/// The pill at the tile's edge: tall while the tile is open; otherwise a dot
+/// while it's unread, and half the height of an open one under the pointer.
+/// The tile is a hover group, so the pointed pill and the dot swap on its
+/// hover with no state of ours (a child doesn't take its parent's hover
+/// style, but it does take `group_*`).
+fn pills(look: &Look, key: &str, marks: &Marks) -> Vec<El> {
+    let at = |height: f32| {
+        el().w(4.0)
+            .h(height)
+            .radius(2.0)
+            .fill(look.text)
+            .absolute(-14.0, (ICON - height) / 2.0)
+    };
+    if marks.selected {
+        return vec![at(PILL_OPEN).key(format!("{key}/pill"))];
+    }
+    let mut pills = Vec::new();
+    if marks.unread {
+        pills.push(
+            at(PILL_UNREAD)
+                .key(format!("{key}/pill-dot"))
+                .group_opacity(1.0, 0.0),
+        );
+    }
+    pills.push(
+        at(PILL_POINTED)
+            .key(format!("{key}/pill-pointed"))
+            .group_opacity(0.0, 1.0),
+    );
+    pills
 }

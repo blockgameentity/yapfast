@@ -23,7 +23,7 @@ windows (`Tx::open_shared_window`, `AppHandle::open_shared_window`).
 | Server folders: tile with a preview, open and close, nested servers, the folder's mentions and unread dot, `Action::OpenFolders`, the folder's name tooltip and menu | `rail.rs` (`Kind::Folder`, `Kind::Nested`, `Event::Folder`) | done | `rail.rs`, `view/rail/`; Close all folders keeps what it closes |
 | Unread DMs on the rail above a divider, DM home's unread dot and badge with friend requests | `rail.rs` (`Kind::Dm`, `home`) | done | `rail.rs` |
 | Favorites tile | `rail.rs` (`@favorites`) | done | |
-| Pill: tall while open, a dot while unread, half under the pointer | `rail.rs` | partial | tall and dot; not half-tall under the pointer (an element's hover style doesn't reach its child) |
+| Pill: tall while open, a dot while unread, half under the pointer | `rail.rs` | done | the tile is a `hover_group`, so its half-tall pill (`pill-pointed`) and its dot (`pill-dot`) swap on `group_opacity` with no state of ours |
 | Speaker on a server with people in voice (green in a call) and the busy channels in its tooltip | `rail.rs` (`Media`, `Busy`) | partial | the speaker; not the tooltip's list of who is where |
 | Server badge counts as Discord counts them (muted, unlisted, voice chats) | `rail.rs` (`marks`) | done | `rail.rs` ports iced's marks |
 | Middle click marks a server or folder read | `rail.rs` (`Event::MarkRead`) | done | |
