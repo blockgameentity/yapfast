@@ -131,7 +131,29 @@ fn friends_tabs_filter_and_add_friend_panel_work() {
 
     press(&mut runtime, "friends/add-open");
     assert!(runtime.find("friends/add").is_some());
-    press(&mut runtime, "friends/add-close");
+    let elements = runtime.elements();
+    for words in [
+        "You can add friends with their Discord username.",
+        "Send Friend Request",
+    ] {
+        assert!(
+            elements.iter().any(|e| e.text.as_deref() == Some(words)),
+            "{words}"
+        );
+    }
+    // Nothing typed: the request waits.
+    press(&mut runtime, "friends/add-submit");
+    assert!(
+        runtime
+            .state
+            .client
+            .state()
+            .add_friend
+            .as_ref()
+            .is_some_and(|add| !add.sending)
+    );
+    // A tab shows its list in place of the page.
+    press(&mut runtime, "friends/tab-all");
     assert!(runtime.find("friends/add").is_none());
 }
 

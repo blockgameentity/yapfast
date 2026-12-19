@@ -109,6 +109,7 @@ pub fn choose(w: &mut Window, row: &Row) {
             yapfast_core::application::Navigation::Server(row.key.clone()),
         )),
         Act::ViewServerIcon => w.view_server_icon(&place),
+        Act::CloseFolders => w.dispatch(Action::OpenFolders(Vec::new())),
         Act::Event => {}
     }
 }

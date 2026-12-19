@@ -30,10 +30,15 @@ pub struct Ui {
     pub tag: Option<crate::view::chrome::tag_card::Shown>,
     /// The composer's `:name` word and the emoji it suggests.
     pub emoji: crate::view::chrome::emoji_suggest::Suggest,
+    /// The link dialogs' server list and the address last copied.
+    pub link: crate::view::link_dialogs::LinkUi,
 }
 
 /// True when this area closed something at `layer`.
 pub(super) fn escape(w: &mut Window, layer: Layer) -> bool {
+    if layer == Layer::Dialog && crate::view::link_dialogs::escape(w) {
+        return true;
+    }
     let ui = &mut w.areas.chrome;
     match layer {
         Layer::Dialog => {
@@ -80,7 +85,8 @@ pub(super) fn sync(w: &mut Window, _tx: &mut Tx) -> bool {
             )
         });
     }
-    w.sync_emoji()
+    let dialogs = w.sync_link_dialogs();
+    w.sync_emoji() | dialogs
 }
 
 /// Pushes this area's overlays over the workspace.
@@ -100,4 +106,5 @@ pub(super) fn overlays(w: &Window, out: &mut Vec<El>) {
     if let Some(shown) = &w.areas.chrome.tag {
         out.push(crate::view::chrome::tag_card::overlay(w, shown));
     }
+    out.extend(crate::view::link_dialogs::view(w));
 }

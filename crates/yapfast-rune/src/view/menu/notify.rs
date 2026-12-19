@@ -206,20 +206,28 @@ pub fn folder_rows(state: &AppState, folder: &str, known: &FolderKnown) -> Vec<R
             }
         })
         .collect();
-    if servers.is_empty() {
-        return Vec::new();
+    let mut rows = Vec::new();
+    if !servers.is_empty() {
+        let count = servers.len();
+        rows.push(Row {
+            separated: true,
+            subtitle: Some(if count == 1 {
+                "1 server".to_owned()
+            } else {
+                format!("{count} servers")
+            }),
+            submenu: servers,
+            ..Row::plain(Act::Event, tr("Servers"))
+        });
     }
-    let count = servers.len();
-    vec![Row {
-        separated: true,
-        subtitle: Some(if count == 1 {
-            "1 server".to_owned()
-        } else {
-            format!("{count} servers")
-        }),
-        submenu: servers,
-        ..Row::plain(Act::Event, tr("Servers"))
-    }]
+    // Close all folders, while the rail has one open.
+    if !state.open_folders.is_empty() {
+        rows.push(Row {
+            separated: rows.is_empty(),
+            ..Row::plain(Act::CloseFolders, tr("Close all folders"))
+        });
+    }
+    rows
 }
 
 /// A folder's server's own choices: mute for each time (or Unmute server
@@ -293,5 +301,21 @@ pub fn until(seconds: u64) -> String {
         time
     } else {
         format!("{on}, {time}")
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_folders_menu_closes_all_folders_while_one_is_open() {
+        let mut state = AppState::default();
+        assert!(folder_rows(&state, "f", &Vec::new()).is_empty());
+        state.open_folders.insert("f".into());
+        let rows = folder_rows(&state, "f", &Vec::new());
+        assert_eq!(rows.len(), 1);
+        assert_eq!(rows[0].label, "Close all folders");
+        assert!(matches!(rows[0].act, Act::CloseFolders));
     }
 }

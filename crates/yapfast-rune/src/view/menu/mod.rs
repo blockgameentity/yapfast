@@ -50,6 +50,8 @@ pub enum Act {
     /// Open the server in the row's `key`.
     GoServer,
     ViewServerIcon,
+    /// Close every open folder on the rail, as Discord's folder menu does.
+    CloseFolders,
     /// One of a server's scheduled events, which only shows.
     Event,
 }

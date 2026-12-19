@@ -18,6 +18,7 @@ mod commands;
 mod desktop;
 mod interactions;
 mod keybinds;
+mod link_dialogs;
 mod media;
 mod menus_place;
 mod message_lines;

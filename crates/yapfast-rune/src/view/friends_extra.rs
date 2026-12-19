@@ -1,4 +1,4 @@
-//! The parts of the Friends screen around its list: the Add a friend page,
+//! The parts of the Friends screen around its list: the Add Friend page,
 //! the note about blocked accounts, and the empty states.
 
 use rune::{TextEdit, col, el, row, text, text_input};
@@ -12,56 +12,52 @@ use crate::{look::type_, window::Window};
 
 use super::settings::Section;
 
-/// Discord's Add a friend page, in place of the list.
+/// Discord's Add Friend page, in place of the list: the title, then the
+/// username and its button in one box.
 pub(super) fn add_friend_view(w: &Window, dialog: &AddFriend) -> rune::El {
     let look = &w.look;
+    let ready = !dialog.sending && !w.friends.add_name.text.trim().is_empty();
+    let send = button(
+        look,
+        "friends/add-submit",
+        tr("Send Friend Request"),
+        Kind::Primary,
+        ready.then_some(submit_add as fn(&mut Window)),
+    );
     let mut panel = col()
         .key("friends/add")
         .w_full()
         .padding(20.0)
-        .gap(12.0)
-        .child(text(tr("Add a friend")).font(type_::TITLE).color(look.text))
+        .gap(7.0)
+        .child(text(tr("Add Friend")).font(type_::TITLE).color(look.text))
         .child(
-            text(tr(
-                "Send someone a friend request on Discord with their username.",
-            ))
-            .font(type_::ROW)
-            .color(look.secondary)
-            .wrap(),
+            text(tr("You can add friends with their Discord username."))
+                .font(type_::NAME)
+                .color(look.text)
+                .wrap(),
         )
+        .child(el().h(8.0))
         .child(
             row()
                 .w_full()
-                .gap(8.0)
+                .px(12.0)
+                .py(10.0)
+                .gap(12.0)
                 .items_center()
+                .radius(8.0)
+                .fill(look.field)
+                .border(1.0, look.line)
                 .child(
                     text_input(&w.friends.add_name, type_::BODY)
                         .key("friends/add-input")
-                        .label(tr("Username"))
-                        .placeholder(tr("Username"), look.faint)
+                        .label(tr("Enter a username"))
+                        .placeholder(tr("Enter a username"), look.faint)
                         .grow(1.0)
-                        .padding(10.0)
-                        .fill(look.field)
-                        .radius(8.0)
                         .color(look.text)
                         .on_edit(|w: &mut Window| &mut w.friends.add_name)
                         .on_submit(|w: &mut Window, _| submit_add(w)),
                 )
-                .child(button(
-                    look,
-                    "friends/add-submit",
-                    tr("Send request"),
-                    Kind::Primary,
-                    (!dialog.sending && !w.friends.add_name.text.trim().is_empty())
-                        .then_some(submit_add as fn(&mut Window)),
-                ))
-                .child(button(
-                    look,
-                    "friends/add-close",
-                    tr("Cancel"),
-                    Kind::Plain,
-                    Some(|w| w.dispatch(Action::CloseAddFriend)),
-                )),
+                .child(send),
         );
     let status = match dialog {
         AddFriend { sending: true, .. } => Some((tr("Sending...").to_owned(), look.muted)),
