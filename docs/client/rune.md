@@ -80,6 +80,8 @@ on the core’s preview
 - `client.rs` is the loop between the core and the backend: `dispatch` and
   `apply` run the core and carry out its effects. Effects of parts not ported
   yet (sounds, notifications, the clipboard, plugins) are dropped there.
+- `apply.rs` applies Settings' choices to Rune and the desktop when they
+  change (see "Settings the window applies").
 - `pump.rs` carries the backend's events and linking's progress to the
   window's thread: a task per stream receives on the core's Tokio runtime,
   hands batches to a channel and wakes Rune. Rune calls the window's `poll`,
@@ -223,8 +225,8 @@ on the core’s preview
   `theme/` Appearance, Themes (installed packages with Apply, a 30-second
   try with Keep and Revert, and Turn off theme), the colour editor whose
   colours show as they're typed, and Window's icon, title bar and
-  see-through cards, which keep what the iced window reads; Rune keeps its
-  window solid and its icons change at the next start,
+  see-through cards, which keep what the iced window reads (what the Rune
+  window applies of them is under "Settings the window applies"),
   `about.rs` About and the notice of a release under the sections). Rune
   has no sliders or dropdowns, so volumes and levels are steppers and a
   setting's few options sit side by side. Window's and Advanced's
@@ -252,6 +254,58 @@ uses now:
 | Light or dark, reduced motion | `appearance.rs`: `ColorScheme::System`, and what the view reads (`Cx::system_dark`, `Cx::system_reduced_motion`) from Rune's portal watch (GSettings, GTK and `kdeglobals` where there is no portal), the system's own on Windows and macOS, the platform's on iOS and Android | `color_scheme.rs`, `motion.rs`: delete at cutover | none |
 | Starting at sign-in | `autostart.rs`: `rune::login_item` writes the entry the iced window and the installer do (Linux `<app id>.desktop`; Windows the `Run` value `Yapfast`) | `autostart.rs`: delete at cutover (`main` still refreshes the entry each start) | Rune says an entry is there, not its arguments, so the tray mode is kept in `layout.json` (`autostart_tray`); an entry with none yet is read once through `Desktop::autostart`. Flatpak's Background portal has no status query, so there the page is hidden |
 | Launcher and taskbar badge | `rune::taskbar::set_app_badge` | `taskbar.rs`: delete at cutover | none |
+
+## Settings the window applies
+
+Settings keeps its choices in `layout.json` under the iced window's keys.
+`apply.rs` applies them to Rune and the desktop. It looks when
+`Prefs::revision` moves (every kept change bumps it), once per change and
+only for what differs from what was last applied: while nothing changes,
+`Window::poll` makes one comparison and reads no pref, loads no font and
+asks Rune for nothing.
+
+| Setting (`layout.json` key) | What the Rune window does |
+|---|---|
+| Text size in chat (`chat_text_size`, older `text_size`) | `Look::size` (`look.rs`'s `Chat`) scales the message type scale (`body`, `name`, `small`, headings) in one place; the message, markdown and composer views read it, and a row grows with its text. `markdown.rs`'s memo is keyed on it. At 15 px nothing changes. A theme's own colours replace the look, so `sync_prefs` puts the size back each poll (one comparison) |
+| Space between message groups (`message_group_spacing`) | The top padding of a message that starts a group (16 px Default, none Compact until chosen) |
+| Font files (`ui_font_files`) | Read on a thread (`Inbound::Fonts`), registered with `Tx::add_font`, and put in front of Rune's sans slot (`Tx::set_font_families`, ending in Rune's own `Inter` for the glyphs a file lacks), so the whole window changes at once, with no restart. Code stays in the mono slot and emoji in theirs. Reset puts the sans slot back; a file that isn't a font is named in the note on Appearance. Rune keeps registered bytes in memory (the iced window mapped the files) and has no way to unregister them, so removing a file frees nothing until the next start |
+| Font smoothing (`font_smoothing`, older `font_antialiasing`) | `App::font_smoothing` at start and `Tx::set_font_smoothing` on change: Grayscale is Rune's `WindfoilChromium`, Subpixel `WindfoilRgb` (per subpixel where the GPU blends that way, grayscale elsewhere). Rune has no text without antialiasing, so None is `Hinted`, the crispest mode (whole-pixel pens, light autohint) |
+| Reduced motion, Sync with the desktop (`reduce_motion`, `sync_reduced_motion`) | `Window::motion_reduced`: the person's choice, or the desktop's while synced. Held on Rune's own transitions (`Cx::reduced_motion`) and on animated pictures |
+| When animated pictures play (`animate`) | Never and On hover (Rune's pictures can't play under the pointer alone yet) and reduced motion hold the first frame (`Tx::set_animated_images_paused`, and `pictures::tick`); While Yapfast is focused holds them as the window loses the focus |
+| Let others see when you're typing (`share_typing`) | `Client::share_typing`: the core's typing command isn't sent to the backend while off |
+| Transparency (`see_through`) | `Prefs::refresh` reads it again on a change, so the window turns transparent, and the desktop blurs behind it, at once (`Tx::set_window_transparent`, `set_window_backdrop`), and at start in `WindowOptions`. It stays solid where the CPU draws or the desktop has no protocol |
+| App icon (`application_icon`) | `rune::set_app_icon` on change, which Rune puts on windows opened after it (a window closed into the tray comes back with it) |
+| Tray icon (`tray_icon`, `tray_uses_application_icon`) | `Tray::set_icon` on change, with the unread dot kept |
+| Scroll speed (`scroll_speed`) | `App::wheel_line` at start, from Rune's 120 points a notch on Linux (40 elsewhere; Windows asks the system, which isn't known here, so a speed other than 100% there starts from 40). Rune has no way to change it while running, so a new speed shows from the next start |
+
+Saved by Settings and not read by the Rune window yet, with why:
+
+- Title bar (`system_title_bar`, `discord_bar`): Rune makes its window with
+  the desktop's frame, and decorations are fixed when the window is made
+  (`WindowOptions::borderless`, `App::titlebar`); there's no `Tx` to change
+  them while it runs, and the bar Yapfast draws (Back and Forward, Inbox and
+  Help, the window's buttons) isn't ported. Until it is, the Rune window
+  always has the desktop's title bar.
+- Which pictures animate (`animate_gifs`, `animate_stickers`,
+  `animate_emoji`, `animate_other_images`): `pictures.rs` doesn't know a
+  picture's kind.
+- Compact display's avatars (`display_compact_avatars`), long messages
+  folded (`collapse_long`), reaction counts as digits (`reaction_digits`),
+  Discord's boost gems (`boost_gems`), peeking at channels
+  (`peek_channels`), the DM search in the switcher (`dm_search_switcher`),
+  seconds on the clock (`clock_seconds`), the 12 or 24 hour clock and the
+  date's order (`twelve_hour_clock`, `date_format`: the core words a time
+  before the window sees it), readable text and text glow
+  (`readable_text`, `text_glow`), animated theme changes
+  (`theme_transitions`), a theme's performance (`theme_performance`),
+  submenus beside or folded (`submenus_beside`, `submenus_slide`), the boost
+  goal and plain folder icons (`boost_goal`, `plain_folder_icons`), the
+  other people's profile cosmetics (`profile_effects`,
+  `decorations`, `nameplates`, `moving_cosmetics`, `name_styles`,
+  `name_colours`, `server_tags`, `profile_frames`, `badges`,
+  `profile_backgrounds`, `card_connections`) and the taskbar's flash on
+  Windows (`flash_taskbar`): each belongs to a feature the Rune view
+  doesn't have yet, and its row on Settings only keeps the choice.
 
 ## What it does so far
 

@@ -10,7 +10,7 @@ use yapfast_core::{
 };
 
 use crate::{
-    look::{Look, rgb, type_},
+    look::{Look, rgb},
     pictures,
     window::Window,
 };
@@ -30,7 +30,7 @@ pub fn view(w: &Window, message: &ChatMessage, ink: Color) -> El {
                 None => rune::text(message.body.as_str()),
             };
             return words
-                .font(type_::BODY)
+                .font(w.look.size.body())
                 .color(ink)
                 .wrap()
                 .w_full()
@@ -60,6 +60,7 @@ pub fn view(w: &Window, message: &ChatMessage, ink: Color) -> El {
             message.spoilers,
             w.client.state().selection_version,
             w.revealed.len(),
+            w.look.size,
         ),
         build,
     )
@@ -118,7 +119,7 @@ fn render_with_emoji(w: &Window, message: &ChatMessage, ink: Color) -> Option<El
                 if !shown.is_empty() {
                     line = line.child(
                         rune::text(shown.to_owned())
-                            .font(type_::BODY)
+                            .font(w.look.size.body())
                             .color(ink)
                             .selectable(true),
                     );
@@ -140,7 +141,7 @@ fn render_with_emoji(w: &Window, message: &ChatMessage, ink: Color) -> Option<El
                         .child(img),
                     None => rune::text(emoji.text.clone())
                         .key(format!("inline-emoji/{}/{idx}", message.item))
-                        .font(type_::BODY)
+                        .font(w.look.size.body())
                         .color(w.look.muted),
                 };
                 line = line.child(node);
@@ -200,7 +201,7 @@ fn part(w: &Window, message: &Source<'_>, ink: Color, block: &Block, spoilers: &
     let mut content = if block.kind == Kind::Code {
         let span = Span::new(0, typed.len()).mono();
         rich(typed.into_owned(), vec![span])
-            .font(type_::BODY)
+            .font(w.look.size.body())
             .color(ink)
             .padding(10.0)
             .fill(look.rail)
@@ -221,18 +222,18 @@ fn part(w: &Window, message: &Source<'_>, ink: Color, block: &Block, spoilers: &
         );
         let (font, color) = match block.kind {
             Kind::Heading(level) => (
-                TextStyle::new(
+                look.size.scaled(TextStyle::new(
                     match level {
                         1 => 24.0,
                         2 => 20.0,
                         _ => 17.0,
                     },
                     700.0,
-                ),
+                )),
                 ink,
             ),
-            Kind::Subtext => (type_::SMALL, look.muted),
-            _ => (type_::BODY, ink),
+            Kind::Subtext => (look.size.small(), look.muted),
+            _ => (look.size.body(), ink),
         };
         Line::parse(&marked, look, color)
             .element()

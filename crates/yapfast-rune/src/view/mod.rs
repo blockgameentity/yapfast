@@ -89,6 +89,10 @@ use crate::window::Window;
 
 pub fn view(w: &Window, cx: &mut Cx<Window>) -> El {
     w.around.observe(cx);
+    if w.motion_reduced() {
+        // Settings' reduced motion holds Rune's own transitions too.
+        cx.reduced_motion(true);
+    }
     let state = w.client.state();
     if !(state.preview || state.account.is_some()) {
         return signin::view(w);

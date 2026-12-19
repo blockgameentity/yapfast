@@ -39,6 +39,8 @@ pub struct Window {
     pub(crate) keybinds: crate::keybinds::Keybinds,
     /// Looking for updates, and the build About shows.
     pub(crate) updates: crate::updates::UpdatesUi,
+    /// What Settings chose that was last told to Rune and the desktop (`apply.rs`).
+    pub(crate) applied: crate::apply::Applied,
     /// Away detection via `rune::power::system_idle_time()`.
     pub(crate) away: crate::away::Away,
     /// Plugin dialogs, toasts, and widget state.
@@ -110,7 +112,9 @@ impl Window {
 
     /// The window over `prefs` as `run` loaded them, drawing on the GPU or not.
     pub fn with_prefs(mut client: Client, prefs: Prefs, gpu: bool) -> Self {
-        let look = crate::view::settings::theme_look(&prefs, client.root());
+        let applied = crate::apply::Applied::at_start(&prefs);
+        let mut look = crate::view::settings::theme_look(&prefs, client.root());
+        look.size = applied.chat();
         for action in prefs.startup_actions() {
             client.dispatch(action);
         }
@@ -129,6 +133,7 @@ impl Window {
             around: Default::default(),
             keybinds: Default::default(),
             updates: Default::default(),
+            applied,
             away: Default::default(),
             plugins_ui: Default::default(),
             composer,
@@ -231,6 +236,7 @@ impl Window {
                 Inbound::CustomSound(slot, result) => {
                     self.custom_sound_ready(slot, result);
                 }
+                Inbound::Fonts(load, files) => self.fonts_loaded(load, files, tx),
                 Inbound::Attached(place, paths) => self.stage_picked(place, paths),
                 Inbound::ModalFiles(index, files) => {
                     self.dispatch(Action::AddModalFiles { index, files });
@@ -304,10 +310,10 @@ impl Window {
         }
         changed |= self.sync_updates(now, tx);
         self.poll_away(now, tx);
+        changed |= self.sync_prefs(tx);
         self.sync_backdrop(tx);
         if crate::pictures::has_active() {
-            let reduced = self.around.reduced_motion();
-            changed |= crate::pictures::tick(now, reduced, tx);
+            changed |= crate::pictures::tick(now, self.pictures_still(), tx);
         }
         self.follow();
         let state = self.client.state();

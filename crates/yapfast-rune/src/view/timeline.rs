@@ -10,10 +10,7 @@ use rune::{El, GrowthSpec, ScrollSpec, col, el, row, text};
 use yapfast_core::{application::Action, chat::ChatMessage, i18n::tr};
 
 use super::{kit::initials, message_cards, message_extras, timeline_edges};
-use crate::{
-    look::{rgb, type_},
-    window::Window,
-};
+use crate::{look::rgb, window::Window};
 
 const AVATAR: f32 = 40.0;
 pub(super) const GUTTER: f32 = 16.0;
@@ -106,7 +103,7 @@ fn message_row(w: &Window, message: &Arc<ChatMessage>, joined: bool) -> El {
         let name_ink = message.color.map_or(look.text, rgb);
         let mut head = row().gap(8.0).items_center().child(
             text(message.author.clone())
-                .font(type_::NAME)
+                .font(w.look.size.name())
                 .color(name_ink)
                 .truncate(),
         );
@@ -116,24 +113,26 @@ fn message_row(w: &Window, message: &Arc<ChatMessage>, joined: bool) -> El {
         // OP gives way to the APP tag, as in Discord's client.
         if !message.bot && message_extras::post_author(w).is_some_and(|op| op == message.sender) {
             head = head.child(
-                el().px(4.0)
-                    .radius(4.0)
-                    .fill(look.accent)
-                    .child(text(tr("OP")).font(type_::SMALL).color(look.on_accent)),
+                el().px(4.0).radius(4.0).fill(look.accent).child(
+                    text(tr("OP"))
+                        .font(w.look.size.small())
+                        .color(look.on_accent),
+                ),
             );
         }
         if message.bot || message.webhook {
             head = head.child(
-                el().px(4.0)
-                    .radius(4.0)
-                    .fill(look.accent)
-                    .child(text(tr("APP")).font(type_::SMALL).color(look.on_accent)),
+                el().px(4.0).radius(4.0).fill(look.accent).child(
+                    text(tr("APP"))
+                        .font(w.look.size.small())
+                        .color(look.on_accent),
+                ),
             );
         }
         body = body.child(
             head.child(
                 text(message.time.clone())
-                    .font(type_::SMALL)
+                    .font(w.look.size.small())
                     .color(look.faint),
             ),
         );
@@ -147,7 +146,7 @@ fn message_row(w: &Window, message: &Arc<ChatMessage>, joined: bool) -> El {
     if let Some(reply) = &message.reply {
         body = body.child(
             text(format!("↪ {}: {}", reply.author, reply.body))
-                .font(type_::SMALL)
+                .font(w.look.size.small())
                 .color(look.muted)
                 .truncate(),
         );
@@ -178,11 +177,15 @@ fn message_row(w: &Window, message: &Arc<ChatMessage>, joined: bool) -> El {
                 body = body.child(super::embed::view(w, message, index, embed));
             }
         } else if let Some(hidden) = super::embed::hidden_card(message) {
-            body = body.child(text(hidden).font(type_::BODY).color(look.muted));
+            body = body.child(text(hidden).font(w.look.size.body()).color(look.muted));
         }
     }
     if message.edited {
-        body = body.child(text(tr("(edited)")).font(type_::SMALL).color(look.faint));
+        body = body.child(
+            text(tr("(edited)"))
+                .font(w.look.size.small())
+                .color(look.faint),
+        );
     }
     if let Some(voice) = &message.voice {
         body = body.child(super::voice_message::view(w, message, voice));
@@ -211,7 +214,7 @@ fn message_row(w: &Window, message: &Arc<ChatMessage>, joined: bool) -> El {
                 .and_then(|emoji| w.icon(Some(&emoji.picture), 16.0, 2.0))
                 .unwrap_or_else(|| {
                     text(reaction_label(&reaction.key))
-                        .font(type_::SMALL)
+                        .font(w.look.size.small())
                         .color(look.text)
                 });
             let mut chip = row()
@@ -224,7 +227,7 @@ fn message_row(w: &Window, message: &Arc<ChatMessage>, joined: bool) -> El {
                 .child(face)
                 .child(
                     text(reaction.count.to_string())
-                        .font(type_::SMALL)
+                        .font(w.look.size.small())
                         .color(look.secondary),
                 );
             if message.can_react && !message.deleted {
@@ -286,7 +289,12 @@ fn message_row(w: &Window, message: &Arc<ChatMessage>, joined: bool) -> El {
                 })
         }
     };
-    let top_pad = if compact || joined { 2.0 } else { 16.0 };
+    // Space Between Message Groups: 16 px in Default, none in Compact until chosen.
+    let top_pad = if joined {
+        2.0
+    } else {
+        f32::from(w.prefs.group_spacing()).max(2.0)
+    };
     let container = row()
         .key("message")
         .w_full()

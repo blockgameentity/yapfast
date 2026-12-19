@@ -10,6 +10,7 @@
 
 mod activation;
 mod appearance;
+mod apply;
 mod area;
 #[cfg_attr(desktop, path = "autostart.rs")]
 #[cfg_attr(not(desktop), path = "autostart_unsupported.rs")]
@@ -144,12 +145,17 @@ pub fn run(
         .cpu_first(renderer(gpu))
         // Follows the desktop's light or dark, live (see `appearance`).
         .color_scheme(ColorScheme::System)
+        .font_smoothing(prefs.font_smoothing())
         .keep_running()
         .on_focus(Window::on_focus)
         .on_back_gesture(Window::on_back_gesture)
         .on_close_request(Window::on_close_request);
     if options.background {
         app = app.windowless();
+    }
+    // Scroll speed: Rune takes the wheel's line when the app is made.
+    if let Some(line) = apply::wheel_line(&prefs) {
+        app = app.wheel_line(line);
     }
     // See-through: a window that starts transparent isn't made again for it.
     let backdrop = prefs.see_through.wanted(gpu);

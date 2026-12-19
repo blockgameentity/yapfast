@@ -36,7 +36,7 @@ pub fn hidden(w: &Window, message: &ChatMessage, key: String, joined: bool) -> E
     };
     let mut body = col().grow(1.0).shrink().min_w(0.0).gap(2.0);
     if !joined {
-        body = body.child(text(author).font(type_::NAME).color(look.text));
+        body = body.child(text(author).font(w.look.size.name()).color(look.text));
     }
     let reveal = key.clone();
     body = body.child(
@@ -77,8 +77,12 @@ pub fn forwarded(w: &Window) -> El {
     row()
         .gap(4.0)
         .items_center()
-        .child(text("➦").font(type_::SMALL).color(w.look.muted))
-        .child(text(tr("Forwarded")).font(type_::SMALL).color(w.look.muted))
+        .child(text("➦").font(w.look.size.small()).color(w.look.muted))
+        .child(
+            text(tr("Forwarded"))
+                .font(w.look.size.small())
+                .color(w.look.muted),
+        )
 }
 
 /// An app's answer still to come: "{app} is thinking…", and once it has
@@ -88,11 +92,11 @@ pub fn thinking(w: &Window, message: &ChatMessage) -> El {
         && yapfast_core::clock::now_ms() / 1000 >= message.timestamp + THINKING_SECS;
     if timed_out {
         text(tr("The application did not respond"))
-            .font(type_::BODY)
+            .font(w.look.size.body())
             .color(w.look.danger)
     } else {
         text(i18n::fill(tr("{} is thinking…"), &[&message.author]))
-            .font(type_::BODY)
+            .font(w.look.size.body())
             .color(w.look.muted)
     }
 }
@@ -105,11 +109,11 @@ pub fn used(w: &Window, used: &UsedCommand) -> El {
         .items_center()
         .child(
             text(used.user.clone())
-                .font(type_::NAME)
+                .font(w.look.size.name())
                 .color(look.text)
                 .truncate(),
         )
-        .child(text(tr("used")).font(type_::SMALL).color(look.muted));
+        .child(text(tr("used")).font(w.look.size.small()).color(look.muted));
     line = line.child(
         match used.slash.as_deref().filter(|slash| !slash.is_empty()) {
             Some(slash) => {
@@ -118,19 +122,21 @@ pub fn used(w: &Window, used: &UsedCommand) -> El {
                     .key(format!("used/{slash}"))
                     .role("button")
                     .focusable(true)
-                    .font(type_::NAME)
+                    .font(w.look.size.name())
                     .color(look.accent)
                     .on_press(move |w: &mut Window| {
                         w.composer.replace_text(format!("/{slash} "));
                     })
             }
-            None => text(used.name.clone()).font(type_::NAME).color(look.accent),
+            None => text(used.name.clone())
+                .font(w.look.size.name())
+                .color(look.accent),
         },
     );
     if let Some(target) = used.target.as_deref().filter(|target| !target.is_empty()) {
         line = line.child(
             text(i18n::fill(tr("on @{}"), &[&target]))
-                .font(type_::SMALL)
+                .font(w.look.size.small())
                 .color(look.muted),
         );
     }
@@ -169,15 +175,11 @@ pub fn delivery(w: &Window, message: &ChatMessage) -> Option<El> {
         ),
     };
     let failed = message.delivery == chat::Delivery::Failed;
-    let mut line =
-        row()
-            .gap(8.0)
-            .items_center()
-            .child(text(words).font(type_::SMALL).color(if failed {
-                look.danger
-            } else {
-                look.muted
-            }));
+    let mut line = row().gap(8.0).items_center().child(
+        text(words)
+            .font(w.look.size.small())
+            .color(if failed { look.danger } else { look.muted }),
+    );
     if let chat::Delivery::Uploading(percent) = message.delivery {
         line = line.child(
             el().w(96.0).h(4.0).radius(2.0).fill(look.raised).child(
@@ -219,7 +221,7 @@ pub fn ephemeral(w: &Window, message: &ChatMessage) -> El {
     let item = message.item.clone();
     let dismiss = text(tr("Dismiss message"))
         .key(format!("ephemeral/dismiss/{item}"))
-        .font(type_::SMALL)
+        .font(w.look.size.small())
         .color(if preview { look.muted } else { look.accent });
     let dismiss = if preview {
         dismiss
@@ -232,10 +234,10 @@ pub fn ephemeral(w: &Window, message: &ChatMessage) -> El {
     row()
         .gap(4.0)
         .items_center()
-        .child(text("👁").font(type_::SMALL).color(look.muted))
+        .child(text("👁").font(w.look.size.small()).color(look.muted))
         .child(
             text(tr("Only you can see this ·"))
-                .font(type_::SMALL)
+                .font(w.look.size.small())
                 .color(look.muted),
         )
         .child(dismiss)
