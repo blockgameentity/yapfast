@@ -180,6 +180,7 @@ pub fn run(
         .font_smoothing(prefs.font_smoothing())
         .keep_running()
         .on_focus(Window::on_focus)
+        .on_modifiers(Window::on_modifiers)
         .on_back_gesture(Window::on_back_gesture)
         .on_close_request(Window::on_close_request)
         .on_placement(Window::placed);

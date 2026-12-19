@@ -121,6 +121,7 @@ impl Window {
         }
         self.client.share_typing = self.prefs.flag("share_typing", true);
         self.apply_motion(tx);
+        crate::pictures::set_playing(&self.prefs);
         self.apply_smoothing(tx);
         self.apply_icons();
         if !self.apply_fonts(tx) {

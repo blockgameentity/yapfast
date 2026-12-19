@@ -264,7 +264,7 @@ pub(crate) fn view(w: &Window, room: &ChatRoom) -> El {
     if !inert {
         field = field
             .on_edit(|w: &mut Window| &mut w.composer)
-            .on_input_key(|w: &mut Window, event, tx| w.emoji_key(event, tx))
+            .on_input_key(|w: &mut Window, event, tx| w.composer_key(event, tx))
             .on_input_paste(|w: &mut Window, content, _| {
                 crate::clipboard::mask_paste(&mut w.composer, content)
             })

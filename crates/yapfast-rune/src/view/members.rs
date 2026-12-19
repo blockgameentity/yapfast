@@ -336,6 +336,15 @@ fn person(w: &Window, member: &ChatMember) -> El {
     if member.bot {
         name = name.child(text(tr("APP")).font(type_::SMALL).color(look.muted));
     }
+    // Discord's boost gem, which says since when, where Settings shows it.
+    if let Some(since) = member.boosting_since
+        && w.prefs.flag("boost_gems", true)
+    {
+        name = name.child(text("💎").font(type_::SMALL).help(i18n::fill(
+            tr("Server boosting since {}"),
+            &[&yapfast_core::clock::day(since / 1000)],
+        )));
+    }
     let mut details = col().grow(1.0).shrink().min_w(0.0).child(name);
     if let Some(activity) = &member.activity {
         let single = activity.replace('\n', " ");
@@ -343,7 +352,7 @@ fn person(w: &Window, member: &ChatMember) -> El {
     }
     let user = member.id.clone();
     let menu_user = member.id.clone();
-    let mut line = row()
+    row()
         .role("button")
         .label(&member.name)
         .focusable(true)
@@ -366,14 +375,7 @@ fn person(w: &Window, member: &ChatMember) -> El {
         .on_secondary_press(move |w: &mut Window, at, _| {
             w.member_menu = None;
             w.open_person_menu(&menu_user, (at.x, at.y), super::menu::CONTEXT_MENU);
-        });
-    if let Some(since) = member.boosting_since {
-        line = line.help(i18n::fill(
-            tr("Server boosting since {}"),
-            &[&yapfast_core::clock::day(since / 1000)],
-        ));
-    }
-    line
+        })
 }
 
 /// What a plugin's folded member list shows while only its sliver does

@@ -6,7 +6,9 @@ use std::sync::Arc;
 use rune::{App, Env, Key, KeyEvent, Mods, Runtime};
 use yapfast_core::{application::Action, runtime::BackgroundRuntime};
 
+mod animate_kinds;
 mod apply;
+mod arrange;
 mod call_video;
 mod calls_pop;
 mod calls_popups;
@@ -16,18 +18,23 @@ mod chrome_emoji;
 mod chrome_more;
 mod clipboard;
 mod commands;
+mod ctrl_chords;
 mod desktop;
 mod interactions;
 mod keybinds;
 mod link_dialogs;
 mod media;
 mod menus_place;
+mod message_day;
+mod message_keys;
 mod message_lines;
+mod message_prefs;
 mod messages;
 mod mobile_nav;
 mod mobile_pages;
 mod mobile_settings;
 mod mobile_signin;
+mod peek;
 mod people;
 mod permissions;
 mod picker;
@@ -66,6 +73,7 @@ mod times;
 mod title_bar;
 mod updates;
 mod uploads;
+mod viewer_zoom;
 mod voice;
 
 use crate::{client::Client, window::Window};
@@ -89,6 +97,7 @@ fn signed_out_in(root: std::path::PathBuf) -> Runtime<Window> {
     let client = Client::new(runtime, root);
     let spec = crate::app_spec();
     let mut runtime = crate::keybinds::hear_keys(App::new(spec))
+        .on_modifiers(Window::on_modifiers)
         .init(move || Window::new(client))
         .headless_runtime(
             crate::SIZE,

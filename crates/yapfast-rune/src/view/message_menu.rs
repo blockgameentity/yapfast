@@ -11,6 +11,7 @@ use yapfast_core::{
     i18n::tr,
 };
 
+use super::message_quick::Quick;
 use super::{
     message_extras::{EPHEMERAL, LOADING},
     picker::PickerTarget,
@@ -27,6 +28,8 @@ pub struct Menu {
     apps: bool,
     /// What was selected in the timeline when it opened, for Copy selection.
     selected: Option<String>,
+    /// The quick reactions at its head.
+    quick: Vec<Quick>,
 }
 
 impl Menu {
@@ -36,6 +39,7 @@ impl Menu {
             at,
             apps: false,
             selected,
+            quick: Vec::new(),
         }
     }
 }
@@ -115,11 +119,9 @@ impl Window {
     /// Opens the menu of the message `item`, at the pointer's place.
     pub fn open_message_menu(&mut self, item: &str, at: (f32, f32)) {
         self.menu = None;
-        self.areas.messages.menu = Some(Menu::new(
-            item.to_owned(),
-            at,
-            self.areas.messages.selected.clone(),
-        ));
+        let mut menu = Menu::new(item.to_owned(), at, self.areas.messages.selected.clone());
+        menu.quick = self.quick_reactions(item);
+        self.areas.messages.menu = Some(menu);
         // Its Apps follow the permissions as they are now.
         self.dispatch(Action::AskAppCommands);
     }
@@ -294,6 +296,9 @@ pub fn view(w: &Window, menu: &Menu) -> El {
         .radius(8.0)
         .fill(look.sidebar)
         .border(1.0, look.line);
+    if let Some(quick) = super::message_quick::view(w, &menu.item, &menu.quick) {
+        list = list.child(quick);
+    }
     for entry in rows(w, message) {
         if entry.separated {
             list = list.child(el().w_full().h(1.0).my(4.0).fill(look.line));
@@ -489,23 +494,36 @@ impl Window {
         if event.mods.primary() || event.mods.alt {
             return false;
         }
+        if let rune::Key::Text(text) = &event.key
+            && let Some(quick) = self.quick_for_digit(&menu.quick, text)
+        {
+            let (item, key) = (menu.item.clone(), quick.key.clone());
+            super::message_quick::react(self, tx, &item, &key);
+            return true;
+        }
         let wanted = match &event.key {
             rune::Key::Text(text) => text.to_uppercase(),
             rune::Key::Delete | rune::Key::Backspace => "Del".to_owned(),
             _ => return false,
         };
         let item = menu.item.clone();
-        let Some(message) = self.client.state().message(&item) else {
+        self.message_key_act(&item, &wanted, tx)
+    }
+
+    /// Does the row of `item`'s menu whose key is `wanted`, as the menu's
+    /// letter does, open or not. True when there was one.
+    pub(crate) fn message_key_act(&mut self, item: &str, wanted: &str, tx: &mut Tx) -> bool {
+        let Some(message) = self.client.state().message(item) else {
             return false;
         };
         let Some(act) = rows(self, message)
             .into_iter()
-            .find(|row| row.shortcut == Some(wanted.as_str()))
+            .find(|row| row.shortcut == Some(wanted))
             .map(|row| row.act)
         else {
             return false;
         };
-        run(self, tx, act, &item);
+        run(self, tx, act, item);
         true
     }
 }

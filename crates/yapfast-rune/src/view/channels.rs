@@ -20,7 +20,7 @@ use crate::{
 };
 
 pub const WIDTH: f32 = 240.0;
-const ROW: f32 = 34.0;
+pub(super) const ROW: f32 = 34.0;
 
 /// A row's height: a plugin's while one sets it (`channel-row-height`).
 fn row_height(w: &Window) -> f32 {
@@ -111,13 +111,17 @@ pub fn view(w: &Window) -> El {
             |w: &Window, index| match w.lists.rows.get(index) {
                 Some(Row::Room(room)) => room.id.as_str().into(),
                 Some(Row::Heading(heading)) => format!("heading/{heading}").into(),
+                Some(Row::Category(_, id)) => format!("category/{id}").into(),
                 Some(Row::Empty(_)) => "empty".into(),
                 Some(Row::VoiceToggle(_)) => "voice-toggle".into(),
                 None => "".into(),
             },
             move |w: &Window, index| match w.lists.rows.get(index) {
                 Some(Row::Heading(heading)) => heading_row(&w.look, heading, row_h),
-                Some(Row::Room(room)) => room_row(w, room),
+                Some(Row::Category(heading, _)) => {
+                    super::arrange::arm(w, heading_row(&w.look, heading, row_h), index)
+                }
+                Some(Row::Room(room)) => room_row(w, room, index),
                 Some(Row::Empty(words)) => empty_row(&w.look, words, row_h),
                 Some(Row::VoiceToggle(open)) => voice_toggle(w, *open),
                 None => el(),
@@ -231,28 +235,7 @@ pub fn view(w: &Window) -> El {
                 .px(8.0)
                 .py(6.0)
                 .gap(2.0)
-                .child(super::sidebar_top::filter(w))
-                .child(
-                    row()
-                        .key("sidebar/switcher")
-                        .role("button")
-                        .label(tr("Find or start a conversation"))
-                        .focusable(true)
-                        .w_full()
-                        .h(28.0)
-                        .px(8.0)
-                        .items_center()
-                        .radius(6.0)
-                        .fill(look.field)
-                        .hover(look.hover)
-                        .on_press(|w: &mut Window| w.dispatch(Action::ToggleSwitcher))
-                        .child(
-                            text(tr("Find or start a conversation"))
-                                .font(type_::SMALL)
-                                .color(look.faint)
-                                .truncate(),
-                        ),
-                )
+                .child(super::sidebar_top::search(w))
                 .child(nav_row(
                     "dm/friends",
                     tr("Friends"),
@@ -292,7 +275,7 @@ fn heading_row(look: &Look, heading: &str, row_h: f32) -> El {
         )
 }
 
-fn room_row(w: &Window, room: &ChatRoom) -> El {
+fn room_row(w: &Window, room: &ChatRoom, index: usize) -> El {
     let look = &w.look;
     let row_h = row_height(w);
     let state = w.client.state();
@@ -438,6 +421,7 @@ fn room_row(w: &Window, room: &ChatRoom) -> El {
     if room.voice && !room.people.is_empty() {
         item = super::call::roster::mark(item, room);
     }
+    item = super::peek::track(w, item, &room.id);
     if room.voice && occupants > 0 {
         item = item.child(
             text(occupants.to_string())
@@ -450,7 +434,9 @@ fn room_row(w: &Window, room: &ChatRoom) -> El {
     }
     el().w_full()
         .h(row_h)
-        .child(w.plugin_row_drag(item, &room.id))
+        // A plugin that takes row drags picks the row up in place of the
+        // sidebar's own arranging.
+        .child(w.plugin_row_drag(super::arrange::arm(w, item, index), &room.id))
 }
 
 /// What the list says when it has no rows.
