@@ -210,6 +210,7 @@ on the core’s preview
   Filters button, and the delete, pins and embeds protips and questions. The
   field menu's words (Cut, Copy, Paste, Select All) are set once from
   `tr` by that area.
+  `friends_extra.rs` also draws Add Friend's dialog off the friends list.
   `link_dialogs.rs` is the scheduled event, gift and OAuth dialogs (the OAuth one
   picks the server to add to; `LinkUi` keeps its dropdown and the copied address).
   `search_filters/` is the popout under the header's search box (its

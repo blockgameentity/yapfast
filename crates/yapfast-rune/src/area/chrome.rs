@@ -36,6 +36,10 @@ pub struct Ui {
 
 /// True when this area closed something at `layer`.
 pub(super) fn escape(w: &mut Window, layer: Layer) -> bool {
+    if layer == Layer::Dialog && crate::view::friends_extra::dialog_open(w) {
+        w.dispatch(yapfast_core::application::Action::CloseAddFriend);
+        return true;
+    }
     if layer == Layer::Dialog && crate::view::link_dialogs::escape(w) {
         return true;
     }
@@ -107,4 +111,5 @@ pub(super) fn overlays(w: &Window, out: &mut Vec<El>) {
         out.push(crate::view::chrome::tag_card::overlay(w, shown));
     }
     out.extend(crate::view::link_dialogs::view(w));
+    out.extend(crate::view::friends_extra::dialog(w));
 }

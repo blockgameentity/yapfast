@@ -59,22 +59,7 @@ pub(super) fn add_friend_view(w: &Window, dialog: &AddFriend) -> rune::El {
                 )
                 .child(send),
         );
-    let status = match dialog {
-        AddFriend { sending: true, .. } => Some((tr("Sending...").to_owned(), look.muted)),
-        AddFriend {
-            outcome: Some(Ok(name)),
-            ..
-        } => Some((
-            i18n::fill(tr("Sent {} a friend request."), &[name]),
-            look.text,
-        )),
-        AddFriend {
-            outcome: Some(Err(error)),
-            ..
-        } => Some((error.clone(), look.danger)),
-        _ => None,
-    };
-    if let Some((message, ink)) = status {
+    if let Some((message, ink)) = status(w, look) {
         panel = panel.child(text(message).font(type_::ROW).color(ink).wrap());
     }
     panel
@@ -183,4 +168,87 @@ pub(super) fn blocked_note(w: &Window) -> Option<rune::El> {
                 move |w| w.prefs.close_blocked_notice(&user),
             )),
     )
+}
+
+/// Whether Discord's Add Friend page, not its dialog, shows the form: the
+/// friends list is the screen.
+fn on_page(state: &yapfast_core::application::AppState) -> bool {
+    use yapfast_core::application::{DmScreen, Navigation};
+    state.navigation == Navigation::DirectMessages
+        && state.selected.is_none()
+        && state.dm_screen == Some(DmScreen::Friends)
+}
+
+/// Whether the Add Friend dialog is open: the form is asked for off the
+/// friends list.
+pub(crate) fn dialog_open(w: &Window) -> bool {
+    let state = w.client.state();
+    state.add_friend.is_some() && !on_page(state)
+}
+
+/// The dialog that adds a Discord friend by username, anywhere but the
+/// friends list.
+pub(crate) fn dialog(w: &Window) -> Option<rune::El> {
+    if !dialog_open(w) {
+        return None;
+    }
+    let look = &w.look;
+    let sending = w.client.state().add_friend.as_ref()?.sending;
+    let ready = !sending && !w.friends.add_name.text.trim().is_empty();
+    let mut body = vec![
+        super::chrome::modal::words(
+            w,
+            tr("Send someone a friend request on Discord with their username."),
+        ),
+        text_input(&w.friends.add_name, type_::BODY)
+            .key("friends/dialog-input")
+            .label(tr("Username"))
+            .placeholder(tr("Username"), look.faint)
+            .w_full()
+            .px(10.0)
+            .py(8.0)
+            .radius(6.0)
+            .fill(look.field)
+            .color(look.text)
+            .on_edit(|w: &mut Window| &mut w.friends.add_name)
+            .on_submit(|w: &mut Window, _| submit_add(w)),
+    ];
+    if let Some((words, ink)) = status(w, look) {
+        body.push(text(words).font(type_::ROW).color(ink).wrap());
+    }
+    let send = button(
+        look,
+        "friends/dialog-send",
+        tr("Send request"),
+        Kind::Primary,
+        ready.then_some(submit_add as fn(&mut Window)),
+    );
+    let panel =
+        super::chrome::modal::panel(w, "friends/dialog", tr("Add a friend"), body, vec![send]);
+    Some(super::chrome::modal::backdrop(
+        "friends/dialog",
+        panel,
+        |w| {
+            w.dispatch(Action::CloseAddFriend);
+        },
+    ))
+}
+
+/// What the form says of the request: sending, sent or why it failed.
+fn status(w: &Window, look: &crate::look::Look) -> Option<(String, rune::Color)> {
+    Some(match w.client.state().add_friend.as_ref()? {
+        AddFriend { sending: true, .. } => (tr("Sending...").to_owned(), look.muted),
+        AddFriend {
+            outcome: Some(Ok(name)),
+            ..
+        } => (
+            i18n::fill(tr("Sent {} a friend request."), &[name]),
+            look.text,
+        ),
+        AddFriend {
+            outcome: Some(Err(error)),
+            ..
+        } => (error.clone(), look.danger),
+        _ => return None,
+    })
 }
