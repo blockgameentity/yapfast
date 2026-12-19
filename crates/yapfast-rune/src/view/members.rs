@@ -105,7 +105,7 @@ pub fn view(w: &Window) -> El {
         let status = match &state.members {
             Some(Err(error)) => *error,
             Some(Ok(_)) => tr("No one else has joined yet."),
-            None => tr("Loading..."),
+            None => tr("Loading members..."),
         };
         text(status.to_owned())
             .font(type_::ROW)

@@ -127,3 +127,21 @@ fn the_window_keeps_how_see_through_it_is() {
     assert_eq!(see["look"], "frosted");
     assert_eq!(see["grain"], false);
 }
+
+#[test]
+fn a_colour_that_is_not_one_says_so_until_it_is_fixed() {
+    let mut runtime = preview();
+    open(&mut runtime, "appearance");
+    tap(&mut runtime, "settings/theme/new");
+    let says = |runtime: &Runtime<Window>| {
+        runtime
+            .elements()
+            .iter()
+            .any(|e| e.text.as_deref() == Some("Not a colour"))
+    };
+    assert!(!says(&runtime));
+    retype(&mut runtime, "settings/theme-editor/colour/chat", "zzz");
+    assert!(says(&runtime), "the field names its mistake");
+    retype(&mut runtime, "settings/theme-editor/colour/chat", "#00ff00");
+    assert!(!says(&runtime));
+}

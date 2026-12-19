@@ -205,7 +205,11 @@ pub(super) fn banner_colour(w: &Window, core: &ProfileEditor, ui: &EditorUi) -> 
         .child(text(tr("Banner color")).font(type_::NAME).color(look.text))
         .child(controls);
     if wrong {
-        content = content.child(text("Not a colour").font(type_::SMALL).color(look.danger));
+        content = content.child(
+            text(tr("Not a colour"))
+                .font(type_::SMALL)
+                .color(look.danger),
+        );
     }
     content.child(swatches)
 }
