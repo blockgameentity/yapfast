@@ -4703,6 +4703,10 @@ msgstr "Похоже, над этим профилем ещё работают. 
 msgid "Low"
 msgstr "Низкий"
 
+#: src/keybinds/hooks.rs
+msgid "macOS hasn't allowed Yapfast to watch keys in other apps; allow it in System Settings, under Privacy & Security, Accessibility"
+msgstr ""
+
 #: crates/yapfast-rune/src/view/profile_editor/form.rs crates/yapfast-rune/src/view/profile_editor/styles.rs
 msgid "Main Profile"
 msgstr "Основной профиль"
@@ -9798,7 +9802,7 @@ msgstr "Yapfast не может прочитать микрофон. Убеди�
 msgid "Yapfast can't show this part of the message yet."
 msgstr "Yapfast пока не может отобразить эту часть сообщения."
 
-#: src/keybinds.rs
+#: src/keybinds/watcher.rs
 msgid "Yapfast can't watch keys in other apps on this system yet"
 msgstr "Yapfast пока не может наблюдать за клавишами в других приложениях на этой системе"
 
@@ -9810,7 +9814,7 @@ msgstr "Yapfast не может записывать в свою собстве�
 msgid "Yapfast can't write to the AppImage's folder."
 msgstr "Yapfast не может записывать в папку AppImage."
 
-#: src/keybinds.rs
+#: src/keybinds/hooks.rs
 msgid "Yapfast couldn't watch keys in other apps"
 msgstr "Yapfast не может наблюдать за клавишами в других приложениях"
 
@@ -9854,9 +9858,9 @@ msgstr "Yapfast хранит ваш вход в системном ящике к
 msgid "Yapfast looks for games among the programs running, and on Linux takes the Rich Presence games send."
 msgstr "Yapfast ищет игры среди запущенных программ и на Linux использует игры Rich Presence для отправки."
 
-#: src/keybinds.rs
-msgid "Yapfast lost the X server's keys"
-msgstr "Yapfast потерял ключи сервера X"
+#: src/keybinds/hooks.rs
+msgid "Yapfast lost the keys of other apps"
+msgstr ""
 
 #: crates/yapfast-rune/src/view/settings/voice/mod.rs
 msgid "Yapfast sends your microphone only while you hold a key."
@@ -10100,10 +10104,6 @@ msgstr "Вы были приглашены присоединиться к се�
 #: crates/yapfast-rune/src/view/message_cards.rs
 msgid "YOU'VE BEEN INVITED, BUT"
 msgstr "Вас пригласили, но"
-
-#: src/keybinds.rs
-msgid "Your desktop doesn't offer Yapfast global shortcuts"
-msgstr "Ваша операционная система не поддерживает глобальные сочетания клавиш для Yapfast"
 
 #: crates/yapfast-rune/src/view/settings/catalog/table.rs
 msgid "Your desktop draws the window's title bar and buttons. Off, Yapfast draws its own."

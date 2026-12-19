@@ -514,9 +514,9 @@ tray start, `rune::power::system_idle_time()` away detection, and
 
 Not done yet:
 
-1. Keybinds' mouse buttons (Windows).
+1. Recording Mouse 4 and 5 in a keybind (other apps' mouse buttons are heard once bound).
    What Rune can't draw or hear yet: a theme package's art, fonts, sounds and
-   motion, an unidentified key in a keybind ("Unknown key"; Rune hears
+   motion, a recorded unidentified key ("Unknown key"; Rune hears
    identified keys only), font smoothing's restart note (Rune's smoothing is its own
    pipeline, switched live), the GPU-failure banner (Rune opens on the CPU painter and
    hands over to the GPU, with no failure to report) and the Debug-only sign-in labels.

@@ -4699,6 +4699,10 @@ msgstr "Parece que este perfil está a medias... ¡Dile hola con un mensaje!"
 msgid "Low"
 msgstr "Bajo"
 
+#: src/keybinds/hooks.rs
+msgid "macOS hasn't allowed Yapfast to watch keys in other apps; allow it in System Settings, under Privacy & Security, Accessibility"
+msgstr ""
+
 #: crates/yapfast-rune/src/view/profile_editor/form.rs crates/yapfast-rune/src/view/profile_editor/styles.rs
 msgid "Main Profile"
 msgstr "Perfil principal"
@@ -9793,7 +9797,7 @@ msgstr "Yapfast no puede leer este micrófono. Asegúrese de que esté conectado
 msgid "Yapfast can't show this part of the message yet."
 msgstr "Yapfast aún no puede mostrar esta parte del mensaje."
 
-#: src/keybinds.rs
+#: src/keybinds/watcher.rs
 msgid "Yapfast can't watch keys in other apps on this system yet"
 msgstr "Yapfast aún no puede ver las teclas de otras aplicaciones en este sistema"
 
@@ -9805,7 +9809,7 @@ msgstr "Yapfast no puede escribir en su propio carpeta."
 msgid "Yapfast can't write to the AppImage's folder."
 msgstr "Yapfast no puede escribir en la carpeta del AppImage."
 
-#: src/keybinds.rs
+#: src/keybinds/hooks.rs
 msgid "Yapfast couldn't watch keys in other apps"
 msgstr "Yapfast no puede ver las teclas en otras aplicaciones"
 
@@ -9849,9 +9853,9 @@ msgstr "Yapfast mantiene tu inicio de sesión en el sistema keyring y ninguno es
 msgid "Yapfast looks for games among the programs running, and on Linux takes the Rich Presence games send."
 msgstr "Yapfast busca juegos entre los programas en ejecución, y en Linux toma los juegos de Rich Presence."
 
-#: src/keybinds.rs
-msgid "Yapfast lost the X server's keys"
-msgstr "Yapfast perdió las claves del servidor X"
+#: src/keybinds/hooks.rs
+msgid "Yapfast lost the keys of other apps"
+msgstr ""
 
 #: crates/yapfast-rune/src/view/settings/voice/mod.rs
 msgid "Yapfast sends your microphone only while you hold a key."
@@ -10094,10 +10098,6 @@ msgstr "Te han invitado a unirte a un servidor"
 #: crates/yapfast-rune/src/view/message_cards.rs
 msgid "YOU'VE BEEN INVITED, BUT"
 msgstr "Te han enviado una invitación, pero"
-
-#: src/keybinds.rs
-msgid "Your desktop doesn't offer Yapfast global shortcuts"
-msgstr "Tu escritorio no ofrece atajos globales para Yapfast"
 
 #: crates/yapfast-rune/src/view/settings/catalog/table.rs
 msgid "Your desktop draws the window's title bar and buttons. Off, Yapfast draws its own."

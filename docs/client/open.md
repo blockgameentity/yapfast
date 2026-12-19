@@ -14,5 +14,6 @@ these, and the window doesn't read them (see
   effects, frames and backgrounds), Discord's boost gems, which pictures
   animate by kind, the date's order in the
   window's own words, and the taskbar's flash on Windows are not drawn.
-- Keybinds record keys only, not mouse buttons, and an unidentified key
-  in a keybind is "Unknown key".
+- The Keybinds page records keys only, not mouse buttons, and an unidentified
+  key in a keybind is "Unknown key"; a Mouse 4 or 5 already bound is heard
+  in other apps (`docs/keybinds.md`).

@@ -4715,6 +4715,10 @@ msgstr "يبدو أن هذا الملف لا يزال في مرحلة التطو
 msgid "Low"
 msgstr "منخفض"
 
+#: src/keybinds/hooks.rs
+msgid "macOS hasn't allowed Yapfast to watch keys in other apps; allow it in System Settings, under Privacy & Security, Accessibility"
+msgstr ""
+
 #: crates/yapfast-rune/src/view/profile_editor/form.rs crates/yapfast-rune/src/view/profile_editor/styles.rs
 msgid "Main Profile"
 msgstr "الملف الرئيسي"
@@ -9813,7 +9817,7 @@ msgstr "لا يمكن لـ Yapfast قراءة هذا الميكروفون. تأ�
 msgid "Yapfast can't show this part of the message yet."
 msgstr "لا يمكن لـ Yapfast عرض هذه الجزء من الرسالة حاليًا."
 
-#: src/keybinds.rs
+#: src/keybinds/watcher.rs
 msgid "Yapfast can't watch keys in other apps on this system yet"
 msgstr "لا يمكن لـ Yapfast مراقبة مفاتيح التطبيقات الأخرى على هذا النظام حاليًا"
 
@@ -9825,7 +9829,7 @@ msgstr "لا يمكن لـ Yapfast الكتابة في مجلدّه الخاص."
 msgid "Yapfast can't write to the AppImage's folder."
 msgstr "لا يمكن لـ Yapfast الكتابة في مجلد تطبيق AppImage."
 
-#: src/keybinds.rs
+#: src/keybinds/hooks.rs
 msgid "Yapfast couldn't watch keys in other apps"
 msgstr "لم يتم تفعيل مراقبة مفاتيح التطبيقات الأخرى من قبل Yapfast"
 
@@ -9869,9 +9873,9 @@ msgstr "يحتفظ yapfast بتسجيل الدخول في محفظة المفا�
 msgid "Yapfast looks for games among the programs running, and on Linux takes the Rich Presence games send."
 msgstr "يبحث Yapfast عن الألعاب بين البرامج المُشغلة، وعند استخدام لينكس يأخذ الألعاب من عرض الحضور المُتقدّم."
 
-#: src/keybinds.rs
-msgid "Yapfast lost the X server's keys"
-msgstr "فقدت Yapfast مفاتيح خادم X"
+#: src/keybinds/hooks.rs
+msgid "Yapfast lost the keys of other apps"
+msgstr ""
 
 #: crates/yapfast-rune/src/view/settings/voice/mod.rs
 msgid "Yapfast sends your microphone only while you hold a key."
@@ -10118,10 +10122,6 @@ msgstr "تم دعوتك للانضمام إلى خادم"
 #: crates/yapfast-rune/src/view/message_cards.rs
 msgid "YOU'VE BEEN INVITED, BUT"
 msgstr "تم دعوتك، لكن"
-
-#: src/keybinds.rs
-msgid "Your desktop doesn't offer Yapfast global shortcuts"
-msgstr "لا يوفر واجهة المكتب لـ Yapfast اختصارات عالمية"
 
 #: crates/yapfast-rune/src/view/settings/catalog/table.rs
 msgid "Your desktop draws the window's title bar and buttons. Off, Yapfast draws its own."

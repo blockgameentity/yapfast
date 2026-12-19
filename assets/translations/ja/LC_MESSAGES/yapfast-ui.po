@@ -4695,6 +4695,10 @@ msgstr "このプロフィールはまだ作成中のようです。メッセー
 msgid "Low"
 msgstr "低"
 
+#: src/keybinds/hooks.rs
+msgid "macOS hasn't allowed Yapfast to watch keys in other apps; allow it in System Settings, under Privacy & Security, Accessibility"
+msgstr ""
+
 #: crates/yapfast-rune/src/view/profile_editor/form.rs crates/yapfast-rune/src/view/profile_editor/styles.rs
 msgid "Main Profile"
 msgstr "メインプロフィール"
@@ -9788,7 +9792,7 @@ msgstr "このマイクをYapfastは読み取れません。接続されてい�
 msgid "Yapfast can't show this part of the message yet."
 msgstr "Yapfastはこのメッセージの部分を表示できません。"
 
-#: src/keybinds.rs
+#: src/keybinds/watcher.rs
 msgid "Yapfast can't watch keys in other apps on this system yet"
 msgstr "Yapfast は現在、このシステム上の他のアプリのキーボード入力を監視できません"
 
@@ -9800,7 +9804,7 @@ msgstr "Yapfast が自身のフォルダに書き込めません。"
 msgid "Yapfast can't write to the AppImage's folder."
 msgstr "Yapfast が AppImage のフォルダに書き込めません。"
 
-#: src/keybinds.rs
+#: src/keybinds/hooks.rs
 msgid "Yapfast couldn't watch keys in other apps"
 msgstr "Yapfast は他のアプリのキーボード入力を監視できませんでした"
 
@@ -9844,9 +9848,9 @@ msgstr "Yapfast はログイン情報をシステムキーリングに保持し�
 msgid "Yapfast looks for games among the programs running, and on Linux takes the Rich Presence games send."
 msgstr "Yapfast は実行中のアプリケーションの中からゲームを検出し、Linux では Rich Presence で送信されるゲームを取得します。"
 
-#: src/keybinds.rs
-msgid "Yapfast lost the X server's keys"
-msgstr "Yapfast は X サーバーの鍵を失いました"
+#: src/keybinds/hooks.rs
+msgid "Yapfast lost the keys of other apps"
+msgstr ""
 
 #: crates/yapfast-rune/src/view/settings/voice/mod.rs
 msgid "Yapfast sends your microphone only while you hold a key."
@@ -10088,10 +10092,6 @@ msgstr "サーバーに参加するよう招待されました"
 #: crates/yapfast-rune/src/view/message_cards.rs
 msgid "YOU'VE BEEN INVITED, BUT"
 msgstr "招待されましたが"
-
-#: src/keybinds.rs
-msgid "Your desktop doesn't offer Yapfast global shortcuts"
-msgstr "あなたのデスクトップは Yapfast のグローバルショートカットを提供していません"
 
 #: crates/yapfast-rune/src/view/settings/catalog/table.rs
 msgid "Your desktop draws the window's title bar and buttons. Off, Yapfast draws its own."

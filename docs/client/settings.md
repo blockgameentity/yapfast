@@ -168,7 +168,7 @@ place leads to the page and no further.
   together, wherever the keys are, up to four, showing them as they're
   pressed, and ends once they're all up again (or the focus goes);
   Escape, pressed first, stops without changing anything; the page records
-  keys only, not mouse buttons. Each key is kept as its scan code, its name
+  keys only, not mouse buttons (a bound Mouse 4 or 5 is still heard). Each key is kept as its scan code, its name
   and its keysym, and the keybinds are kept in
   `layout.json` as `keybinds`. While one records, keybinds rest (the root
   crate's `pause`). The root crate's watcher watches push to talk's and

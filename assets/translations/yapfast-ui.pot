@@ -4700,6 +4700,10 @@ msgstr ""
 msgid "Low"
 msgstr ""
 
+#: src/keybinds/hooks.rs
+msgid "macOS hasn't allowed Yapfast to watch keys in other apps; allow it in System Settings, under Privacy & Security, Accessibility"
+msgstr ""
+
 #: crates/yapfast-rune/src/view/profile_editor/form.rs crates/yapfast-rune/src/view/profile_editor/styles.rs
 msgid "Main Profile"
 msgstr ""
@@ -9794,7 +9798,7 @@ msgstr ""
 msgid "Yapfast can't show this part of the message yet."
 msgstr ""
 
-#: src/keybinds.rs
+#: src/keybinds/watcher.rs
 msgid "Yapfast can't watch keys in other apps on this system yet"
 msgstr ""
 
@@ -9806,7 +9810,7 @@ msgstr ""
 msgid "Yapfast can't write to the AppImage's folder."
 msgstr ""
 
-#: src/keybinds.rs
+#: src/keybinds/hooks.rs
 msgid "Yapfast couldn't watch keys in other apps"
 msgstr ""
 
@@ -9850,8 +9854,8 @@ msgstr ""
 msgid "Yapfast looks for games among the programs running, and on Linux takes the Rich Presence games send."
 msgstr ""
 
-#: src/keybinds.rs
-msgid "Yapfast lost the X server's keys"
+#: src/keybinds/hooks.rs
+msgid "Yapfast lost the keys of other apps"
 msgstr ""
 
 #: crates/yapfast-rune/src/view/settings/voice/mod.rs
@@ -10094,10 +10098,6 @@ msgstr ""
 
 #: crates/yapfast-rune/src/view/message_cards.rs
 msgid "YOU'VE BEEN INVITED, BUT"
-msgstr ""
-
-#: src/keybinds.rs
-msgid "Your desktop doesn't offer Yapfast global shortcuts"
 msgstr ""
 
 #: crates/yapfast-rune/src/view/settings/catalog/table.rs

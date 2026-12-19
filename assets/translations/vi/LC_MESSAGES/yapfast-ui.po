@@ -4695,6 +4695,10 @@ msgstr "Có vẻ như hồ sơ này vẫn đang trong thời gian hoàn thiện 
 msgid "Low"
 msgstr "Thấp"
 
+#: src/keybinds/hooks.rs
+msgid "macOS hasn't allowed Yapfast to watch keys in other apps; allow it in System Settings, under Privacy & Security, Accessibility"
+msgstr ""
+
 #: crates/yapfast-rune/src/view/profile_editor/form.rs crates/yapfast-rune/src/view/profile_editor/styles.rs
 msgid "Main Profile"
 msgstr "Hồ Sơ Chính"
@@ -9788,7 +9792,7 @@ msgstr "Yapfast không thể đọc micro này. Kiểm tra việc kết nối ho
 msgid "Yapfast can't show this part of the message yet."
 msgstr "Yapfast chưa thể hiển thị phần này của tin nhắn."
 
-#: src/keybinds.rs
+#: src/keybinds/watcher.rs
 msgid "Yapfast can't watch keys in other apps on this system yet"
 msgstr "Yapfast hiện chưa thể theo dõi các phím trong các ứng dụng khác trên hệ thống này"
 
@@ -9800,7 +9804,7 @@ msgstr "Yapfast không thể ghi vào thư mục của chính nó."
 msgid "Yapfast can't write to the AppImage's folder."
 msgstr "Yapfast không thể ghi vào thư mục của AppImage."
 
-#: src/keybinds.rs
+#: src/keybinds/hooks.rs
 msgid "Yapfast couldn't watch keys in other apps"
 msgstr "Yapfast không thể theo dõi các phím trong các ứng dụng khác"
 
@@ -9844,9 +9848,9 @@ msgstr "Yapfast lưu đăng nhập vào kho chìa khóa hệ thống, và không
 msgid "Yapfast looks for games among the programs running, and on Linux takes the Rich Presence games send."
 msgstr "Yapfast tìm các trò chơi đang chạy trên hệ thống, và trên Linux sẽ lấy các trò chơi Rich Presence để gửi."
 
-#: src/keybinds.rs
-msgid "Yapfast lost the X server's keys"
-msgstr "Yapfast đã mất các khóa của X server"
+#: src/keybinds/hooks.rs
+msgid "Yapfast lost the keys of other apps"
+msgstr ""
 
 #: crates/yapfast-rune/src/view/settings/voice/mod.rs
 msgid "Yapfast sends your microphone only while you hold a key."
@@ -10088,10 +10092,6 @@ msgstr "Bạn đã được mời tham gia máy chủ"
 #: crates/yapfast-rune/src/view/message_cards.rs
 msgid "YOU'VE BEEN INVITED, BUT"
 msgstr "Bạn đã được mời, nhưng"
-
-#: src/keybinds.rs
-msgid "Your desktop doesn't offer Yapfast global shortcuts"
-msgstr "Máy tính của bạn không hỗ trợ các phím tắt toàn cục cho Yapfast"
 
 #: crates/yapfast-rune/src/view/settings/catalog/table.rs
 msgid "Your desktop draws the window's title bar and buttons. Off, Yapfast draws its own."

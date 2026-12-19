@@ -4699,6 +4699,10 @@ msgstr "Bu profil hâlâ geliştirme aşamasında. Selam vermek için bir mesaj 
 msgid "Low"
 msgstr "Düşük"
 
+#: src/keybinds/hooks.rs
+msgid "macOS hasn't allowed Yapfast to watch keys in other apps; allow it in System Settings, under Privacy & Security, Accessibility"
+msgstr ""
+
 #: crates/yapfast-rune/src/view/profile_editor/form.rs crates/yapfast-rune/src/view/profile_editor/styles.rs
 msgid "Main Profile"
 msgstr "Ana Profil"
@@ -9793,7 +9797,7 @@ msgstr "Yapfast bu mikrofonu okuyamıyor. Bağlantısını kontrol edin veya ba�
 msgid "Yapfast can't show this part of the message yet."
 msgstr "Yapfast bu mesajın bu bölümünü gösteremiyor."
 
-#: src/keybinds.rs
+#: src/keybinds/watcher.rs
 msgid "Yapfast can't watch keys in other apps on this system yet"
 msgstr "Yapfast, bu sistemin diğer uygulamalarındaki tuşları izlemeyi hâlâ desteklemiyor"
 
@@ -9805,7 +9809,7 @@ msgstr "Yapfast kendi klasörüne yazamaz."
 msgid "Yapfast can't write to the AppImage's folder."
 msgstr "Yapfast AppImage klasörüne yazamaz."
 
-#: src/keybinds.rs
+#: src/keybinds/hooks.rs
 msgid "Yapfast couldn't watch keys in other apps"
 msgstr "Yapfast diğer uygulamalarda tuşları izleyemez"
 
@@ -9849,9 +9853,9 @@ msgstr "Yapfast, sisteme girişinizi anahtar kutusuna saklar ve hiçbir şey ça
 msgid "Yapfast looks for games among the programs running, and on Linux takes the Rich Presence games send."
 msgstr "Yapfast, çalışan uygulamalardan oyunları arar ve Linux'ta zengin varlık oyunlarını alır."
 
-#: src/keybinds.rs
-msgid "Yapfast lost the X server's keys"
-msgstr "Yapfast X sunucusunun anahtarlarını kaybetti"
+#: src/keybinds/hooks.rs
+msgid "Yapfast lost the keys of other apps"
+msgstr ""
 
 #: crates/yapfast-rune/src/view/settings/voice/mod.rs
 msgid "Yapfast sends your microphone only while you hold a key."
@@ -10094,10 +10098,6 @@ msgstr "Bir sunucuya katılmak için davet edildin"
 #: crates/yapfast-rune/src/view/message_cards.rs
 msgid "YOU'VE BEEN INVITED, BUT"
 msgstr "Davet edildin ama"
-
-#: src/keybinds.rs
-msgid "Your desktop doesn't offer Yapfast global shortcuts"
-msgstr "Bilgisayarınızda Yapfast genel kısayolları desteklemez"
 
 #: crates/yapfast-rune/src/view/settings/catalog/table.rs
 msgid "Your desktop draws the window's title bar and buttons. Off, Yapfast draws its own."

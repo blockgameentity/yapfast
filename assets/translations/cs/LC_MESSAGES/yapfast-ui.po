@@ -4703,6 +4703,10 @@ msgstr "Vypadá to, že tento profil je stále ve vývoji – pošli jeho uživa
 msgid "Low"
 msgstr "Nízká"
 
+#: src/keybinds/hooks.rs
+msgid "macOS hasn't allowed Yapfast to watch keys in other apps; allow it in System Settings, under Privacy & Security, Accessibility"
+msgstr ""
+
 #: crates/yapfast-rune/src/view/profile_editor/form.rs crates/yapfast-rune/src/view/profile_editor/styles.rs
 msgid "Main Profile"
 msgstr "Hlavní profil"
@@ -9798,7 +9802,7 @@ msgstr "Yapfast nemůže číst tento mikrofon. Ujistěte se, že je připojený
 msgid "Yapfast can't show this part of the message yet."
 msgstr "Yapfast nemůže zobrazení této části zprávy zatím zobrazit."
 
-#: src/keybinds.rs
+#: src/keybinds/watcher.rs
 msgid "Yapfast can't watch keys in other apps on this system yet"
 msgstr "Yapfast ještě nemůže sledovat klávesy v jiných aplikacích na tomto systému"
 
@@ -9810,7 +9814,7 @@ msgstr "Yapfast nemá oprávnění psát do svého vlastního složky."
 msgid "Yapfast can't write to the AppImage's folder."
 msgstr "Yapfast nemá oprávnění psát do složky AppImage."
 
-#: src/keybinds.rs
+#: src/keybinds/hooks.rs
 msgid "Yapfast couldn't watch keys in other apps"
 msgstr "Yapfast nemůže sledovat klávesy v jiných aplikacích"
 
@@ -9854,9 +9858,9 @@ msgstr "Yapfast uchovává přihlášení v systémovém klíčovém záložník
 msgid "Yapfast looks for games among the programs running, and on Linux takes the Rich Presence games send."
 msgstr "Yapfast hledá hry mezi běžícími programy a na Linuxu používá hry Rich Presence."
 
-#: src/keybinds.rs
-msgid "Yapfast lost the X server's keys"
-msgstr "Yapfast ztratil klíče serveru X"
+#: src/keybinds/hooks.rs
+msgid "Yapfast lost the keys of other apps"
+msgstr ""
 
 #: crates/yapfast-rune/src/view/settings/voice/mod.rs
 msgid "Yapfast sends your microphone only while you hold a key."
@@ -10100,10 +10104,6 @@ msgstr "Dostal/a jsi pozvánku na server"
 #: crates/yapfast-rune/src/view/message_cards.rs
 msgid "YOU'VE BEEN INVITED, BUT"
 msgstr "Máš pozvánku, ale"
-
-#: src/keybinds.rs
-msgid "Your desktop doesn't offer Yapfast global shortcuts"
-msgstr "Vaše počítačová deska nepodporuje globální klávesové zkratky pro Yapfast"
 
 #: crates/yapfast-rune/src/view/settings/catalog/table.rs
 msgid "Your desktop draws the window's title bar and buttons. Off, Yapfast draws its own."

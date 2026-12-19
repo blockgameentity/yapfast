@@ -4695,6 +4695,10 @@ msgstr "Tampaknya profil ini masih dalam proses pembuatan - kirim pesan untuk me
 msgid "Low"
 msgstr "Rendah"
 
+#: src/keybinds/hooks.rs
+msgid "macOS hasn't allowed Yapfast to watch keys in other apps; allow it in System Settings, under Privacy & Security, Accessibility"
+msgstr ""
+
 #: crates/yapfast-rune/src/view/profile_editor/form.rs crates/yapfast-rune/src/view/profile_editor/styles.rs
 msgid "Main Profile"
 msgstr "Profil Utama"
@@ -9788,7 +9792,7 @@ msgstr "Yapfast tidak dapat membaca mikrofon ini. Periksa koneksi atau pilih yan
 msgid "Yapfast can't show this part of the message yet."
 msgstr "Yapfast belum bisa menampilkan bagian pesan ini."
 
-#: src/keybinds.rs
+#: src/keybinds/watcher.rs
 msgid "Yapfast can't watch keys in other apps on this system yet"
 msgstr "Yapfast belum bisa menonton tombol di aplikasi lain di sistem ini belum"
 
@@ -9800,7 +9804,7 @@ msgstr "Yapfast tidak dapat menulis ke folder sendiri."
 msgid "Yapfast can't write to the AppImage's folder."
 msgstr "Yapfast tidak dapat menulis ke folder AppImage."
 
-#: src/keybinds.rs
+#: src/keybinds/hooks.rs
 msgid "Yapfast couldn't watch keys in other apps"
 msgstr "Yapfast tidak bisa memantau tombol di aplikasi lain"
 
@@ -9844,9 +9848,9 @@ msgstr "Yapfast mempertahankan login Anda di sistem keyring, dan tidak ada yang 
 msgid "Yapfast looks for games among the programs running, and on Linux takes the Rich Presence games send."
 msgstr "Yapfast mencari game di program yang berjalan, dan di Linux mengambil game Rich Presence yang dikirim."
 
-#: src/keybinds.rs
-msgid "Yapfast lost the X server's keys"
-msgstr "Yapfast kehilangan kunci server X"
+#: src/keybinds/hooks.rs
+msgid "Yapfast lost the keys of other apps"
+msgstr ""
 
 #: crates/yapfast-rune/src/view/settings/voice/mod.rs
 msgid "Yapfast sends your microphone only while you hold a key."
@@ -10088,10 +10092,6 @@ msgstr "Anda telah diundang untuk bergabung dengan server"
 #: crates/yapfast-rune/src/view/message_cards.rs
 msgid "YOU'VE BEEN INVITED, BUT"
 msgstr "ANDA DIUNDANG, TAPI"
-
-#: src/keybinds.rs
-msgid "Your desktop doesn't offer Yapfast global shortcuts"
-msgstr "Komputer Anda tidak mendukung singkatan global Yapfast"
 
 #: crates/yapfast-rune/src/view/settings/catalog/table.rs
 msgid "Your desktop draws the window's title bar and buttons. Off, Yapfast draws its own."
