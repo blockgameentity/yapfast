@@ -9,10 +9,7 @@ use std::sync::Arc;
 use rune::{El, GrowthSpec, ScrollSpec, col, el, row, text};
 use yapfast_core::{application::Action, chat::ChatMessage, i18n::tr};
 
-use super::{
-    kit::{Kind, button, initials},
-    message_cards, message_extras,
-};
+use super::{kit::initials, message_cards, message_extras, timeline_edges};
 use crate::{
     look::{rgb, type_},
     window::Window,
@@ -22,24 +19,19 @@ const AVATAR: f32 = 40.0;
 pub(super) const GUTTER: f32 = 16.0;
 
 pub fn view(w: &Window) -> El {
-    let look = &w.look;
     let state = w.client.state();
     let messages = &state.messages;
-    let mut stack = col().key("timeline/top").w_full().pt(16.0);
-    if !state.history_start && !messages.is_empty() {
-        let label = if state.loading_history {
-            tr("Loading...")
-        } else {
-            "Load earlier messages"
-        };
-        stack = stack.child(row().w_full().justify_center().py(8.0).child(button(
-            look,
-            "timeline/earlier",
-            label,
-            Kind::Plain,
-            (!state.loading_history).then_some(|w: &mut Window| w.dispatch(Action::Earlier)),
-        )));
+    let mut stack = col().key("timeline/top").w_full();
+    if let Some(bar) = timeline_edges::unread_bar(w) {
+        stack = stack.child(bar);
     }
+    stack = if messages.is_empty() {
+        stack.child(timeline_edges::conversation_start(w))
+    } else {
+        stack
+            .child(el().h(16.0))
+            .child(timeline_edges::history_edge(w))
+    };
     let rows = col()
         .key("timeline/rows")
         .w_full()
@@ -69,15 +61,18 @@ pub fn view(w: &Window) -> El {
             },
         )
         .on_visible_rows(Window::timeline_visible);
-    col()
+    let mut timeline = col()
         .key("timeline")
         .w_full()
         .grow(1.0)
         .min_h(0.0)
         .scroll(ScrollSpec { stick_bottom: true })
         .child(stack)
-        .child(rows)
-        .child(el().h(16.0))
+        .child(rows);
+    if let Some(newer) = timeline_edges::newer_edge(w) {
+        timeline = timeline.child(newer);
+    }
+    timeline.child(el().h(16.0))
 }
 
 /// Whether `message` sits under `before` without its sender's name again.
@@ -288,7 +283,15 @@ fn message_row(w: &Window, message: &Arc<ChatMessage>, joined: bool) -> El {
         .gap(if compact { 0.0 } else { GUTTER })
         .hover(look.hover.alpha(0.5))
         .child(lead);
-    super::actions::message(w, message, body, container)
+    let row = super::actions::message(w, message, body, container);
+    let state = w.client.state();
+    if !state.caught_up && state.first_unread.as_deref() == Some(message.item.as_str()) {
+        return col()
+            .w_full()
+            .child(timeline_edges::new_marker(w))
+            .child(row);
+    }
+    row
 }
 
 /// A reaction's emoji, or a custom emoji's name until its picture is

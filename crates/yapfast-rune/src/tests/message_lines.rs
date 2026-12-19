@@ -163,3 +163,27 @@ fn a_poll_picks_before_it_votes_and_shows_results_on_ask() {
     assert!(!runtime.state.revealed.contains(&format!("{item}/results")));
     let _ = Action::CloseReactions;
 }
+
+#[test]
+fn unread_banner_shows_new_marker_and_marks_read() {
+    let mut runtime = preview();
+    let state = &mut runtime.state.client.app.state;
+    state.caught_up = false;
+    state.first_unread = Some(state.messages[0].item.clone());
+    settle(&mut runtime);
+    assert!(runtime.find("timeline/unread").is_some());
+    assert!(shows(&runtime, "NEW"));
+    assert!(runtime.find("timeline/unread/mark").is_some());
+}
+
+#[test]
+fn history_start_shows_a_welcome() {
+    let mut runtime = preview();
+    runtime.state.client.app.state.history_start = true;
+    settle(&mut runtime);
+    assert!(runtime.elements().iter().any(|e| {
+        e.text
+            .as_deref()
+            .is_some_and(|t| t.starts_with("Welcome to") || t.starts_with("This is the"))
+    }));
+}

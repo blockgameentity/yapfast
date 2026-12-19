@@ -48,6 +48,7 @@ mod signin;
 pub(crate) mod switcher;
 pub(crate) mod threads;
 mod timeline;
+mod timeline_edges;
 pub(crate) mod uploads;
 mod viewer;
 mod voice;
