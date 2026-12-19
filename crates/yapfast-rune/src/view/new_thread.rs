@@ -29,6 +29,7 @@ pub fn new_thread_panel(w: &Window, form: &NewThread) -> El {
         .px(12.0)
         .gap(8.0)
         .items_center()
+        .children(w.back_lead())
         .child(
             text(tr("New Thread"))
                 .font(type_::TITLE)

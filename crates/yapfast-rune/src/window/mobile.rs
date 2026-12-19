@@ -94,6 +94,13 @@ impl Window {
         if layout.compact { layout.width } else { wide }
     }
 
+    /// Back, at the head of a panel's header on a phone, where the panel is
+    /// a page.
+    pub fn back_lead(&self) -> Option<El> {
+        self.compact()
+            .then(|| crate::view::mobile::back(self, "mobile/back"))
+    }
+
     /// `desktop` points on the desktop, and a finger's 44 on a phone: the
     /// height of a row or button that is pressed.
     pub fn tap(&self, desktop: f32) -> f32 {

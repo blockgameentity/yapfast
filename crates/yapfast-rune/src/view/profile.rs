@@ -110,6 +110,7 @@ pub fn view(w: &Window, view: &ProfileView) -> El {
                 .h(48.0)
                 .px(12.0)
                 .items_center()
+                .children(w.back_lead())
                 .child(
                     text(tr("Profile"))
                         .font(type_::TITLE)

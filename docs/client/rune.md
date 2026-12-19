@@ -382,8 +382,9 @@ The pages, from the bottom:
   `roster.open` already keep. In the compact layout it takes the whole page,
   in place of the conversation (`mobile::panel_open`, `Window::side` for its
   width). A panel added to the workspace in `view::view` is added to
-  `panel_open` too. A bar with Back sits over the panel (`mobile/panel-bar`),
-  as the panels' own headers have none, only desktop close buttons.
+  `panel_open` too. Each panel's own titled header
+  starts with Back (`.children(w.back_lead())`, nothing on the desktop); a new
+  panel header does the same.
 - **A dialog** shows as a card over the page on the desktop and as a page
   when its card comes from `kit::modal_card`: the window under the safe area.
   Dialogs with a fixed size use `kit::modal_card` (the new-DM, poll, select,

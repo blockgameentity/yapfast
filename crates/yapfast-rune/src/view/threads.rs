@@ -144,6 +144,7 @@ pub fn list_panel(w: &Window, list: &ThreadList) -> El {
         .px(12.0)
         .gap(8.0)
         .items_center()
+        .children(w.back_lead())
         .child(
             text(tr("Threads"))
                 .font(type_::TITLE)

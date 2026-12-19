@@ -109,11 +109,14 @@ fn a_panel_page_has_a_back_button() {
     press(&mut runtime, "row");
     press(&mut runtime, "mobile/more");
     press(&mut runtime, "members/toggle");
-    assert!(runtime.find("mobile/panel-bar").is_some());
+    assert!(runtime.find("mobile/back").is_some(), "the header has Back");
+    assert!(
+        runtime.find("mobile/panel-bar").is_none(),
+        "and no bar over it"
+    );
     press(&mut runtime, "mobile/back");
     assert!(runtime.find("members").is_none());
     assert!(runtime.find("composer").is_some(), "on the conversation");
-    assert!(runtime.find("mobile/panel-bar").is_none());
 }
 
 #[test]
@@ -184,4 +187,17 @@ fn a_menu_is_a_pointer_menu_on_the_desktop() {
     }
     assert!(runtime.find("menu/list").is_some());
     assert!(runtime.find("menu/sheet").is_none());
+}
+
+#[test]
+fn every_panel_has_back_in_its_own_header_on_a_phone() {
+    let mut runtime = phone();
+    press(&mut runtime, "row");
+    press(&mut runtime, "mobile/more");
+    press(&mut runtime, "inbox/toggle");
+    let [x, y, w, h] = rect(&runtime, "mobile/back");
+    assert!(x < 16.0 && y < 60.0, "at the head of the header: {x},{y}");
+    assert!(w >= 44.0 && h >= 44.0, "finger sized");
+    back(&mut runtime);
+    assert!(runtime.find("inbox/panel").is_none());
 }

@@ -33,6 +33,7 @@ pub fn panel(w: &Window) -> El {
         .px(12.0)
         .gap(6.0)
         .items_center()
+        .children(w.back_lead())
         .child(text("🧵").font(type_::ROW).color(look.faint))
         .child(
             text(title.to_owned())

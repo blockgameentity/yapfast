@@ -21,7 +21,7 @@ use crate::window::{
     mobile::{Layout, Pane, is_compact},
 };
 
-pub use bar::{TAP, header, tools};
+pub use bar::{TAP, back, header, tools};
 pub use pages::sections;
 
 /// Records the window's size and insets for this view and for the handlers
@@ -90,13 +90,13 @@ pub fn home(w: &Window, piece: fn(&Window) -> El) -> El {
 
 /// The workspace inside the safe area, with the conversation's "more" sheet
 /// over it. The desktop's workspace as it is.
-pub fn frame(w: &Window, workspace: El, members: bool) -> El {
+pub fn frame(w: &Window, workspace: El) -> El {
     let layout = w.mobile.layout();
     if !layout.compact {
         return workspace;
     }
     let [top, right, bottom, left] = layout.inset;
-    let mut page = col()
+    let page = col()
         .key("mobile/page")
         .w_full()
         .h_full()
@@ -104,12 +104,8 @@ pub fn frame(w: &Window, workspace: El, members: bool) -> El {
         .pr(right)
         .pb(bottom)
         .pl(left)
-        .fill(w.look.chat);
-    if w.mobile.pane == Pane::Conversation && panel_open(w, members) {
-        // A panel has its own header, which has no Back: this bar is its.
-        page = page.child(bar::panel_bar(w));
-    }
-    let page = page.child(workspace);
+        .fill(w.look.chat)
+        .child(workspace);
     let mut root = el().w_full().h_full().child(page);
     if w.mobile.more_open
         && let Some(tools) = w.mobile.tools.take()

@@ -105,6 +105,7 @@ pub fn panel(w: &Window) -> El {
         .h(48.0)
         .px(12.0)
         .items_center()
+        .children(w.back_lead())
         .gap(6.0)
         .child(text(tr("Inbox")).font(type_::TITLE).color(look.text))
         .child(el().grow(1.0))
