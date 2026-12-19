@@ -96,7 +96,7 @@ rest, in words a plugin's page can show:
   `header_buttons` need no capability.
 - **Rail items and header buttons** are the plugin's own: a `label` of 1 to 64
   characters and an `action`, drawn at the foot of the server rail
-  ([`rail.rs`](../../crates/yapfast-rune/src/view/rail.rs)) once the window
+  ([`rail.rs`](../../crates/yapfast-rune/src/view/rail/mod.rs)) once the window
   draws them, and at the end of the conversation's header
   ([`header.rs`](../../crates/yapfast-rune/src/view/header.rs)). Choosing one is a
   menu row's path exactly: the action goes to the runtime as `Input::Menu`,
