@@ -352,8 +352,7 @@ fn oauth(w: &Window) -> Option<El> {
         },
     );
     body.extend(rest);
-    let title = prompt.title.clone();
-    let panel = modal::panel(w, "link/oauth", &title, body, buttons);
+    let panel = modal::panel(w, "link/oauth", &prompt.title, body, buttons);
     Some(modal::backdrop("link/oauth", panel, |w| {
         w.dispatch(Action::CloseOAuth);
     }))

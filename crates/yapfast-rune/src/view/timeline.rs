@@ -166,7 +166,11 @@ fn message_row(w: &Window, message: &Arc<ChatMessage>, joined: bool) -> El {
     if w.editing.as_ref() == Some(&message.item) {
         body = body.child(super::actions::editor(w));
     } else if !message.body.is_empty() {
-        body = body.child(super::markdown::view(w, message, body_ink));
+        body = body.child(super::fold::body(
+            w,
+            &message.item,
+            super::markdown::view(w, message, body_ink),
+        ));
     }
     if message.flags & message_extras::LOADING != 0 {
         body = body.child(message_extras::thinking(w, message));

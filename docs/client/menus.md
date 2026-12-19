@@ -26,8 +26,13 @@ that closes it, and closes it on Escape.
   clipboard, and View Server Icon opens the large icon in the browser, on
   the next frame (`Ui::copy`, `Ui::open`).
 
-Not ported: icons in the rows, plugin rows, Close all folders (the Rune rail
-has no folders yet), the boosts dialog behind Server Boost, and a menu
+Close all folders closes every open folder, and shows only while the core has one
+open (the Rune rail draws no folders yet). A profile activity's More menu (`menu/activity.rs`)
+has View All Activity and, on one's own game, Manage Privacy; a message's menu has
+Copy selection while words are selected in the timeline (`Ui::selected`, kept as the
+selection changes and carried by the menu as it opens).
+
+Not ported: icons in the rows, plugin rows, the boosts dialog behind Server Boost, and a menu
 staying open to tick several switches (a chosen row closes the menu).
 
 Beside the menus, `view/info_cards.rs` has the role card (who has the role)

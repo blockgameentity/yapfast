@@ -22,6 +22,7 @@ mod conversation;
 pub(crate) mod device_menu;
 pub(crate) mod discover;
 mod embed;
+mod fold;
 pub(crate) mod forum;
 mod forward;
 pub(crate) mod friends;

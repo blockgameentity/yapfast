@@ -33,8 +33,10 @@ pub use games::GamesUi;
 pub(crate) use picking::{Purpose as PickPurpose, SettingsAsk, show as show_dialog};
 pub use sounds::SoundsUi;
 pub(crate) use sounds::apply_rings;
+#[cfg(test)]
+pub(crate) use theme::Packaged;
 pub(crate) use theme::look as theme_look;
-pub use theme::{Editor, Packaged, Shelf, Trial};
+pub use theme::{Editor, Shelf, Trial};
 
 use super::kit::{Kind, button, line};
 use crate::{look::type_, window::Window};

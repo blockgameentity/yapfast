@@ -308,3 +308,30 @@ fn the_menu_offers_copy_selection_only_while_words_are_selected() {
     press(&mut runtime, "message-menu/copy-selection");
     assert!(runtime.find("message-menu").is_none());
 }
+
+#[test]
+fn a_long_message_folds_to_twelve_lines_and_unfolds() {
+    let mut runtime = preview();
+    runtime.state.prefs.put("collapse_long", &true);
+    let message = last(&mut runtime);
+    message.body = (1..=40)
+        .map(|line| format!("line {line}"))
+        .collect::<Vec<_>>()
+        .join("\n\n");
+    message.formatted = true;
+    let item = message.item.clone();
+    settle(&mut runtime);
+    settle(&mut runtime);
+    let key = format!("fold/{item}");
+    assert!(runtime.find(&key).is_some(), "Show more under a tall body");
+    let words = |runtime: &rune::Runtime<Window>| {
+        runtime
+            .elements()
+            .iter()
+            .any(|e| e.text.as_deref() == Some("Show less"))
+    };
+    assert!(!words(&runtime));
+    press(&mut runtime, &key);
+    settle(&mut runtime);
+    assert!(words(&runtime), "whole, with Show less");
+}

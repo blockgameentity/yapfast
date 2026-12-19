@@ -22,6 +22,8 @@ pub struct Ui {
     pub bell: bool,
     /// The words selected in the timeline, which the message menu offers to copy.
     pub selected: Option<String>,
+    /// Messages whose body measured taller than fifteen lines, which fold.
+    pub long: std::collections::HashSet<String>,
     /// The friend filter of the add-people dialog.
     pub people: TextEdit,
 }
