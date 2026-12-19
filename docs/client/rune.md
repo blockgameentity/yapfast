@@ -135,8 +135,8 @@ on the core’s preview
   `actions.rs`, `attachment.rs`, `embed.rs`, `markdown.rs`, `poll.rs`,
   `viewer.rs`, `forward.rs`, `panels.rs`, `members.rs`, `profile.rs`,
   `friends.rs`, `requests.rs`, `account.rs`, `switcher.rs`,
-  `voice.rs`, `threads.rs`, `aside.rs`, `forum.rs`, `composer_tools.rs`,
-  `new_dm.rs`, `servers.rs`, `server_dialogs.rs`, `discover.rs`,
+  `voice.rs`, `threads.rs`, `new_thread.rs`, `leave_ask.rs`, `aside.rs`,
+  `composer_tools.rs`, `new_dm.rs`, `servers.rs`, `discover.rs`,
   `onboarding.rs`, `interactions.rs`, `interaction_modals.rs`, `inbox.rs`,
   `mfa.rs`, `person_dialog.rs` and the shared primitives in `kit.rs`.
   `settings/` is User Settings: the frame and nav in `mod.rs`, a module
@@ -157,8 +157,10 @@ of modules, as `view/` is, rather than one long file.
 ## What it does so far
 
 - Sign-in: linking Discord by QR code (drawn from the core's address once
-  per code), a pasted token, the keyring question, the captcha, and the
-  local preview.
+  per code), a pasted token behind "Use a token", the keyring question,
+  the captcha, and the local preview. With the `matrix` feature the form is
+  Matrix's (homeserver, Matrix ID, password), with the device-verify banner
+  above a conversation until the device is trusted.
 - The rail & navigation: Direct Messages, servers with mention badges and
   icons/initials, **Add Server** (`+`) and **Discover** (`🧭`) buttons,
   Quick Switcher (`Ctrl+K`), and `Alt+Left` / `Alt+Right` navigation
@@ -182,8 +184,10 @@ of modules, as `view/` is, rather than one long file.
   message component cards (buttons, select menus, and `INTERACTION_MODAL`
   forms).
 - Threads & Forums: message thread cards, thread list panel, right-hand
-  Aside thread panel with synced draft/reply, New Thread form, and Forum
-  channel view with tag filters and inline New Post form.
+  Aside thread panel with synced draft/reply, the New Thread form (name,
+  private switch, first message, the leave question), and the Forum channel
+  view with its Sort & View menu, tag filters, list or gallery cards, the
+  New Post form with tags and guidelines, and the post bar.
 - Voice & Calls: voice dock with Mute/Deafen/Disconnect controls, voice
   stage with participants and Voice/Chat toggle, incoming DM call banner
   (Accept/Decline), and voice channel switch confirmation modal.
