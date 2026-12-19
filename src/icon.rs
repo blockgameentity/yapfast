@@ -11,8 +11,6 @@ use yapfast_core::{
     theme::{self, Theme},
 };
 
-pub use crate::APP_ID;
-
 /// A picture as straight (not premultiplied) RGBA, four bytes a pixel.
 pub struct Rgba {
     pub width: u32,
