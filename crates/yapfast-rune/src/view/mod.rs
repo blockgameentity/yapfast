@@ -71,6 +71,7 @@ pub(crate) mod settings;
 mod sheet;
 mod sidebar_top;
 pub(crate) mod signin;
+mod signin_compact;
 pub(crate) mod signin_matrix;
 pub(crate) mod status;
 pub(crate) mod switcher;
@@ -94,10 +95,10 @@ pub fn view(w: &Window, cx: &mut Cx<Window>) -> El {
         cx.reduced_motion(true);
     }
     let state = w.client.state();
+    mobile::note(w, cx);
     if !(state.preview || state.account.is_some()) {
         return signin::view(w);
     }
-    mobile::note(w, cx);
     let dm_screen = (state.navigation == Navigation::DirectMessages && state.selected.is_none())
         .then_some(state.dm_screen)
         .flatten();
