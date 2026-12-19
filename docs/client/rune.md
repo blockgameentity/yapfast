@@ -620,6 +620,23 @@ off (`plugin_looks_off`) or that is off where they are keeps only what it adds.
   under each message) and `message-group-gap` to the views that read them, and
   `text-size` becomes messages' text size (`Window::shown_chat`, which
   `sync_prefs` uses in place of Accessibility's size while a plugin sets one).
+- Other menus (`plugins/look/surfaces.rs`, rows built by `plugins/look/rows.rs`,
+  which also edits any menu's built-in rows through the `Editable` trait):
+  a message's menu (`view/message_menu.rs`) gets the plugins' `message` rows,
+  a voice message's its `voice_message` ones, and its Pin, Copy Message Link
+  and Copy Message ID rows can be hidden, relabelled or moved; the composer's
+  own field menu gets the `composer` rows through `El::field_menu`; the
+  composer's `+` tools bar gets a button for each `attach` row; a picture's
+  right-click menu (`view/media_menu.rs`) gets the `image` rows (a sticker's the
+  `sticker` rows, by the sticker's id); a reaction chip's right click opens a menu
+  of the `emoji` rows and a role in a profile's of the `role` rows
+  (`Window::open_plugin_rows`). A row names its plugin under it, and an emoji
+  row tells its plugin what the emoji is.
+- Kit icons (`plugins/kit_icons.rs`): every name in `ui::ICONS` is one of
+  Yapfast's own SVGs (`assets/icons/ui`), drawn tinted by `rune::icon`. A rail
+  item or header button that names one draws it in place of the label's first
+  letter or the label; a menu row (`Row::icon`) and a widget tree's Icon and
+  Button cells draw it too, a button's text then being its tip.
 
 Times: message times are worked out in the view (`view/times.rs`) on the
 clock Settings chose, 12-hour, 24-hour or Auto (the system's, read once by

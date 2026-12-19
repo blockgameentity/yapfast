@@ -4,7 +4,7 @@ use std::{collections::BTreeSet, sync::Arc};
 
 use rune::{El, row, text};
 use yapfast_core::{
-    application::{Action, MenuChoice},
+    application::Action,
     chat::Permission,
     plugins::{
         Input, Manifest,
@@ -12,16 +12,11 @@ use yapfast_core::{
     },
 };
 
-use super::{Part, PlaceKind};
-use crate::{
-    look::type_,
-    view::menu::{Act, Row},
-    window::Window,
+use super::{
+    Part, PlaceKind,
+    rows::{SEPARATOR, added_rows, edit_rows},
 };
-
-/// Splits what a plugin's added row keeps in its `key`: its id, and what the
-/// menu was about.
-const SEPARATOR: char = '\u{1f}';
+use crate::{look::type_, view::menu::Row, window::Window};
 
 /// What these plugins' manifests ask of the interface, or nothing when none
 /// changes it.
@@ -217,7 +212,7 @@ impl Window {
 
     /// The Discord permissions this account holds at `place` (a server, or a
     /// channel of one), by the names a menu row's `when.permission` uses.
-    fn plugin_granted(&self, place: &str) -> Vec<&'static str> {
+    pub(super) fn plugin_granted(&self, place: &str) -> Vec<&'static str> {
         const NAMED: [(&str, Permission); 21] = [
             ("create_instant_invite", Permission::CreateInvite),
             ("kick_members", Permission::Kick),
@@ -332,9 +327,14 @@ impl Window {
     /// A plugin's added menu row was chosen: its plugin is told, with what the
     /// menu was about.
     pub(crate) fn plugin_menu_row(&mut self, key: &str) {
-        let Some((id, about)) = key.split_once(SEPARATOR) else {
+        let mut parts = key.split(SEPARATOR);
+        let (Some(id), Some(about)) = (parts.next(), parts.next()) else {
             return;
         };
+        // An emoji row says what the emoji is, as a reaction's menu does.
+        let emoji = (parts.next() == Some("emoji"))
+            .then(|| yapfast_plugin_api::shapes::emoji(about))
+            .flatten();
         let Some(overrides) = self.plugins_ui.look.overrides.clone() else {
             return;
         };
@@ -343,7 +343,7 @@ impl Window {
                 plugin: plugin.id.clone(),
                 action: action.to_owned(),
                 target: about.to_owned(),
-                emoji: None,
+                emoji: emoji.map(Box::new),
             }));
         }
     }
@@ -363,7 +363,13 @@ impl Window {
             .map(|(at, (button, plugin))| {
                 let credit = credit(overrides, *plugin, &button.label);
                 let id = UiOverrides::row_id(*plugin, &button.action);
-                let initial: String = button.label.chars().take(1).collect();
+                let face = match button.icon.as_deref().and_then(crate::plugins::kit_icons::kit_icon) {
+                    Some(icon) => rune::icon(icon, side * 0.5).color(look.text),
+                    None => {
+                        let initial: String = button.label.chars().take(1).collect();
+                        text(initial).font(type_::TITLE).color(look.text)
+                    }
+                };
                 row()
                     .key(format!("rail/plugin/{at}"))
                     .role("button")
@@ -375,7 +381,7 @@ impl Window {
                     .radius(side / 3.0)
                     .fill(look.chat)
                     .hover(look.hover)
-                    .child(text(initial).font(type_::TITLE).color(look.text))
+                    .child(face)
                     .on_press(move |w: &mut Window| w.plugin_button(&id))
             })
             .collect()
@@ -394,6 +400,13 @@ impl Window {
             .map(|(at, (button, plugin))| {
                 let credit = credit(overrides, *plugin, &button.label);
                 let id = UiOverrides::row_id(*plugin, &button.action);
+                // One of the kit's icons takes the label's place.
+                let face = match button.icon.as_deref().and_then(crate::plugins::kit_icons::kit_icon) {
+                    Some(icon) => rune::icon(icon, 16.0).color(look.secondary),
+                    None => text(button.label.clone())
+                        .font(type_::SMALL)
+                        .color(look.secondary),
+                };
                 row()
                     .key(format!("header/plugin/{at}"))
                     .role("button")
@@ -406,11 +419,7 @@ impl Window {
                     .radius(6.0)
                     .fill(look.chat)
                     .hover(look.hover)
-                    .child(
-                        text(button.label.clone())
-                            .font(type_::SMALL)
-                            .color(look.secondary),
-                    )
+                    .child(face)
                     .on_press(move |w: &mut Window| w.plugin_button(&id))
             })
             .collect()
@@ -434,144 +443,6 @@ fn credit(overrides: &UiOverrides, plugin: usize, label: &str) -> String {
         Some(name) => format!("{label} \u{b7} {}", name.name),
         None => label.to_owned(),
     }
-}
-
-/// The rows `target`'s menu gains, under a line, after its own.
-fn added_rows(
-    overrides: &UiOverrides,
-    target: Target,
-    subject: &Subject<'_>,
-    about: &str,
-) -> Vec<Row> {
-    overrides
-        .added
-        .iter()
-        .filter(|(added, _)| added.target.covers(target) && added.when.matches(subject))
-        .filter_map(|(added, index)| {
-            let plugin = overrides.plugins.get(*index)?;
-            Some(Row {
-                separated: true,
-                // Whose row it is, so no plugin's row passes for Yapfast's own.
-                subtitle: Some(plugin.name.clone()),
-                key: format!(
-                    "{}{SEPARATOR}{about}",
-                    UiOverrides::row_id(*index, &added.action)
-                ),
-                ..Row::plain(Act::Plugin, added.label.clone())
-            })
-        })
-        .collect()
-}
-
-/// Applies the plugins' changes to `target`'s built-in rows: a row hidden,
-/// relabelled (its plugin named under it, so no row passes for Yapfast's own
-/// words), or moved before or after another. Only the rows in
-/// `ui::EDITABLE_ROWS` are touched.
-fn edit_rows(overrides: &UiOverrides, target: Target, subject: &Subject<'_>, rows: &mut Vec<Row>) {
-    for (change, plugin) in &overrides.rows {
-        if !change.target.covers(target) || !change.when.matches(subject) {
-            continue;
-        }
-        let Some(at) = rows
-            .iter()
-            .position(|row| row_name(&row.act) == Some(change.row.as_str()))
-        else {
-            continue;
-        };
-        if change.hide {
-            rows.remove(at);
-            continue;
-        }
-        if let Some(label) = &change.label {
-            let row = &mut rows[at];
-            row.label = label.clone().into();
-            if row.subtitle.is_none()
-                && let Some(name) = overrides.plugins.get(*plugin)
-            {
-                row.subtitle = Some(format!("Renamed by the {} plugin", name.name));
-            }
-        }
-        if let Some(place) = &change.place {
-            let (anchor, after) = match place {
-                ui::Place::Before(anchor) => (anchor, false),
-                ui::Place::After(anchor) => (anchor, true),
-            };
-            if !ui::EDITABLE_ROWS.contains(&anchor.as_str()) {
-                continue;
-            }
-            let row = rows.remove(at);
-            match rows
-                .iter()
-                .position(|other| row_name(&other.act) == Some(anchor.as_str()))
-            {
-                Some(other) => rows.insert(if after { other + 1 } else { other }, row),
-                // The anchor isn't in this menu: the row stays where it was.
-                None => rows.insert(at, row),
-            }
-        }
-    }
-}
-
-/// The id a manifest names a built-in row by (`ui::EDITABLE_ROWS`), when the
-/// row is one a plugin may change.
-fn row_name(act: &Act) -> Option<&'static str> {
-    use MenuChoice as C;
-    let name = match act {
-        Act::Place(choice) | Act::Person(choice) => match choice {
-            C::MarkRead => "mark-read",
-            C::JoinVoice => "join-voice",
-            C::OpenChat => "open-chat",
-            C::Profile => "profile",
-            C::Message => "message",
-            C::Pin => "pin",
-            C::Unpin => "unpin",
-            C::Call => "call",
-            C::AddNote => "add-note",
-            C::AddNickname => "add-nickname",
-            C::EditNickname => "edit-nickname",
-            C::CloseDm => "close-dm",
-            C::InviteToServer => "invite-to-server",
-            C::Ignore => "ignore",
-            C::Unignore => "unignore",
-            C::Mute => "mute",
-            C::Unmute => "unmute",
-            C::CopyLink => "copy-link",
-            C::CopyId => "copy-id",
-            C::Mention => "mention",
-            C::ServerNickname => "server-nickname",
-            C::Roles => "roles",
-            C::ChannelMute => "channel-mute",
-            C::ChannelNotifications => "channel-notifications",
-            C::MuteServer => "mute-server",
-            C::UnmuteServer => "unmute-server",
-            C::ServerNotifications => "server-notifications",
-            C::HideMuted => "hide-muted",
-            C::ShowAllChannels => "show-all-channels",
-            C::Invite => "invite",
-            C::PinChannel => "pin-channel",
-            C::UnpinChannel => "unpin-channel",
-            C::AddToChannelList => "add-to-channel-list",
-            C::RemoveFromChannelList => "remove-from-channel-list",
-            C::UnfollowCategory => "unfollow-category",
-            C::JoinThread => "join-thread",
-            C::LeaveThread => "leave-thread",
-            C::EditThread => "edit-thread",
-            C::EditThreadTags => "edit-thread-tags",
-            C::CloseThread => "close-thread",
-            C::ReopenThread => "reopen-thread",
-            C::ExpandThread => "expand-thread",
-            C::SearchThread => "search-thread",
-            C::ThreadPins => "thread-pins",
-            C::CreateChannel => "create-channel",
-            C::CreateCategory => "create-category",
-            C::EditChannel => "edit-channel",
-            C::ServerSettings => "server-settings",
-            _ => return None,
-        },
-        Act::ShowAll => "show-all-channels",
-        _ => return None,
-    };
-    ui::EDITABLE_ROWS.contains(&name).then_some(name)
 }
 
 #[cfg(test)]

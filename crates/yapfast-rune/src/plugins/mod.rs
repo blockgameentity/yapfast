@@ -7,6 +7,8 @@
 #[cfg(feature = "plugins")]
 pub(crate) mod files;
 #[cfg(feature = "plugins")]
+pub(crate) mod kit_icons;
+#[cfg(feature = "plugins")]
 pub(crate) mod keys;
 pub(crate) mod look;
 #[cfg(feature = "plugins")]

@@ -265,7 +265,12 @@ pub(crate) fn view(w: &Window, room: &ChatRoom) -> El {
         field = field
             .on_edit(|w: &mut Window| &mut w.composer)
             .on_input_key(|w: &mut Window, event, tx| w.emoji_key(event, tx))
-            .on_submit(|w: &mut Window, _| w.send());
+            .on_submit(|w: &mut Window, _| w.send())
+            // What plugins add to the composer's own menu.
+            .field_menu(
+                |w: &mut Window, _, menu| w.plugin_field_menu(menu),
+                |w: &mut Window, id, _, _| w.plugin_field_picked(id),
+            );
     }
     let mut input_row = row().w_full().gap(8.0).items_center();
     if !inert {

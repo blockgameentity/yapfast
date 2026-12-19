@@ -261,6 +261,7 @@ fn message_row(w: &Window, message: &Arc<ChatMessage>, joined: bool) -> El {
                         });
                     });
             }
+            let chip = w.plugin_emoji_chip(chip, &reaction.key);
             chips = chips.child(super::reaction_tip::on_chip(
                 w,
                 chip,

@@ -31,6 +31,8 @@ mod people;
 mod picker;
 #[cfg(feature = "plugins")]
 mod plugin_dress;
+#[cfg(feature = "plugins")]
+mod plugin_menus;
 mod plugin_look;
 #[cfg(feature = "plugins")]
 mod plugins;

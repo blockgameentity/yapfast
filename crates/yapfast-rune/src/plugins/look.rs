@@ -12,6 +12,10 @@
 mod dress;
 #[cfg(feature = "plugins")]
 mod on;
+#[cfg(feature = "plugins")]
+mod rows;
+#[cfg(feature = "plugins")]
+mod surfaces;
 
 /// A part of the window a plugin may hide (`ui.hide_parts`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -53,6 +57,22 @@ pub(crate) struct Look {
     told: Option<crate::look::Look>,
 }
 
+/// A surface whose menu plugins add rows to.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[cfg_attr(
+    not(feature = "plugins"),
+    allow(dead_code, reason = "a build without plugins adds no row")
+)]
+pub(crate) enum Surface {
+    Composer,
+    Attach,
+    Image,
+    Sticker,
+    Emoji,
+    Role,
+    Tab,
+}
+
 #[cfg(not(feature = "plugins"))]
 mod off {
     use super::Part;
@@ -87,6 +107,30 @@ mod off {
         pub(crate) fn sync_look(&mut self) -> bool {
             false
         }
+        pub(crate) fn plugin_surface_rows(&self, _: super::Surface, _: &str) -> Vec<Row> {
+            Vec::new()
+        }
+        pub(crate) fn plugin_media_rows(&self, _: &str, _: usize) -> Vec<Row> {
+            Vec::new()
+        }
+        pub(crate) fn plugin_field_menu(&self, menu: rune::PopupMenu) -> rune::PopupMenu {
+            menu
+        }
+        pub(crate) fn plugin_field_picked(&mut self, _: &str) {}
+        pub(crate) fn plugin_emoji_chip(&self, chip: rune::El, _: &str) -> rune::El {
+            chip
+        }
+        pub(crate) fn plugin_role_line(&self, line: rune::El, _: &str) -> rune::El {
+            line
+        }
+        pub(crate) fn open_plugin_rows(&mut self, _: super::Surface, _: &str, _: (f32, f32)) {}
+        pub(crate) fn plugin_edit_message_rows<R: super::Editable>(
+            &self,
+            _: &yapfast_core::chat::ChatMessage,
+            _: &mut Vec<R>,
+        ) -> Vec<Row> {
+            Vec::new()
+        }
     }
 }
 
@@ -113,4 +157,16 @@ pub(crate) enum Sized {
     ChannelRow,
     MessageGap,
     GroupGap,
+}
+
+/// What a menu's row lets a plugin do to it, so the place, person and
+/// message menus, each with a row type of its own, share one pass over their
+/// rows (`rows::edit_rows`).
+pub(crate) trait Editable {
+    /// The name a manifest gives this built-in row (`ui::EDITABLE_ROWS`), when
+    /// it is one a plugin may change.
+    fn name(&self) -> Option<&'static str>;
+    /// Shows `label` in its place, naming the `credit` under it unless it
+    /// already has a subtitle.
+    fn relabel(&mut self, label: &str, credit: String);
 }

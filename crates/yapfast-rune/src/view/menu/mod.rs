@@ -94,6 +94,8 @@ pub struct Row {
     /// What a click on the row itself does instead of opening its submenu,
     /// as a mute row mutes until it's turned back on.
     pub click: Option<Act>,
+    /// One of the kit's icons drawn before the label, as a plugin's row asks.
+    pub icon: Option<&'static rune::Icon>,
 }
 
 impl Row {
@@ -109,6 +111,7 @@ impl Row {
             key: String::new(),
             submenu: Vec::new(),
             click: None,
+            icon: None,
         }
     }
 
@@ -301,6 +304,9 @@ fn item(w: &Window, entry: &Row, index: usize, open: bool, key: String) -> El {
         Check::Box(true) => "☑",
         Check::Box(false) => "☐",
     };
+    let lead = entry
+        .icon
+        .map(|icon| rune::icon(icon, 16.0).color(ink));
     let mut words = col().grow(1.0).min_w(0.0).child(
         text(entry.label.as_ref())
             .font(type_::ROW)
@@ -328,6 +334,7 @@ fn item(w: &Window, entry: &Row, index: usize, open: bool, key: String) -> El {
         .items_center()
         .radius(5.0)
         .child(text(mark).font(type_::ROW).color(look.accent).w(14.0))
+        .children(lead)
         .child(words);
     if !entry.submenu.is_empty() {
         line = line.child(text("›").font(type_::TITLE).color(look.secondary));

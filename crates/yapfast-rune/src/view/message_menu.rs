@@ -2,6 +2,8 @@
 //! lists it, with the keys that do each from the menu. Add reaction opens
 //! the emoji picker for it; View Reactions, who reacted.
 
+use std::borrow::Cow;
+
 use rune::{Align, El, Side, Tx, col, el, row, text};
 use yapfast_core::{
     application::{Action, CommandTarget, ThreadFrom},
@@ -57,12 +59,20 @@ enum Act {
     CopyLink,
     Delete,
     CopyId,
+    /// A row a plugin adds.
+    Plugin,
 }
 
 struct Row {
     act: Act,
-    key: &'static str,
-    label: &'static str,
+    key: Cow<'static, str>,
+    label: Cow<'static, str>,
+    /// Whose row a plugin's is, or what a changed one was.
+    subtitle: Option<String>,
+    /// What a plugin's row tells its plugin (`Window::plugin_menu_row`).
+    plugin: String,
+    /// One of the kit's icons a plugin's row is drawn with.
+    icon: Option<&'static rune::Icon>,
     /// The letter, or "Del", that does it from the menu.
     shortcut: Option<&'static str>,
     danger: bool,
@@ -72,11 +82,32 @@ struct Row {
 fn row_of(act: Act, key: &'static str, label: &'static str, shortcut: Option<&'static str>) -> Row {
     Row {
         act,
-        key,
-        label,
+        key: key.into(),
+        label: label.into(),
+        subtitle: None,
+        plugin: String::new(),
+        icon: None,
         shortcut,
         danger: false,
         separated: false,
+    }
+}
+
+impl crate::plugins::look::Editable for Row {
+    fn name(&self) -> Option<&'static str> {
+        match self.act {
+            Act::Pin => Some("pin"),
+            Act::CopyLink => Some("copy-link"),
+            Act::CopyId => Some("copy-id"),
+            _ => None,
+        }
+    }
+
+    fn relabel(&mut self, label: &str, credit: String) {
+        self.label = Cow::Owned(label.to_owned());
+        if self.subtitle.is_none() {
+            self.subtitle = Some(credit);
+        }
     }
 }
 
@@ -221,6 +252,21 @@ fn rows(w: &Window, message: &ChatMessage) -> Vec<Row> {
             ..row_of(Act::CopyId, "copy-id", tr("Copy Message ID"), None)
         });
     }
+    // What plugins change in it, and the rows they add, under a line.
+    if !rows.is_empty() {
+        let added = w.plugin_edit_message_rows(message, &mut rows);
+        for (at, added) in added.into_iter().enumerate() {
+            rows.push(Row {
+                key: Cow::Owned(format!("plugin/{at}")),
+                label: added.label,
+                subtitle: added.subtitle,
+                plugin: added.key,
+                icon: added.icon,
+                separated: added.separated,
+                ..row_of(Act::Plugin, "", "", None)
+            });
+        }
+    }
     rows
 }
 
@@ -253,11 +299,12 @@ pub fn view(w: &Window, menu: &Menu) -> El {
             list = list.child(el().w_full().h(1.0).my(4.0).fill(look.line));
         }
         let (act, item) = (entry.act, menu.item.clone());
+        let plugin = entry.plugin.clone();
         let ink = if entry.danger { look.danger } else { look.text };
         let mut line = row()
             .key(format!("message-menu/{}", entry.key))
             .role("menuitem")
-            .label(entry.label)
+            .label(entry.label.as_ref())
             .focusable(true)
             .w_full()
             .h(32.0)
@@ -269,17 +316,36 @@ pub fn view(w: &Window, menu: &Menu) -> El {
             } else {
                 look.hover
             })
+            .gap(8.0)
+            .children(entry.icon.map(|icon| rune::icon(icon, 16.0).color(ink)))
             .child(
-                text(entry.label)
-                    .font(type_::ROW)
-                    .color(ink)
+                col()
                     .grow(1.0)
-                    .truncate(),
+                    .min_w(0.0)
+                    .child(
+                        text(entry.label.to_string())
+                            .font(type_::ROW)
+                            .color(ink)
+                            .truncate(),
+                    )
+                    .children(entry.subtitle.as_ref().map(|credit| {
+                        text(credit.clone())
+                            .font(type_::SMALL)
+                            .color(look.muted)
+                            .truncate()
+                    })),
             );
         if let Some(shortcut) = entry.shortcut {
             line = line.child(text(shortcut).font(type_::SMALL).color(look.muted));
         }
-        list = list.child(line.on_press(move |w: &mut Window, tx: &mut Tx| run(w, tx, act, &item)));
+        list = list.child(line.on_press(move |w: &mut Window, tx: &mut Tx| {
+            if act == Act::Plugin {
+                w.areas.messages.menu = None;
+                w.plugin_menu_row(&plugin);
+            } else {
+                run(w, tx, act, &item);
+            }
+        }));
         if act == Act::Apps && menu.apps {
             list = list.child(app_rows(w, &menu.item));
         }
@@ -409,7 +475,7 @@ fn run(w: &mut Window, tx: &mut Tx, act: Act, item: &str) {
             }
         }
         Act::Delete => w.dispatch(Action::RequestDelete(item)),
-        Act::Apps => {}
+        Act::Apps | Act::Plugin => {}
     }
 }
 
