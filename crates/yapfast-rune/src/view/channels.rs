@@ -224,28 +224,7 @@ pub fn view(w: &Window) -> El {
                 .px(8.0)
                 .py(6.0)
                 .gap(2.0)
-                .child(super::sidebar_top::filter(w))
-                .child(
-                    row()
-                        .key("sidebar/switcher")
-                        .role("button")
-                        .label(tr("Find or start a conversation"))
-                        .focusable(true)
-                        .w_full()
-                        .h(28.0)
-                        .px(8.0)
-                        .items_center()
-                        .radius(6.0)
-                        .fill(look.field)
-                        .hover(look.hover)
-                        .on_press(|w: &mut Window| w.dispatch(Action::ToggleSwitcher))
-                        .child(
-                            text(tr("Find or start a conversation"))
-                                .font(type_::SMALL)
-                                .color(look.faint)
-                                .truncate(),
-                        ),
-                )
+                .child(super::sidebar_top::search(w))
                 .child(nav_row(
                     "dm/friends",
                     tr("Friends"),

@@ -279,7 +279,7 @@ asks Rune for nothing.
 Saved by Settings and not read by the Rune window yet, with why:
 
 - Peeking at channels
-  (`peek_channels`), the DM search in the switcher (`dm_search_switcher`),
+  (`peek_channels`),
   readable text and text glow
   (`readable_text`, `text_glow`), animated theme changes
   (`theme_transitions`), a theme's performance (`theme_performance`),

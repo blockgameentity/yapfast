@@ -69,7 +69,12 @@ pub(super) fn sync(w: &mut Window, tx: &mut Tx) -> bool {
         ui.boosts_open = false;
     }
     let voice_all = matches!(&place, Navigation::Server(id) if ui.voice_all.contains(id));
-    let query = ui.filter.text.clone();
+    // With the quick switcher doing the DM search, the list isn't filtered.
+    let query = if w.prefs.flag("dm_search_switcher", false) {
+        String::new()
+    } else {
+        ui.filter.text.clone()
+    };
     let mut changed = w.lists.options(&query, voice_all);
     changed |= mfa_wait(w, tx);
     verification_answers(w);

@@ -79,7 +79,7 @@ windows (`Tx::open_shared_window`, `AppHandle::open_shared_window`).
 | Boost gems on members (`boost_gems`) | `members.rs` | done | a gem after the name, with "Server boosting since" as its tip; without the setting, no gem and no tip |
 | Cosmetics of others: decorations, nameplates, profile effects, frames, backgrounds, name styles, server tags, connections (`profile_effects`, …) | `looks.rs`, `profile/cosmetic.rs`, `members.rs` | partial | Rune draws badges and name colours |
 | Streamer mode's cover (names, tags, links hidden), the pill on the account card, the toast | `privacy.rs`, `privacy_notice.rs` | partial | Rune silences sounds and notifications only |
-| The DM search in the switcher (`dm_search_switcher`) | `switcher.rs` | missing | |
+| The DM search in the switcher (`dm_search_switcher`) | `switcher.rs` | done | `view/sidebar_top.rs`'s `search`: with the setting, the DM list's top is Discord's Find or start a conversation button (opening the quick switcher) in place of the filter field, and the list isn't filtered |
 | Search history kept across starts (`layout.json`'s `search_history`) | `search.rs` | done | read at the first frame, written when a search adds to it |
 | Search's From filter and member search | `search_filters.rs` | done | iced's From filter suggests from the same `mention_candidates` Rune uses; there is no other member search |
 | Drag and drop of files onto the window, the aside's composer and a new thread; the hover highlight | `uploads.rs`, `drop.rs` | done | Rune's `on_drop_files`, `on_drop_hover` |
