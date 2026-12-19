@@ -7,7 +7,8 @@ use rune::{El, GrowthSpec, ScrollSpec, col, el, row, text};
 use yapfast_core::{
     application::{Action, Navigation},
     chat::ChatRoom,
-    i18n::tr,
+    i18n::{fill, tr},
+    network::Network,
 };
 
 use super::kit::{count_pill, initials, line};
@@ -61,6 +62,11 @@ pub fn view(w: &Window) -> El {
                 .child(text("+").font(type_::TITLE).color(look.secondary)),
         );
     } else if matches!(state.navigation, Navigation::Server(_)) {
+        if let Navigation::Server(id) = &state.navigation
+            && let Some(invite) = super::sidebar_top::invite_button(w, id)
+        {
+            header = header.child(invite);
+        }
         header = header.child(
             row()
                 .key("server/menu-toggle")
@@ -77,6 +83,12 @@ pub fn view(w: &Window) -> El {
                 .child(text("▾").font(type_::TITLE).color(look.secondary)),
         );
     }
+    if let Navigation::Server(server_id) = &state.navigation {
+        let server_id = server_id.clone();
+        header = header.on_secondary_press(move |w: &mut Window, at, _| {
+            w.open_place_menu(&server_id, (at.x, at.y), true);
+        });
+    }
     let count = w.lists.rows.len();
     let rows = col()
         .key("sidebar/rows")
@@ -89,11 +101,15 @@ pub fn view(w: &Window) -> El {
             |w: &Window, index| match w.lists.rows.get(index) {
                 Some(Row::Room(room)) => room.id.as_str().into(),
                 Some(Row::Heading(heading)) => format!("heading/{heading}").into(),
+                Some(Row::Empty(_)) => "empty".into(),
+                Some(Row::VoiceToggle(_)) => "voice-toggle".into(),
                 None => "".into(),
             },
             |w: &Window, index| match w.lists.rows.get(index) {
                 Some(Row::Heading(heading)) => heading_row(&w.look, heading),
                 Some(Row::Room(room)) => room_row(w, room),
+                Some(Row::Empty(words)) => empty_row(&w.look, words),
+                Some(Row::VoiceToggle(open)) => voice_toggle(w, *open),
                 None => el(),
             },
         )
@@ -138,7 +154,7 @@ pub fn view(w: &Window) -> El {
                 row()
                     .key("sidebar/browse")
                     .role("button")
-                    .label(tr("Browse Channels"))
+                    .label(tr("Browse channels"))
                     .focusable(true)
                     .w_full()
                     .h(ROW - 2.0)
@@ -149,13 +165,16 @@ pub fn view(w: &Window) -> El {
                     .hover(look.hover)
                     .on_press(|w: &mut Window| w.dispatch(Action::BrowseChannels))
                     .child(
-                        text(tr("Browse Channels"))
+                        text(tr("Browse channels"))
                             .font(if active { type_::NAME } else { type_::ROW })
                             .color(if active { look.text } else { look.muted })
                             .truncate(),
                     ),
             ),
         );
+    }
+    if let Some(top) = super::sidebar_top::server_top(w) {
+        sidebar = sidebar.child(top);
     }
     if state.navigation == Navigation::DirectMessages {
         let screen = state
@@ -201,6 +220,7 @@ pub fn view(w: &Window) -> El {
                 .px(8.0)
                 .py(6.0)
                 .gap(2.0)
+                .child(super::sidebar_top::filter(w))
                 .child(
                     row()
                         .key("sidebar/switcher")
@@ -292,6 +312,7 @@ fn room_row(w: &Window, room: &ChatRoom) -> El {
     } else {
         room.people.len()
     };
+    let menu_id = room.id.clone();
     let mut item = row()
         .key("row")
         .role("button")
@@ -305,6 +326,9 @@ fn room_row(w: &Window, room: &ChatRoom) -> El {
         .radius(6.0)
         .hover(look.hover)
         .on_press(move |w: &mut Window| w.dispatch(Action::SelectRoom(id.clone())))
+        .on_secondary_press(move |w: &mut Window, at, _| {
+            w.open_place_menu(&menu_id, (at.x, at.y), false);
+        })
         .child(lead)
         .child(
             text(room.name.clone())
@@ -315,6 +339,83 @@ fn room_row(w: &Window, room: &ChatRoom) -> El {
         );
     if open {
         item = item.fill(look.active);
+    }
+    if room.official {
+        item = item.help(tr("Official Discord Message")).child(
+            el().px(4.0)
+                .h(16.0)
+                .radius(4.0)
+                .fill(look.accent)
+                .center()
+                .child(
+                    text(tr("OFFICIAL"))
+                        .font(type_::SMALL)
+                        .color(look.on_accent),
+                ),
+        );
+    }
+    if room.direct && room.person.is_none() && room.network == Network::Discord {
+        item = item.child(
+            text(fill(tr("{} members"), &[&room.members]))
+                .font(type_::SMALL)
+                .color(look.muted),
+        );
+    }
+    // Wave, which Discord offers in a DM nobody has written in yet.
+    if let Some(user) = room
+        .person
+        .clone()
+        .filter(|_| room.direct && room.empty && !room.request)
+    {
+        item = item.child(
+            row()
+                .key("row/wave")
+                .role("button")
+                .label(tr("Wave"))
+                .focusable(true)
+                .h(24.0)
+                .px(8.0)
+                .center()
+                .radius(4.0)
+                .fill(look.accent)
+                .on_press(move |w: &mut Window| {
+                    w.dispatch(Action::MessageFromProfile {
+                        user: user.clone(),
+                        text: "\u{1F44B}".to_owned(),
+                    });
+                })
+                .child(text(tr("Wave")).font(type_::SMALL).color(look.on_accent)),
+        );
+    }
+    // Discord's invite button on the open channel's row, for one who may
+    // invite.
+    if open
+        && !room.direct
+        && room.parent.is_none()
+        && let yapfast_core::application::Navigation::Server(server) = &state.navigation
+        && w.client
+            .app
+            .header_choices(server)
+            .contains(&yapfast_core::application::MenuChoice::Invite)
+    {
+        let place = room.id.clone();
+        item = item.child(
+            row()
+                .key("row/invite")
+                .role("button")
+                .label(tr("Create invite"))
+                .focusable(true)
+                .size(24.0, 24.0)
+                .center()
+                .radius(4.0)
+                .hover(look.hover)
+                .help(tr("Create invite"))
+                .on_press(move |w: &mut Window| w.dispatch(Action::OpenInvite(place.clone())))
+                .child(text("👤").font(type_::SMALL).color(look.secondary)),
+        );
+    }
+    if room.voice && !room.people.is_empty() {
+        item = super::call::roster::mark(item, room);
     }
     if room.voice && occupants > 0 {
         item = item.child(
@@ -327,4 +428,51 @@ fn room_row(w: &Window, room: &ChatRoom) -> El {
         item = item.child(count_pill(look, room.mentions));
     }
     el().w_full().h(ROW).child(item)
+}
+
+/// What the list says when it has no rows.
+fn empty_row(look: &Look, words: &str) -> El {
+    el().w_full().h(ROW).px(8.0).child(
+        text(words.to_owned())
+            .font(type_::SMALL)
+            .color(look.muted)
+            .w_full()
+            .wrap(),
+    )
+}
+
+/// Show All, or Hide Voice Channels while they all show.
+fn voice_toggle(w: &Window, open: bool) -> El {
+    let look = &w.look;
+    let label = if open {
+        tr("Hide Voice Channels")
+    } else {
+        tr("Show All")
+    };
+    el().w_full().h(ROW).child(
+        row()
+            .key("sidebar/voice-toggle")
+            .role("button")
+            .label(label)
+            .focusable(true)
+            .w_full()
+            .h(ROW - 2.0)
+            .px(8.0)
+            .gap(8.0)
+            .items_center()
+            .radius(6.0)
+            .fill(look.raised)
+            .hover(look.hover)
+            .on_press(|w: &mut Window| {
+                let Navigation::Server(id) = w.client.state().navigation.clone() else {
+                    return;
+                };
+                let all = &mut w.areas.server_admin.voice_all;
+                if !all.remove(&id) {
+                    all.insert(id);
+                }
+            })
+            .child(text("🔊").font(type_::ROW).color(look.muted))
+            .child(text(label).font(type_::ROW).color(look.text)),
+    )
 }

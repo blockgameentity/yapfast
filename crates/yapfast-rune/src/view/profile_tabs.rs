@@ -211,6 +211,17 @@ fn activity_card(w: &Window, activity: &Activity, user: Option<&str>) -> Option<
                 .color(crate::look::rgb(0x43b581)),
         );
     }
+    if activity.kind == activity::Kind::Streaming
+        && let Some(url) = text_of(&activity.url)
+    {
+        card = card.child(super::kit::small_button(
+            look,
+            "profile/watch",
+            tr("Watch"),
+            super::kit::Kind::Plain,
+            move |w| w.leaving = Some(url.clone()),
+        ));
+    }
     let rich = user.zip(activity.buttons.as_deref());
     if let Some((user, rich)) = rich {
         let mut buttons = row().gap(6.0).flex_wrap();

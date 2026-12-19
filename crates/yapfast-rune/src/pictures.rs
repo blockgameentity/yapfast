@@ -315,6 +315,7 @@ impl Window {
         };
         self.dispatch(report);
         self.load(urls);
+        self.resolve_invites(range.start.saturating_sub(6)..range.end.saturating_add(6));
         let state = self.client.state();
         if range.start < 5
             && !state.loading_history

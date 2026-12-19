@@ -8,20 +8,39 @@
 //! something arrived. [`window`] holds the window's state, [`lists`] what the
 //! rail and sidebar list, and [`view`] draws it all.
 
+mod activation;
+mod appearance;
 mod area;
+#[cfg_attr(desktop, path = "autostart.rs")]
+#[cfg_attr(not(desktop), path = "autostart_unsupported.rs")]
+mod autostart;
 mod away;
 mod client;
+mod clipboard;
 mod control_file;
+#[cfg(desktop)]
+mod crash_dialog;
 mod custom_sounds;
 mod desktop;
+mod dialogs;
+mod idle;
+#[cfg(desktop)]
+mod instance;
 mod keybinds;
 mod links;
 mod lists;
 mod look;
+mod notify;
 mod pictures;
 mod plugins;
 mod prefs;
 mod pump;
+mod see_through;
+mod sidebar_rows;
+mod staging;
+#[cfg_attr(desktop, path = "tray.rs")]
+#[cfg_attr(not(desktop), path = "tray_unsupported.rs")]
+mod tray;
 mod updates;
 mod view;
 mod voice_prefs;
@@ -32,11 +51,15 @@ mod tests;
 
 use std::{path::PathBuf, sync::Arc};
 
-use rune::{App, AppSpec, CpuFirst};
+use rune::{App, AppSpec, ColorScheme, CpuFirst, WindowOptions};
 use yapfast_core::{application::Action, desktop::Desktop, runtime::BackgroundRuntime};
 
 use crate::{client::Client, prefs::Prefs, window::Window};
 
+#[cfg(desktop)]
+pub use crash_dialog::show as show_crash_dialog;
+#[cfg(desktop)]
+pub use instance::{claim_instance, instance_id, release_instance};
 pub use updates::{Build, Exit};
 
 /// How the window starts.
@@ -76,6 +99,7 @@ pub fn run(
     let restore = !options.preview && yapfast_core::chat::can_restore(&root);
     let prefs = Prefs::load(&root);
     prefs.voice.apply();
+    view::settings::apply(&prefs);
     let gpu = options.gpu.unwrap_or(!prefs.software_rendering);
     let mut client = Client::new(runtime, root);
     if options.preview {
@@ -94,6 +118,8 @@ pub fn run(
         rune::set_app_id(app_id);
         rune::taskbar::set_linux_desktop_id(app_id);
     }
+    // Before the window opens, so Windows groups it with its notifications.
+    notify::identity(options.desktop.as_ref(), client.root());
     if let Some(png) = options
         .desktop
         .window_icon_png(client.root(), &prefs.application_icon)
@@ -107,22 +133,36 @@ pub fn run(
         background = options.background,
         "starting the Rune window"
     );
+    // Rune ends the process the moment the app quits unless told to return
+    // from `try_run`; `main` starts Yapfast again, finishes an update and lets
+    // go of the data folder (`release_instance`) only after it.
+    rune::orderly_exit();
     // Closing the window leaves Yapfast running in the tray where there
     // is one; `Window::on_close_request` quits otherwise.
-    let mut app = keybinds::hear_keys(App::new(spec))
+    let mut app = links::hear_links(keybinds::hear_keys(App::new(spec)))
         .cpu_first(renderer(gpu))
+        // Follows the desktop's light or dark, live (see `appearance`).
+        .color_scheme(ColorScheme::System)
         .keep_running()
         .on_focus(Window::on_focus)
         .on_close_request(Window::on_close_request);
     if options.background {
         app = app.windowless();
     }
-    let around = desktop::Around::new(
+    // See-through: a window that starts transparent isn't made again for it.
+    let backdrop = prefs.see_through.wanted(gpu);
+    if backdrop.0 {
+        app = app
+            .window_options(WindowOptions::default().transparent(true))
+            .window_backdrop(backdrop.1);
+    }
+    let mut around = desktop::Around::new(
         options.desktop,
         app.handle(),
         options.open_link,
         options.background,
     );
+    around.backdrop = backdrop;
     let build = options.build;
     app.init(move || {
         Window::with_prefs(client, prefs, gpu)

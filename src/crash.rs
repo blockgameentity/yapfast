@@ -49,6 +49,13 @@ fn report(root: &Path, detail: &str) {
             tracing::error!(%error, "could not save crash report");
         })
         .ok();
+    // The Rune window shows the system's own dialog from here, with no
+    // second process; where the system has none the child below still
+    // draws one.
+    #[cfg(feature = "rune")]
+    if crate::rune_window::chosen() && yapfast_rune::show_crash_dialog(path.as_deref()) {
+        return;
+    }
     if let Err(error) = std::env::current_exe().and_then(|program| {
         let mut command = std::process::Command::new(program);
         command.arg(ARGUMENT).args(path);

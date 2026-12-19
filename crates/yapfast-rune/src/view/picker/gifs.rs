@@ -47,6 +47,11 @@ pub fn view(w: &Window) -> (El, El) {
     let state = w.client.state();
     let gifs = &state.gifs;
 
+    let placeholder = if gifs.view == GifView::Favorites {
+        tr("Search Favorites")
+    } else {
+        tr("Search Klipy")
+    };
     let mut top = row().w_full().gap(6.0).items_center();
     if gifs.view != GifView::Home {
         top = top.child(small_button(
@@ -62,8 +67,8 @@ pub fn view(w: &Window) -> (El, El) {
     top = top.child(
         text_input(&w.picker.gif_query, type_::ROW)
             .key("picker/gif/search")
-            .label(tr("Search GIFs"))
-            .placeholder(tr("Search GIFs"), look.faint)
+            .label(placeholder)
+            .placeholder(placeholder, look.faint)
             .align_y(Align::Center)
             .color(look.text)
             .grow(1.0)
@@ -158,11 +163,22 @@ fn results_view(look: &Look, state: &AppState) -> El {
         return content.child(text(tr("Loading…")).font(type_::SMALL).color(look.muted));
     }
     if gifs.results.is_empty() {
-        return content.child(
-            text(tr("No GIFs found."))
+        content = content.child(
+            text(tr("No GIFs match your search."))
                 .font(type_::SMALL)
                 .color(look.muted),
         );
+        if !gifs.suggestions.is_empty() {
+            content = content.child(
+                text(tr(
+                    "Your perfect GIF is in another castle. Try the suggested keywords below!",
+                ))
+                .font(type_::SMALL)
+                .color(look.secondary)
+                .wrap(),
+            );
+        }
+        return content;
     }
     let mut grid = row().w_full().gap(8.0).wrap();
     for (idx, gif) in gifs.results.iter().enumerate() {
@@ -176,9 +192,18 @@ fn results_view(look: &Look, state: &AppState) -> El {
 fn favorites_view(look: &Look, state: &AppState) -> El {
     let favs = state.shown_favorite_gifs();
     if favs.is_empty() {
-        return text(tr("No favorite GIFs yet."))
-            .font(type_::SMALL)
-            .color(look.muted);
+        let none = state
+            .favorite_gifs
+            .as_ref()
+            .is_some_and(|all| all.is_empty());
+        return text(if none {
+            tr("Click the star in the corner of a GIF to favorite it. Favorites will show up here!")
+        } else {
+            tr("No favorite GIFs match your search.")
+        })
+        .font(type_::SMALL)
+        .color(look.muted)
+        .wrap();
     }
     let mut grid = row().w_full().gap(8.0).wrap();
     for (idx, fav) in favs.into_iter().enumerate() {

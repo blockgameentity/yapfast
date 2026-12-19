@@ -54,7 +54,9 @@ free heap, `hide` and `show` hide and show the window, `close` and `quit`
 end it, `destroy` drops the window without giving its memory back,
 `open` and `create` open it as the tray's Open Yapfast does, `theme ID`
 chooses a theme and keeps it, and `stage`, `stage-aside` and `pick` go to
-the core.
+the core. The Rune window runs only lines written after it started, so a
+Yapfast that restarts itself in place (the tray's Restart) doesn't run the
+session's earlier commands again.
 
 ## The window and the desktop
 

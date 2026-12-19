@@ -195,6 +195,12 @@ pub fn safety(w: &Window, core: &ServerSettings, page: &SafetyPage) -> El {
         ]))
         .child(form::group([
             form::heading(look, tr("SENSITIVE CONTENT FILTERS")),
+            form::note(
+                look,
+                tr(
+                    "Choose if server members can share image-based media detected by Discord's sensitive content filters. This setting will apply to channels that are not age-restricted.",
+                ),
+            ),
             form::options(
                 look,
                 "server-settings/content-filter",

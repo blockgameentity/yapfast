@@ -435,7 +435,7 @@ fn controls_bar(
                     Kind::Plain,
                     |w| w.playback.fullscreen = !w.playback.fullscreen,
                 )
-                .label(tr("Fullscreen")),
+                .label(tr("Full screen")),
             )
             .child(small_button(
                 look,
@@ -498,27 +498,39 @@ pub fn fullscreen_overlay(w: &Window) -> Option<El> {
         .or(video.played_ms)
         .unwrap_or(0);
     let bar = controls_bar(look, &video.item, video.index, file, video, pos_ms);
-    let header = row()
-        .w_full()
-        .items_center()
-        .gap(8.0)
-        .child(
-            text(file.name.clone())
-                .font(type_::BODY)
-                .color(look.text)
-                .truncate()
-                .grow(1.0),
-        )
-        .child(
+    let mut header = row().w_full().items_center().gap(8.0).child(
+        text(file.name.clone())
+            .font(type_::BODY)
+            .color(look.text)
+            .truncate()
+            .grow(1.0),
+    );
+    if !w.client.state().preview {
+        let (item, index, name) = (video.item.clone(), video.index, file.name.clone());
+        let words = yapfast_core::i18n::fill(tr("Save {}"), &[&file.name]);
+        header = header.child(
             small_button(
                 look,
-                "media/fullscreen-close",
-                tr("Exit fullscreen"),
+                "media/fullscreen-save",
+                words.clone(),
                 Kind::Plain,
-                |w| w.playback.fullscreen = false,
+                move |w| {
+                    w.save_attachment(item.clone(), index, name.clone());
+                },
             )
-            .label(tr("Exit fullscreen")),
+            .label(words),
         );
+    }
+    header = header.child(
+        small_button(
+            look,
+            "media/fullscreen-close",
+            tr("Exit full screen"),
+            Kind::Plain,
+            |w| w.playback.fullscreen = false,
+        )
+        .label(tr("Exit full screen")),
+    );
     let mut sheet = col()
         .w_full()
         .h_full()

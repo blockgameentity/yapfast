@@ -49,16 +49,16 @@ fn key(runtime: &mut Runtime<Window>, code: Code, pressed: bool) {
 fn settings(runtime: &mut rune::Runtime<Window>, section: &str) {
     runtime.state.open_settings();
     runtime.invalidate();
-    press(runtime, &format!("settings/nav/{section}"));
+    super::settings_catalog::tap(runtime, &format!("settings/nav/{section}"));
 }
 
 #[test]
 fn push_to_talk_records_its_keys_once_all_are_up() {
     let mut runtime = preview();
     settings(&mut runtime, "voice");
-    press(&mut runtime, "settings/push-to-talk");
+    super::settings_catalog::tap(&mut runtime, "settings/input-mode/1");
     assert!(runtime.state.prefs.voice.push_to_talk());
-    press(&mut runtime, "settings/keybind/talk/record");
+    super::settings_catalog::tap(&mut runtime, "settings/keybind/talk/record");
     assert!(runtime.state.keybinds.recording.is_some());
 
     key(&mut runtime, Code::ControlLeft, true);
@@ -91,8 +91,8 @@ fn push_to_talk_records_its_keys_once_all_are_up() {
 fn escape_alone_stops_recording_without_keys() {
     let mut runtime = preview();
     settings(&mut runtime, "voice");
-    press(&mut runtime, "settings/push-to-talk");
-    press(&mut runtime, "settings/keybind/talk/record");
+    super::settings_catalog::tap(&mut runtime, "settings/input-mode/1");
+    super::settings_catalog::tap(&mut runtime, "settings/keybind/talk/record");
     key(&mut runtime, Code::Escape, true);
     assert!(runtime.state.keybinds.recording.is_none());
     assert!(

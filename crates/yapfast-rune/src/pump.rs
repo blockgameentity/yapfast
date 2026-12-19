@@ -15,7 +15,6 @@ use yapfast_core::{
     chat::{self, Event, Picture, ServerPicture},
     desktop::{Heard, Tell},
     discord_link::Progress,
-    i18n::tr,
     runtime::{BackgroundRuntime, BackgroundTask},
 };
 
@@ -25,15 +24,24 @@ use crate::view::uploads::Place as UploadPlace;
 /// window draw between batches.
 const BATCH: usize = 256;
 
+/// What a dialog's icon is for.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum DialogIcon {
+    NewServer,
+    Group,
+}
+
 pub enum Inbound {
     Events(Vec<Event>),
     /// The backend's events ended: it stopped.
     Stopped,
     Link(Progress),
-    /// A picture chosen in the system's file dialog for a server's settings.
+    /// A picture chosen in the system's file dialog for a server's settings (by local path).
     Picked(ServerPicture, PathBuf),
     /// A picture chosen for the account's own profile.
     ProfilePicked(yapfast_core::chat::ProfilePicture, PathBuf),
+    /// An icon chosen for a server being made or a group being edited.
+    PickedIcon(DialogIcon, PathBuf),
     /// An audio file chosen in the system's file dialog for the server soundboard.
     PickedSound(PathBuf),
     /// A custom app sound decoded and saved off the UI thread.
@@ -43,12 +51,12 @@ pub enum Inbound {
     ),
     /// Files chosen in the system's file dialog to attach to a message.
     Attached(UploadPlace, Vec<PathBuf>),
-    /// A path chosen in the system's save dialog for an attachment.
-    SaveAttachment {
-        item: String,
-        index: usize,
-        path: PathBuf,
-    },
+    /// Files chosen in the system's file dialog for a bot form's file upload.
+    ModalFiles(usize, Vec<PathBuf>),
+    /// Files a Settings page's dialog opened, by what it asked them for.
+    SettingsFiles(crate::view::settings::PickPurpose, Vec<PathBuf>),
+    /// A picture ready for the clipboard, as the PNG that Copy puts there.
+    CopyPicture(rune::ClipboardImage),
     /// A staged image's thumbnail preview finished decoding.
     UploadPreview(PathBuf, Option<std::sync::Arc<Picture>>),
     /// A file chosen for a slash command's attachment option.
@@ -91,10 +99,6 @@ pub struct Pump {
     /// The tasks receiving, which stop when dropped.
     backend: Option<BackgroundTask<()>>,
     linking: Option<BackgroundTask<()>>,
-    /// The file dialog, while it's open; another replaces it.
-    picking: Option<BackgroundTask<()>>,
-    /// The save dialog, while it's open; another replaces it.
-    saving: Option<BackgroundTask<()>>,
     /// Device enumeration task, kept alive until delivered.
     devices: Option<BackgroundTask<()>>,
     /// Test control file watcher (`scripts/ui-session`), when enabled.
@@ -114,8 +118,6 @@ impl Default for Pump {
             link_generation: 0,
             backend: None,
             linking: None,
-            picking: None,
-            saving: None,
             devices: None,
             control: None,
             previews: std::collections::HashMap::new(),
@@ -203,210 +205,6 @@ impl Pump {
         }));
     }
 
-    /// The system's file dialog (the desktop portal on Linux) for one of a
-    /// server's pictures, on the runtime so the window keeps drawing; what's
-    /// chosen comes back as [`Inbound::Picked`], nothing if it's cancelled.
-    pub fn pick_picture(&mut self, runtime: &BackgroundRuntime, kind: ServerPicture) {
-        let Some(waker) = self.waker.clone() else {
-            return;
-        };
-        let sender = self.sender.clone();
-        self.picking = Some(runtime.spawn(async move {
-            let title = match kind {
-                ServerPicture::Icon => tr("Change Server Icon"),
-                ServerPicture::Banner => tr("Upload Server Banner"),
-                ServerPicture::Splash => tr("Upload Invite Background"),
-                ServerPicture::RoleIcon => tr("Choose Role Icon"),
-                ServerPicture::Emoji => tr("Upload Emoji"),
-                ServerPicture::Sticker => tr("Upload Sticker"),
-            };
-            // Discord's stickers are PNG, APNG, JPEG or GIF.
-            let kinds: &[&str] = if kind == ServerPicture::Sticker {
-                &["png", "apng", "jpg", "jpeg", "gif"]
-            } else {
-                &["png", "jpg", "jpeg", "gif", "webp"]
-            };
-            let chosen = rfd::AsyncFileDialog::new()
-                .set_title(title)
-                .add_filter(tr("Pictures"), kinds)
-                .pick_file()
-                .await;
-            if let Some(file) = chosen
-                && sender
-                    .send((0, Inbound::Picked(kind, file.path().to_owned())))
-                    .is_ok()
-            {
-                waker();
-            }
-        }));
-    }
-
-    /// The system's file dialog for this account's avatar or banner; what
-    /// is chosen comes back as [`Inbound::ProfilePicked`].
-    pub fn pick_profile_picture(
-        &mut self,
-        runtime: &BackgroundRuntime,
-        kind: yapfast_core::chat::ProfilePicture,
-    ) {
-        let Some(waker) = self.waker.clone() else {
-            return;
-        };
-        let sender = self.sender.clone();
-        self.picking = Some(runtime.spawn(async move {
-            let title = match kind {
-                yapfast_core::chat::ProfilePicture::Avatar => tr("Change Avatar"),
-                yapfast_core::chat::ProfilePicture::Banner => tr("Change Banner"),
-            };
-            let chosen = rfd::AsyncFileDialog::new()
-                .set_title(title)
-                .add_filter(tr("Pictures"), &["png", "jpg", "jpeg", "gif", "webp"])
-                .pick_file()
-                .await;
-            if let Some(file) = chosen
-                && sender
-                    .send((0, Inbound::ProfilePicked(kind, file.path().to_owned())))
-                    .is_ok()
-            {
-                waker();
-            }
-        }));
-    }
-
-    /// The system's file dialog for a soundboard audio file (MP3/OGG).
-    pub fn pick_sound(&mut self, runtime: &BackgroundRuntime) {
-        let Some(waker) = self.waker.clone() else {
-            return;
-        };
-        let sender = self.sender.clone();
-        self.picking = Some(runtime.spawn(async move {
-            let chosen = rfd::AsyncFileDialog::new()
-                .set_title(tr("Upload Sound"))
-                .add_filter(tr("Audio"), &["mp3", "ogg"])
-                .pick_file()
-                .await;
-            if let Some(file) = chosen
-                && sender
-                    .send((0, Inbound::PickedSound(file.path().to_owned())))
-                    .is_ok()
-            {
-                waker();
-            }
-        }));
-    }
-
-    /// The system's file dialog for a custom app sound file, decoded and saved off the UI thread.
-    pub fn pick_custom_sound(
-        &mut self,
-        runtime: &BackgroundRuntime,
-        root: PathBuf,
-        slot: yapfast_core::themes::media::SoundSlot,
-    ) {
-        let Some(waker) = self.waker.clone() else {
-            return;
-        };
-        let sender = self.sender.clone();
-        self.picking = Some(runtime.spawn(async move {
-            let chosen = rfd::AsyncFileDialog::new()
-                .set_title(tr("Choose sound"))
-                .add_filter(tr("Audio"), &["wav", "mp3", "ogg", "flac"])
-                .pick_file()
-                .await;
-            let Some(file) = chosen else {
-                return;
-            };
-            let path = file.path().to_owned();
-            let result = tokio::task::spawn_blocking(move || {
-                let samples = crate::custom_sounds::decode(slot, &path)?;
-                crate::custom_sounds::save(&root, slot, &samples)
-                    .map_err(|error| format!("Couldn't save sound: {error}"))?;
-                Ok(samples)
-            })
-            .await
-            .unwrap_or_else(|error| Err(format!("Sound decode failed: {error}")));
-            if sender.send((0, Inbound::CustomSound(slot, result))).is_ok() {
-                waker();
-            }
-        }));
-    }
-
-    /// The system's file dialog for one or more files to attach to a message.
-    pub fn pick_attachments(&mut self, runtime: &BackgroundRuntime, place: UploadPlace) {
-        let Some(waker) = self.waker.clone() else {
-            return;
-        };
-        let sender = self.sender.clone();
-        self.picking = Some(runtime.spawn(async move {
-            let chosen = rfd::AsyncFileDialog::new()
-                .set_title(tr("Attach files"))
-                .pick_files()
-                .await;
-            if let Some(files) = chosen {
-                let paths = files.iter().map(|file| file.path().to_owned()).collect();
-                if sender.send((0, Inbound::Attached(place, paths))).is_ok() {
-                    waker();
-                }
-            }
-        }));
-    }
-
-    /// Reads pasted files or pictures from the desktop clipboard off the UI
-    /// thread and delivers them as [`Inbound::Attached`].
-    pub fn read_paste(
-        &mut self,
-        runtime: &BackgroundRuntime,
-        place: UploadPlace,
-        reader: yapfast_core::desktop::PasteReader,
-    ) {
-        let Some(waker) = self.waker.clone() else {
-            return;
-        };
-        let sender = self.sender.clone();
-        self.picking = Some(runtime.spawn(async move {
-            let paths = tokio::task::spawn_blocking(reader).await.ok().flatten();
-            if let Some(paths) = paths
-                && !paths.is_empty()
-                && sender.send((0, Inbound::Attached(place, paths))).is_ok()
-            {
-                waker();
-            }
-        }));
-    }
-
-    /// The system's save dialog for downloading a message attachment.
-    pub fn pick_save_attachment(
-        &mut self,
-        runtime: &BackgroundRuntime,
-        item: String,
-        index: usize,
-        name: String,
-    ) {
-        let Some(waker) = self.waker.clone() else {
-            return;
-        };
-        let sender = self.sender.clone();
-        self.saving = Some(runtime.spawn(async move {
-            let chosen = rfd::AsyncFileDialog::new()
-                .set_title(tr("Save"))
-                .set_file_name(name)
-                .save_file()
-                .await;
-            if let Some(file) = chosen
-                && sender
-                    .send((
-                        0,
-                        Inbound::SaveAttachment {
-                            item,
-                            index,
-                            path: file.path().to_owned(),
-                        },
-                    ))
-                    .is_ok()
-            {
-                waker();
-            }
-        }));
-    }
-
     /// Decodes a staged image's thumbnail off the window thread and delivers it.
     pub fn preview_upload(&mut self, runtime: &BackgroundRuntime, path: PathBuf) {
         let Some(waker) = self.waker.clone() else {
@@ -441,29 +239,6 @@ impl Pump {
 
     pub fn retain_previews(&mut self, keep: impl Fn(&PathBuf) -> bool) {
         self.previews.retain(|path, _| keep(path));
-    }
-
-    /// The system's file dialog for a slash command's attachment option.
-    pub fn pick_command_file(&mut self, runtime: &BackgroundRuntime, index: usize) {
-        let Some(waker) = self.waker.clone() else {
-            return;
-        };
-        let sender = self.sender.clone();
-        self.picking = Some(runtime.spawn(async move {
-            let chosen = rfd::AsyncFileDialog::new()
-                .set_title(tr("Choose a file"))
-                .pick_file()
-                .await;
-            if let Some(file) = chosen {
-                let value = file.path().to_string_lossy().into_owned();
-                if sender
-                    .send((0, Inbound::CommandFile { index, value }))
-                    .is_ok()
-                {
-                    waker();
-                }
-            }
-        }));
     }
 
     /// Hands what the desktop hears, from its own threads, to the window's
@@ -525,11 +300,14 @@ impl Pump {
                 Inbound::Link(_) => self.link_generation,
                 Inbound::Picked(..)
                 | Inbound::ProfilePicked(..)
+                | Inbound::PickedIcon(..)
                 | Inbound::PickedSound(_)
                 | Inbound::CustomSound(..)
                 | Inbound::Attached(..)
-                | Inbound::SaveAttachment { .. }
+                | Inbound::ModalFiles(..)
+                | Inbound::SettingsFiles(..)
                 | Inbound::UploadPreview(..)
+                | Inbound::CopyPicture(_)
                 | Inbound::CommandFile { .. }
                 | Inbound::Devices(_)
                 | Inbound::Heard(_)

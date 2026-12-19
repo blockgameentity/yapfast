@@ -317,8 +317,7 @@ impl Window {
     /// The system's file dialog for the avatar or banner; what's chosen
     /// goes to the editor through the pump.
     pub(crate) fn pick_profile_picture(&mut self, kind: ProfilePicture) {
-        let runtime = self.client.runtime().clone();
-        self.pump.pick_profile_picture(&runtime, kind);
+        self.ask(crate::dialogs::Ask::ProfilePicture(kind));
     }
 }
 
