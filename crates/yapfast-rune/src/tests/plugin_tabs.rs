@@ -151,7 +151,7 @@ fn choosing_closing_and_adding_tell_the_plugin_and_a_tab_opens_its_room() {
         .rooms
         .iter()
         .find(|room| Some(room.id.as_str()) != state.selected.as_deref())
-        .map(|room| room.id.to_string())
+        .map(|room| String::from(room.id.as_str()))
         .expect("a second room");
     let mut tabs = strip();
     tabs.opens_rooms = true;

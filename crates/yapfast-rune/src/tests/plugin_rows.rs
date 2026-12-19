@@ -35,7 +35,7 @@ fn with_taker() -> (rune::Runtime<Window>, String) {
         .rooms
         .iter()
         .find(|room| Some(room.id.as_str()) != state.selected.as_deref() && !room.voice)
-        .map(|room| room.id.to_string())
+        .map(|room| String::from(room.id.as_str()))
         .expect("a second room");
     runtime.state.plugins_ui.rows.taker = Some("com.example.rows".into());
     runtime.invalidate();
@@ -106,7 +106,7 @@ fn no_row_drags_without_a_taker() {
         .rooms
         .iter()
         .find(|room| Some(room.id.as_str()) != state.selected.as_deref())
-        .map(|room| room.id.to_string())
+        .map(|room| String::from(room.id.as_str()))
         .expect("a second room");
     let (fx, fy) = row_at(&runtime, &name_of(&runtime, &other));
     runtime.pointer_move(fx, fy);
