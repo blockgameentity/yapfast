@@ -278,9 +278,7 @@ asks Rune for nothing.
 
 Saved by Settings and not read by the Rune window yet, with why:
 
-- Compact display's avatars (`display_compact_avatars`), long messages
-  folded (`collapse_long`), reaction counts as digits (`reaction_digits`),
-  Discord's boost gems (`boost_gems`), peeking at channels
+- Peeking at channels
   (`peek_channels`), the DM search in the switcher (`dm_search_switcher`),
   readable text and text glow
   (`readable_text`, `text_glow`), animated theme changes

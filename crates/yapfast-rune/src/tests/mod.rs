@@ -24,6 +24,7 @@ mod link_dialogs;
 mod media;
 mod menus_place;
 mod message_lines;
+mod message_prefs;
 mod messages;
 mod mobile_nav;
 mod mobile_pages;

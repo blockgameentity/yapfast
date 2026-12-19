@@ -71,12 +71,12 @@ windows (`Tx::open_shared_window`, `AppHandle::open_shared_window`).
 |---|---|---|---|
 | Messages, groups, replies, reactions, attachments, embeds, polls, components, forwards, threads, forums, editing in the row, text selection | `message/*`, `timeline/*`, `edit.rs` | done | |
 | Long messages folded (`collapse_long`) | `message/mod.rs` | done | `view/fold.rs` |
-| Compact display's avatars (`display_compact_avatars`) | `message/compact.rs` | missing | Rune keeps the choice only |
-| Reaction counts as digits (`reaction_digits`) | `menus.rs` | missing | |
+| Compact display's avatars (`display_compact_avatars`) | `message/compact.rs` | done | `view/timeline.rs`'s `author_face`, at the text's size before the name; Rune's Compact is the name line and the text, with no time column, as before |
+| Reaction counts as digits (`reaction_digits`) | `menus.rs` | done | `view/message_quick.rs`: the message menu's four quick reactions (the account's frecency, `frequent_reactions_in`), numbered in their corners with the setting, and 1 to 4 react from the menu |
 | Seconds on the clock (`clock_seconds`), the 12 or 24 hour clock (Auto reads the system's), and the times moving on as they turn | `timeline/clocks.rs`, `system_clock.rs` | partial | message times follow the clock and seconds (`view/times.rs`, `system_clock.rs` ported as it was); a time doesn't move on as the day or minute turns until the view is built again |
 | Picture viewer's Zoom In and Out, drag, wheel, click to zoom about a point | `media_zoom.rs`, `image_viewer.rs` | missing | |
 | Which pictures animate: GIFs, stickers, emoji, other (`animate_*`) | `pictures.rs`, `playback.rs` | done | `pictures::Kind`: attachments are GIFs (stickers when placed as one), custom emoji and the emoji picker are emoji, the sticker picker stickers, the GIF picker GIFs, the rest other; `set_playing` reads the four flags once per prefs change, and a held kind keeps its first frame and starts no decoder |
-| Boost gems on members (`boost_gems`) | `members.rs` | missing | |
+| Boost gems on members (`boost_gems`) | `members.rs` | done | a gem after the name, with "Server boosting since" as its tip; without the setting, no gem and no tip |
 | Cosmetics of others: decorations, nameplates, profile effects, frames, backgrounds, name styles, server tags, connections (`profile_effects`, …) | `looks.rs`, `profile/cosmetic.rs`, `members.rs` | partial | Rune draws badges and name colours |
 | Streamer mode's cover (names, tags, links hidden), the pill on the account card, the toast | `privacy.rs`, `privacy_notice.rs` | partial | Rune silences sounds and notifications only |
 | The DM search in the switcher (`dm_search_switcher`) | `switcher.rs` | missing | |

@@ -109,10 +109,16 @@ fn message_row(w: &Window, message: &Arc<ChatMessage>, joined: bool) -> El {
     {
         return super::chrome::notice::view(w, message, notice);
     }
+    let compact = w.prefs.message_display_compact;
     let mut body = col().grow(1.0).shrink().min_w(0.0).gap(2.0);
     if !joined {
         let name_ink = message.color.map_or(look.text, rgb);
-        let mut head = row().gap(8.0).items_center().child(
+        let mut head = row().gap(8.0).items_center();
+        // Compact display's avatar, at the text's size, before the name.
+        if compact && w.prefs.flag("display_compact_avatars", false) {
+            head = head.child(author_face(w, message, w.look.size.body().size.round()));
+        }
+        head = head.child(
             text(message.author.clone())
                 .font(w.look.size.name())
                 .color(name_ink)
@@ -279,30 +285,12 @@ fn message_row(w: &Window, message: &Arc<ChatMessage>, joined: bool) -> El {
     if let Some(thread) = &message.thread {
         body = body.child(message_cards::thread(w, thread, message.notice.is_some()));
     }
-    let compact = w.prefs.message_display_compact;
     let lead = if compact {
         el().w(0.0)
     } else if joined {
         el().w(AVATAR)
     } else {
-        let face = w
-            .icon(message.avatar.as_deref(), AVATAR, AVATAR / 2.0)
-            .unwrap_or_else(|| initials(look, &message.author, AVATAR));
-        if message.sender.is_empty() {
-            face
-        } else {
-            let user = message.sender.clone();
-            face.key(format!("author/{}", message.item))
-                .role("button")
-                .label(&message.author)
-                .focusable(true)
-                .on_press(move |w: &mut Window| {
-                    w.dispatch(Action::ShowProfile {
-                        user: user.clone(),
-                        large: false,
-                    });
-                })
-        }
+        author_face(w, message, AVATAR)
     };
     // Space Between Message Groups: 16 px in Default, none in Compact until chosen.
     let top_pad = if joined {
@@ -328,6 +316,28 @@ fn message_row(w: &Window, message: &Arc<ChatMessage>, joined: bool) -> El {
             .child(row);
     }
     row
+}
+
+/// The author's avatar, or their initial, `side` across; it opens their
+/// profile when the message has a sender to show.
+fn author_face(w: &Window, message: &ChatMessage, side: f32) -> El {
+    let face = w
+        .icon(message.avatar.as_deref(), side, side / 2.0)
+        .unwrap_or_else(|| initials(&w.look, &message.author, side));
+    if message.sender.is_empty() {
+        return face;
+    }
+    let user = message.sender.clone();
+    face.key(format!("author/{}", message.item))
+        .role("button")
+        .label(&message.author)
+        .focusable(true)
+        .on_press(move |w: &mut Window| {
+            w.dispatch(Action::ShowProfile {
+                user: user.clone(),
+                large: false,
+            });
+        })
 }
 
 /// A reaction's emoji, or a custom emoji's name until its picture is

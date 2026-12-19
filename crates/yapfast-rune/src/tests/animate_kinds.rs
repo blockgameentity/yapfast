@@ -24,7 +24,12 @@ fn two_frames() -> Picture {
 fn each_kind_plays_only_while_its_setting_is_on() {
     let mut runtime = preview();
     let picture = two_frames();
-    assert!(picture.animation.as_ref().is_some_and(|a| a.delays.len() > 1));
+    assert!(
+        picture
+            .animation
+            .as_ref()
+            .is_some_and(|a| a.delays.len() > 1)
+    );
 
     for kind in [Kind::Gif, Kind::Sticker, Kind::Emoji, Kind::Other] {
         // Everything plays until a kind is turned off.
@@ -34,7 +39,11 @@ fn each_kind_plays_only_while_its_setting_is_on() {
         runtime.state.prefs.put(kind.pref(), &false);
         pictures::set_playing(&runtime.state.prefs);
         for other in [Kind::Gif, Kind::Sticker, Kind::Emoji, Kind::Other] {
-            assert_eq!(pictures::plays(other), other != kind, "{other:?} with {kind:?} off");
+            assert_eq!(
+                pictures::plays(other),
+                other != kind,
+                "{other:?} with {kind:?} off"
+            );
         }
         runtime.state.prefs.put(kind.pref(), &true);
     }
@@ -48,7 +57,10 @@ fn a_kind_turned_off_is_not_tracked_for_its_frames() {
     runtime.state.prefs.put("animate_stickers", &false);
     pictures::set_playing(&runtime.state.prefs);
     assert!(pictures::image_kind(&picture, SurfaceFit::Fit, Kind::Sticker).is_some());
-    assert!(!pictures::has_active(), "a held sticker has no decoder running");
+    assert!(
+        !pictures::has_active(),
+        "a held sticker has no decoder running"
+    );
 
     assert!(pictures::image_kind(&picture, SurfaceFit::Fit, Kind::Gif).is_some());
     assert!(pictures::has_active(), "a GIF still plays");

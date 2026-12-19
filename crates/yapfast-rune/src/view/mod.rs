@@ -43,6 +43,7 @@ pub(crate) mod menu;
 mod message_cards;
 mod message_extras;
 pub(crate) mod message_menu;
+mod message_quick;
 pub(crate) mod mfa;
 pub(crate) mod mobile;
 pub(crate) mod name_style;
