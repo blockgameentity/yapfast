@@ -57,12 +57,12 @@ impl Window {
         if !self.can_attach_at(place) {
             return;
         }
-        let runtime = self.client.runtime().clone();
-        self.pump.pick_attachments(&runtime, place);
+        self.ask(crate::dialogs::Ask::Attach(place));
     }
 
     /// Read files or pictures from the clipboard (if any) and stage them on the
-    /// active composer. Leaves text pasting to Rune's focused `TextEdit`.
+    /// active composer, through Rune's clipboard. Leaves text pasting to Rune's
+    /// focused `TextEdit`.
     pub fn try_paste_attachments(&mut self) {
         let state = self.client.state();
         let place = if state.new_thread().is_some() && self.can_attach_at(Place::First) {
@@ -74,11 +74,8 @@ impl Window {
         } else {
             return;
         };
-        let Some(reader) = self.around.desktop().paste_reader() else {
-            return;
-        };
-        let runtime = self.client.runtime().clone();
-        self.pump.read_paste(&runtime, place, reader);
+        // `poll` has the `Tx` the clipboard is read with.
+        self.dialogs.paste = Some(place);
     }
 
     /// Handle files dropped onto `place` (or chosen via dialog when `from_drop` is false).
@@ -128,8 +125,7 @@ impl Window {
 
     /// Open the system save dialog for a message attachment.
     pub fn save_attachment(&mut self, item: String, index: usize, name: String) {
-        let runtime = self.client.runtime().clone();
-        self.pump.pick_save_attachment(&runtime, item, index, name);
+        self.ask(crate::dialogs::Ask::SaveAttachment { item, index, name });
     }
 
     /// Update drag-over state when a file drag enters or leaves `place`.

@@ -312,15 +312,13 @@ impl Window {
     /// The system's file dialog for one of the server's pictures; what's
     /// chosen comes back through the pump.
     pub(crate) fn pick_server_picture(&mut self, kind: ServerPicture) {
-        let runtime = self.client.runtime().clone();
-        self.pump.pick_picture(&runtime, kind);
+        self.ask(crate::dialogs::Ask::Picture(kind));
     }
 
     /// The system's file dialog for a soundboard audio file; what's chosen
     /// comes back through the pump.
     pub(crate) fn pick_server_sound(&mut self) {
-        let runtime = self.client.runtime().clone();
-        self.pump.pick_sound(&runtime);
+        self.ask(crate::dialogs::Ask::Sound);
     }
 }
 

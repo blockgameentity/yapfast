@@ -273,7 +273,7 @@ impl Window {
                 self.alert(alert);
             }
             if let Some(bytes) = asked.picture {
-                self.around.desktop.copy_picture(bytes);
+                self.copy_picture(bytes);
             }
         }
         if let Some(tray) = &self.around.tray {
