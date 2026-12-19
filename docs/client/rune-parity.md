@@ -85,7 +85,7 @@ windows (`Tx::open_shared_window`, `AppHandle::open_shared_window`).
 | Drag and drop of files onto the window, the aside's composer and a new thread; the hover highlight | `uploads.rs`, `drop.rs` | done | Rune's `on_drop_files`, `on_drop_hover` |
 | Search popout, Filters dialog | `search_popout.rs`, `search_filters.rs` | done | |
 | Peeking at channels (`peek_channels`) | `peek.rs` | done | as above |
-| Submenus beside or sliding (`submenus_beside`, `submenus_slide`) | `menus.rs` | missing | |
+| Submenus beside or sliding (`submenus_beside`, `submenus_slide`) | `menus.rs` | done | `menu/fold.rs`: with `submenus_beside` off a row's submenu folds down under it, indented 12, a press toggling it and hover not opening it; `submenus_slide` glides the height with `fold_glide` |
 | Theme packages: art, fonts, sounds, motion, chrome, text effects, transitions, readable text, text glow (`theme_art.rs`, `theme_chrome.rs`, `theme_effects.rs`, `theme_transition.rs`) | `theme*.rs` | missing | Rune draws a package's colours only; a large port of its own |
 | Notification's click when Yapfast isn't running; the tray menu's Open focusing a Wayland window | `notify.rs`, `tray.rs` | impossible | needs `Identity::activation` and the installer; a menu pick has no activation token |
 | Font smoothing's restart note | `settings/font.rs` | impossible | Rune switches smoothing live |

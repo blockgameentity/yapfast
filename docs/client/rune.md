@@ -281,7 +281,7 @@ Saved by Settings and not read by the Rune window yet, with why:
 - Readable text and text glow
   (`readable_text`, `text_glow`), animated theme changes
   (`theme_transitions`), a theme's performance (`theme_performance`),
-  submenus beside or folded (`submenus_beside`, `submenus_slide`), the boost
+  the boost
   goal (`boost_goal`), the
   other people's profile cosmetics (`profile_effects`,
   `decorations`, `nameplates`, `moving_cosmetics`, `name_styles`,
