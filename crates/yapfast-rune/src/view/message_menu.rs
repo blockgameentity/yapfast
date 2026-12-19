@@ -441,17 +441,23 @@ impl Window {
             _ => return false,
         };
         let item = menu.item.clone();
-        let Some(message) = self.client.state().message(&item) else {
+        self.message_key_act(&item, &wanted, tx)
+    }
+
+    /// Does the row of `item`'s menu whose key is `wanted`, as the menu's
+    /// letter does, open or not. True when there was one.
+    pub(crate) fn message_key_act(&mut self, item: &str, wanted: &str, tx: &mut Tx) -> bool {
+        let Some(message) = self.client.state().message(item) else {
             return false;
         };
         let Some(act) = rows(self, message)
             .into_iter()
-            .find(|row| row.shortcut == Some(wanted.as_str()))
+            .find(|row| row.shortcut == Some(wanted))
             .map(|row| row.act)
         else {
             return false;
         };
-        run(self, tx, act, &item);
+        run(self, tx, act, item);
         true
     }
 }

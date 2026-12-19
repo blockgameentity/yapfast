@@ -350,6 +350,7 @@ impl Window {
     /// Crossing the end of the viewport doesn't imply keyboard focus, so
     /// this report alone never marks messages read.
     pub fn timeline_visible(&mut self, range: Range<usize>) -> bool {
+        self.note_page(range.len());
         let state = self.client.state();
         let Some(room) = state.selected.as_ref() else {
             return false;

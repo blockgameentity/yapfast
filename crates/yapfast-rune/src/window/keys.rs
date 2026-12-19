@@ -90,6 +90,9 @@ impl Window {
         if self.message_menu_key(event, tx) {
             return true;
         }
+        if self.message_keys(event, tx) {
+            return true;
+        }
         event.key == Key::Escape && self.escape()
     }
 

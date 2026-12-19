@@ -80,7 +80,7 @@ pub fn view(w: &Window) -> El {
     if let Some(newer) = timeline_edges::newer_edge(w) {
         timeline = timeline.child(newer);
     }
-    timeline.child(el().h(16.0))
+    super::message_keys::follow_press(w, timeline.child(el().h(16.0)))
 }
 
 /// Whether `message` sits under `before` without its sender's name again.
@@ -307,6 +307,7 @@ fn message_row(w: &Window, message: &Arc<ChatMessage>, joined: bool) -> El {
         .gap(if compact { 0.0 } else { GUTTER })
         .hover(look.hover.alpha(0.5))
         .child(lead);
+    let container = super::message_keys::light(w, &message.item, container);
     let row = super::actions::message(w, message, body, container);
     let state = w.client.state();
     if !state.caught_up && state.first_unread.as_deref() == Some(message.item.as_str()) {

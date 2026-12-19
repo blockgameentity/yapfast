@@ -264,7 +264,7 @@ pub(crate) fn view(w: &Window, room: &ChatRoom) -> El {
     if !inert {
         field = field
             .on_edit(|w: &mut Window| &mut w.composer)
-            .on_input_key(|w: &mut Window, event, tx| w.emoji_key(event, tx))
+            .on_input_key(|w: &mut Window, event, tx| w.composer_key(event, tx))
             .on_submit(|w: &mut Window, _| w.send());
     }
     let mut input_row = row().w_full().gap(8.0).items_center();

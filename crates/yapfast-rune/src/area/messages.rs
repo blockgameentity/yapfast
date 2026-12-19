@@ -26,6 +26,8 @@ pub struct Ui {
     pub zoom: crate::view::viewer_zoom::ViewerZoom,
     /// The day message times were last worked out for.
     pub day: crate::view::times::Day,
+    /// Where the keyboard is in the messages.
+    pub keys: crate::view::message_keys::Keys,
     /// Messages whose body measured taller than fifteen lines, which fold.
     pub long: std::collections::HashSet<String>,
     /// The friend filter of the add-people dialog.
@@ -77,8 +79,9 @@ pub(super) fn sync(w: &mut Window, tx: &mut Tx) -> bool {
         w.dispatch(Action::AddPeopleQuery(query));
     }
     let day = w.sync_day(tx);
+    let stepped = w.sync_keys();
     w.reactions_pictures();
-    gone || day
+    gone || day || stepped
 }
 
 /// Pushes this area's overlays over the workspace.

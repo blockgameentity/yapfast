@@ -42,6 +42,7 @@ pub(crate) mod members;
 pub(crate) mod menu;
 mod message_cards;
 mod message_extras;
+pub(crate) mod message_keys;
 pub(crate) mod message_menu;
 mod message_quick;
 pub(crate) mod mfa;
