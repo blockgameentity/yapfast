@@ -17,6 +17,7 @@ pub(crate) mod call_video;
 pub(crate) mod channel_settings;
 pub(crate) mod channels;
 pub(crate) mod chrome;
+pub(crate) mod code;
 mod commands;
 pub(crate) mod composer_tools;
 mod conversation;
