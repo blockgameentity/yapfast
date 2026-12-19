@@ -390,7 +390,7 @@ impl Window {
         self.around.taskbar = Some((revision, count));
         if told != Some(count) && self.around.has_window() {
             let badge = (count > 0).then_some(count);
-            if let Err(error) = rune::taskbar::set_app_badge(badge) {
+            if let Err(error) = crate::shell::set_app_badge(badge) {
                 tracing::debug!(%error, "could not update taskbar unread badge");
             }
         }

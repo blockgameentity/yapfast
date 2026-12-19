@@ -17,7 +17,10 @@ built from (the theme, controls, forms, dialog frames and its own widgets),
 knowing nothing of the core.
 [`crates/yapfast-rune`](../crates/yapfast-rune) is the window again, in
 [Rune](https://github.com/anomalyco/rune), replacing the iced one area by
-area; see [the Rune window](client/rune.md).
+(../crates/yapfast-mobile) is that window on a phone: the
+entry point Android loads, with Discord and no desktop around it, and the
+Kotlin activity that hands it the app's folder; see
+[Android](building.md#android).
 [`crates/yapfast-plugin-api`](../crates/yapfast-plugin-api) holds the wire types
 Yapfast and the plugin helper both build,
 [`crates/yapfast-plugins`](../crates/yapfast-plugins) holds the plugin system's

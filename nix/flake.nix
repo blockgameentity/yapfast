@@ -40,7 +40,9 @@
           YAPFAST_WEBRTC_ARCHIVE_HASH = sha256;
           LIBCLANG_PATH = "${llvmPackages.libclang.lib}/lib";
         };
-      androidShell =
+      # The Android shell; with `emulator`, also the emulator and its x86_64
+      # system image, which are a few GB more.
+      androidShell = emulator:
         let
           # The SDK licence is accepted here, for this shell's packages only.
           androidPkgs = import nixpkgs {
@@ -55,8 +57,10 @@
             buildToolsVersions = [ buildToolsVersion ];
             ndkVersions = [ ndkVersion ];
             includeNDK = true;
-            includeEmulator = false;
-            includeSystemImages = false;
+            includeEmulator = emulator;
+            includeSystemImages = emulator;
+            systemImageTypes = [ "google_apis" ];
+            abiVersions = [ "x86_64" ];
           };
           sdkRoot = "${sdk.androidsdk}/libexec/android-sdk";
           ndkRoot = "${sdkRoot}/ndk/${ndkVersion}";
@@ -122,6 +126,7 @@
             # what the toolchain already has.
             rustup target add aarch64-linux-android x86_64-linux-android >/dev/null 2>&1 ||
               echo "could not add the Android Rust targets: run rustup target add aarch64-linux-android x86_64-linux-android" >&2
+            export PATH="${sdkRoot}/platform-tools:${sdkRoot}/emulator:$PATH"
             [ -t 1 ] && echo "Yapfast Android shell. Run scripts/check-android."
           '';
         } // targetEnv "aarch64-linux-android" // targetEnv "x86_64-linux-android");
@@ -167,7 +172,8 @@
       });
     } // pkgs.lib.optionalAttrs (system == "x86_64-linux") {
       windows = windowsShell "x64";
-      android = androidShell;
+      android = androidShell false;
+      android-emulator = androidShell true;
       windows-arm64 = windowsShell "arm64";
     });
   };

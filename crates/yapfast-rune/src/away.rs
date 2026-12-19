@@ -104,7 +104,7 @@ impl Window {
         if now < due {
             return;
         }
-        let mut system = rune::power::system_idle_time();
+        let mut system = crate::shell::system_idle_time();
         if system.is_none() && crate::idle::APPLIES {
             let desktop = self.around.shared();
             match self.away.fallback.read(desktop, self.client.runtime()) {

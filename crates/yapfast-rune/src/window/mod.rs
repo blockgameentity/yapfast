@@ -44,6 +44,10 @@ pub struct Window {
     /// Away detection via `rune::power::system_idle_time()`.
     pub(crate) away: crate::away::Away,
     /// Plugin dialogs, toasts, and widget state.
+    #[cfg_attr(
+        not(feature = "plugins"),
+        allow(dead_code, reason = "only plugins read it")
+    )]
     pub(crate) plugins_ui: crate::plugins::PluginsUi,
     /// The open room's composer, and which selection its text belongs to,
     /// so moving to another room shows that room's draft rather than
