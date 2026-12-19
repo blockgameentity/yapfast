@@ -12,13 +12,13 @@
 //! None of them lets an app choose how strong the blur is, past Windows'
 //! choice of material: the desktop blurs as it blurs its own.
 
-use yapfast_iced::Backdrop;
+use icebreak_iced::Backdrop;
 
 /// Asks the desktop to blur behind `window`, with `backdrop` on Windows,
 /// or to stop with none. `fresh` is a window just made, whose surface
 /// takes its own blur object. Whether the desktop blurs it.
 pub fn ask(
-    window: &dyn yapfast_iced::Window,
+    window: &dyn icebreak_iced::Window,
     backdrop: Option<Backdrop>,
     fresh: bool,
 ) -> Option<bool> {

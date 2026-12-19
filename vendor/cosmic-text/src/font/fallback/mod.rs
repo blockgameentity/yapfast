@@ -75,21 +75,21 @@ pub trait Fallback: Send + Sync {
     /// Fallbacks to use per script
     fn script_fallback(&self, script: Script, locale: &str) -> &[&'static str];
 
-    /// Yapfast port: called with each cluster of a shaped run that the
+    /// Icebreak port: called with each cluster of a shaped run that the
     /// default, script and common fallback fonts have no glyph for. The
     /// application adds the families it chose for the cluster's characters
     /// to `families`, which are tried next, before every other font in the
     /// database, and may look for a font for the rest.
     fn missing(&self, _cluster: &str, _families: &mut Vec<&'static str>) {}
 
-    /// Yapfast port: the families that draw emoji. A cluster [`Self::is_emoji`]
+    /// Icebreak port: the families that draw emoji. A cluster [`Self::is_emoji`]
     /// accepts takes their glyph when they have one, ahead of the default
     /// font's and its script's, which may draw it as text.
     fn emoji_fallback(&self) -> &[&'static str] {
         &[]
     }
 
-    /// Yapfast port: whether `cluster` asks to be drawn as an emoji.
+    /// Icebreak port: whether `cluster` asks to be drawn as an emoji.
     fn is_emoji(&self, _cluster: &str) -> bool {
         false
     }
@@ -213,11 +213,11 @@ pub struct FontFallbackIter<'a> {
     other_i: usize,
     end: bool,
     ideal_weight: fontdb::Weight,
-    /// Yapfast port: the families [`Fallback::missing`] chose, tried after
+    /// Icebreak port: the families [`Fallback::missing`] chose, tried after
     /// the common ones, and how far through them the iterator is.
     chosen: Vec<&'static str>,
     chosen_i: usize,
-    /// Yapfast port: stop before the chosen families, for
+    /// Icebreak port: stop before the chosen families, for
     /// [`Self::next_before_chosen`].
     stop_at_chosen: bool,
 }
@@ -281,7 +281,7 @@ impl<'a> FontFallbackIter<'a> {
         }
     }
 
-    /// Yapfast port: the next font from the default, script and common
+    /// Icebreak port: the next font from the default, script and common
     /// fallbacks, or `None` once they're all tried.
     pub fn next_before_chosen(&mut self) -> Option<Arc<Font>> {
         self.stop_at_chosen = true;
@@ -290,7 +290,7 @@ impl<'a> FontFallbackIter<'a> {
         font
     }
 
-    /// Yapfast port: hands each cluster still drawn with a missing glyph
+    /// Icebreak port: hands each cluster still drawn with a missing glyph
     /// (glyph 0) to [`Fallback::missing`], for the families to try next.
     pub fn report_missing(&mut self, line: &str, glyphs: &[crate::ShapeGlyph]) {
         let mut last = usize::MAX;
@@ -304,13 +304,13 @@ impl<'a> FontFallbackIter<'a> {
         }
     }
 
-    /// Yapfast port: whether `cluster` asks to be drawn as an emoji
+    /// Icebreak port: whether `cluster` asks to be drawn as an emoji
     /// ([`Fallback::is_emoji`]).
     pub fn is_emoji(&self, cluster: &str) -> bool {
         self.font_system.dyn_fallback.is_emoji(cluster)
     }
 
-    /// Yapfast port: the fonts of [`Fallback::emoji_fallback`]'s families,
+    /// Icebreak port: the fonts of [`Fallback::emoji_fallback`]'s families,
     /// each at the face nearest the text's weight.
     pub fn emoji_fonts(&mut self) -> Vec<Arc<Font>> {
         let families = self.font_system.dyn_fallback.emoji_fallback().to_vec();
@@ -357,7 +357,7 @@ impl<'a> FontFallbackIter<'a> {
         let default_family = self.default_families[self.default_i - 1];
         let default_family_name = self.font_system.db().family_name(default_family);
 
-        // Yapfast port: the family's face nearest the text's weight (the
+        // Icebreak port: the family's face nearest the text's weight (the
         // keys are sorted by how far their weight is), not only one of
         // exactly that weight, so a variable font with one face is the
         // first font at every weight.
@@ -504,7 +504,7 @@ impl<'a> FontFallbackIter<'a> {
             while self.script_i.1 < script_families.len() {
                 let script_family = script_families[self.script_i.1];
                 self.script_i.1 += 1;
-                // Yapfast port: at the nearest weight, as the default family.
+                // Icebreak port: at the nearest weight, as the default family.
                 for m_key in self.font_match_keys {
                     if self.face_contains_family(m_key.id, script_family) {
                         if let Some(font) = self.font_system.get_font(m_key.id, self.ideal_weight) {
@@ -528,7 +528,7 @@ impl<'a> FontFallbackIter<'a> {
         while self.common_i < common_families.len() {
             let common_family = common_families[self.common_i];
             self.common_i += 1;
-            // Yapfast port: at the nearest weight, as the default family.
+            // Icebreak port: at the nearest weight, as the default family.
             for m_key in self.font_match_keys {
                 if self.face_contains_family(m_key.id, common_family) {
                     if let Some(font) = self.font_system.get_font(m_key.id, self.ideal_weight) {
@@ -539,7 +539,7 @@ impl<'a> FontFallbackIter<'a> {
             log::debug!("failed to find family '{common_family}'");
         }
 
-        // Yapfast port: the families chosen for the missing characters.
+        // Icebreak port: the families chosen for the missing characters.
         if self.stop_at_chosen {
             return None;
         }

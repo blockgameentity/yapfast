@@ -1,30 +1,30 @@
 # Application core and client UI
 
-Yapfast's Cargo workspace has nine packages: the executable and the crates that
+Icebreak's Cargo workspace has nine packages: the executable and the crates that
 build into its process, the three that make up the plugin system, one of which
 is a binary of its own, and the stand-ins the test display runs beside the
-window. The root `yapfast` package is the executable: the command-line entry
+window. The root `icebreak` package is the executable: the command-line entry
 point and what the desktop gives the window (the tray, notifications, links,
 keybinds, updates).
-[`crates/yapfast-core`](../crates/yapfast-core) holds application behavior and the
+[`crates/icebreak-core`](../crates/icebreak-core) holds application behavior and the
 native Matrix, Discord and voice backend.
-[`crates/yapfast-discord`](../crates/yapfast-discord) holds the Discord protocol:
+[`crates/icebreak-discord`](../crates/icebreak-discord) holds the Discord protocol:
 login, the gateway, the HTTP API and voice.
-[`crates/yapfast-iced`](../crates/yapfast-iced) is the window, written in
+[`crates/icebreak-iced`](../crates/icebreak-iced) is the window, written in
 [iced](https://iced.rs); see [the client](client/README.md).
-[`crates/yapfast-iced-kit`](../crates/yapfast-iced-kit) is what its screens are
+[`crates/icebreak-iced-kit`](../crates/icebreak-iced-kit) is what its screens are
 built from (the theme, controls, forms, dialog frames and its own widgets),
 knowing nothing of the core.
-[`crates/yapfast-plugin-api`](../crates/yapfast-plugin-api) holds the wire types
-Yapfast and the plugin helper both build,
-[`crates/yapfast-plugins`](../crates/yapfast-plugins) holds the plugin system's
+[`crates/icebreak-plugin-api`](../crates/icebreak-plugin-api) holds the wire types
+Icebreak and the plugin helper both build,
+[`crates/icebreak-plugins`](../crates/icebreak-plugins) holds the plugin system's
 own knowledge — manifests, the store and marketplace, permissions, the network
 gate and what the Plugins page shows — and
-[`crates/yapfast-plugin-host`](../crates/yapfast-plugin-host) is the ninth: it
-builds `yapfast-plugins`, a process that runs plugins and nothing else, as
+[`crates/icebreak-plugin-host`](../crates/icebreak-plugin-host) is the ninth: it
+builds `icebreak-plugins`, a process that runs plugins and nothing else, as
 [plugins](plugins/README.md) describes.
 [`testing/hosts`](../testing/hosts) builds the stand-ins `scripts/ui-session`
-runs beside Yapfast: a tray and a recorder of its test display.
+runs beside Icebreak: a tray and a recorder of its test display.
 
 
 ```mermaid
@@ -39,32 +39,32 @@ flowchart LR
 
 ## Where things live
 
-The window is `crates/yapfast-iced/src`, one module or folder per area
+The window is `crates/icebreak-iced/src`, one module or folder per area
 (`timeline/`, `message/`, `composer.rs`, `sidebar/`, `call/`, `settings/`
 and so on; [how the client is built](client/structure.md) lists them), with
 its tests in `tests/`. The menus a right click opens are in `menus.rs`,
 `place_menus.rs` and `person_menu.rs`. The widgets, fonts and icons are
-`crates/yapfast-iced-kit`. The root crate's `src/` holds `main.rs` and one
+`crates/icebreak-iced-kit`. The root crate's `src/` holds `main.rs` and one
 module per part of the desktop, which `desktop.rs` hands the window as its
 `Desktop`.
 
-The Discord connection is `crates/yapfast-discord/src/service.rs`, with its
+The Discord connection is `crates/icebreak-discord/src/service.rs`, with its
 parts in `service/`: `tracker.rs` keeps the account's servers, voice, DMs,
 friends and settings current from gateway events, `publisher.rs` sends out
 snapshots of it, and `member_lists.rs` keeps the member lists beside
 channels. The service publishes an `Arc<Snapshot>` on a watch channel;
-`crates/yapfast-core/src/discord_text.rs` receives it and passes it on as
+`crates/icebreak-core/src/discord_text.rs` receives it and passes it on as
 `Event::Discord`, which `show_snapshot` in `application/discord_account.rs`
 applies. `discord.rs` turns a snapshot into rooms and servers, making again
 only those that changed.
 
-Media in `crates/yapfast-core/src/`: `playback.rs` is the video playing in
+Media in `crates/icebreak-core/src/`: `playback.rs` is the video playing in
 the conversation view, which `video_player.rs` plays in the stream worker.
 `stream_worker.rs` runs Go Live and video playback in a child process,
-`yapfast --stream-worker`, so their memory goes when they stop. `video.rs`
+`icebreak --stream-worker`, so their memory goes when they stop. `video.rs`
 reads video files, `encode.rs` encodes Go Live and the camera, and
 `decode.rs` decodes a watched stream, each through C in `native/*.c`.
-`audio_io.rs` and `audio_io/` are Yapfast's own sound devices.
+`audio_io.rs` and `audio_io/` are Icebreak's own sound devices.
 
 `vendor/` holds iced's two renderers and cosmic-text, patched, webrtc-sys,
 matrix-rtc-livekit, davey and tungstenite, plus x264's and FFmpeg's C source; see
@@ -72,17 +72,17 @@ matrix-rtc-livekit, davey and tungstenite, plus x264's and FFmpeg's C source; se
 from crates.io, not `vendor/`.
 
 Plugins, behind the `plugins` feature, are the plugin system's own half in
-`crates/yapfast-plugins/` and the application's in
-`crates/yapfast-core/src/plugins.rs` and `plugins/`, with `src/ui/plugins.rs`
+`crates/icebreak-plugins/` and the application's in
+`crates/icebreak-core/src/plugins.rs` and `plugins/`, with `src/ui/plugins.rs`
 and `ui/plugins.slint` drawing them; see [plugins](plugins/README.md).
 
 Two experiments stay in the tree: `experiment.rs` behind `--call-experiment`
-and `voice_demo.rs` behind `--voice-demo`, both in yapfast-core and
+and `voice_demo.rs` behind `--voice-demo`, both in icebreak-core and
 dispatched from `src/main.rs`.
 
 ## Shared application behavior
 
-[`application.rs`](../crates/yapfast-core/src/application.rs) owns navigation,
+[`application.rs`](../crates/icebreak-core/src/application.rs) owns navigation,
 remembered channels, per-room drafts, replies, the message being edited, delete confirmation,
 selected timelines, account and trust status, history loading, call controls and
 voice-switch confirmation. The backend saves drafts in the encrypted session
@@ -97,12 +97,12 @@ rows a backend sends again unchanged when they didn't change. Its rooms and
 servers are `Arc`s shared with each network's own lists, which keep a room
 or server while it stays the same. `dispatch`
 routes each action to a method in the module for its area, under
-[`application/`](../crates/yapfast-core/src/application); the `mod` lines at
+[`application/`](../crates/icebreak-core/src/application); the `mod` lines at
 the top of `application.rs` list them. For example, `compose` holds the
 composer, `aside` shows a Discord thread beside the open channel, and
 `places` builds the menus of Discord servers, categories and channels.
 
-The window ([`crates/yapfast-iced`](../crates/yapfast-iced)) owns input widgets,
+The window ([`crates/icebreak-iced`](../crates/icebreak-iced)) owns input widgets,
 password masking, focus, filtering, scroll position, list virtualization,
 device selectors, window state, theme and icons. It holds the application in
 its `Client` (`client.rs`), and after each batch of the backend's events
@@ -135,7 +135,7 @@ images outside the cache budget.
 Virtualized server, DM, member, friend and message rows carry avatar URLs.
 The window asks for a picture as a row that shows it is built
 (`pictures.rs` in the client), and missing pictures are fetched in one batch.
-yapfast-core decodes pictures into the renderer's own format
+icebreak-core decodes pictures into the renderer's own format
 (`set_pixel_buffers`), so the window draws a picture from the core's pixels
 rather than a copy. A one-second timer releases animation decoders and their
 last frames after they stop being used, and stops itself when no decoders
@@ -145,7 +145,7 @@ need checking.
 
 A visible change usually touches each of these steps:
 
-1. **View.** Each area of the window is a module of `crates/yapfast-iced/src`
+1. **View.** Each area of the window is a module of `crates/icebreak-iced/src`
    with a free `view` function that draws it from the state (`AppState`,
    through `Ctx`) with the kit's widgets. iced builds the whole view again
    after every message, so a view only reads. Colours come from the theme
@@ -158,24 +158,24 @@ A visible change usually touches each of these steps:
 3. **Application.** The area's `update` turns the event into an `Action` and
    dispatches it through the `Client`, which calls `Application::dispatch` and
    executes the returned effects. `Action` and `dispatch` are in
-   `crates/yapfast-core/src/application.rs`, which routes each action to the
-   module for its area in `crates/yapfast-core/src/application/`.
+   `crates/icebreak-core/src/application.rs`, which routes each action to the
+   module for its area in `crates/icebreak-core/src/application/`.
 4. **Backend.** An `Effect::Backend(Command)` goes through `Backend::send` to
-   the chat actor in `crates/yapfast-core/src/chat.rs`, which routes it to the
+   the chat actor in `crates/icebreak-core/src/chat.rs`, which routes it to the
    network its room id names, or to voice. Matrix lives
    in `matrix_chat.rs` and `matrix_voice.rs`; Discord in `discord.rs`,
    `discord_text.rs` with its modules in `discord_text/`, `discord_voice.rs`,
    `discord_audio.rs` and `discord_link.rs`, all under
-   `crates/yapfast-core/src/`. The Discord protocol itself is in
-   `crates/yapfast-discord`, and `src/event.rs` there names the gateway's
+   `crates/icebreak-core/src/`. The Discord protocol itself is in
+   `crates/icebreak-discord`, and `src/event.rs` there names the gateway's
    events. Backend events come back through `Application::apply`.
 5. **State to window.** After a dispatch or a batch of events, `sync.rs`
    takes in what changed (the core counts changes to its rooms, servers and
    people lists, and shares messages by `Arc`), and the next view draws it.
 
-Yapfast's own sound outside LiveKit's calls goes through
-[`audio_io.rs`](../crates/yapfast-core/src/audio_io.rs): Discord voice, the input
-meter, ringing, Yapfast's sounds, a watched stream's or a video's sound, and what
+Icebreak's own sound outside LiveKit's calls goes through
+[`audio_io.rs`](../crates/icebreak-core/src/audio_io.rs): Discord voice, the input
+meter, ringing, Icebreak's sounds, a watched stream's or a video's sound, and what
 other applications play for Go Live. It opens a microphone or speakers by the
 device id LiveKit lists, `None` being the system's default, and reads or writes
 on the caller's thread in the caller's own buffers. On Linux that's
@@ -185,24 +185,24 @@ mode, with WebRTC's device ids naming its endpoints.
 Each `ChatRoom` carries its `network` and its `capabilities`, such as
 whether its messages can be forwarded or its channels sit under
 categories, which its backend sets
-([`network.rs`](../crates/yapfast-core/src/network.rs)). The application and
+([`network.rs`](../crates/icebreak-core/src/network.rs)). The application and
 the UI ask a room for these rather than reading its id; code that holds
 only an id reads its network with `Network::of`.
 
 ## Plugins
 
 Plugins are behind the `plugins` Cargo feature, and their code sits on both
-sides of a pipe. [`yapfast-plugin-api`](../crates/yapfast-plugin-api) is the
+sides of a pipe. [`icebreak-plugin-api`](../crates/icebreak-plugin-api) is the
 contract: the frames, the payloads a guest's exports and imports carry, the
 manifest, the capabilities and the limits, with `serde` and no other dependency
-because both processes build it. [`yapfast-plugin-host`](../crates/yapfast-plugin-host)
+because both processes build it. [`icebreak-plugin-host`](../crates/icebreak-plugin-host)
 is the helper: `host.rs` is its main loop, `scheduler.rs` its mailboxes, lanes and
 deadlines, `runtime.rs` the Extism and wasmtime side, `pipe.rs` the frames on
 stdin and stdout, `logging.rs` the rule that the helper's own lines go to stderr,
 and `fetch/` the git install. The helper links Extism, wasmtime and `gix`
 and runs only when needed.
 
-The parent's half is two crates. `crates/yapfast-plugins/` is what the plugin
+The parent's half is two crates. `crates/icebreak-plugins/` is what the plugin
 system knows: `lib.rs` reads a manifest, `registry.rs` holds what is enabled,
 `permissions.rs` checks each call against the manifest and `grants.rs` keeps the
 hosts a person allowed, `network.rs` is the gate a fetch goes through, `store.rs`
@@ -214,13 +214,13 @@ turns frames into events, because what crosses the pipe is a plugin's business.
 The two things it can't give itself are the application's, and it asks for them
 by trait: `bridge/tasks.rs` is the runtime its work runs on, `bridge/world.rs` the
 application's state as the wire carries it, and `bridge/messages.rs` the answers it
-hands back. `crates/yapfast-core/src/plugins/` is what only this application can
+hands back. `crates/icebreak-core/src/plugins/` is what only this application can
 do: `state.rs` holds a session's plugins, `world.rs` publishes the application's
 own state into the shape the wire carries and implements that trait, `audio.rs`
 gives a plugin its sounds and recordings, `tasks.rs` the runtime behind
 `bridge/tasks.rs`, and `identity.rs`, `presence.rs` and `retention.rs` the people
 and messages it filters. The application's side is
-`crates/yapfast-core/src/application/plugins/`: `mod.rs` turns the system on and
+`crates/icebreak-core/src/application/plugins/`: `mod.rs` turns the system on and
 off, `calls.rs` does what a plugin asks the application to do, `compose.rs` holds
 the send path's taps, `events.rs` what the system reports back, and `page.rs`
 Settings → Plugins. The interface's is `src/ui/plugins.rs` with
@@ -233,13 +233,13 @@ path and the menus cost one check each.
 A change to what a plugin can do usually touches each of these steps:
 
 1. **Contract.** A new method, event kind or payload field goes in
-   `yapfast-plugin-api`. Adding one keeps `API_VERSION`; changing what an
+   `icebreak-plugin-api`. Adding one keeps `API_VERSION`; changing what an
    existing one means raises it. See [the ABI](plugins/abi.md).
-2. **Parent.** A host method is answered in `yapfast-plugins`' `bridge/`, which
+2. **Parent.** A host method is answered in `icebreak-plugins`' `bridge/`, which
    checks the capability in `permissions.rs` beside it and, for a request, the
    host in `network.rs` before doing any work.
 3. **Helper.** What the guest's call becomes in the sandbox is
-   `yapfast-plugin-host`'s `runtime.rs`, and when it runs is the scheduler's.
+   `icebreak-plugin-host`'s `runtime.rs`, and when it runs is the scheduler's.
 4. **Application.** An `Action` goes to `application/plugins/`, which decides
    what the effect is and hands it to the bridge; the answer comes back as an
    event, so a hook that looks synchronous is held in the application rather
@@ -256,7 +256,7 @@ the permissions, the helper and how to write and test a plugin.
 
 ## Native backend ownership
 
-[`backend.rs`](../crates/yapfast-core/src/backend.rs) starts the chat actor and owns
+[`backend.rs`](../crates/icebreak-core/src/backend.rs) starts the chat actor and owns
 its command sender, background task and runtime reference. The client retains
 this handle for the session, independently of the selected text or voice channel.
 Incoming events arrive through a Tokio receiver, so each UI framework can choose
@@ -280,26 +280,26 @@ behavior without claiming the native backend already runs on the web or Android.
 
 ## The plugin helper
 
-`yapfast-plugins` is a second executable, built from
-[`crates/yapfast-plugin-host`](../crates/yapfast-plugin-host). Plugins run in it
-rather than in Yapfast's process, so wasmtime, Cranelift and a guest's memory are
-not Yapfast's to carry; [plugins](plugins/README.md) has the lifecycle and the
+`icebreak-plugins` is a second executable, built from
+[`crates/icebreak-plugin-host`](../crates/icebreak-plugin-host). Plugins run in it
+rather than in Icebreak's process, so wasmtime, Cranelift and a guest's memory are
+not Icebreak's to carry; [plugins](plugins/README.md) has the lifecycle and the
 reasoning behind the split.
 
 Inside, the pipe owns the frames, the scheduler owns when and in what order a
 plugin runs, and `runtime` is Extism behind both. A module's file is checked for
 the `\0asm` magic, version 1 and its imports and exports before it is compiled.
 The frames, envelopes and manifest are in
-[`crates/yapfast-plugin-api`](../crates/yapfast-plugin-api), which both
+[`crates/icebreak-plugin-api`](../crates/icebreak-plugin-api), which both
 processes build; [the ABI](plugins/abi.md) describes them.
 
 The app and helper are both default workspace members. `cargo run` selects
 the app, which asks Cargo to build the helper beside it during
 [development](development.md#the-development-shell). Packaged builds ship both.
 
-`crates/yapfast-plugins/` is the plugin system's own half — manifests, the store,
+`crates/icebreak-plugins/` is the plugin system's own half — manifests, the store,
 permissions and the network gate, the marketplace and what the Plugins page shows
-— and `crates/yapfast-core/src/plugins/` is the application's: the bridge that
+— and `crates/icebreak-core/src/plugins/` is the application's: the bridge that
 starts the helper and answers a guest's calls, the session's plugin state, and the
 application's own data in the shapes the wire carries. Nothing in the second half
 runs while no plugin is enabled. The interface's half is `src/ui/plugins.rs` and
@@ -308,7 +308,7 @@ runs while no plugin is enabled. The interface's half is `src/ui/plugins.rs` and
 
 ## Adding another native UI
 
-1. Depend on `yapfast-core` and render its `AppState`.
+1. Depend on `icebreak-core` and render its `AppState`.
 2. Dispatch user actions and execute returned effects. For a start effect, retain
    the `Backend` handle and receive its events. For a command effect, call `send`.
 3. Feed rejected commands to `Application::backend_failed` and closed event streams
@@ -327,8 +327,8 @@ implement their own drafts, send handling or voice lifecycle.
 (`--no-default-features --features matrix,discord`), and then builds and tests
 the plugin helper with Extism on, assembles its fixtures and runs the
 measurement harness's tests; see [building](building.md#checks). Ignored chat
-and voice tests belong to `yapfast-core`, so select them with
-`cargo test -p yapfast-core`.
+and voice tests belong to `icebreak-core`, so select them with
+`cargo test -p icebreak-core`.
 
 Library tests keep disposable fixtures under the workspace's
 ignored `.local` directory even though Cargo runs them from the crate directory.

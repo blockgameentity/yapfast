@@ -1,6 +1,6 @@
 [package]
-name = "yapfast"
-default-run = "yapfast"
+name = "icebreak"
+default-run = "icebreak"
 version = "0.5.1"
 edition = "2024"
 rust-version = "1.100"
@@ -8,10 +8,10 @@ publish = false
 license = "GPL-3.0-or-later"
 
 [workspace]
-members = ["crates/yapfast-core", "crates/yapfast-discord", "crates/yapfast-iced", "crates/yapfast-iced-kit", "crates/yapfast-plugin-api", "crates/yapfast-plugin-host", "crates/yapfast-plugins", "testing/hosts"]
-default-members = [".", "crates/yapfast-plugin-host"]
+members = ["crates/icebreak-core", "crates/icebreak-discord", "crates/icebreak-iced", "crates/icebreak-iced-kit", "crates/icebreak-plugin-api", "crates/icebreak-plugin-host", "crates/icebreak-plugins", "testing/hosts"]
+default-members = [".", "crates/icebreak-plugin-host"]
 exclude = ["vendor/matrix-rtc-livekit", "vendor/webrtc-sys", "vendor/webrtc-sys-build", "vendor/davey", "vendor/deep_filter", "vendor/x264-src", "vendor/ffmpeg-src", "vendor/smithay-clipboard", "pdk"]
-# yapfast-plugin-host links Extism, wasmtime and gix, 17.6 MiB and 11.4 MiB of
+# icebreak-plugin-host links Extism, wasmtime and gix, 17.6 MiB and 11.4 MiB of
 # binary for a helper that only runs while a plugin does. It is a default member
 # because the plugin system is on by default: a build without the helper has the
 # feature and can't run a plugin through it.
@@ -54,30 +54,30 @@ workspace = true
 # The release's features: the window, with Discord. Matrix is optional beside
 # it; scripts/check --matrix checks the builds with Matrix.
 default = ["desktop", "discord", "plugins"]
-matrix = ["yapfast-core/matrix", "yapfast-iced?/matrix"]
-# yapfast-core/default too, though it adds only discord: --workspace selects
-# yapfast-core with its default features, and without them here a plain
-# cargo build would have a feature set of its own and compile yapfast-core,
+matrix = ["icebreak-core/matrix", "icebreak-iced?/matrix"]
+# icebreak-core/default too, though it adds only discord: --workspace selects
+# icebreak-core with its default features, and without them here a plain
+# cargo build would have a feature set of its own and compile icebreak-core,
 # the window and the binary again beside scripts/check's build.
-discord = ["yapfast-core/discord", "yapfast-core/default"]
-# The window (crates/yapfast-iced, which shows Discord in every build) and
+discord = ["icebreak-core/discord", "icebreak-core/default"]
+# The window (crates/icebreak-iced, which shows Discord in every build) and
 # what the desktop gives it: the tray, notifications, the single instance,
 # links, starting at sign-in, updates, the icon, pasted and copied pictures
 # and keybinds. Without it the program has only the commands that need no
 # window.
-desktop = ["discord", "dep:yapfast-iced", "dep:raw-window-handle", "dep:resvg", "dep:ksni", "dep:zbus", "dep:windows-sys", "dep:windows", "dep:reqwest", "dep:rustls", "dep:sha2", "dep:minisign-verify", "dep:wayland-client", "dep:wayland-backend", "dep:wayland-protocols", "dep:arboard", "dep:image", "dep:tempfile", "dep:wl-clipboard-rs", "dep:smithay-clipboard", "dep:x11rb", "dep:futures-util", "dep:winit"]
+desktop = ["discord", "dep:icebreak-iced", "dep:raw-window-handle", "dep:resvg", "dep:ksni", "dep:zbus", "dep:windows-sys", "dep:windows", "dep:reqwest", "dep:rustls", "dep:sha2", "dep:minisign-verify", "dep:wayland-client", "dep:wayland-backend", "dep:wayland-protocols", "dep:arboard", "dep:image", "dep:tempfile", "dep:wl-clipboard-rs", "dep:smithay-clipboard", "dep:x11rb", "dep:futures-util", "dep:winit"]
 # The plugin system, on by default: the registry, the permissions and the
-# network gate, the bridge to the `yapfast-plugins` helper, and the window's
+# network gate, the bridge to the `icebreak-plugins` helper, and the window's
 # plugins and plugin-settings screens. `--no-plugins` turns it off for one run,
 # and a build with the feature off carries none of it.
-plugins = ["yapfast-core/plugins", "yapfast-iced?/plugins"]
+plugins = ["icebreak-core/plugins", "icebreak-iced?/plugins"]
 
 [dependencies]
 anyhow.workspace = true
 serde.workspace = true
 serde_json.workspace = true
-yapfast-core = { path = "crates/yapfast-core", default-features = false }
-yapfast-iced = { path = "crates/yapfast-iced", optional = true }
+icebreak-core = { path = "crates/icebreak-core", default-features = false }
+icebreak-iced = { path = "crates/icebreak-iced", optional = true }
 # Pictures copied from messages.
 arboard = { version = "3.7", default-features = false, features = ["image-data", "wayland-data-control"], optional = true }
 # Saves pictures pasted as pixels to PNG files to attach, after decoding the
@@ -97,7 +97,7 @@ minisign-verify = { version = "0.3", optional = true }
 # and its icon on Windows act on; the version winit's are.
 raw-window-handle = { version = "0.6.2", optional = true }
 # The tray's and the window's icons drawn from their SVGs; the version
-# yapfast-core already builds, without text.
+# icebreak-core already builds, without text.
 resvg = { version = "0.51", default-features = false, optional = true }
 
 # Desktop notifications through the freedesktop service, on the session bus
@@ -111,7 +111,7 @@ smithay-clipboard = { version = "0.7.3", optional = true }
 # Already in the tree through winit.
 wayland-client = { version = "0.31.15", optional = true }
 wayland-backend = { version = "0.3.17", features = ["client_system"], optional = true }
-# Bringing the window forward when Yapfast starts again, with the token the
+# Bringing the window forward when Icebreak starts again, with the token the
 # desktop gave that start or the tray click's; see src/instance.rs. Already in
 # the tree through winit.
 wayland-protocols = { version = "0.32.13", features = ["client", "staging"], optional = true }
@@ -131,11 +131,11 @@ x11rb = { version = "0.14.0", default-features = false, features = ["screensaver
 windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Graphics_Dwm", "Win32_Graphics_Gdi", "Win32_System_Console", "Win32_System_DataExchange", "Win32_System_LibraryLoader", "Win32_System_Memory", "Win32_Security", "Win32_System_Registry", "Win32_System_SystemInformation", "Win32_System_Threading", "Win32_UI_HiDpi", "Win32_UI_Input", "Win32_UI_Controls", "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"], optional = true }
 # Keybinds' hook names keys as the window's winit does.
 winit = { version = "0.30.13", default-features = false, optional = true }
-# Toasts, through WinRT, in the version yapfast-core already builds.
+# Toasts, through WinRT, in the version icebreak-core already builds.
 windows = { version = "0.62", features = ["Data_Xml_Dom", "UI_Notifications"], optional = true }
 
 [dev-dependencies]
-yapfast-core = { path = "crates/yapfast-core", default-features = false, features = ["test-fixtures"] }
+icebreak-core = { path = "crates/icebreak-core", default-features = false, features = ["test-fixtures"] }
 tempfile.workspace = true
 
 [workspace.dependencies]
@@ -159,7 +159,7 @@ rustls = { version = "0.23", features = ["aws_lc_rs"] }
 # memory.
 extism = { version = "=1.42.0", default-features = false, features = ["register-filesystem"] }
 # Shallow git fetches for plugin installs, in the helper's `fetch` subcommand.
-# reqwest over rustls matches the TLS stack the rest of Yapfast uses.
+# reqwest over rustls matches the TLS stack the rest of Icebreak uses.
 gix = { version = "0.91", default-features = false, features = ["blocking-http-transport-reqwest-rust-tls", "revision", "sha1"] }
 sha2 = "0.11"
 serde = { version = "1", features = ["derive", "rc"] }
@@ -178,12 +178,12 @@ webrtc-sys-build = { path = "vendor/webrtc-sys-build" }
 davey = { path = "vendor/davey" }
 tungstenite = { path = "vendor/tungstenite" }
 const_panic = { git = "https://github.com/jplatte/const_panic", rev = "e0b317a9a7bde2d48a7d15b6a60d70e4a41d3b5f" }
-# iced 0.14's renderers with Yapfast's patches; see docs/building.md.
+# iced 0.14's renderers with Icebreak's patches; see docs/building.md.
 iced_tiny_skia = { path = "vendor/iced_tiny_skia" }
 iced_wgpu = { path = "vendor/iced_wgpu" }
 cryoglyph = { path = "vendor/cryoglyph" }
 # cosmic-text with a hook for characters no loaded font has; see
-# vendor/cosmic-text/README.yapfast.md.
+# vendor/cosmic-text/README.icebreak.md.
 cosmic-text = { path = "vendor/cosmic-text" }
 # Keep file drops on the same Wayland device as Iced's clipboard.
 smithay-clipboard = { path = "vendor/smithay-clipboard" }

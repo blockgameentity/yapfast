@@ -96,7 +96,7 @@ jobs:
           # The tag appears when the release is published.
           gh release create "v$version" --draft --prerelease --latest=false \
             --target "$GITHUB_SHA" \
-            --title "Yapfast $version (${GITHUB_SHA:0:7})" \
+            --title "Icebreak $version (${GITHUB_SHA:0:7})" \
             --notes "This nightly is still building."
 
   linux-x86_64:
@@ -146,16 +146,16 @@ jobs:
             bash -euo pipefail -c '
               apt-get update -qq
               apt-get install -y -qq --no-install-recommends libglib2.0-0t64 libpulse0 > /dev/null
-              "/dist/Yapfast-$VERSION-x86_64.AppImage" --appimage-extract-and-run --smoke-test
+              "/dist/Icebreak-$VERSION-x86_64.AppImage" --appimage-extract-and-run --smoke-test
             '
 
       - name: Upload to the release
         run: |
           scripts/ci-upload "v$VERSION" linux-x86_64 \
-            "target/dist/linux/Yapfast-$VERSION-x86_64.AppImage" \
-            "target/dist/linux/Yapfast-$VERSION-x86_64.AppImage.zsync" \
-            "target/dist/linux/yapfast-${VERSION/-/}-1-x86_64.pkg.tar.zst" \
-            "target/dist/linux/Yapfast-$VERSION-source.zip"
+            "target/dist/linux/Icebreak-$VERSION-x86_64.AppImage" \
+            "target/dist/linux/Icebreak-$VERSION-x86_64.AppImage.zsync" \
+            "target/dist/linux/icebreak-${VERSION/-/}-1-x86_64.pkg.tar.zst" \
+            "target/dist/linux/Icebreak-$VERSION-source.zip"
 
   windows:
     name: windows-${{ matrix.arch }}
@@ -203,13 +203,13 @@ jobs:
         if: matrix.arch == 'x64'
         run: |
           nix develop path:./nix#windows --command \
-            scripts/smoke-windows-wine "target/dist/discord/Yapfast-$VERSION-windows-x64.zip"
+            scripts/smoke-windows-wine "target/dist/discord/Icebreak-$VERSION-windows-x64.zip"
 
       - name: Upload the ZIP to the release
         run: |
           scripts/ci-upload "v$VERSION" "windows-${{ matrix.arch }}" \
-            "target/dist/discord/Yapfast-$VERSION-windows-${{ matrix.arch }}.zip" \
-            "target/dist/discord/Yapfast-$VERSION-source.zip"
+            "target/dist/discord/Icebreak-$VERSION-windows-${{ matrix.arch }}.zip" \
+            "target/dist/discord/Icebreak-$VERSION-source.zip"
 
       # Inno Setup under Wine in the x64 shell. A Setup EXE that fails to build
       # leaves the ZIP published, and the release notes name it as missing.
@@ -219,12 +219,12 @@ jobs:
         run: |
           # shellcheck disable=SC2016 # expanded by the inner bash, in the nix shell
           nix develop path:./nix#windows --command bash -euo pipefail -c '
-            python3 scripts/package-windows.py --installer-from-zip "target/dist/discord/Yapfast-$VERSION-windows-x64.zip"
-            scripts/smoke-windows-wine "target/dist/discord/Yapfast-$VERSION-windows-x64.zip" \
-              "target/dist/discord/Yapfast-$VERSION-windows-x64-setup.exe"
+            python3 scripts/package-windows.py --installer-from-zip "target/dist/discord/Icebreak-$VERSION-windows-x64.zip"
+            scripts/smoke-windows-wine "target/dist/discord/Icebreak-$VERSION-windows-x64.zip" \
+              "target/dist/discord/Icebreak-$VERSION-windows-x64-setup.exe"
           '
           scripts/ci-upload "v$VERSION" windows-x64-setup \
-            "target/dist/discord/Yapfast-$VERSION-windows-x64-setup.exe"
+            "target/dist/discord/Icebreak-$VERSION-windows-x64-setup.exe"
 
   macos:
     name: macos-universal
@@ -299,14 +299,14 @@ jobs:
       - run: scripts/set-version "$VERSION"
 
       # Both architectures, combined with lipo into an ad-hoc-signed
-      # Yapfast.app, zipped, and its x86_64 slice started with --smoke-test.
+      # Icebreak.app, zipped, and its x86_64 slice started with --smoke-test.
       - name: Build and package
         run: packaging/macos/package.sh
 
       - name: Upload to the release
         run: |
           scripts/ci-upload "v$VERSION" macos-universal \
-            "target/dist/macos/Yapfast-$VERSION-macos-universal.zip"
+            "target/dist/macos/Icebreak-$VERSION-macos-universal.zip"
 
   release:
     needs:

@@ -246,7 +246,7 @@ impl FontSystem {
         &mut self.db
     }
 
-    /// Yapfast port: lets go of the fonts loaded for faces that have left
+    /// Icebreak port: lets go of the fonts loaded for faces that have left
     /// the database since, which the cache would otherwise hold (with their
     /// data) for as long as the font system lives.
     pub fn forget_removed_fonts(&mut self) {
