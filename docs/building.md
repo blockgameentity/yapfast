@@ -529,15 +529,54 @@ nix develop path:./nix#android --command bash -c \
   'LK_CUSTOM_WEBRTC=$YAPFAST_ANDROID_WEBRTC_AARCH64 cargo check --locked --profile fast --target aarch64-linux-android -p yapfast-core'
 ```
 
-Only type checking is covered: nothing links, packages or runs on Android yet,
-and the root crate doesn't build for it. `yapfast-rune` has the `desktop` cfg
-(its `build.rs`: every target but Android and iOS) for what only a desktop has:
-the tray, single instance, the crash dialog and starting at sign-in. libwebrtc has no
-screen capture there, so `yapfast-core` lists no screen or window to share and
-fails to start one; a camera is all it can share.
-`directories` gives no data folder on Android, so an Android entry point calls
-`yapfast_core::set_default_directory` with the app's own before anything asks
-for `default_directory`; `pictures_directory` is `None` there.
+`scripts/build-android [--final] [arm64-v8a|x86_64]...` builds a debug-signed
+APK for each ABI into `dist/android/`, from the same shell. It builds Rune's
+packager once (`cargo install` of the pinned `rune-cli` revision, into
+`target/rune-cli`), and runs `rune android build` for `crates/yapfast-mobile`:
+that compiles the crate, dexes Rune's Kotlin host and `android/src`
+(`YapfastActivity`, which hands the app's folder and context to Rust through
+JNI before Rune starts), and aligns and signs the APK. The script then dexes
+LiveKit's `libwebrtc.jar`, the Java half of libwebrtc, into one more `classes`
+file (`packaging/android/add_dex.py`; `rune android build` takes no extra jars)
+and signs again with the same key. The build is Cargo's release profile without
+LTO, as `fast` is to the desktop's; `--final` uses the release profile itself.
+`rune android build` makes the debug key in `target/android-<abi>/android/`, so
+APKs built on two machines don't install over each other.
+
+`yapfast-mobile` builds without plugins, whose helper process can't start on
+Android, and without the desktop: `yapfast_rune::Options::desktop` is
+`Nothing`. FFmpeg isn't in Android's libwebrtc, so `yapfast-core` links `native/no_ffmpeg.c` there
+instead of the video reader and the H264 and VP8 decoders, and tells Discord it
+decodes AV1 only. libwebrtc has no screen capture there either, so `yapfast-core`
+lists no screen or window to share and fails to start one; a camera is all it
+can share.
+
+`yapfast-rune` has the `desktop` cfg (its `build.rs`: every target but Android
+and iOS) for what only a desktop has: the tray, single instance, the crash
+dialog and starting at sign-in. `directories` gives no data folder on Android,
+so `YapfastActivity` passes `filesDir` to `yapfast_core::set_default_directory`
+before anything asks for `default_directory`; `pictures_directory` is `None`
+there.
+
+To try an APK, `nix develop path:./nix#android-emulator` adds the emulator and
+an x86_64 Android 35 system image. Make an AVD under `target/`, boot it without a
+window, and name the emulator for `adb -s`, since a phone on the bench is
+another device:
+
+```sh
+export ANDROID_USER_HOME=$PWD/target/android-avd ANDROID_AVD_HOME=$PWD/target/android-avd/avd
+mkdir -p "$ANDROID_AVD_HOME"
+avdmanager create avd -n yapfast -k "system-images;android-35;google_apis;x86_64" -d pixel_6
+emulator -avd yapfast -no-window -no-audio -no-snapshot -gpu swiftshader_indirect &
+adb -s emulator-5554 wait-for-device
+adb -s emulator-5554 install dist/android/yapfast-*-android-x86_64.apk
+adb -s emulator-5554 shell am start -n dev.yapfast.mobile/dev.yapfast.YapfastActivity
+adb -s emulator-5554 exec-out screencap -p > shot.png
+```
+
+What isn't there yet: the window is the desktop's layout, squeezed into a
+phone; the keyring crate has no Android store, so sign-in logs "no OS credential
+store"; and the app does nothing in the background.
 
 ## Logs
 
