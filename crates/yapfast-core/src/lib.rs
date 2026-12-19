@@ -61,6 +61,7 @@ pub mod inline;
 pub mod keybinds;
 pub mod layout_file;
 pub mod leveling;
+pub mod link_host;
 pub mod links;
 pub mod logging;
 #[cfg(feature = "discord")]
@@ -78,6 +79,7 @@ pub mod meter;
 pub mod network;
 pub mod new_tags;
 pub mod noise;
+pub mod paste_link;
 pub mod picture;
 #[cfg(feature = "discord")]
 pub mod playback;

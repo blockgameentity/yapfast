@@ -364,12 +364,18 @@ fn masked_links_show_the_real_destination_and_cancel_preserves_the_draft() {
     runtime.frame(1.0 / 60.0);
     press(
         &mut runtime,
-        &format!("{}https://example.org/docs", yapfast_core::links::LEAVE),
+        &format!(
+            "{}example.net/https://example.org/docs",
+            yapfast_core::links::LEAVE_AS
+        ),
     );
-    assert_eq!(
-        runtime.state.leaving.as_deref(),
-        Some("https://example.org/docs")
+    // The text shows another site than the link goes to: the question says so.
+    assert!(
+        runtime.state.leaving.as_deref().is_some_and(|id| {
+            yapfast_core::links::masked(id) == Some("https://example.org/docs")
+        })
     );
+    assert!(runtime.find("leaving/warning/0").is_some());
     press(&mut runtime, "leaving/cancel");
     assert_eq!(runtime.state.composer.text, "draft");
     assert!(runtime.state.leaving.is_none());

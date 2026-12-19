@@ -293,8 +293,27 @@ slash command, where one may write, is written in the composer
   and "Blocked message." with Show it, as Discord's does, until asked; with
   blocked messages hidden in Settings, the core leaves them out.
   Messages from ignored accounts show as "Ignored message." with Show.
-- A masked link (words that aren't where they go) asks first: Go back,
-  or Visit site. The text, and its embeds', is laid out once per message (`markdown.rs`):
+- A web link tells where it goes before it is followed. Hovering it, in a
+  message, an embed's title or a description, shows within 0.15 s a tooltip
+  with the real host as the network sees it (an internationalised name in
+  punycode, with its Unicode form beside it only when each label keeps to one
+  alphabet) and, for a masked link, its address cut to 90 characters
+  (`link_tip.rs`, from `yapfast-core`'s `link_host.rs`). Two warnings, in the
+  tooltip and in red in the question: the link's text reads as an address or
+  a domain (`paypal.com`, `https://www.paypal.com/x`) whose registrable
+  domain (by the Public Suffix List, so `www.`, subdomains, ports and a
+  trailing dot don't count, and `alice.github.io` and `bob.github.io` are two
+  sites) isn't the address's; and a host label mixes alphabets (Latin with
+  Cyrillic or Greek, as in a Cyrillic "а" among Latin letters; Latin with
+  Chinese, Japanese or Korean writing is allowed, as in Unicode's UTS 39
+  "highly restrictive" profile). Words that merely mention a domain, a
+  file name whose ending isn't a domain suffix (`file.txt`; `main.rs` and
+  `readme.md` are Serbian and Moldovan, so they do warn), and a link whose
+  text is its address make no warning. A masked link's id carries
+  the domain its text shows (`yapfast:leave-as/DOMAIN/ADDRESS`, `LEAVE_AS`
+  in `links.rs`) so the question can say so. Every web link asks first,
+  with no trusted domains: Go back, or Visit site.
+  The text, and its embeds', is laid out once per message (`markdown.rs`):
 the core's blocks (headings, subtext, quotes, fenced code) apart, and in
 each the inline styles as runs from the shared [inline parser](../../crates/yapfast-core/src/inline.rs), with mentions of people, roles and
 everyone on pills of their colour (a channel's and a notice's coloured text

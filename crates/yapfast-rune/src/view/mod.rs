@@ -36,6 +36,7 @@ pub(crate) mod interactions;
 pub(crate) mod kit;
 mod leave_ask;
 pub(crate) mod link_dialogs;
+mod link_tip;
 mod markdown;
 pub(crate) mod media_menu;
 pub(crate) mod members;
