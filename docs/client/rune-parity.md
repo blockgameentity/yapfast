@@ -59,10 +59,10 @@ windows (`Tx::open_shared_window`, `AppHandle::open_shared_window`).
 
 | Feature | iced | Rune | Notes |
 |---|---|---|---|
-| The keymap file's shortcuts: Help, Mute, Deafen, Pins, Inbox, Mark top inbox, Members, Emoji, Stickers, Upload, Copy link, Join server, Current call, Answer, Start call, Previous and Next server | `shortcuts.rs` | done | `shortcuts.rs`, heard before the focus does; a custom keybind on the same chord doesn't yet take priority |
+| The keymap file's shortcuts: Help, Mute, Deafen, Pins, Inbox, Mark top inbox, Members, Emoji, Stickers, Upload, Copy link, Join server, Current call, Answer, Start call, Previous and Next server | `shortcuts.rs` | done | `shortcuts.rs`, heard before the focus does; a custom keybind on the same chord takes priority |
 | Page Up and Down scroll the list opened last by 0.9 of its height, Shift+Page Up to the first unread, Shift+Page Down | `paging.rs` | partial | Rune's own Page Up and Down scroll the nearest list; Shift+Page Up jumps to the first unread; Escape's last step isn't ported |
 | The keyboard through the messages (Alt+Up from the composer, arrows, Home/End, letter keys) | `timeline/keys.rs` | missing | |
-| A configured keybind has priority over the built-in with the same chord | `shortcuts.rs` (`custom_owns`) | partial | follows when the shortcuts exist |
+| A configured keybind has priority over the built-in with the same chord | `shortcuts.rs` (`custom_owns`) | done | `keybinds/heard.rs`'s `custom_owns`, as iced's: only once the desktop runs the keybind (not while it is still being asked), by scan code and modifiers |
 | An unidentified key in a keybind, mouse buttons in a keybind | `keybinds.rs` | impossible | Rune hears identified keys, and no mouse button, in its key hooks |
 
 ## Messages, people and settings the window reads
