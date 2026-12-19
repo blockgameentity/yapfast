@@ -77,6 +77,12 @@ pub fn view(w: &Window) -> El {
                 .child(text("▾").font(type_::TITLE).color(look.secondary)),
         );
     }
+    if let Navigation::Server(server_id) = &state.navigation {
+        let server_id = server_id.clone();
+        header = header.on_secondary_press(move |w: &mut Window, at, _| {
+            w.open_place_menu(&server_id, (at.x, at.y), true);
+        });
+    }
     let count = w.lists.rows.len();
     let rows = col()
         .key("sidebar/rows")
@@ -292,6 +298,7 @@ fn room_row(w: &Window, room: &ChatRoom) -> El {
     } else {
         room.people.len()
     };
+    let menu_id = room.id.clone();
     let mut item = row()
         .key("row")
         .role("button")
@@ -305,6 +312,9 @@ fn room_row(w: &Window, room: &ChatRoom) -> El {
         .radius(6.0)
         .hover(look.hover)
         .on_press(move |w: &mut Window| w.dispatch(Action::SelectRoom(id.clone())))
+        .on_secondary_press(move |w: &mut Window, at, _| {
+            w.open_place_menu(&menu_id, (at.x, at.y), false);
+        })
         .child(lead)
         .child(
             text(room.name.clone())

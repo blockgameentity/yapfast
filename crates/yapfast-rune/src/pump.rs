@@ -41,6 +41,8 @@ pub enum Inbound {
     ),
     /// Files chosen in the system's file dialog to attach to a message.
     Attached(UploadPlace, Vec<PathBuf>),
+    /// Files chosen in the system's file dialog for a bot form's file upload.
+    ModalFiles(usize, Vec<PathBuf>),
     /// A path chosen in the system's save dialog for an attachment.
     SaveAttachment {
         item: String,
@@ -296,6 +298,26 @@ impl Pump {
         }));
     }
 
+    /// The system's file dialog for the files of a bot form's upload at `index`.
+    pub fn pick_modal_files(&mut self, runtime: &BackgroundRuntime, index: usize) {
+        let Some(waker) = self.waker.clone() else {
+            return;
+        };
+        let sender = self.sender.clone();
+        self.picking = Some(runtime.spawn(async move {
+            let chosen = rfd::AsyncFileDialog::new()
+                .set_title(tr("Choose files"))
+                .pick_files()
+                .await;
+            if let Some(files) = chosen {
+                let paths = files.iter().map(|file| file.path().to_owned()).collect();
+                if sender.send((0, Inbound::ModalFiles(index, paths))).is_ok() {
+                    waker();
+                }
+            }
+        }));
+    }
+
     /// The system's file dialog for one or more files to attach to a message.
     pub fn pick_attachments(&mut self, runtime: &BackgroundRuntime, place: UploadPlace) {
         let Some(waker) = self.waker.clone() else {
@@ -494,6 +516,7 @@ impl Pump {
                 | Inbound::PickedSound(_)
                 | Inbound::CustomSound(..)
                 | Inbound::Attached(..)
+                | Inbound::ModalFiles(..)
                 | Inbound::SaveAttachment { .. }
                 | Inbound::UploadPreview(..)
                 | Inbound::CommandFile { .. }

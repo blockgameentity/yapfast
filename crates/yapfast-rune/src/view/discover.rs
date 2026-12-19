@@ -3,16 +3,13 @@
 
 use rune::{Align, El, ScrollSpec, TextEdit, col, row, text, text_input};
 use yapfast_core::{
-    application::{Action, BrowseChannels, BrowsedKind, DiscoverState},
+    application::{Action, DiscoverState},
     chat::DiscoverableServer,
     i18n::tr,
 };
 
 use super::kit::{Kind, initials, line, small_button};
-use crate::{
-    look::{Look, type_},
-    window::Window,
-};
+use crate::{look::type_, window::Window};
 
 const CATEGORIES: &[(u32, &str)] = &[
     (0, "All"),
@@ -211,121 +208,4 @@ fn guild_card(w: &Window, guild: &DiscoverableServer) -> El {
                     .color(look.muted),
                 ),
         )
-}
-
-/// Main-area Browse Channels screen for a Community server.
-pub fn browse_view(w: &Window, browse: &BrowseChannels) -> El {
-    let look = &w.look;
-    let server_name = w
-        .client
-        .state()
-        .servers
-        .iter()
-        .find(|s| s.id == browse.server)
-        .map_or(browse.server.as_str(), |s| s.name.as_str());
-
-    let header = row()
-        .key("browse/header")
-        .w_full()
-        .h(48.0)
-        .px(16.0)
-        .gap(8.0)
-        .items_center()
-        .child(
-            text(format!("{} — {}", tr("Browse Channels"), server_name))
-                .font(type_::TITLE)
-                .color(look.text)
-                .grow(1.0)
-                .truncate(),
-        );
-
-    let mut list = col().w_full().padding(16.0).gap(6.0);
-    if browse.rows.is_empty() {
-        list = list.child(
-            text("No channels to browse.")
-                .font(type_::ROW)
-                .color(look.muted),
-        );
-    } else {
-        for item in &browse.rows {
-            list = list.child(browse_row(look, item));
-        }
-    }
-
-    col()
-        .key("browse/screen")
-        .grow(1.0)
-        .shrink()
-        .min_w(0.0)
-        .h_full()
-        .min_h(0.0)
-        .fill(look.chat)
-        .child(header)
-        .child(line(look))
-        .child(
-            col()
-                .w_full()
-                .grow(1.0)
-                .min_h(0.0)
-                .scroll(ScrollSpec {
-                    stick_bottom: false,
-                })
-                .child(list),
-        )
-}
-
-fn browse_row(look: &Look, item: &yapfast_core::application::BrowsedChannel) -> El {
-    let room_id = item.id.clone();
-    let next_follow = !item.followed;
-    let glyph = match item.kind {
-        BrowsedKind::Category => "",
-        BrowsedKind::Text | BrowsedKind::Announcement => "#",
-        BrowsedKind::Forum => "💬",
-        BrowsedKind::Voice => "🔊",
-    };
-    let is_cat = item.kind == BrowsedKind::Category;
-    let mut info = col().grow(1.0).min_w(0.0).gap(2.0).child(
-        text(if is_cat {
-            item.name.to_uppercase()
-        } else {
-            format!("{glyph} {}", item.name)
-        })
-        .font(if is_cat { type_::HEADING } else { type_::NAME })
-        .color(if is_cat { look.muted } else { look.text })
-        .truncate(),
-    );
-    if !item.topic.is_empty() {
-        info = info.child(
-            text(item.topic.clone())
-                .font(type_::SMALL)
-                .color(look.secondary)
-                .truncate(),
-        );
-    }
-    row()
-        .key(format!("browse/row/{}", item.id))
-        .w_full()
-        .px(12.0)
-        .py(8.0)
-        .gap(10.0)
-        .items_center()
-        .radius(8.0)
-        .fill(if is_cat { look.chat } else { look.raised })
-        .child(info)
-        .child(small_button(
-            look,
-            format!("browse/follow/{}", item.id),
-            if item.followed { "Following" } else { "Follow" },
-            if item.followed {
-                Kind::Primary
-            } else {
-                Kind::Plain
-            },
-            move |w| {
-                w.dispatch(Action::BrowseFollow {
-                    room: room_id.clone(),
-                    follow: next_follow,
-                });
-            },
-        ))
 }

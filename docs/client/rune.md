@@ -138,7 +138,7 @@ on the core’s preview
   `voice.rs`, `threads.rs`, `aside.rs`, `forum.rs`, `composer_tools.rs`,
   `new_dm.rs`, `servers.rs`, `server_dialogs.rs`, `discover.rs`,
   `onboarding.rs`, `interactions.rs`, `interaction_modals.rs`, `inbox.rs`,
-  `mfa.rs`, `person_dialog.rs` and the shared primitives in `kit.rs`.
+  `mfa.rs`, `person_dialog.rs` and the shared primitives in `kit.rs`. Right-click menus are described in [menus](menus.md).
   `settings/` is User Settings: the frame and nav in `mod.rs`, a module
   per group of pages (`keybinds.rs` the Keybinds page and the keys row
   Voice shares, `about.rs` About and the notice of a release under the

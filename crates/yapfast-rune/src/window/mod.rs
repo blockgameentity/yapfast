@@ -215,6 +215,9 @@ impl Window {
                     self.custom_sound_ready(slot, result);
                 }
                 Inbound::Attached(place, paths) => self.stage_picked(place, paths),
+                Inbound::ModalFiles(index, files) => {
+                    self.dispatch(Action::AddModalFiles { index, files });
+                }
                 Inbound::SaveAttachment { item, index, path } => {
                     self.client
                         .dispatch(Action::SaveAttachment { item, index, path });
