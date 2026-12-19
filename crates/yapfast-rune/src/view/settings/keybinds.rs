@@ -31,9 +31,9 @@ pub(super) fn keys_row(w: &Window, target: Target, keys: Option<String>) -> El {
         Target::Binding(id) => format!("settings/keybind/{id}"),
     };
     let shown = match recording {
-        Some(recording) if recording.shown().is_empty() => tr("Press the keys…").to_owned(),
+        Some(recording) if recording.shown().is_empty() => tr("Press a key...").to_owned(),
         Some(recording) => recording.shown(),
-        None => keys.unwrap_or_else(|| tr("No keys").to_owned()),
+        None => keys.unwrap_or_else(|| tr("No keybind set").to_owned()),
     };
     let recorded = recording.is_some();
     let label = if recorded {
