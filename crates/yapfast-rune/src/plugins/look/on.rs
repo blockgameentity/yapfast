@@ -51,6 +51,7 @@ fn overrides(manifests: &[Manifest]) -> Option<Arc<UiOverrides>> {
 fn with_asked(
     overrides: Option<Arc<UiOverrides>>,
     hidden: &[(ui::Part, String)],
+    colours: &[(&'static str, u32, String)],
     looks_off: &BTreeSet<String>,
 ) -> Option<Arc<UiOverrides>> {
     let hidden: Vec<ui::Part> = hidden
@@ -58,12 +59,34 @@ fn with_asked(
         .filter(|(_, plugin)| !looks_off.contains(plugin))
         .map(|(part, _)| *part)
         .collect();
-    if hidden.is_empty() {
+    let colours: Vec<_> = colours
+        .iter()
+        .filter(|(_, _, plugin)| !looks_off.contains(plugin))
+        .collect();
+    if hidden.is_empty() && colours.is_empty() {
         return overrides;
     }
     let mut merged = overrides.map_or_else(UiOverrides::default, |overrides| (*overrides).clone());
     for part in hidden {
         merged.hide(part);
+    }
+    // A colour a manifest sets keeps over a running plugin's; a plugin that
+    // sets one and declares no `ui` joins the names.
+    for (token, colour, plugin) in colours {
+        if merged.colours.iter().any(|(set, _, _)| set == token) {
+            continue;
+        }
+        let index = match merged.plugins.iter().position(|name| name.id == *plugin) {
+            Some(index) => index,
+            None => {
+                merged.plugins.push(ui::PluginName {
+                    id: plugin.clone(),
+                    name: plugin.clone(),
+                });
+                merged.plugins.len() - 1
+            }
+        };
+        merged.colours.push((token, *colour, index));
     }
     Some(Arc::new(merged))
 }
@@ -173,8 +196,10 @@ impl Window {
         self.plugins_ui.look.overrides = with_asked(
             overrides(&manifests),
             &self.client.app.plugin_hidden_parts(),
+            &self.client.app.plugin_colours(),
             &looks_off,
         );
+        self.plugins_ui.look.version += 1;
         for output in previews {
             self.client
                 .apply(yapfast_core::chat::Event::PluginSlot(output));
@@ -555,5 +580,6 @@ impl Window {
     /// `refresh_plugins` does with the ones it finds.
     pub(crate) fn use_plugin_manifests(&mut self, manifests: &[Manifest]) {
         self.plugins_ui.look.overrides = overrides(manifests);
+        self.plugins_ui.look.version += 1;
     }
 }

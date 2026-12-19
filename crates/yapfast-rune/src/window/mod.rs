@@ -315,6 +315,7 @@ impl Window {
         changed |= self.sync_updates(now, tx);
         self.poll_away(now, tx);
         changed |= self.sync_prefs(tx);
+        changed |= self.sync_look();
         self.sync_backdrop(tx);
         if crate::pictures::has_active() {
             changed |= crate::pictures::tick(now, self.pictures_still(), tx);

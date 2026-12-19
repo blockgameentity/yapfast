@@ -603,6 +603,23 @@ off (`plugin_looks_off`) or that is off where they are keeps only what it adds.
 - Menus: `plugin_edit_place_rows` and `plugin_edit_person_rows` hide, relabel
   and move the built-in rows named in `ui::EDITABLE_ROWS`, and add the plugins'
   rows under a line, each with its plugin's name under it (`Act::Plugin`).
+- Colours (`plugins/look/dress.rs`): the manifests' `ui.colors` and the running
+  plugins' `ui.set_colors` are laid over the person's `Look` by token, once the
+  text-on-surface check (`ui::unreadable`) has left out any that would make
+  text hard to read. Rune's `Look` holds 17 of the 37 tokens (rail, sidebar,
+  chat, raised, field, hover, active, line, text, secondary, muted, faint,
+  accent, on-accent, avatar, and the locked danger pair); a plugin's colour for
+  another token is accepted and not drawn. The person's own look is kept
+  (`Worn`) so a plugin going away, a theme chosen, or a screen no plugin may
+  restyle (sign-in, the security question, a plugin's consent, the leave-for-a-link
+  question, Settings → Plugins) shows it as it was. `Window::sync_look` runs
+  after `sync_prefs` each poll and tells the core the person's own colours
+  (`Action::ThemeColours`), which `ui.colors()` returns to a plugin.
+- Sizes: `Window::plugin_size(Sized)` gives `sidebar-width` (channel list),
+  `members-width`, `channel-row-height`, `message-gap` (half above and half
+  under each message) and `message-group-gap` to the views that read them, and
+  `text-size` becomes messages' text size (`Window::shown_chat`, which
+  `sync_prefs` uses in place of Accessibility's size while a plugin sets one).
 
 Times: message times are worked out in the view (`view/times.rs`) on the
 clock Settings chose, 12-hour, 24-hour or Auto (the system's, read once by

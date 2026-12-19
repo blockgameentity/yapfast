@@ -10,7 +10,7 @@ use rune::{El, GrowthSpec, ScrollSpec, col, el, row, text};
 use yapfast_core::{application::Action, chat::ChatMessage, i18n::tr};
 
 use super::{kit::initials, message_cards, message_extras, timeline_edges};
-use crate::{look::rgb, window::Window};
+use crate::{look::rgb, plugins::look::Sized, window::Window};
 
 const AVATAR: f32 = 40.0;
 pub(super) const GUTTER: f32 = 16.0;
@@ -305,17 +305,20 @@ fn message_row(w: &Window, message: &Arc<ChatMessage>, joined: bool) -> El {
         }
     };
     // Space Between Message Groups: 16 px in Default, none in Compact until chosen.
+    // A plugin sets the gap between two messages, and between groups.
+    let between = w.plugin_size(Sized::MessageGap).map_or(2.0, |gap| gap / 2.0);
     let top_pad = if joined {
-        2.0
+        between
     } else {
-        f32::from(w.prefs.group_spacing()).max(2.0)
+        w.plugin_size(Sized::GroupGap)
+            .unwrap_or_else(|| f32::from(w.prefs.group_spacing()).max(2.0))
     };
     let container = row()
         .key("message")
         .w_full()
         .px(GUTTER)
         .pt(top_pad)
-        .pb(2.0)
+        .pb(between)
         .gap(if compact { 0.0 } else { GUTTER })
         .hover(look.hover.alpha(0.5))
         .child(lead);

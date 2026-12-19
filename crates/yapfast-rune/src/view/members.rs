@@ -16,6 +16,7 @@ use yapfast_core::{
 use super::kit::{Kind, avatar, small_button};
 use crate::{
     look::{rgb, type_},
+    plugins::look::Sized,
     window::Window,
 };
 
@@ -146,7 +147,7 @@ pub fn view(w: &Window) -> El {
     };
     let mut panel = col()
         .key("members")
-        .w(w.side(WIDTH))
+        .w(w.side(w.plugin_size(Sized::MembersWidth).unwrap_or(WIDTH)))
         .h_full()
         .min_h(0.0)
         .fill(look.sidebar)
