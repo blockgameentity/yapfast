@@ -20,6 +20,8 @@ pub struct Ui {
     pub media: Option<media_menu::Menu>,
     /// The header bell's popover is open.
     pub bell: bool,
+    /// The words selected in the timeline, which the message menu offers to copy.
+    pub selected: Option<String>,
     /// The friend filter of the add-people dialog.
     pub people: TextEdit,
 }

@@ -293,3 +293,18 @@ fn a_tooltip_names_who_reacted() {
         ":tada: reacted by Ann, Bo, and 3 others"
     );
 }
+
+#[test]
+fn the_menu_offers_copy_selection_only_while_words_are_selected() {
+    let mut runtime = preview();
+    let item = last(&mut runtime).item.clone();
+    settle(&mut runtime);
+    runtime.state.open_message_menu(&item, (300.0, 300.0));
+    settle(&mut runtime);
+    assert!(runtime.find("message-menu/copy-selection").is_none());
+    runtime.state.areas.messages.selected = Some("some words".into());
+    runtime.state.open_message_menu(&item, (300.0, 300.0));
+    settle(&mut runtime);
+    press(&mut runtime, "message-menu/copy-selection");
+    assert!(runtime.find("message-menu").is_none());
+}

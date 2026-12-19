@@ -34,7 +34,7 @@ pub(crate) use picking::{Purpose as PickPurpose, SettingsAsk, show as show_dialo
 pub use sounds::SoundsUi;
 pub(crate) use sounds::apply_rings;
 pub(crate) use theme::look as theme_look;
-pub use theme::{Editor, Shelf, Trial};
+pub use theme::{Editor, Packaged, Shelf, Trial};
 
 use super::kit::{Kind, button, line};
 use crate::{look::type_, window::Window};

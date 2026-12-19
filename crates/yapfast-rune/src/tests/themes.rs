@@ -145,3 +145,39 @@ fn a_colour_that_is_not_one_says_so_until_it_is_fixed() {
     retype(&mut runtime, "settings/theme-editor/colour/chat", "#00ff00");
     assert!(!says(&runtime));
 }
+
+#[test]
+fn the_applied_packages_options_are_kept_where_they_differ_from_the_default() {
+    use crate::view::settings::Packaged;
+    use yapfast_core::themes::options::{Kind, ThemeOption};
+    let mut runtime = preview();
+    open(&mut runtime, "appearance");
+    assert!(runtime.find("settings/theme-option/dim").is_none());
+    runtime.state.prefs.set_theme("pkg");
+    runtime.state.areas.themes.shelf.installed = vec![Packaged {
+        id: "pkg".into(),
+        name: "Package".into(),
+        description: String::new(),
+        authors: Vec::new(),
+        palette: yapfast_core::theme::YAP,
+        options: vec![ThemeOption {
+            id: "dim".into(),
+            label: "Dim".into(),
+            description: String::new(),
+            kind: Kind::Toggle {
+                default: false,
+                on: Vec::new(),
+                off: Vec::new(),
+            },
+            when: None,
+        }],
+        window: None,
+    }];
+    runtime.invalidate();
+    runtime.frame(1.0 / 60.0);
+    assert!(runtime.find("settings/theme-option/dim").is_some());
+    tap(&mut runtime, "settings/theme-option/dim");
+    let kept: std::collections::BTreeMap<String, serde_json::Value> =
+        runtime.state.prefs.get("theme_options").expect("kept");
+    assert_eq!(kept["pkg"]["dim"], true);
+}

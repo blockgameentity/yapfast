@@ -8,12 +8,14 @@
 
 use std::cell::Cell;
 
-use rune::Cx;
+use rune::{Cx, WindowBackdrop};
 use yapfast_core::themes::Mode;
 
 pub struct System {
     dark: Cell<bool>,
     reduced_motion: Cell<bool>,
+    /// The desktop blurs behind the window (Windows asks for its Acrylic).
+    blur: Cell<bool>,
 }
 
 impl Default for System {
@@ -22,6 +24,7 @@ impl Default for System {
         Self {
             dark: Cell::new(true),
             reduced_motion: Cell::new(false),
+            blur: Cell::new(true),
         }
     }
 }
@@ -31,6 +34,17 @@ impl System {
     pub fn observe<State>(&self, cx: &Cx<State>) {
         self.dark.set(cx.system_dark());
         self.reduced_motion.set(cx.system_reduced_motion());
+        self.blur
+            .set(cx.window_backdrop_supported(if cfg!(windows) {
+                WindowBackdrop::Acrylic
+            } else {
+                WindowBackdrop::Blur
+            }));
+    }
+
+    /// Whether the desktop can blur what's behind the window.
+    pub fn blur_supported(&self) -> bool {
+        self.blur.get()
     }
 
     /// Whether the desktop asks for less motion.

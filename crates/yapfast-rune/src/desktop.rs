@@ -133,6 +133,11 @@ impl Around {
         self.system.reduced_motion()
     }
 
+    /// Whether the desktop can blur what's behind the window.
+    pub fn blur_supported(&self) -> bool {
+        self.system.blur_supported()
+    }
+
     /// Notes what the desktop asks of the look, as the view runs.
     pub fn observe<State>(&self, cx: &rune::Cx<State>) {
         self.system.observe(cx);

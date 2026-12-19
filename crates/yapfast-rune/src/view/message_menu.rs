@@ -23,14 +23,17 @@ pub struct Menu {
     pub item: String,
     at: (f32, f32),
     apps: bool,
+    /// What was selected in the timeline when it opened, for Copy selection.
+    selected: Option<String>,
 }
 
 impl Menu {
-    pub fn new(item: String, at: (f32, f32)) -> Self {
+    pub fn new(item: String, at: (f32, f32), selected: Option<String>) -> Self {
         Self {
             item,
             at,
             apps: false,
+            selected,
         }
     }
 }
@@ -46,6 +49,7 @@ enum Act {
     NewThread,
     ViewThread,
     CopyText,
+    CopySelection,
     EndPoll,
     Pin,
     Apps,
@@ -80,7 +84,11 @@ impl Window {
     /// Opens the menu of the message `item`, at the pointer's place.
     pub fn open_message_menu(&mut self, item: &str, at: (f32, f32)) {
         self.menu = None;
-        self.areas.messages.menu = Some(Menu::new(item.to_owned(), at));
+        self.areas.messages.menu = Some(Menu::new(
+            item.to_owned(),
+            at,
+            self.areas.messages.selected.clone(),
+        ));
         // Its Apps follow the permissions as they are now.
         self.dispatch(Action::AskAppCommands);
     }
@@ -144,6 +152,19 @@ fn rows(w: &Window, message: &ChatMessage) -> Vec<Row> {
             "copy-text",
             tr("Copy text"),
             Some("C"),
+        ));
+    }
+    if w.areas
+        .messages
+        .menu
+        .as_ref()
+        .is_some_and(|menu| menu.selected.is_some())
+    {
+        rows.push(row_of(
+            Act::CopySelection,
+            "copy-selection",
+            tr("Copy selection"),
+            None,
         ));
     }
     if message.poll.as_ref().is_some_and(|poll| poll.can_end) {
@@ -324,6 +345,12 @@ fn run(w: &mut Window, tx: &mut Tx, act: Act, item: &str) {
         }
         return;
     }
+    let selected = w
+        .areas
+        .messages
+        .menu
+        .as_mut()
+        .and_then(|menu| menu.selected.take());
     w.areas.messages.menu = None;
     let state = w.client.state();
     let Some(message) = state.message(item) else {
@@ -363,6 +390,11 @@ fn run(w: &mut Window, tx: &mut Tx, act: Act, item: &str) {
             }
         }
         Act::CopyText => tx.copy(&body),
+        Act::CopySelection => {
+            if let Some(selected) = selected {
+                tx.copy(&selected);
+            }
+        }
         Act::EndPoll => w.dispatch(Action::AskEndPoll(item)),
         Act::Pin => w.dispatch(Action::PinMessage(item)),
         Act::MarkUnread => w.dispatch(Action::MarkUnread(item)),
