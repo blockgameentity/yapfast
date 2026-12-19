@@ -14,6 +14,8 @@ use crate::window::Window;
 pub struct Ui {
     /// The DM list's filter, which goes when the rail goes elsewhere.
     pub filter: TextEdit,
+    /// A channel or category being dragged in the sidebar.
+    pub arranging: Option<crate::view::arrange::Arranging>,
     filtered_in: Option<Navigation>,
     /// The servers whose list shows all their voice channels, by id.
     pub voice_all: HashSet<String>,
@@ -47,6 +49,7 @@ impl Default for Ui {
             answers: Vec::new(),
             answers_told: Vec::new(),
             peek: Default::default(),
+            arranging: None,
             mfa_wait: None,
         }
     }

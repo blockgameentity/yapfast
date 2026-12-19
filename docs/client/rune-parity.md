@@ -32,8 +32,8 @@ windows (`Tx::open_shared_window`, `AppHandle::open_shared_window`).
 | Plugin buttons at the rail's foot (`ui.rail`) | `rail.rs` | done | see Plugins |
 | Rail resizing by a theme, text rail, a theme's tiles, ground and foot art | `rail.rs` (`RailTiles`), `theme_art.rs` | missing | theme packages: below |
 | Plugin column in the rail (`plugin_column`) | `plugin_column.rs` | missing | |
-| Channel and category drag in the sidebar (`Action::MoveChannel`, the permissions question) | `arrange.rs` | missing | |
-| A person in a voice channel dragged onto another channel (Move to) | `arrange.rs` | missing | |
+| Channel and category drag in the sidebar (`Action::MoveChannel`, the permissions question) | `arrange.rs` | done | `view/arrange.rs`: payload drag from a row, `lists::Places`, dimmed rows, a drop line; Rune scrolls the list at its ends and cancels on Escape. Empty categories list no heading in Rune's sidebar, so they take no drop |
+| A person in a voice channel dragged onto another channel (Move to) | `arrange.rs` | impossible | Rune's sidebar lists no people under a voice channel: they show on a card that takes no pointer and goes when the pointer leaves the row, so there is nothing to pick up. It would need people rows under each voice channel in the virtual list (a sidebar redesign), or a card that keeps the pointer; the Move to menu row does the same |
 | Row drag onto the conversation's right half (a plugin's `row_drags`) | `row_drag.rs` | missing | needs a split view Rune doesn't have |
 | Peek at a channel with Alt held (`peek_channels`, `AppState::peek`) | `peek.rs` | done | `view/peek.rs`: `App::on_modifiers` hears Alt alone, a sidebar row's hover and first pointer move say which row and where, and the core's `Action::Peek` is asked 120 ms after the pointer settles; the cards sit beside the sidebar and take no clicks |
 | Folding panes by a plugin (`ui.fold_panes`) | `pane_fold.rs` | missing | |

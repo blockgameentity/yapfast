@@ -8,6 +8,7 @@ use yapfast_core::{application::Action, runtime::BackgroundRuntime};
 
 mod animate_kinds;
 mod apply;
+mod arrange;
 mod call_video;
 mod calls_pop;
 mod calls_popups;

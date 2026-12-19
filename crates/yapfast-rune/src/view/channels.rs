@@ -20,7 +20,7 @@ use crate::{
 };
 
 pub const WIDTH: f32 = 240.0;
-const ROW: f32 = 34.0;
+pub(super) const ROW: f32 = 34.0;
 
 pub fn view(w: &Window) -> El {
     if w.plugin_hides(Part::Sidebar) {
@@ -105,13 +105,17 @@ pub fn view(w: &Window) -> El {
             |w: &Window, index| match w.lists.rows.get(index) {
                 Some(Row::Room(room)) => room.id.as_str().into(),
                 Some(Row::Heading(heading)) => format!("heading/{heading}").into(),
+                Some(Row::Category(_, id)) => format!("category/{id}").into(),
                 Some(Row::Empty(_)) => "empty".into(),
                 Some(Row::VoiceToggle(_)) => "voice-toggle".into(),
                 None => "".into(),
             },
             |w: &Window, index| match w.lists.rows.get(index) {
                 Some(Row::Heading(heading)) => heading_row(&w.look, heading),
-                Some(Row::Room(room)) => room_row(w, room),
+                Some(Row::Category(heading, _)) => {
+                    super::arrange::arm(w, heading_row(&w.look, heading), index)
+                }
+                Some(Row::Room(room)) => room_row(w, room, index),
                 Some(Row::Empty(words)) => empty_row(&w.look, words),
                 Some(Row::VoiceToggle(open)) => voice_toggle(w, *open),
                 None => el(),
@@ -258,7 +262,7 @@ fn heading_row(look: &Look, heading: &str) -> El {
     )
 }
 
-fn room_row(w: &Window, room: &ChatRoom) -> El {
+fn room_row(w: &Window, room: &ChatRoom, index: usize) -> El {
     let look = &w.look;
     let state = w.client.state();
     let open = state.selected.as_deref() == Some(room.id.as_str());
@@ -414,7 +418,9 @@ fn room_row(w: &Window, room: &ChatRoom) -> El {
     if room.mentions > 0 {
         item = item.child(count_pill(look, room.mentions));
     }
-    el().w_full().h(ROW).child(item)
+    el().w_full()
+        .h(ROW)
+        .child(super::arrange::arm(w, item, index))
 }
 
 /// What the list says when it has no rows.

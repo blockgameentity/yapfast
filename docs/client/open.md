@@ -7,7 +7,7 @@ these, and the window doesn't read them (see
 - The window has no UI zoom, and restores its size and place on macOS only.
 - A theme package's art, fonts, sounds and motion are not drawn; only its
   colours are.
-- Channel and category drag to move, the DM list's typing badges, and
+- The DM list's typing badges, and
   resizing the sidebar, the member list or a thread beside the conversation
   are not there.
 - Other people's profile cosmetics (decorations, nameplates, profile

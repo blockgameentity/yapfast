@@ -7,6 +7,7 @@ pub(crate) mod account;
 pub(crate) mod accounts;
 mod actions;
 mod activity;
+pub(crate) mod arrange;
 mod aside;
 mod attachment;
 pub(crate) mod boosts;
