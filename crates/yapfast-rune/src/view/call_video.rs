@@ -1,21 +1,17 @@
-//! Video call tiles, camera preview, screen share preview, and watched remote
-//! streams. Frames arrive from `yapfast_core::picture::Feed` (cameras) and
+//! The frames of a call's video: cameras, the screen share preview and
+//! watched streams, which `view/call` draws. Frames arrive from `yapfast_core::picture::Feed` (cameras) and
 //! `yapfast_core::frames::Frames` (screen shares).
 
 use std::{any::Any, collections::HashMap};
 
-use rune::{El, Pixels, SurfaceFit, col, el, text};
+use rune::Pixels;
 use yapfast_core::{
     application::Action,
-    i18n::tr,
     picture::{self, Feed, FrameBuffer},
     voice,
 };
 
-use crate::{
-    look::{rgb, type_},
-    window::Window,
-};
+use crate::window::Window;
 
 struct Frame {
     size: (u32, u32),
