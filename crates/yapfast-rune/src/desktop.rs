@@ -17,6 +17,8 @@ use yapfast_core::{
     voice,
 };
 
+mod scheme;
+
 use crate::{tray::Token, view::settings::Section, window::Window};
 
 pub struct Around {
@@ -54,6 +56,8 @@ pub struct Around {
     pub(crate) custom_sound_error: Option<String>,
     /// A Discord link handed over, until Discord is online to open it.
     pending_link: Option<String>,
+    /// Whether Discord's links open here, as the system last said.
+    discord_links: scheme::DiscordLinks,
 }
 
 impl Default for Around {
@@ -76,6 +80,7 @@ impl Default for Around {
             custom_sounds: Default::default(),
             custom_sound_error: None,
             pending_link: None,
+            discord_links: Default::default(),
         }
     }
 }
@@ -150,6 +155,19 @@ impl Around {
         }
     }
 
+    /// A later start of Yapfast, or the system, handing over a link and
+    /// asking for the window: the link opens once Discord is online. Not
+    /// before the desktop started, which the first start's own link and
+    /// window are.
+    pub(crate) fn hand_over(&mut self, link: Option<String>, show: bool) {
+        if let Some(link) = link {
+            self.pending_link = Some(link);
+        }
+        if show && self.started {
+            self.open_window();
+        }
+    }
+
     pub(crate) fn open_window(&mut self) {
         self.shown = true;
         if let Some(handle) = &self.handle {
@@ -218,6 +236,7 @@ impl Window {
         let desktop = self.around.desktop.clone();
         self.around.custom_sounds = crate::custom_sounds::load(self.client.root());
         desktop.start(tell.clone());
+        self.read_discord_links();
         let root = self.client.root();
         let (source, choice) = self.prefs.tray_artwork();
         // A real window shows the tray and notifications through Rune; the
