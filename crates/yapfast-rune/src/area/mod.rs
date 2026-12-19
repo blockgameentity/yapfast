@@ -4,6 +4,7 @@
 //! adds itself in its area's file and nowhere else.
 
 pub mod calls;
+pub mod chrome;
 pub mod menus;
 pub mod messages;
 pub mod profile;
@@ -30,6 +31,7 @@ pub enum Layer {
 #[allow(dead_code, reason = "an area keeps state once its port needs it")]
 pub struct Areas {
     pub calls: calls::Ui,
+    pub chrome: chrome::Ui,
     pub menus: menus::Ui,
     pub messages: messages::Ui,
     pub profile: profile::Ui,
@@ -43,6 +45,7 @@ impl Window {
     /// True when an area closed something at `layer`.
     pub(crate) fn areas_escape(&mut self, layer: Layer) -> bool {
         calls::escape(self, layer)
+            || chrome::escape(self, layer)
             || menus::escape(self, layer)
             || messages::escape(self, layer)
             || profile::escape(self, layer)
@@ -56,6 +59,7 @@ impl Window {
     /// what the view shows.
     pub(crate) fn areas_sync(&mut self, tx: &mut Tx) -> bool {
         let mut changed = calls::sync(self, tx);
+        changed |= chrome::sync(self, tx);
         changed |= menus::sync(self, tx);
         changed |= messages::sync(self, tx);
         changed |= profile::sync(self, tx);
@@ -75,6 +79,7 @@ impl Window {
         settings::overlays(self, &mut out);
         themes::overlays(self, &mut out);
         calls::overlays(self, &mut out);
+        chrome::overlays(self, &mut out);
         menus::overlays(self, &mut out);
         messages::overlays(self, &mut out);
         out

@@ -10,6 +10,8 @@ mod call_video;
 mod calls_pop;
 mod calls_popups;
 mod channel_settings;
+mod chrome_composer;
+mod chrome_more;
 mod clipboard;
 mod commands;
 mod desktop;
@@ -72,14 +74,28 @@ fn signed_out_in(root: std::path::PathBuf) -> Runtime<Window> {
     runtime
 }
 
-fn press(runtime: &mut Runtime<Window>, key: &str) {
-    // Allow the virtual row to settle after its height changes.
-    for _ in 0..6 {
+/// Where `key` is once the layout has settled: a virtual row changes its
+/// height and the timeline follows the newest message over some frames.
+pub(super) fn settled(runtime: &mut Runtime<Window>, key: &str) -> (f32, f32) {
+    let mut last = None;
+    for frame in 0..90 {
         runtime.frame(1.0 / 60.0);
+        let now = runtime.find(key);
+        if frame >= 5 && now.is_some() && now == last {
+            break;
+        }
+        last = now;
     }
-    let (x, y) = runtime
+    runtime
         .find(key)
-        .unwrap_or_else(|| panic!("no element {key}"));
+        .unwrap_or_else(|| panic!("no element {key}"))
+}
+
+fn press(runtime: &mut Runtime<Window>, key: &str) {
+    let (x, y) = settled(runtime, key);
+    runtime.pointer_move(x, y);
+    // Hovering can move what is under the pointer; aim again.
+    let (x, y) = settled(runtime, key);
     runtime.pointer_move(x, y);
     runtime.pointer_down(x, y);
     runtime.pointer_up(x, y);
@@ -234,9 +250,9 @@ fn pressing_a_spoiler_reveals_only_that_span() {
     );
 }
 
-fn menu(runtime: &mut Runtime<Window>, item: &str) {
+pub(super) fn menu(runtime: &mut Runtime<Window>, item: &str) {
     let key = format!("more/{item}");
-    let (x, y) = runtime.find(&key).unwrap();
+    let (x, y) = settled(runtime, &key);
     runtime.pointer_move(x, y);
     runtime.frame(1.0 / 60.0);
     press(runtime, &key);

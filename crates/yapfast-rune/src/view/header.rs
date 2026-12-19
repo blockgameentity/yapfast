@@ -324,6 +324,9 @@ pub fn bar(w: &Window, room: &ChatRoom, members: bool) -> El {
                     }
                 }),
         );
+        if !w.search_input.text.is_empty() {
+            header = header.child(super::chrome::search::clear(w));
+        }
     }
     let inbox_open = w.inbox_ui.open;
     header

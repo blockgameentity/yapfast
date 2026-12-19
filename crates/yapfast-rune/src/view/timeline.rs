@@ -96,6 +96,11 @@ fn message_row(w: &Window, message: &Arc<ChatMessage>, joined: bool) -> El {
     } else {
         look.text
     };
+    if let Some(notice) = &message.notice
+        && !message.deleted
+    {
+        return super::chrome::notice::view(w, message, notice);
+    }
     let mut body = col().grow(1.0).shrink().min_w(0.0).gap(2.0);
     if !joined {
         let name_ink = message.color.map_or(look.text, rgb);
@@ -105,6 +110,9 @@ fn message_row(w: &Window, message: &Arc<ChatMessage>, joined: bool) -> El {
                 .color(name_ink)
                 .truncate(),
         );
+        if let Some(tag) = &message.tag {
+            head = head.child(super::chrome::tag_card::chip(w, &message.item, tag));
+        }
         // OP gives way to the APP tag, as in Discord's client.
         if !message.bot && message_extras::post_author(w).is_some_and(|op| op == message.sender) {
             head = head.child(
