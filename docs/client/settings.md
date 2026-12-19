@@ -358,8 +358,8 @@ place leads to the page and no further.
   using the computer (`away.rs`): a key, a click or the
   wheel in the window counts, and so does any input anywhere on the
   computer, as Discord's client reads it from the system (Rune's system idle time and, on Linux,
-  `src/idle.rs`: on Wayland the compositor's idle notification, else
-  GNOME's idle monitor; on X11 the screensaver extension); once nobody has for 15 s, Discord hears since when, with
+  `src/idle.rs`: on Wayland the compositor's idle notification;
+  on X11 the screensaver extension; GNOME and KDE answer through Rune); once nobody has for 15 s, Discord hears since when, with
   idle while away, and goes AFK and idle on its own clock, and moving
   pictures hold still until someone is back. A build that can't ask the
   system counts the window's input alone. While nobody is using the computer, the system's idle time is read every

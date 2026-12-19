@@ -17,7 +17,12 @@ use yapfast_core::{
     voice,
 };
 
+#[cfg(desktop)]
+mod release;
 mod scheme;
+
+#[cfg(desktop)]
+pub use release::release_discord_links;
 
 use crate::{activation::Token, view::settings::Section, window::Window};
 
@@ -254,6 +259,7 @@ impl Window {
         crate::view::settings::apply_rings(self);
         desktop.start(tell.clone());
         self.read_discord_links();
+        self.refresh_autostart();
         let root = self.client.root();
         let (source, choice) = self.prefs.tray_artwork();
         // A real window shows the tray and notifications through Rune; the

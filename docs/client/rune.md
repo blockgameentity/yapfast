@@ -242,14 +242,14 @@ covers it, and the rest from the root crate's `src/` modules through
 | Concern | Where it lives | Notes |
 |---|---|---|
 | Light or dark, reduced motion | `appearance.rs`: `ColorScheme::System`, and what the view reads (`Cx::system_dark`, `Cx::system_reduced_motion`) from Rune's portal watch (GSettings, GTK and `kdeglobals` where there is no portal), the system's own on Windows and macOS, the platform's on iOS and Android | |
-| Starting at sign-in | `autostart.rs`: `rune::login_item` writes the entry (Linux `<app id>.desktop`; Windows the `Run` value `Yapfast`); the root crate's `src/autostart.rs` (`mode()`, `refresh()`) stays, and `main` still refreshes the entry each start | Rune says an entry is there, not its arguments, so the tray mode is kept in `layout.json` (`autostart_tray`); an entry with none yet is read once through `Desktop::autostart`. Flatpak's Background portal has no status query, so there the page is hidden |
+| Starting at sign-in | `autostart.rs`: `rune::login_item` writes the entry (Linux `<app id>.desktop`; Windows the `Run` value `Yapfast`); `refresh_autostart` rewrites an entry that is on with this start's path; on Windows enabling also clears Task Manager's `StartupApproved` off (`windows-registry`, which Rune doesn't) | Rune says an entry is there, not its arguments, so the tray mode is kept in `layout.json` (`autostart_tray`); an entry with none yet is read once from the entry itself (`autostart/legacy.rs`: the `Exec` line through `freedesktop-desktop-entry`, or the `Run` value). Flatpak's Background portal has no status query, so there the page is hidden |
 | Launcher and taskbar badge | `rune::taskbar::set_app_badge` | |
 | Crash dialog | `crash_dialog.rs`: `rune::MessageDialog` (AppKit's alert, Windows' task dialog, `zenity` or `kdialog` on Linux). `src/crash.rs` saves the report, then calls `yapfast_rune::show_crash_dialog` in the failing process, once the window ended, with no child process | Where the system has no dialog (Linux without either helper, no display, a headless run) only the report and the log are left. Rune opens a link only from a window, so the dialog names the bug report's page and offers the report's folder. `App::on_panic` recovers a panic in a window's view in the canvas, not a failed process, so it isn't this |
 | Blur behind a see-through window | `see_through.rs`: `Tx::set_window_transparent` and `WindowBackdrop` (Wayland `ext-background-effect-v1` with KDE's blur as the older one; Windows 11 Acrylic, Mica, Mica Alt), asked from Appearance's `see_through` in `layout.json`, and at start in `WindowOptions` so the window isn't made again | X11's `_KDE_NET_WM_BLUR_BEHIND_REGION` isn't Rune's, so an X11 window stays solid. The grounds' alpha and the frost are drawn by the themes area, which reads `Prefs::see_through` |
 | Window icon | `rune::set_app_icon` with the PNG the root crate's `src/icon.rs` draws from the SVG, a theme's colours or a picture (`Desktop::window_icon_png`) | Rune carries an icon only on windows opened after the call, so a changed Appearance icon shows from the next window. `src/icon.rs` also draws the tray's frames and the notification's PNG |
 | Restart | `Exit::Restart` and `Exit::Update` end the window; `src/rune_window.rs` then calls `src/relaunch.rs` | The restart starts after the window has released the data folder. It drops `--open-link`, `--renderer` and `--background` (it follows the setting and shows the window), keeps `--default-theme` and `--theme-dev`, and adds `--no-plugins` in safe mode |
 | Window placement | none | Rune restores a window's frame on macOS only (`remember_frame`); on Windows and Linux the window opens at Rune's default placement |
-| Idle time | `away.rs`: `rune::power::system_idle_time` first; on Linux, where Rune has none, `idle.rs` asks `Desktop::system_idle` on the blocking pool and the window looks again a quarter second later; the reading is the root crate's `src/idle.rs` | Rune's Linux reading is GNOME's Mutter and `org.freedesktop.ScreenSaver` only. sway, Hyprland, COSMIC and X11 get none from it, so the compositor's `ext-idle-notify-v1` and the X11 screensaver extension are Yapfast's (a candidate to give to Rune) |
+| Idle time | `away.rs`: `rune::power::system_idle_time` first; on Linux, where Rune has none, `idle.rs` asks `Desktop::system_idle` on the blocking pool and the window looks again a quarter second later; the reading is the root crate's `src/idle.rs` (no crate listens to `ext-idle-notify-v1`; `system-idle-time` and `user-idle2` only ask GNOME or X11) | Rune's Linux reading is GNOME's Mutter and `org.freedesktop.ScreenSaver` only. sway, Hyprland, COSMIC and X11 get none from it, so the compositor's `ext-idle-notify-v1` and the X11 screensaver extension are Yapfast's (a candidate to give to Rune) |
 
 ## Settings the window applies
 
@@ -563,13 +563,11 @@ Settings → Window → "Open Discord links in Yapfast" claims `discord:` and
 handler back with `restore_url_scheme` when turned off. The tokens Rune
 returns wait in `url-scheme-previous` in the data folder.
 
-`src/protocol.rs` stays in the root crate. A claim an older build made kept
-nothing of Rune's, so turning it off from the window goes through
-`protocol` (`Desktop::set_discord_links` and `give_back` in `desktop/scheme.rs`);
-`protocol::refresh` runs at start; and `--release-discord-links`, which the
-Windows installer (`packaging/windows/yapfast.iss`) runs on uninstall, gives
-`discord:` links back through it. `main.rs` also keeps `--open-link` and its
-Windows quoting.
+`--release-discord-links`, which the Windows installer
+(`packaging/windows/yapfast.iss`) runs on uninstall, gives `discord:` links
+back from the kept tokens without a window (`desktop/release.rs`, through
+`rune_shell`'s window-less scheme dispatch). `main.rs` keeps `--open-link` and
+its Windows quoting.
 
 To try it under `scripts/ui-session`: start it with `--discord` (the preview
 never claims the folder), then `do 'again LINK'` starts a

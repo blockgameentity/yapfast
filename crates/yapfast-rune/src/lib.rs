@@ -65,6 +65,8 @@ use crate::{client::Client, prefs::Prefs, window::Window};
 #[cfg(desktop)]
 pub use crash_dialog::show as show_crash_dialog;
 #[cfg(desktop)]
+pub use desktop::release_discord_links;
+#[cfg(desktop)]
 pub use instance::{claim_instance, instance_id, release_instance};
 pub use updates::{Build, Exit};
 
