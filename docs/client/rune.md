@@ -427,3 +427,7 @@ To try it under `scripts/ui-session`: start it with `--discord` (the preview
 never claims the folder) and `YAPFAST_UI=rune`, then `do 'again LINK'` starts a
 second Yapfast on the same folder and says how it ended: exit 0, the link open
 in the first, which keeps its window closed for `again --background`.
+
+Audio needs no cutover step: `audio_io` is in `yapfast-core`, shared by both windows, and
+uses cpal, libpulse or WASAPI by platform (see [Sound backends](../voice.md#sound-backends)).
+
