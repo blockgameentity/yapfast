@@ -133,7 +133,7 @@ pub fn global_banners(w: &Window) -> Option<El> {
                     .child(small_button(
                         look,
                         "banner/notice-dismiss",
-                        "×",
+                        tr("Dismiss"),
                         Kind::Plain,
                         |w| {
                             w.dispatch(Action::DismissNotice);

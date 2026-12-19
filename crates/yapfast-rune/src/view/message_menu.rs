@@ -190,7 +190,7 @@ fn rows(w: &Window, message: &ChatMessage) -> Vec<Row> {
         rows.push(Row {
             danger: true,
             separated: true,
-            ..row_of(Act::Delete, "delete", tr("Delete message"), Some("Del"))
+            ..row_of(Act::Delete, "delete", tr("Delete message"), Some(tr("Del")))
         });
     }
     // Last, as Discord's client puts it.

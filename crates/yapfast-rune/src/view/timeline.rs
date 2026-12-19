@@ -235,7 +235,12 @@ fn message_row(w: &Window, message: &Arc<ChatMessage>, joined: bool) -> El {
                         });
                     });
             }
-            chips = chips.child(chip);
+            chips = chips.child(super::reaction_tip::on_chip(
+                w,
+                chip,
+                &message.item,
+                &reaction.key,
+            ));
         }
         body = body.child(chips);
     }

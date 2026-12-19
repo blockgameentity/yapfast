@@ -353,7 +353,7 @@ impl Pump {
         let sender = self.sender.clone();
         self.saving = Some(runtime.spawn(async move {
             let chosen = rfd::AsyncFileDialog::new()
-                .set_title(tr("Save"))
+                .set_title(tr("Save attachment"))
                 .set_file_name(name)
                 .save_file()
                 .await;

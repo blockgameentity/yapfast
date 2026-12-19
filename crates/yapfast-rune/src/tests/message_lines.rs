@@ -218,3 +218,78 @@ fn the_bell_popover_opens_and_closes_with_its_button() {
     settle(&mut runtime);
     assert!(!runtime.state.areas.messages.bell);
 }
+
+#[test]
+fn a_pictures_menu_offers_copy_save_and_links() {
+    use yapfast_core::chat::{Attachment, Placement};
+    let mut runtime = preview();
+    let message = last(&mut runtime);
+    message.attachments = vec![Attachment {
+        name: "cat.png".into(),
+        size: Some(10),
+        image: true,
+        dimensions: Some((4, 4)),
+        preview: None,
+        preview_failed: false,
+        placement: Placement::Message,
+        from_embed: false,
+        spoiler: false,
+        video: false,
+        audio: false,
+        gif: None,
+        url: Some(Arc::from("https://example.invalid/cat.png")),
+        description: None,
+    }];
+    let item = message.item.clone();
+    runtime.state.areas.messages.media = Some(crate::view::media_menu::Menu {
+        item,
+        index: 0,
+        at: (300.0, 300.0),
+        video: false,
+    });
+    settle(&mut runtime);
+    for key in [
+        "media-menu/copy-image",
+        "media-menu/save",
+        "media-menu/copy-link",
+        "media-menu/open-link",
+    ] {
+        assert!(runtime.find(key).is_some(), "{key} is offered");
+    }
+    press(&mut runtime, "media-menu/copy-link");
+    assert!(runtime.state.areas.messages.media.is_none());
+}
+
+#[test]
+fn hovering_a_reaction_asks_for_who_reacted() {
+    let mut runtime = preview();
+    let message = last(&mut runtime);
+    message.can_react = true;
+    message.reactions = vec![yapfast_core::chat::Reaction {
+        key: "🎉".into(),
+        count: 2,
+        mine: false,
+    }];
+    let item = message.item.clone();
+    settle(&mut runtime);
+    let (x, y) = runtime
+        .find(&format!("reaction/{item}/🎉"))
+        .expect("the chip");
+    runtime.pointer_move(x, y);
+    runtime.frame(1.0 / 60.0);
+    assert_eq!(
+        runtime.state.client.state().hovered_reaction,
+        Some((item, "🎉".to_owned()))
+    );
+}
+
+#[test]
+fn a_tooltip_names_who_reacted() {
+    use crate::view::reaction_tip::words;
+    let names = vec!["Ann".to_owned(), "Bo".to_owned()];
+    assert_eq!(words(":tada:", &names, 2), ":tada: reacted by Ann and Bo");
+    assert_eq!(
+        words(":tada:", &names, 5),
+        ":tada: reacted by Ann, Bo, and 3 others"
+    );
+}

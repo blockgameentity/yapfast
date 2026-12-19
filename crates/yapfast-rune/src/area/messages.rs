@@ -7,7 +7,7 @@ use yapfast_core::application::Action;
 
 use super::Layer;
 use crate::{
-    view::{header_popovers, message_menu, reactions},
+    view::{header_popovers, media_menu, message_menu, reactions},
     window::Window,
 };
 
@@ -16,6 +16,8 @@ use crate::{
 pub struct Ui {
     /// The message menu, while it's open.
     pub menu: Option<message_menu::Menu>,
+    /// The menu of a picture or video, while it's open.
+    pub media: Option<media_menu::Menu>,
     /// The header bell's popover is open.
     pub bell: bool,
     /// The friend filter of the add-people dialog.
@@ -35,7 +37,8 @@ pub(super) fn escape(w: &mut Window, layer: Layer) -> bool {
         }
         Layer::Menu => {
             let bell = std::mem::take(&mut w.areas.messages.bell);
-            w.areas.messages.menu.take().is_some() || bell
+            let media = w.areas.messages.media.take().is_some();
+            w.areas.messages.menu.take().is_some() || bell || media
         }
         _ => false,
     }
@@ -73,6 +76,9 @@ pub(super) fn sync(w: &mut Window, _tx: &mut Tx) -> bool {
 pub(super) fn overlays(w: &Window, out: &mut Vec<El>) {
     if let Some(menu) = &w.areas.messages.menu {
         out.push(message_menu::view(w, menu));
+    }
+    if let Some(menu) = &w.areas.messages.media {
+        out.push(media_menu::view(w, menu));
     }
     if w.areas.messages.bell {
         out.push(header_popovers::bell(w));

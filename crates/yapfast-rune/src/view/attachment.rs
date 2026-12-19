@@ -22,7 +22,12 @@ pub fn view(w: &Window, item: &str, index: usize, file: &Attachment) -> El {
         }
     }
     if file.video {
-        return super::playback::video_card(w, item, index, file);
+        return super::media_menu::attach(
+            super::playback::video_card(w, item, index, file),
+            item,
+            index,
+            file,
+        );
     }
     if file.audio {
         return super::playback::audio_card(w, item, index, file);
@@ -56,7 +61,7 @@ pub fn view(w: &Window, item: &str, index: usize, file: &Attachment) -> El {
                     });
                 });
         }
-        return el;
+        return super::media_menu::attach(el, item, index, file);
     }
     file_card(look, item, index, file)
 }
