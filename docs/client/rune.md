@@ -284,13 +284,11 @@ Saved by Settings and not read by the Rune window yet, with why:
   folded (`collapse_long`), reaction counts as digits (`reaction_digits`),
   Discord's boost gems (`boost_gems`), peeking at channels
   (`peek_channels`), the DM search in the switcher (`dm_search_switcher`),
-  seconds on the clock (`clock_seconds`), the 12 or 24 hour clock and the
-  date's order (`twelve_hour_clock`, `date_format`: the core words a time
-  before the window sees it), readable text and text glow
+  readable text and text glow
   (`readable_text`, `text_glow`), animated theme changes
   (`theme_transitions`), a theme's performance (`theme_performance`),
   submenus beside or folded (`submenus_beside`, `submenus_slide`), the boost
-  goal and plain folder icons (`boost_goal`, `plain_folder_icons`), the
+  goal (`boost_goal`), the
   other people's profile cosmetics (`profile_effects`,
   `decorations`, `nameplates`, `moving_cosmetics`, `name_styles`,
   `name_colours`, `server_tags`, `profile_frames`, `badges`,
@@ -605,3 +603,8 @@ off (`plugin_looks_off`) or that is off where they are keeps only what it adds.
 - Menus: `plugin_edit_place_rows` and `plugin_edit_person_rows` hide, relabel
   and move the built-in rows named in `ui::EDITABLE_ROWS`, and add the plugins'
   rows under a line, each with its plugin's name under it (`Act::Plugin`).
+
+Times: message times are worked out in the view (`view/times.rs`) on the
+clock Settings chose, 12-hour, 24-hour or Auto (the system's, read once by
+`system_clock.rs`), with seconds when `clock_seconds` is on. A time shown
+isn't moved on when the minute or the day turns until the view is built again.

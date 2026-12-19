@@ -74,7 +74,7 @@ pub fn panel(w: &Window) -> El {
         list = list.child(text(empty).font(type_::SMALL).color(look.muted));
     } else {
         for message in aside.messages.iter() {
-            list = list.child(aside_message(look, message));
+            list = list.child(aside_message(look, message, w.sent_time(message)));
         }
     }
 
@@ -173,7 +173,7 @@ pub fn panel(w: &Window) -> El {
         .child(composer_box)
 }
 
-fn aside_message(look: &Look, message: &ChatMessage) -> El {
+fn aside_message(look: &Look, message: &ChatMessage, time: String) -> El {
     let name_ink = message.color.map_or(look.text, rgb);
     col()
         .key(format!("aside/msg/{}", message.item))
@@ -189,11 +189,7 @@ fn aside_message(look: &Look, message: &ChatMessage) -> El {
                         .color(name_ink)
                         .truncate(),
                 )
-                .child(
-                    text(message.time.clone())
-                        .font(type_::SMALL)
-                        .color(look.faint),
-                ),
+                .child(text(time).font(type_::SMALL).color(look.faint)),
         )
         .child(
             text(message.body.clone())

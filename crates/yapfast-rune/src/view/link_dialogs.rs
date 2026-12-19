@@ -32,7 +32,7 @@ pub fn is_open(w: &Window) -> bool {
 
 /// The 12-hour clock, as Settings keeps it.
 fn twelve(w: &Window) -> bool {
-    w.prefs.get::<bool>("twelve_hour_clock").unwrap_or(false)
+    w.twelve_hour()
 }
 
 impl Window {

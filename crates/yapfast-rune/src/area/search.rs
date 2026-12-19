@@ -31,6 +31,8 @@ pub struct Ui {
     /// The box's words and focus last frame.
     told: String,
     was_focused: bool,
+    /// `history` was read from `layout.json`.
+    loaded: bool,
     /// The search last kept in `history`.
     recorded: Option<(String, String, SearchSort, u32)>,
 }
@@ -75,6 +77,10 @@ impl Window {
     /// The popout opens and closes with the box's keys, and each search that
     /// starts is kept in its place's history.
     fn sync_search(&mut self, tx: &Tx) -> bool {
+        if !self.areas.search.loaded {
+            self.areas.search.loaded = true;
+            self.areas.search.history = self.prefs.get("search_history").unwrap_or_default();
+        }
         let focused = self.search_input.focused;
         let ui = &mut self.areas.search;
         let mut changed = false;
@@ -115,7 +121,10 @@ impl Window {
             if self.areas.search.recorded.as_ref() != Some(&key) {
                 let (place, query, ..) = key.clone();
                 self.areas.search.recorded = Some(key);
-                remember(self.areas.search.history.entry(place).or_default(), &query);
+                let kept = self.areas.search.history.entry(place).or_default();
+                if remember(kept, &query) {
+                    self.prefs.put("search_history", &self.areas.search.history);
+                }
             }
         }
         changed
@@ -123,11 +132,12 @@ impl Window {
 }
 
 /// `query` put in `kept`, newest first: one already there goes first, one
-/// that goes on from the newest takes its place, and five at most are kept.
-fn remember(kept: &mut Vec<String>, query: &str) {
+/// that goes on from the newest takes its place, and five at most are kept;
+/// whether that changed it.
+fn remember(kept: &mut Vec<String>, query: &str) -> bool {
     let query = query.trim();
     if query.is_empty() || kept.first().is_some_and(|newest| newest == query) {
-        return;
+        return false;
     }
     if let Some(at) = kept.iter().position(|old| old == query) {
         let old = kept.remove(at);
@@ -141,6 +151,7 @@ fn remember(kept: &mut Vec<String>, query: &str) {
         kept.insert(0, query.to_owned());
         kept.truncate(HISTORY);
     }
+    true
 }
 
 #[cfg(test)]
@@ -160,5 +171,8 @@ mod tests {
         remember(&mut kept, "cat");
         assert_eq!(kept[0], "cat");
         assert_eq!(kept.len(), 5);
+        // Nothing changed, nothing to keep.
+        assert!(!remember(&mut kept, "cat"));
+        assert!(!remember(&mut kept, "  "));
     }
 }

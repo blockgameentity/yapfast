@@ -31,9 +31,12 @@ pub(super) fn apply_clock(prefs: &Prefs) {
         .get::<usize>("date_format")
         .and_then(|at| DateFormat::ALL.get(at).copied());
     clock::set_date_format(date);
-    if let Some(twelve) = prefs.get::<bool>("twelve_hour_clock") {
-        clock::set_twelve_hour_clock(twelve);
-    }
+    // After the date's order, which Discord's timestamps follow.
+    clock::set_twelve_hour_clock(
+        prefs
+            .get::<bool>("twelve_hour_clock")
+            .unwrap_or_else(crate::system_clock::twelve_hour),
+    );
 }
 
 pub(super) fn page(w: &Window) -> El {

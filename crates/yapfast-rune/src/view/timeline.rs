@@ -142,7 +142,7 @@ fn message_row(w: &Window, message: &Arc<ChatMessage>, joined: bool) -> El {
         }
         body = body.child(
             head.child(
-                text(message.time.clone())
+                text(w.sent_time(message))
                     .font(w.look.size.small())
                     .color(look.faint),
             ),

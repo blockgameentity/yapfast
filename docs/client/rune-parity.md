@@ -73,14 +73,14 @@ windows (`Tx::open_shared_window`, `AppHandle::open_shared_window`).
 | Long messages folded (`collapse_long`) | `message/mod.rs` | done | `view/fold.rs` |
 | Compact display's avatars (`display_compact_avatars`) | `message/compact.rs` | missing | Rune keeps the choice only |
 | Reaction counts as digits (`reaction_digits`) | `menus.rs` | missing | |
-| Seconds on the clock (`clock_seconds`), and the times moving on as they turn | `timeline/clocks.rs` | missing | |
+| Seconds on the clock (`clock_seconds`), the 12 or 24 hour clock (Auto reads the system's), and the times moving on as they turn | `timeline/clocks.rs`, `system_clock.rs` | partial | message times follow the clock and seconds (`view/times.rs`, `system_clock.rs` ported as it was); a time doesn't move on as the day or minute turns until the view is built again |
 | Picture viewer's Zoom In and Out, drag, wheel, click to zoom about a point | `media_zoom.rs`, `image_viewer.rs` | missing | |
 | Which pictures animate: GIFs, stickers, emoji, other (`animate_*`) | `pictures.rs`, `playback.rs` | missing | `pictures.rs` doesn't know a picture's kind |
 | Boost gems on members (`boost_gems`) | `members.rs` | missing | |
 | Cosmetics of others: decorations, nameplates, profile effects, frames, backgrounds, name styles, server tags, connections (`profile_effects`, …) | `looks.rs`, `profile/cosmetic.rs`, `members.rs` | partial | Rune draws badges and name colours |
 | Streamer mode's cover (names, tags, links hidden), the pill on the account card, the toast | `privacy.rs`, `privacy_notice.rs` | partial | Rune silences sounds and notifications only |
 | The DM search in the switcher (`dm_search_switcher`) | `switcher.rs` | missing | |
-| Search history kept across starts (`layout.json`'s `search_history`) | `search.rs` | missing | Rune keeps it for the session |
+| Search history kept across starts (`layout.json`'s `search_history`) | `search.rs` | done | read at the first frame, written when a search adds to it |
 | Search's From filter and member search | `search_filters.rs` | done | iced's From filter suggests from the same `mention_candidates` Rune uses; there is no other member search |
 | Drag and drop of files onto the window, the aside's composer and a new thread; the hover highlight | `uploads.rs`, `drop.rs` | done | Rune's `on_drop_files`, `on_drop_hover` |
 | Search popout, Filters dialog | `search_popout.rs`, `search_filters.rs` | done | |

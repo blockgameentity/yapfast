@@ -80,6 +80,7 @@ pub(crate) mod switcher;
 pub(crate) mod threads;
 mod timeline;
 mod timeline_edges;
+mod times;
 mod title_bar;
 pub(crate) mod uploads;
 mod viewer;
