@@ -61,10 +61,10 @@ Local `scripts/check --fast` also checks Rust formatting and documentation links
 then runs Clippy, tests, a build and a smoke test.
 
 The repository's Actions policy runs only actions from the repository itself, so
-the nightly workflow uses none, not even `actions/checkout`: it checks out with
-plain `git` and passes files through a release (see
-[Nightly releases](packaging.md#nightly-releases)). Where a workflow may use
-one, it names GitHub's own actions (`actions/*`) by their major tag, such as
+no workflow here uses one, not even `actions/checkout`: each checks out with
+plain `git`, and the nightly passes files through a release (see
+[Nightly releases](packaging.md#nightly-releases)). Where a policy allows one,
+a workflow names GitHub's own actions (`actions/*`) by their major tag, such as
 `actions/checkout@v7`. Every other action is pinned to a full commit SHA with
 its release in a comment, such as
 `oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0`, because
