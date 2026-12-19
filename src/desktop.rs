@@ -1,19 +1,15 @@
-//! The windows' desktop, made of this crate's desktop modules. The parts
-//! that don't need the window (`yapfast_core::desktop::Desktop`, `neutral`)
-//! both windows take; the ones that act on iced's window
-//! (`yapfast_iced::Desktop`) are here. Its modules: the tray (`tray`),
-//! notifications (`notify`), the single instance (`instance`), starting at
-//! sign-in (`autostart`), Discord's links (`protocol`), copied pictures
-//! (`copy`), pasted files and pictures (`paste`), keybinds (`keybinds`),
-//! the window's icon (`icon`), files dragged over it on Wayland (`drop`),
-//! its place on Windows (`window_place`) and updates (`update`).
+//! The window's desktop, made of this crate's desktop modules: the `Desktop`
+//! of `yapfast_core::desktop` that the Rune window takes (`provides`), and
+//! its updates. The modules behind them: starting at sign-in (`autostart`),
+//! Discord's links (`protocol`), keybinds (`keybinds`), the artwork of the
+//! tray's and the window's icons (`icon`), idle time on Linux (`idle`) and
+//! updates (`update`). The tray, notifications, the single instance, the
+//! clipboard, files dropped, the colour scheme and reduced motion are
+//! Rune's own.
 
-mod neutral;
+mod provides;
 
-use std::{
-    path::PathBuf,
-    sync::{Arc, Mutex, OnceLock},
-};
+use std::sync::{Arc, Mutex, OnceLock};
 
 use yapfast_core::{
     desktop::{Heard, Offered, Tell, UpdateChoices, UpdateStatus, UpdatesShown},
@@ -21,12 +17,9 @@ use yapfast_core::{
     runtime::BackgroundRuntime,
 };
 
-use crate::{
-    paste,
-    update::{
-        self, Outcome, Release, Version,
-        install::{self, Prepared, Progress, Stage},
-    },
+use crate::update::{
+    self, Outcome, Release, Version,
+    install::{self, Prepared, Progress, Stage},
 };
 
 /// What the window asks of the desktop, for one start of Yapfast.
@@ -34,13 +27,8 @@ pub struct Shell {
     runtime: Arc<BackgroundRuntime>,
     /// The preview offers neither starting at sign-in nor Discord's links.
     preview: bool,
-    instance: Mutex<crate::instance::Instance>,
     tell: OnceLock<Tell>,
     updates: Arc<Mutex<Updating>>,
-    /// Where pasted pictures are saved, until Yapfast closes.
-    pasted: Arc<Mutex<Option<tempfile::TempDir>>>,
-    #[cfg(target_os = "linux")]
-    taskbar: Mutex<Option<crate::taskbar::Badge>>,
 }
 
 /// What the last look at the releases found, and an update under way. The
@@ -61,39 +49,13 @@ struct Updating {
 }
 
 impl Shell {
-    pub fn new(
-        runtime: Arc<BackgroundRuntime>,
-        preview: bool,
-        instance: crate::instance::Instance,
-    ) -> Arc<Self> {
+    pub fn new(runtime: Arc<BackgroundRuntime>, preview: bool) -> Arc<Self> {
         Arc::new(Self {
             runtime,
             preview,
-            instance: Mutex::new(instance),
             tell: OnceLock::new(),
             updates: Arc::default(),
-            pasted: Arc::default(),
-            #[cfg(target_os = "linux")]
-            taskbar: Mutex::default(),
         })
-    }
-
-    /// The window closed for good. The window keeps this shell until the
-    /// process ends, so release what the next start needs here.
-    pub fn closed(&self) {
-        drop(self.pasted.lock().map(|mut folder| folder.take()));
-        #[cfg(target_os = "linux")]
-        if let Ok(mut taskbar) = self.taskbar.lock() {
-            drop(taskbar.take());
-        }
-        // On Windows the replacement starts before this process exits.
-        #[cfg(windows)]
-        drop(std::mem::take(
-            &mut *self
-                .instance
-                .lock()
-                .unwrap_or_else(std::sync::PoisonError::into_inner),
-        ));
     }
 
     /// The update downloaded and checked, for `main` to finish.
@@ -111,143 +73,6 @@ impl Shell {
         if let Some(tell) = self.tell.get() {
             tell(heard);
         }
-    }
-}
-
-#[cfg(all(test, windows))]
-#[test]
-fn the_replacement_can_claim_the_folder_before_the_old_process_exits() {
-    use crate::instance::{Start, claim};
-
-    let root = tempfile::tempdir().expect("data folder");
-    let claim = || claim(root.path(), true, false, None);
-    let Start::Run(instance) = claim() else {
-        panic!("the first start runs");
-    };
-    let shell = Shell::new(
-        Arc::new(BackgroundRuntime::new().expect("background workers")),
-        false,
-        instance,
-    );
-    yapfast_iced::Desktop::start(&*shell, Arc::new(|_| {}));
-    assert!(matches!(claim(), Start::Handed));
-
-    shell.closed();
-
-    assert!(matches!(claim(), Start::Run(_)));
-}
-
-impl yapfast_iced::Desktop for Shell {
-    fn activate(&self, window: &dyn yapfast_iced::Window, token: &str) {
-        #[cfg(target_os = "linux")]
-        crate::instance::activate(window, token);
-        #[cfg(not(target_os = "linux"))]
-        let _ = (window, token);
-    }
-
-    fn pointer(
-        &self,
-        window: &dyn yapfast_iced::Window,
-        scale: f64,
-    ) -> Option<Box<dyn yapfast_iced::PointerAt>> {
-        crate::drop::Pointer::of(window, scale)
-            .map(|pointer| Box::new(pointer) as Box<dyn yapfast_iced::PointerAt>)
-    }
-
-    fn blur_behind(
-        &self,
-        window: &dyn yapfast_iced::Window,
-        backdrop: Option<yapfast_iced::Backdrop>,
-        fresh: bool,
-    ) -> Option<bool> {
-        crate::blur::ask(window, backdrop, fresh)
-    }
-
-    #[cfg(windows)]
-    fn taskbar_unread(&self, window: &dyn yapfast_iced::Window, unread: u8) {
-        if let Some(hwnd) = win32(window) {
-            crate::icon::set_taskbar(hwnd, unread);
-        }
-    }
-
-    fn window_place(&self, window: &dyn yapfast_iced::Window) -> Option<[i32; 2]> {
-        #[cfg(windows)]
-        {
-            crate::window_place::read(win32(window)?)
-        }
-        #[cfg(not(windows))]
-        {
-            let _ = window;
-            None
-        }
-    }
-
-    fn put_window(&self, window: &dyn yapfast_iced::Window, at: [i32; 2]) {
-        #[cfg(windows)]
-        if let Some(window) = win32(window) {
-            crate::window_place::put(window, at);
-        }
-        #[cfg(not(windows))]
-        let _ = (window, at);
-    }
-
-    fn monitor_scale(&self, window: &dyn yapfast_iced::Window) -> Option<f32> {
-        #[cfg(windows)]
-        {
-            use windows_sys::Win32::{
-                Graphics::Gdi::{MONITOR_DEFAULTTONEAREST, MonitorFromWindow},
-                UI::HiDpi::{GetDpiForMonitor, MDT_EFFECTIVE_DPI},
-            };
-            let handle = window.window_handle().ok()?;
-            let raw_window_handle::RawWindowHandle::Win32(handle) = handle.as_raw() else {
-                return None;
-            };
-            let (mut x, mut y) = (0, 0);
-            // SAFETY: the handle is the window's, alive while iced runs this;
-            // these only read which monitor it's on and that monitor's DPI,
-            // as winit's MonitorHandle::scale_factor does.
-            let read = unsafe {
-                let monitor = MonitorFromWindow(handle.hwnd.get() as _, MONITOR_DEFAULTTONEAREST);
-                GetDpiForMonitor(monitor, MDT_EFFECTIVE_DPI, &mut x, &mut y)
-            };
-            (read == 0 && x > 0).then(|| x as f32 / 96.)
-        }
-        #[cfg(not(windows))]
-        {
-            let _ = window;
-            None
-        }
-    }
-
-    #[cfg(windows)]
-    fn set_window_icon(
-        &self,
-        window: &dyn yapfast_iced::Window,
-        root: &std::path::Path,
-        choice: &yapfast_core::desktop::IconChoice,
-        unread: u8,
-    ) {
-        if let Some(window) = win32(window) {
-            crate::icon::set_on(
-                window,
-                &crate::icon::Artwork::load(
-                    root,
-                    yapfast_core::desktop::IconTarget::Application,
-                    choice,
-                ),
-                unread,
-            );
-        }
-    }
-}
-
-/// The window's Win32 handle.
-#[cfg(windows)]
-fn win32(window: &dyn yapfast_iced::Window) -> Option<windows_sys::Win32::Foundation::HWND> {
-    let handle = window.window_handle().ok()?;
-    match handle.as_raw() {
-        raw_window_handle::RawWindowHandle::Win32(handle) => Some(handle.hwnd.get() as _),
-        _ => None,
     }
 }
 
@@ -492,41 +317,5 @@ impl yapfast_core::desktop::Updates for Shell {
 
     fn ready(&self) -> bool {
         self.lock_updates().prepared.is_some()
-    }
-}
-
-impl yapfast_iced::PointerAt for crate::drop::Pointer {
-    fn at(&self) -> Option<(f64, f64)> {
-        crate::drop::Pointer::at(self)
-    }
-}
-
-/// What a paste attaches: files copied in a file manager, or a picture
-/// saved as `image.<extension>` in a folder of its own under `pasted`, as in
-/// Discord; none for text. Blocks while the copying app sends its data.
-fn pasted_files(pasted: &Mutex<Option<tempfile::TempDir>>) -> Option<Vec<PathBuf>> {
-    match paste::read() {
-        paste::Clipboard::Files(files) => Some(files),
-        paste::Clipboard::Picture(bytes, extension) => {
-            let mut folder = pasted.lock().ok()?;
-            if folder.is_none() {
-                *folder = tempfile::Builder::new()
-                    .prefix("yapfast-pasted-")
-                    .tempdir()
-                    .inspect_err(
-                        |error| tracing::warn!(%error, "could not make a folder for pasted pictures"),
-                    )
-                    .ok();
-            }
-            let folder = tempfile::Builder::new()
-                .prefix("")
-                .tempdir_in(folder.as_ref()?.path())
-                .ok()?
-                .keep();
-            let path = folder.join(format!("image.{extension}"));
-            std::fs::write(&path, bytes).ok()?;
-            Some(vec![path])
-        }
-        paste::Clipboard::Other => None,
     }
 }

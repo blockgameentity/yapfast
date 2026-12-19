@@ -1,48 +1,33 @@
-| Crash dialog | `crash_dialog.rs`: `rune::MessageDialog` (AppKit's alert, Windows' task dialog, `zenity` or `kdialog` on Linux), shown by the failing process once the window ended, through `crash::report`, with no child process | `src/crash.rs`'s `--crash-dialog` child and `yapfast_iced::show_crash_dialog` draw one where the system has none (Linux without either helper, no display, a headless run): delete at cutover, leaving the log | Rune opens a link only from a window, so the dialog names the bug report's page and offers the report's folder, where the iced dialog opened GitHub at a click. `App::on_panic` recovers a panic in a window's view in the canvas, not a failed process, so it isn't this |
-| Blur behind a see-through window | `see_through.rs`: `Tx::set_window_transparent` and `WindowBackdrop` (Wayland `ext-background-effect-v1` with KDE's blur as the older one; Windows 11 Acrylic, Mica, Mica Alt), asked from Appearance's `see_through` in `layout.json`, and at start in `WindowOptions` so the window isn't made again | `src/blur.rs`: delete at cutover | X11's `_KDE_NET_WM_BLUR_BEHIND_REGION` isn't Rune's, so an X11 Rune window stays solid. The grounds' alpha and the frost are drawn by the themes area, which reads `Prefs::see_through` |
-| Window icon | `rune::set_app_icon` with the PNG the root crate draws from the SVG, a theme's colours or a picture (`Desktop::window_icon_png`; Windows now has one too) | `src/icon.rs`: the drawing stays; its Windows `HICON` half goes at the cutover | Rune carries an icon only on windows opened after the call, so a changed Appearance icon shows from the next window |
-| Restart | still `src/relaunch.rs` | `src/relaunch.rs` | `Tx::relaunch` restarts with the process's own arguments. Yapfast's restart drops `--open-link`, adds `--renderer software` and the GPU-fallback variable after a failed GPU start, and `--no-plugins` in safe mode, after the window has released the data folder, so it stays |
-| Window placement | none | `src/window_place.rs` (Windows) | Rune restores a window's frame on macOS only (`remember_frame`); Windows' monitor-aware placement stays until Rune does |
-| Idle time | `away.rs`: `rune::power::system_idle_time` first; on Linux, where Rune has none, `idle.rs` asks `Desktop::system_idle` on the blocking pool and the window looks again a quarter second later | `src/idle.rs`: the Windows half goes at the cutover; the Linux half stays until Rune has it | Rune's Linux reading is GNOME's Mutter and `org.freedesktop.ScreenSaver` only. sway, Hyprland, COSMIC and X11 get none from it, so the compositor's `ext-idle-notify-v1` and the X11 screensaver extension stay Yapfast's (a candidate to give to Rune) |
 # The Rune window
 
-Yapfast's window is moving from iced to [Rune](https://github.com/anomalyco/rune),
-a GPU-rendered Rust UI framework with its own layout, text, windowing and
-headless tooling. The new window is
-[`crates/yapfast-rune`](../../crates/yapfast-rune). It drives `yapfast-core`
-the same way the iced window does (`Action`s in, `AppState` and the
-backend's events out; see [architecture](../architecture.md)), so drafts,
-sending, history and the network stay the core's and the window only draws
-them. Rune is opt-in. The
-iced window stays the default.
-
-The same local preview in Iced (left) and Rune (right) at 1120×760.
-
-![The two windows showing the general channel](../images/rune-comparison.webp)
+The window is [`crates/yapfast-rune`](../../crates/yapfast-rune), built on
+[Rune](https://github.com/anomalyco/rune), a GPU-rendered Rust UI framework
+with its own layout, text, windowing and headless tooling. It drives
+`yapfast-core` through `Action`s in, with `AppState` and the backend's events
+coming out (see [architecture](../architecture.md)), so drafts, sending,
+history and the network stay the core's and the window only draws them.
 
 ## Running it
 
-The root crate's `rune` feature builds the Rune window beside the iced one,
-and `YAPFAST_UI=rune` chooses it for a start:
+The default build (the `desktop` feature) is the Rune window:
 
 ```sh
-nix develop path:./nix --command cargo build --locked --profile fast --features rune
-YAPFAST_UI=rune ./target/fast/yapfast --preview
+nix develop path:./nix --command cargo build --locked --profile fast
+./target/fast/yapfast --preview
 ```
 
-Without the variable the same build opens the iced window. The Rune
-window draws on the GPU (Rune's `CpuFirst::Gpu`), falling back to Rune's CPU
-painter by itself when no GPU starts. Settings → Advanced → Render with the
-GPU turns that off from the next start (`software_rendering` in
-`layout.json`, its own key, apart from the iced window's `gpu_rendering`),
-and `--renderer gpu|software` chooses for one start over the setting. With
-software chosen, only the CPU painter draws (`CpuFirst::Only`).
+The window draws on the GPU (Rune's `CpuFirst::Gpu`), falling back to Rune's
+CPU painter by itself when no GPU starts. Settings → Advanced → Render with
+the GPU turns that off from the next start (`software_rendering` in
+`layout.json`), and `--renderer gpu|software` chooses for one start over the
+setting. With software chosen, only the CPU painter draws (`CpuFirst::Only`).
 `RUNE_CPU_FIRST` still overrides both, for debugging. `scripts/ui-session`
 starts with `--renderer software` unless given `--renderer gpu`.
+`--default-theme` and `--theme-dev FOLDER` are still read, and kept across a
+restart, but the window ignores them for now.
 
-The Rune window takes the same desktop as the iced window: `src/main.rs`
-makes the `Shell` first, and `src/rune_window.rs` hands it over (see
-`desktop.rs` below).
+`src/main.rs` makes the `Shell` first, and `src/rune_window.rs` hands it to the
+window (see `desktop.rs` below).
 
 ### Headless, for screenshots and checks
 
@@ -52,8 +37,8 @@ virtual clock, with no display. A build that isn't a debug one needs
 from `YAPFAST_RUNE_ARGS`, as Yapfast owns its command line:
 
 ```sh
-cargo build --locked --profile fast --features rune,yapfast-rune/tooling
-YAPFAST_UI=rune YAPFAST_RUNE_ARGS="--snap shot.png --settle --size 1120x760" \
+cargo build --locked --profile fast --features yapfast-rune/tooling
+YAPFAST_RUNE_ARGS="--snap shot.png --settle --size 1120x760" \
   ./target/fast/yapfast --preview --data-dir .local/rune-preview
 ```
 
@@ -71,15 +56,15 @@ runs: a failed start then can't open the crash dialog on the desktop.
 
 `cargo test --locked --profile fast -p yapfast-rune` runs the window headless
 on the core’s preview
-(`src/tests.rs`), pressing and typing as a person would.
+(`crates/yapfast-rune/src/tests/`), pressing and typing as a person would.
 
 ## How it's built
 
 - `lib.rs` starts the core's client (the preview, a saved session, or
   nothing for the sign-in screen) and runs Rune's `App` on it.
 - `client.rs` is the loop between the core and the backend: `dispatch` and
-  `apply` run the core and carry out its effects. Effects of parts not ported
-  yet (sounds, notifications, the clipboard, plugins) are dropped there.
+  `apply` run the core and carry out its effects: sounds, notifications
+  and copied pictures go to the desktop, plugin effects to the plugin host.
 - `apply.rs` applies Settings' choices to Rune and the desktop when they
   change (see "Settings the window applies").
 - `pump.rs` carries the backend's events and linking's progress to the
@@ -90,9 +75,8 @@ on the core’s preview
   are dropped.
 - `dialogs.rs` shows the system's file dialogs through Rune's `Tx`
   (`pick_file`, `pick_files`, `pick_save_file`: the XDG FileChooser portal on
-  Linux, as `rfd` used, IFileDialog on Windows, NSOpenPanel on macOS, the
-  document pickers on Android and iOS; `rfd` is no longer a dependency of
-  the crate). A view calls `Window::ask(Ask::…)`, which only queues;
+  Linux, IFileDialog on Windows, NSOpenPanel on macOS, the
+  document pickers on Android and iOS). A view calls `Window::ask(Ask::…)`, which only queues;
   `poll` holds the `Tx`, so it shows the next dialog, one at a time (a
   later person's ask replaces one still waiting). A dialog gives handles
   (`FileHandle`), which the platforms with no paths need: a handle with a
@@ -110,13 +94,11 @@ on the core’s preview
   (`CF_DIB`); the picture is saved as `image.<extension>` in the staging
   folder. Copy picture puts the picture's first frame, as PNG, on the
   clipboard. File drops are Rune's per-element `on_drop_files` and
-  `on_drop_hover`, whose Wayland data device is Rune's own. The root
-  crate's `paste.rs`, `copy.rs`, `drop.rs` and `vendor/smithay-clipboard`
-  are for the iced window only: delete them at the cutover.
+  `on_drop_hover`, whose Wayland data device is Rune's own.
 - `desktop.rs` is the desktop around the window: the root crate's
-  `desktop::Shell`, the same the iced window takes, through
-  `yapfast_core::desktop::Desktop`, for what Rune doesn't give (later
-  starts, updates, the artwork). It starts the tray and notifications
+  `desktop::Shell` through
+  `yapfast_core::desktop::Desktop`, for what Rune doesn't give (updates, the
+  artwork, keybinds). It starts the tray and notifications
   once Rune gives the waker; what they hear (the tray's menu, a
   notification's click, a later start of Yapfast handing over) comes
   through the pump. Opening, bringing forward and quitting happen on the
@@ -137,30 +119,29 @@ on the core’s preview
   resvg code (`Desktop::tray_icons`) and swapped by `set_icon` when the dot
   comes or goes. `TrayEvent::HostChanged` becomes `TrayChoice::Available`, so
   closing into the tray follows whether a host shows the icon (until the bus
-  says, the tray counts as shown, as before). A click's xdg-activation token
+  says, the tray counts as shown). A click's xdg-activation token
   (the tray's `Activate`, a notification's `Click::activation_token`) goes to
   `AppHandle::activate`. Notifications are `rune-notify`: `notify::identity`
   gives the process its name, icon and desktop entry before the window opens
   (on Windows the AppUserModelID, with the icon written to
   `notifications/icon.png` in the data folder); each notification is silent,
   carries its conversation, and a click opens it, or a plugin's button on it
-  hands over `room\u{1f}button` as the iced window's. A real window uses
-  these; the tests' fake desktop (no window) still goes through
-  `Desktop::tray` and `Desktop::notifier`, which the iced window also uses and
-  which go at the cutover with `src/tray.rs` and `src/notify.rs`.
-  Gaps against the iced window: a menu pick has no activation token, so
+  hands over `room\u{1f}button`. The core's `Desktop::tray` and
+  `Desktop::notifier` (and the `Tray` and `Notifier` traits) remain only as the
+  seam the tests' fake desktop uses, with no window; the root crate's `Shell`
+  doesn't implement them. Limits: a menu pick has no activation token, so
   Open from the menu can't focus a Wayland window, though clicking the icon
   can; a toast left in the notification centre after Yapfast quit does not
   start it (that needs `Identity::activation("yapfast")` and the installer's
   or Settings' scheme registration, with `rune_notify::click_from_url` on the
   link `--open-link` hands over).
-- `updates.rs` looks for releases as the iced window does: at start and
+- `updates.rs` looks for releases at start and
   every six hours with Check for updates on (a wake on Rune's clock, not a
   timer thread), on Check now and the tray's Check for updates, and tells
   of a newer one once in a notification that opens About. Once an update
   is ready, the window ends with `Exit::Update`, and the tray's Restart with
   `Exit::Restart`; `src/rune_window.rs` then finishes the update or starts
-  Yapfast again, as `main` does after the iced window.
+  Yapfast again.
 - `links.rs` opens Discord's own links in Yapfast: one clicked in a
   message, and one a later start handed over, once Discord is online.
 - `keybinds/` is push to talk and the Keybinds page: the root crate's
@@ -172,8 +153,7 @@ on the core’s preview
   typed in the composer runs keybinds too; each goes to the desktop by scan
   code and on to the window. `record.rs` records a keybind's keys in
   Settings: while it does, every key is its alone and the watcher rests;
-  Escape alone stops it, and the keys are kept once all are up, named as
-  the iced window names them.
+  Escape alone stops it, and the keys are kept once all are up.
 - `window.rs` is the window's state: the client, the composer's and the
   token field's `TextEdit`s, the QR code's picture and the lists. `poll`
   takes in events, then keeps the composer and the core's draft in step:
@@ -188,11 +168,13 @@ on the core’s preview
   The first row to draw it creates a Rune handle sharing those bytes.
   Rune’s visible row ranges drive DM and author avatar requests, attachment
   decoding and history paging. Visibility alone does not mark a room read.
-- `look.rs` reads a theme's colours (`yapfast_core::theme`), the same
-  colours the iced window draws, into Rune's: a built-in theme, one of the
+- `look.rs` reads a theme's colours (`yapfast_core::theme`) into Rune's: a built-in theme, one of the
   person's own (`custom_themes`), or an installed package resolved to its
   colours. Rune draws a package's colours alone; its art, fonts, sounds
-  and motion are the iced window's.
+  and motion aren't drawn yet.
+- `theme_cli.rs` is the `yapfast theme` command line
+  (`yapfast_rune::theme_cli::run`); it reads custom themes from `layout.json`
+  directly.
 - `view/` is split into focused modules (each kept under the 600-line cap):
   `signin.rs`, `rail.rs`, `channels.rs`, `conversation.rs`, `timeline.rs`,
   `actions.rs`, `attachment.rs`, `embed.rs`, `markdown.rs`, `poll.rs`,
@@ -222,7 +204,7 @@ on the core’s preview
   Filters writes them back into the box, a filter past 512 characters asks
   to go back). The popout's History is kept for the session only.
   `settings/` is User Settings: the frame, the search field and the nav
-  by group in `mod.rs`; the iced window's settings table in `catalog/`
+  by group in `mod.rs`; the settings table in `catalog/`
   (each setting's name, what it does, the rest behind its info button,
   its card and where a search finds it), the search's results in
   `search.rs`, each card's Reset in `restore.rs`, the rows, switches,
@@ -235,8 +217,8 @@ on the core’s preview
   `theme/` Appearance, Themes (installed packages with Apply, a 30-second
   try with Keep and Revert, and Turn off theme; the applied package's options under Appearance's Theme options, kept as `theme_options`), the colour editor whose
   colours show as they're typed, and Window's icon, title bar and
-  see-through cards, which keep what the iced window reads (what the Rune
-  window applies of them is under "Settings the window applies"),
+  see-through cards, which keep their choices (what the window applies of them is under
+  "Settings the window applies"),
   `about.rs` About and the notice of a release under the sections). Rune
   has no sliders or dropdowns, so volumes and levels are steppers and a
   setting's few options sit side by side. Window's and Advanced's
@@ -253,21 +235,25 @@ of modules, as `view/` is, rather than one long file.
 
 ## The desktop on Rune
 
-Until the cutover the iced window still takes the root crate's `src/`
-modules through `desktop::Shell`. The Rune window takes each concern from
-Rune (`rune-shell`, `rune-notify`) where it covers it, so the module stays
-only for the iced window and goes with it at the cutover. What each concern
-uses now:
+The window takes each concern from Rune (`rune-shell`, `rune-notify`) where it
+covers it, and the rest from the root crate's `src/` modules through
+`desktop::Shell`. What each concern uses:
 
-| Concern | The Rune window | `src/` left | Gap |
-|---|---|---|---|
-| Light or dark, reduced motion | `appearance.rs`: `ColorScheme::System`, and what the view reads (`Cx::system_dark`, `Cx::system_reduced_motion`) from Rune's portal watch (GSettings, GTK and `kdeglobals` where there is no portal), the system's own on Windows and macOS, the platform's on iOS and Android | `color_scheme.rs`, `motion.rs`: delete at cutover | none |
-| Starting at sign-in | `autostart.rs`: `rune::login_item` writes the entry the iced window and the installer do (Linux `<app id>.desktop`; Windows the `Run` value `Yapfast`) | `autostart.rs`: delete at cutover (`main` still refreshes the entry each start) | Rune says an entry is there, not its arguments, so the tray mode is kept in `layout.json` (`autostart_tray`); an entry with none yet is read once through `Desktop::autostart`. Flatpak's Background portal has no status query, so there the page is hidden |
-| Launcher and taskbar badge | `rune::taskbar::set_app_badge` | `taskbar.rs`: delete at cutover | none |
+| Concern | Where it lives | Notes |
+|---|---|---|
+| Light or dark, reduced motion | `appearance.rs`: `ColorScheme::System`, and what the view reads (`Cx::system_dark`, `Cx::system_reduced_motion`) from Rune's portal watch (GSettings, GTK and `kdeglobals` where there is no portal), the system's own on Windows and macOS, the platform's on iOS and Android | |
+| Starting at sign-in | `autostart.rs`: `rune::login_item` writes the entry (Linux `<app id>.desktop`; Windows the `Run` value `Yapfast`); the root crate's `src/autostart.rs` (`mode()`, `refresh()`) stays, and `main` still refreshes the entry each start | Rune says an entry is there, not its arguments, so the tray mode is kept in `layout.json` (`autostart_tray`); an entry with none yet is read once through `Desktop::autostart`. Flatpak's Background portal has no status query, so there the page is hidden |
+| Launcher and taskbar badge | `rune::taskbar::set_app_badge` | |
+| Crash dialog | `crash_dialog.rs`: `rune::MessageDialog` (AppKit's alert, Windows' task dialog, `zenity` or `kdialog` on Linux). `src/crash.rs` saves the report, then calls `yapfast_rune::show_crash_dialog` in the failing process, once the window ended, with no child process | Where the system has no dialog (Linux without either helper, no display, a headless run) only the report and the log are left. Rune opens a link only from a window, so the dialog names the bug report's page and offers the report's folder. `App::on_panic` recovers a panic in a window's view in the canvas, not a failed process, so it isn't this |
+| Blur behind a see-through window | `see_through.rs`: `Tx::set_window_transparent` and `WindowBackdrop` (Wayland `ext-background-effect-v1` with KDE's blur as the older one; Windows 11 Acrylic, Mica, Mica Alt), asked from Appearance's `see_through` in `layout.json`, and at start in `WindowOptions` so the window isn't made again | X11's `_KDE_NET_WM_BLUR_BEHIND_REGION` isn't Rune's, so an X11 window stays solid. The grounds' alpha and the frost are drawn by the themes area, which reads `Prefs::see_through` |
+| Window icon | `rune::set_app_icon` with the PNG the root crate's `src/icon.rs` draws from the SVG, a theme's colours or a picture (`Desktop::window_icon_png`) | Rune carries an icon only on windows opened after the call, so a changed Appearance icon shows from the next window. `src/icon.rs` also draws the tray's frames and the notification's PNG |
+| Restart | `Exit::Restart` and `Exit::Update` end the window; `src/rune_window.rs` then calls `src/relaunch.rs` | The restart starts after the window has released the data folder. It drops `--open-link`, `--renderer` and `--background` (it follows the setting and shows the window), keeps `--default-theme` and `--theme-dev`, and adds `--no-plugins` in safe mode |
+| Window placement | none | Rune restores a window's frame on macOS only (`remember_frame`); on Windows and Linux the window opens at Rune's default placement |
+| Idle time | `away.rs`: `rune::power::system_idle_time` first; on Linux, where Rune has none, `idle.rs` asks `Desktop::system_idle` on the blocking pool and the window looks again a quarter second later; the reading is the root crate's `src/idle.rs` | Rune's Linux reading is GNOME's Mutter and `org.freedesktop.ScreenSaver` only. sway, Hyprland, COSMIC and X11 get none from it, so the compositor's `ext-idle-notify-v1` and the X11 screensaver extension are Yapfast's (a candidate to give to Rune) |
 
 ## Settings the window applies
 
-Settings keeps its choices in `layout.json` under the iced window's keys.
+Settings keeps its choices in `layout.json`.
 `apply.rs` applies them to Rune and the desktop. It looks when
 `Prefs::revision` moves (every kept change bumps it), once per change and
 only for what differs from what was last applied: while nothing changes,
@@ -278,7 +264,7 @@ asks Rune for nothing.
 |---|---|
 | Text size in chat (`chat_text_size`, older `text_size`) | `Look::size` (`look.rs`'s `Chat`) scales the message type scale (`body`, `name`, `small`, headings) in one place; the message, markdown and composer views read it, and a row grows with its text. `markdown.rs`'s memo is keyed on it. At 15 px nothing changes. A theme's own colours replace the look, so `sync_prefs` puts the size back each poll (one comparison) |
 | Space between message groups (`message_group_spacing`) | The top padding of a message that starts a group (16 px Default, none Compact until chosen) |
-| Font files (`ui_font_files`) | Read on a thread (`Inbound::Fonts`), registered with `Tx::add_font`, and put in front of Rune's sans slot (`Tx::set_font_families`, ending in Rune's own `Inter` for the glyphs a file lacks), so the whole window changes at once, with no restart. Code stays in the mono slot and emoji in theirs. Reset puts the sans slot back; a file that isn't a font is named in the note on Appearance. Rune keeps registered bytes in memory (the iced window mapped the files) and has no way to unregister them, so removing a file frees nothing until the next start |
+| Font files (`ui_font_files`) | Read on a thread (`Inbound::Fonts`), registered with `Tx::add_font`, and put in front of Rune's sans slot (`Tx::set_font_families`, ending in Rune's own `Inter` for the glyphs a file lacks), so the whole window changes at once, with no restart. Code stays in the mono slot and emoji in theirs. Reset puts the sans slot back; a file that isn't a font is named in the note on Appearance. Rune keeps registered bytes in memory and has no way to unregister them, so removing a file frees nothing until the next start |
 | Font smoothing (`font_smoothing`, older `font_antialiasing`) | `App::font_smoothing` at start and `Tx::set_font_smoothing` on change: Grayscale is Rune's `WindfoilChromium`, Subpixel `WindfoilRgb` (per subpixel where the GPU blends that way, grayscale elsewhere). Rune has no text without antialiasing, so None is `Hinted`, the crispest mode (whole-pixel pens, light autohint) |
 | Reduced motion, Sync with the desktop (`reduce_motion`, `sync_reduced_motion`) | `Window::motion_reduced`: the person's choice, or the desktop's while synced. Held on Rune's own transitions (`Cx::reduced_motion`) and on animated pictures |
 | When animated pictures play (`animate`) | Never and On hover (Rune's pictures can't play under the pointer alone yet) and reduced motion hold the first frame (`Tx::set_animated_images_paused`, and `pictures::tick`); While Yapfast is focused holds them as the window loses the focus |
@@ -385,12 +371,12 @@ Saved by Settings and not read by the Rune window yet, with why:
   icon through the system's file dialog, description), Engagement, Boost
   Perks (banner and invite background), Members (search, order, pages,
   each row's moderation), Invites with Security Actions, Safety Setup,
-  Audit Log and Bans; Discord's unsaved-changes bar, reddening when
+  Audit Log and Bans, Roles, Emoji, Stickers, Soundboard, Integrations and
+  Server Template; Discord's unsaved-changes bar, reddening when
   leaving was refused; Delete Server and Transfer Ownership dialogs. The
   core holds every page (`ServerSettings`); the window keeps only the
   fields being typed and the open dropdown, and lets go of them as the
-  settings close. Roles, Emoji, Stickers, Soundboard, Integrations and
-  Server Template say to change them in the iced window for now.
+  settings close.
 - The person dialog (`AppState::person_dialog`): notes, nicknames,
   unfriending, blocking, and a member's Timeout (with its length), Kick and
   Ban (with how much of their messages go), each with the reason for the
@@ -427,8 +413,7 @@ Saved by Settings and not read by the Rune window yet, with why:
   picker, unsaved-changes bar, Settings' tabs and per-server profiles, and the
   Display Name Style window (`view/name_style.rs`). Pictures come from the
   system file dialog through the pump (`Inbound::ProfilePicked`). The editor
-  takes a hex code for the banner and name colours where iced has a colour
-  pad.
+  takes a hex code for the banner and name colours.
 - The full profile (`view/profile_full.rs`, from View Full Profile or a
   mutual count on the card): the card down its left, and Board, Activity,
   Wishlist and the mutual friends and servers as tabs, each asking Discord
@@ -518,12 +503,12 @@ declines: Android hands the system's Back to Rune only when the window has a
 handler, and a declined gesture falls back to Escape.
 
 Tests are in `src/tests/mobile_*.rs`, at 390×844. Screenshots at that size:
-`YAPFAST_UI=rune YAPFAST_RUNE_ARGS="--snap shot.png --settle --size 390x844"
-./target/fast/yapfast --preview`.
+`YAPFAST_RUNE_ARGS="--snap shot.png --settle --size 390x844"
+./target/fast/yapfast --preview`, in a build with `yapfast-rune/tooling`.
 
 ## Still to port
 
-Most of the desktop client is now ported to `yapfast-rune` (animated GIF/APNG/WebP/Lottie
+Most of the desktop client is ported to `yapfast-rune` (animated GIF/APNG/WebP/Lottie
 pictures with reduced motion, group DM composite icons, custom emoji bitmaps,
 uploads/drag-and-drop/clipboard paste, attachment downloads, full expression picker,
 slash command builder, voice/video playback with volume and fullscreen overlay,
@@ -534,26 +519,24 @@ badge, `Tx::open_url`, `rune::login_item`, `rune::set_app_icon`, `App::windowles
 tray start, `rune::power::system_idle_time()` away detection, and
 `YAPFAST_UI_TEST_CONTROL` for `scripts/ui-session`).
 
-Remaining areas before making Rune the default desktop window:
+Not done yet:
 
 1. Keybinds' mouse buttons (Windows).
-   Left to the iced window, which Rune can't draw or hear: a theme package's art, fonts,
-   sounds and motion, an unidentified key in a keybind ("Unknown key"; Rune hears
+   What Rune can't draw or hear yet: a theme package's art, fonts, sounds and
+   motion, an unidentified key in a keybind ("Unknown key"; Rune hears
    identified keys only), font smoothing's restart note (Rune's smoothing is its own
    pipeline, switched live), the GPU-failure banner (Rune opens on the CPU painter and
    hands over to the GPU, with no failure to report) and the Debug-only sign-in labels.
 2. Plugin screens, slots, overlays, notifications, and keybinds (`yapfast-plugin-host`).
-3. Final cutover: make Rune the default window, remove `yapfast-iced`,
-   `yapfast-iced-kit`, and the iced patches under `vendor/`, and replace any
-   remaining bespoke `src/` desktop glue beyond `rune-shell` with crates.io packages.
-   Delete at the cutover, with their iced-only users: `src/instance.rs` and
-   `src/protocol.rs` (see [Single instance and links](#single-instance-and-links-rune)).
-
+3. Emoji pictures: the window uses the system's emoji font and doesn't draw
+   Twemoji.
+4. `--default-theme` and `--theme-dev FOLDER` are read, and kept across a
+   restart, but the window ignores them.
+5. Rune has no UI zoom.
 ## Single instance and links (Rune)
 
-With `YAPFAST_UI=rune` the data folder's one Yapfast is Rune's
-`single_instance`, not `src/instance.rs`. `main` asks first
-(`claim::claim`, which calls `yapfast_rune::claim_instance`), before the
+The data folder's one Yapfast is Rune's `single_instance`. `main` asks first
+(`rune_window::claim`, which calls `yapfast_rune::claim_instance`), before the
 background runtime or any window, and ends when another Yapfast already
 runs there:
 
@@ -566,17 +549,16 @@ runs there:
   and serves `org.freedesktop.Application` on the session bus; a later
   start sends its arguments and activation token (`XDG_ACTIVATION_TOKEN`,
   `DESKTOP_STARTUP_ID`) and ends. The token goes to the window that opens
-  or comes forward (`AppHandle::open`), as `src/instance.rs` passed it to
-  `xdg_activation_v1`. Windows: a named pipe, and the first process lets
-  the later one take the foreground.
+  or comes forward (`AppHandle::open`). Windows: a named pipe, and the first
+  process lets the later one take the foreground.
 - `rune::url_schemes(["yapfast", "discord"])` names what counts as a link,
   so a flag's URL isn't one. Rune delivers those to `on_open_url`
   (`links.rs`), which sets the link to open once Discord is online and
   brings the window forward. A start's other arguments reach
   `on_open_args`, which finds the web links the schemes leave out
   (`https://discord.com/channels/…`) and keeps `--background` from
-  raising anything: a later `--background` without a link does nothing,
-  as before. `on_reopen` opens a window closed into the tray when the
+  raising anything: a later `--background` without a link does nothing.
+  `on_reopen` opens a window closed into the tray when the
   system asks to reopen (D-Bus `Activate`, the Dock). `on_open_files` is
   unset: the system opening a file isn't something Yapfast does.
 - Before Yapfast starts itself again (Restart, an update) it calls
@@ -586,20 +568,20 @@ runs there:
 Settings → Window → "Open Discord links in Yapfast" claims `discord:` and
 `yapfast:` through `AppHandle::claim_url_scheme`, and gives each previous
 handler back with `restore_url_scheme` when turned off. The tokens Rune
-returns wait in `url-scheme-previous` in the data folder. A claim the iced
-window made kept nothing of Rune's, so turning that off from the Rune window
-goes through the root crate's `protocol` module.
+returns wait in `url-scheme-previous` in the data folder.
 
-Still the root crate's, to delete at the cutover with `src/instance.rs`
-and `src/protocol.rs`: the iced window's single instance, `--open-link` and
-its Windows quoting (`main.rs`, which both windows share), and
-`protocol::refresh` at start (Windows only).
+`src/protocol.rs` stays in the root crate. A claim an older build made kept
+nothing of Rune's, so turning it off from the window goes through
+`protocol` (`Desktop::set_discord_links` and `give_back` in `desktop/scheme.rs`);
+`protocol::refresh` runs at start; and `--release-discord-links`, which the
+Windows installer (`packaging/windows/yapfast.iss`) runs on uninstall, gives
+`discord:` links back through it. `main.rs` also keeps `--open-link` and its
+Windows quoting.
 
 To try it under `scripts/ui-session`: start it with `--discord` (the preview
-never claims the folder) and `YAPFAST_UI=rune`, then `do 'again LINK'` starts a
+never claims the folder), then `do 'again LINK'` starts a
 second Yapfast on the same folder and says how it ended: exit 0, the link open
 in the first, which keeps its window closed for `again --background`.
 
-Audio needs no cutover step: `audio_io` is in `yapfast-core`, shared by both windows, and
-uses cpal, libpulse or WASAPI by platform (see [Sound backends](../voice.md#sound-backends)).
-
+Audio is in `yapfast-core` (`audio_io`) and uses cpal, libpulse or WASAPI by
+platform (see [Sound backends](../voice.md#sound-backends)).

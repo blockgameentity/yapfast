@@ -242,11 +242,9 @@ release that follows it.
 `src/update.rs` compares versions as SemVer does and decides from the list
 what to offer, in functions the tests call without a network;
 `src/desktop.rs` keeps the last list for the session (its `Updates`), and
-`crates/yapfast-iced/src/updates.rs` asks for a look on its timer and shows
-what was found, which About draws (`settings/updates.rs`); the Rune window's
-`crates/yapfast-rune/src/updates.rs` does the same, with About in
-`view/settings/about.rs`. The saved choices
-are `check_for_updates`,
+`crates/yapfast-rune/src/updates.rs` asks for a look on its timer and shows
+what was found, which About draws (`crates/yapfast-rune/src/view/settings/about.rs`).
+The saved choices are `check_for_updates`,
 `update_nightlies` and `skipped_update` in `layout.json`.
 
 It also works out how Yapfast was installed, from the program's path and the
@@ -307,7 +305,7 @@ Before anything is downloaded, `src/update/signature.rs` checks the sums'
 signature, so a release someone changed on GitHub isn't installed; the sums
 then catch a broken or cut-off download.
 
-The window ends with `yapfast_iced::Exit::Update`, and `main::finish_update`
+The window ends with `Exit::Update`, and `main::finish_update`
 finishes it once the window, the tray icon and the session are gone. Test it
 with `cargo test --profile fast update`: the tests serve files from a
 local HTTP server, and on Unix start a script as the AppImage.

@@ -300,13 +300,8 @@ Yapfast is back, rather than showing an error.
   moment after sending, and the preview arrives in a message update. A card
   shows the site, author, title, description, fields and footer behind a bar
   of its colour, with its picture large for articles and videos and small
-  beside the text otherwise. In the iced client the card on a dark theme is a
-  darker ground (#242429) with a 1px line (#313137) round it that its 4px bar
-  covers at the left, the bar #3a3a40 when the embed gives no colour; the
-  padding is 10px above, 16px below, 12px at the left and 16px at the right,
-  the site 1px and the title 2px above what follows, the description, fields
-  and footer in the text colour, a large picture 5px under a title (8px with
-  none), and 3px under the card as measured against the next message. A video the media proxy has (`video.proxy_url`)
+  beside the text otherwise. The card is a raised ground with a 4px bar at
+  the left in the embed's colour, or a faint one when it gives none. A video the media proxy has (`video.proxy_url`)
   plays in place, as an attached one does, under the card's thumbnail as its
   poster, whatever the card's type: vxtwitter's posts come as `rich` cards
   with one. Others, such as YouTube's, show a play mark on the poster and
@@ -479,8 +474,7 @@ Yapfast is back, rather than showing an error.
   `waveform`.
 - Markdown shows as Discord's client shows it. Bold, italics, strikethrough,
   inline code, lists and links are runs of styled text
-  (`crates/yapfast-iced/src/markdown.rs`, which reads them with
-  pulldown-cmark). Headings (`#` to `###`),
+  (`crates/yapfast-rune/src/view/markdown.rs`). Headings (`#` to `###`),
   subtext (`-# `), quotes (`> ` lines, or `>>> ` and the rest) and code fenced
   by three backticks are blocks that `blocks.rs` in `yapfast-core` splits out
   by Discord's rules, read from its web client, before anything else changes
@@ -493,9 +487,7 @@ Yapfast is back, rather than showing an error.
   results show blocks too, a found message's up to 8 lines each. A reply's
   quote of the message above shows it on one line.
 - Spoilers, `||like this||`, show under an opaque cover that a click lifts.
-  A covered run is drawn blank on a ground of its own colour, with a link to
-  `yapfast:spoiler/{item}/{n}` that the click follows
-  (`Ctx::run_span` in `crates/yapfast-iced/src/markdown.rs`). A spoiler in
+  A covered run is drawn blank on a ground of its own colour. A spoiler in
   a reply
   or a notification reads "(spoiler)". Attachments named `SPOILER_...` or
   flagged as spoilers, and pictures linked inside a spoiler, show blurred with
@@ -507,22 +499,13 @@ Yapfast is back, rather than showing an error.
   does. Matrix has no spoiler for a file, so its rooms don't offer the eye.
 - Custom emoji show as pictures: in messages, as reactions and in the emoji
   picker, which lists them by server after the frequently used ones, the open
-  server's first. In a message each is a run of its own in the text
-  (`markdown::with_emoji`), which keeps the picture's room on the line, so
-  the text wraps and selects round it, and the picture is drawn there; a copy
+  server's first. In a message each is a run of its own in the text, which
+  keeps the picture's room on the line, so the text wraps round it; a copy
   gives back its `:name:`. A message's Unicode emoji are text, drawn from
-  Twemoji's pictures. They need no font at runtime:
-  `crates/yapfast-iced/build.rs` makes one colour bitmap (CBDT) font of all
-  of them (`emoji_font_tables.rs`), which the program carries and every text
-  falls back to after DM Sans, so an emoji is as cheap as a letter. An
-  emoji of one character answers to its own code point, so text that keeps
-  it as typed, as the composer's draft does, draws Twemoji's picture too,
-  and a sequence, such as a flag or a skin tone, is joined into its one
-  picture by the font's ligatures. A
+  Twemoji's pictures. A
   `:shortcode:` sent without taking its completion draws as its emoji. A
   picture is 22px in the 16px text, and 48px in the large text a message of
-  emoji alone shows. Each bitmap has a transparent margin, so a picture that
-  reaches its edge keeps its own fading edge when the renderer scales it.
+  emoji alone shows.
   A click on an emoji, custom or Unicode, opens its card: its name
   between colons, a line saying what it is, and, for a server's, the server it
   is from, which opens on a click. `GET /guilds/{guild.id}/preview` says how
@@ -592,7 +575,7 @@ Yapfast is back, rather than showing an error.
   transparent PNG or GIF shows no backdrop, as in Discord. Only the
   loading skeleton draws a fill.
 - The context menus (channel, server, member and message) use Discord's
-  shades (`menu`, `menu_line` and `danger_text` of the kit's `Theme`), a
+  shades (the theme's menu ground, line and danger text), a
   255px minimum width (224px for a message's), icons only on the rows
   Discord gives them, and a greyed
   "Mark as read" first row when there is nothing to read.
@@ -1379,8 +1362,7 @@ server's switches. A server's menu and its header's dropdown offer the
 server's own.
 
 A server text channel and a category offer their own mute and level, as
-Discord's do, built alike in `crates/yapfast-iced/src/place_menus.rs`
-(`Notify`):
+Discord's do, built alike in `crates/yapfast-rune/src/view/menu/notify.rs`:
 
 - The bell in the channel's header opens a menu of "Mute channel", whose
   submenu mutes for 15 minutes, 1, 3, 8 or 24 hours, or until unmuted, or

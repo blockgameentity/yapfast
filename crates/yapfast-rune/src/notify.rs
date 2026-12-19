@@ -2,8 +2,7 @@
 //! the Flatpak portal) on Linux, toasts on Windows, the notification centre
 //! on macOS, iOS and Android. A click on one opens its conversation, or a
 //! plugin's button on it hands that plugin the press. The same code runs on
-//! each platform; the root crate's `src/notify.rs` is the iced window's and
-//! goes at the cutover.
+//! each platform.
 
 use std::{
     path::Path,

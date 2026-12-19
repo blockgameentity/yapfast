@@ -111,18 +111,13 @@ beneath; a click beside it shows the grid again. [Several streams
 watched](discord/go-live.md) each keep their own tile in it. The large tile goes full
 screen from its button or a double click, over the whole window, until
 Escape. The window keeps which tile is large (`Focus` in
-`crates/yapfast-iced/src/call/stage/layout.rs`), by whose it is, so it stays
-as people come and go. Whenever the tiles, their size, the scroll or the
-large tile change, `call::stage::place_videos` tells each feed where its
-tile shows, so each feed is made at its tile's size in physical pixels, and
-only while the tile is in view. A tile scrolled away, or a call whose window
-is closed to the tray, makes no pictures and keeps no buffers. While the
-call is off screen, one camera shows in the corner (`call/corner.rs`), made
-at the corner's size: the large tile's, or else, with no stream to show
-there, the first of someone else's. The others make none. The CPU renderer
-copies or scales each frame from the feed's buffer into the window with
-libyuv, and the GPU uploads it as any picture (`video.rs`; see
-[calls](client/calls.md)). Preview, Matrix and Discord calls carry video.
+`crates/yapfast-rune/src/view/call/stage_layout.rs`), by whose it is, so it
+stays as people come and go. A call whose window is closed to the tray makes
+no pictures and keeps no buffers. While the call is off screen, one camera
+shows in the corner (`crates/yapfast-rune/src/view/call/corner.rs`): the
+large tile's, or else, with no stream to show there, the first of someone
+else's. Frames come from the core's feeds (`crates/yapfast-core/src/video.rs`;
+see [calls](client/calls.md)). Preview, Matrix and Discord calls carry video.
 
 A camera takes a moment to open, and longer to send its first picture, so it
 opens on a blocking thread (`Camera::start`) while the call goes on. Until

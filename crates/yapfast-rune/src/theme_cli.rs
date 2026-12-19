@@ -16,7 +16,22 @@ use yapfast_core::{
     },
 };
 
-use crate::layout::Layout;
+/// The themes of their own in `layout.json` under `root`, each read on its
+/// own so one the file can't read leaves the others.
+fn custom_themes(root: &Path) -> Vec<palette::Custom> {
+    let layout = std::fs::read(root.join(yapfast_core::layout_file::LAYOUT))
+        .ok()
+        .and_then(|bytes| serde_json::from_slice::<serde_json::Value>(&bytes).ok());
+    let Some(serde_json::Value::Array(themes)) =
+        layout.and_then(|mut layout| layout.get_mut("custom_themes").map(serde_json::Value::take))
+    else {
+        return Vec::new();
+    };
+    themes
+        .into_iter()
+        .filter_map(|theme| serde_json::from_value(theme).ok())
+        .collect()
+}
 
 pub const USAGE: &str = "usage: yapfast theme check <folder> [--marketplace]
        yapfast theme install <folder> [--data-dir <folder>]
@@ -180,14 +195,12 @@ fn export(mut arguments: Vec<String>) -> Result<String, Stop> {
             folder.display()
         )));
     }
-    let layout = Layout::read(&data);
-    let Some(custom) = layout
-        .custom_themes
+    let custom_themes = custom_themes(&data);
+    let Some(custom) = custom_themes
         .iter()
         .find(|custom| names(&wanted, &custom.id, &custom.name))
     else {
-        let mine: Vec<String> = layout
-            .custom_themes
+        let mine: Vec<String> = custom_themes
             .iter()
             .map(|custom| format!("{} ({})", custom.id, custom.name))
             .collect();
@@ -318,9 +331,8 @@ fn start_from(wanted: &str, data: &Path, light: Option<bool>) -> Result<Start, S
             colours: serde_json::Map::new(),
         });
     }
-    let layout = Layout::read(data);
-    if let Some(custom) = layout
-        .custom_themes
+    let custom_themes = custom_themes(data);
+    if let Some(custom) = custom_themes
         .iter()
         .find(|custom| names(wanted, &custom.id, &custom.name))
     {
@@ -376,8 +388,7 @@ fn start_from(wanted: &str, data: &Path, light: Option<bool>) -> Result<Start, S
         .map(|built_in| built_in.id.to_owned())
         .collect();
     known.extend(
-        layout
-            .custom_themes
+        custom_themes
             .iter()
             .map(|custom| format!("{} ({})", custom.id, custom.name)),
     );
