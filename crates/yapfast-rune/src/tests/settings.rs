@@ -122,18 +122,19 @@ fn settings_persists_theme_and_toggles_preserving_unknown_layout_keys() {
     assert!(runtime.find("settings").is_some());
 
     // Switch to Appearance and pick a different built-in theme + Compact mode.
-    press(&mut runtime, "settings/nav/appearance");
+    super::settings_catalog::tap(&mut runtime, "settings/nav/appearance");
     let target_theme = BUILT_IN
         .iter()
         .find(|b| b.id != "bonfire")
         .expect("second built-in theme")
         .id;
-    press(&mut runtime, &format!("settings/theme/{target_theme}"));
+    super::settings_catalog::tap(&mut runtime, &format!("settings/theme/{target_theme}"));
     assert_eq!(runtime.state.prefs.theme.as_deref(), Some(target_theme));
     let expected = Look::from_id(Some(target_theme)).1;
     assert_eq!(runtime.state.look.chat, expected.chat);
 
-    press(&mut runtime, "settings/compact");
+    super::settings_catalog::tap(&mut runtime, "settings/nav/accessibility");
+    super::settings_catalog::tap(&mut runtime, "settings/chat-display/1");
     assert!(runtime.state.prefs.message_display_compact);
 
     // Switch to Advanced and enable Developer Mode.

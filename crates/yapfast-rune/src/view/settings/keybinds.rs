@@ -39,8 +39,15 @@ pub(super) fn keys_row(w: &Window, target: Target, keys: Option<String>) -> El {
         None => keys.unwrap_or_else(|| tr("No Keybind Set").to_owned()),
     };
     let recorded = recording.is_some();
-    let label = if recorded {
+    // A custom keybind's row is compact, as the iced window's: Record and
+    // Stop; push to talk's says what it records.
+    let compact = matches!(target, Target::Binding(_));
+    let label = if recorded && compact {
+        tr("Stop")
+    } else if recorded {
         tr("Stop recording")
+    } else if compact {
+        tr("Record")
     } else if empty {
         tr("Record keybind")
     } else {

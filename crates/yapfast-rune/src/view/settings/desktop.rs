@@ -157,7 +157,7 @@ pub(super) fn window_page(w: &Window) -> El {
     col()
         .w_full()
         .gap(16.0)
-        .child(super::themes::window_cards(w))
+        .child(super::theme::window_cards(w))
         .child(startup_card(w))
 }
 

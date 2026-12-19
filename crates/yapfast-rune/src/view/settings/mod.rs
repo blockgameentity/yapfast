@@ -21,7 +21,7 @@ mod profiles;
 mod restore;
 mod search;
 mod sounds;
-mod themes;
+mod theme;
 mod voice;
 
 use rune::{El, ScrollSpec, Tx, col, el, row, text};
@@ -32,6 +32,8 @@ pub use games::GamesUi;
 pub use picking::Picking;
 pub use sounds::SoundsUi;
 pub(crate) use sounds::apply_rings;
+pub(crate) use theme::look as theme_look;
+pub use theme::{Editor, Shelf, Trial};
 
 use super::kit::{Kind, button, line};
 use crate::{look::type_, window::Window};
@@ -171,6 +173,7 @@ impl Window {
             Section::Plugins => self.open_plugin_page(),
             Section::Advanced => advanced::read_logs(self),
             Section::Voice => self.dispatch(Action::Voice(yapfast_core::voice::Command::Devices)),
+            Section::Appearance | Section::Themes | Section::Window => theme::opened(self),
             _ => {}
         }
     }
@@ -202,6 +205,12 @@ fn picked(w: &mut Window, purpose: picking::Purpose, paths: &[std::path::PathBuf
                 games::picked(w, purpose, path);
             }
         }
+        Purpose::Icon(application) => {
+            if let Some(path) = paths.first() {
+                theme::picked_icon(w, application, path);
+            }
+        }
+        _ => theme::picked(w, purpose, paths),
     }
 }
 
@@ -243,10 +252,10 @@ pub fn view(w: &Window) -> El {
         Section::LanguageTime => language_time::page(w),
         Section::Accessibility => accessibility::page(w),
         Section::Discord => discord::page(w),
-        Section::Themes => themes::page(w),
+        Section::Themes => theme::themes_page(w),
         Section::Games => games::page(w),
         Section::ConnectedApps => connected_apps::page(w),
-        Section::Appearance => pages::appearance_page(w),
+        Section::Appearance => theme::appearance_page(w),
         Section::Messages => pages::messages_page(w),
         Section::Notifications => desktop::notifications_page(w),
         Section::Sounds => sounds::sounds_page(w),
@@ -391,4 +400,10 @@ pub(super) fn toggle_row(
                         .color(if on { look.on_accent } else { look.muted }),
                 ),
         )
+}
+
+/// The theme pages' work each frame: the editor's colours as typed, and a
+/// theme on trial counting down.
+pub(crate) fn themes_sync(w: &mut Window, tx: &mut Tx) -> bool {
+    theme::sync(w, tx)
 }

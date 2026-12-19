@@ -329,7 +329,7 @@ fn custom(w: &Window) -> Vec<El> {
                 tr("Browse"),
                 Kind::Plain,
                 |w| {
-                    pick(w, Purpose::Game, "Choose a game", PROGRAMS, false);
+                    pick(w, Purpose::Game, "Choose a game", PROGRAMS.to_vec(), false);
                 },
             )),
     );
@@ -456,7 +456,7 @@ fn never(w: &Window, scanning: bool) -> Vec<El> {
                         w,
                         Purpose::NeverGame,
                         "Choose a program never shown as a game",
-                        PROGRAMS,
+                        PROGRAMS.to_vec(),
                         false,
                     );
                 },

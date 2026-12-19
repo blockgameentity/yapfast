@@ -128,8 +128,11 @@ on the core’s preview
   The first row to draw it creates a Rune handle sharing those bytes.
   Rune’s visible row ranges drive DM and author avatar requests, attachment
   decoding and history paging. Visibility alone does not mark a room read.
-- `look.rs` reads the core's built-in themes (`yapfast_core::theme`), the
-  same colours the iced window draws, into Rune's.
+- `look.rs` reads a theme's colours (`yapfast_core::theme`), the same
+  colours the iced window draws, into Rune's: a built-in theme, one of the
+  person's own (`custom_themes`), or an installed package resolved to its
+  colours. Rune draws a package's colours alone; its art, fonts, sounds
+  and motion are the iced window's.
 - `view/` is split into focused modules (each kept under the 600-line cap):
   `signin.rs`, `rail.rs`, `channels.rs`, `conversation.rs`, `timeline.rs`,
   `actions.rs`, `attachment.rs`, `embed.rs`, `markdown.rs`, `poll.rs`,
@@ -149,6 +152,11 @@ on the core’s preview
   (`keybinds.rs` the Keybinds page and the keys row Voice shares,
   `voice/` Voice & Video with its mic test, sensitivity meter and camera
   test, `sounds/` Sounds with the soundboard and Streamer Mode,
+  `theme/` Appearance, Themes (installed packages with Apply, a 30-second
+  try with Keep and Revert, and Turn off theme), the colour editor whose
+  colours show as they're typed, and Window's icon, title bar and
+  see-through cards, which keep what the iced window reads; Rune keeps its
+  window solid and its icons change at the next start,
   `about.rs` About and the notice of a release under the sections). Rune
   has no sliders or dropdowns, so volumes and levels are steppers and a
   setting's few options sit side by side. Window's and Advanced's

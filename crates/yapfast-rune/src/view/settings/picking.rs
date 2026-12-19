@@ -19,6 +19,14 @@ pub enum Purpose {
     Game,
     /// Game Activity: a program never shown as a game.
     NeverGame,
+    /// Appearance: a theme file to import.
+    ThemeImport,
+    /// Themes' editor: where to save the theme as a file.
+    ThemeExport,
+    /// Appearance: font files to draw the window in.
+    Fonts,
+    /// Window: a picture for the app's icon, or the tray's when false.
+    Icon(bool),
 }
 
 /// What a dialog chose, and for what, until the window takes it.
@@ -48,7 +56,7 @@ pub(super) fn pick(
     w: &mut Window,
     purpose: Purpose,
     title: &'static str,
-    filters: &'static [(&'static str, &'static [&'static str])],
+    filters: Vec<(&'static str, &'static [&'static str])>,
     many: bool,
 ) {
     let waker = w.pump.waker();
@@ -56,7 +64,7 @@ pub(super) fn pick(
     let task = w.client.runtime().spawn(async move {
         let mut dialog = rfd::AsyncFileDialog::new().set_title(title);
         for (name, extensions) in filters {
-            dialog = dialog.add_filter(*name, extensions);
+            dialog = dialog.add_filter(name, extensions);
         }
         let paths: Vec<PathBuf> = if many {
             dialog
@@ -78,6 +86,37 @@ pub(super) fn pick(
         }
         if let Ok(mut slot) = slot.lock() {
             *slot = Some((purpose, paths));
+        }
+        if let Some(waker) = waker {
+            waker();
+        }
+    });
+    w.areas.settings.picking.task = Some(task);
+}
+
+/// Opens the dialog that asks where to save a file for `purpose`,
+/// suggesting `file_name`.
+pub(super) fn save(
+    w: &mut Window,
+    purpose: Purpose,
+    title: &'static str,
+    filters: Vec<(&'static str, &'static [&'static str])>,
+    file_name: String,
+) {
+    let waker = w.pump.waker();
+    let slot = w.areas.settings.picking.chosen.clone();
+    let task = w.client.runtime().spawn(async move {
+        let mut dialog = rfd::AsyncFileDialog::new()
+            .set_title(title)
+            .set_file_name(file_name);
+        for (name, extensions) in filters {
+            dialog = dialog.add_filter(name, extensions);
+        }
+        let Some(file) = dialog.save_file().await else {
+            return;
+        };
+        if let Ok(mut slot) = slot.lock() {
+            *slot = Some((purpose, vec![file.path().to_owned()]));
         }
         if let Some(waker) = waker {
             waker();
