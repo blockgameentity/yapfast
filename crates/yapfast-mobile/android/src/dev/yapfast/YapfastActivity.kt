@@ -1,6 +1,7 @@
 package dev.yapfast
 
 import android.Manifest
+import android.app.Activity
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Bundle
@@ -8,21 +9,22 @@ import dev.rune.RuneActivity
 
 /**
  * Rune's activity, after handing Rust what only Java has: the folder the app
- * keeps its data in, and the application's context for audio and calls. It
- * also asks for the permissions Rust says it needs, and hands the answers
- * back.
+ * keeps its data in, the application's context for audio and calls, and itself
+ * for the notifications' prompt. It also asks for the permissions Rust says
+ * it needs, and hands the answers back.
  */
 class YapfastActivity : RuneActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         // Loads the library, which Rune would do next; its start then finds
         // the folder set.
         System.loadLibrary(nativeLibraryName())
-        initialize(applicationContext, filesDir.absolutePath)
+        initialize(applicationContext, this, filesDir.absolutePath)
         current = this
         super.onCreate(savedInstanceState)
     }
 
     override fun onDestroy() {
+        activityGone()
         if (current === this) current = null
         super.onDestroy()
     }
@@ -36,7 +38,10 @@ class YapfastActivity : RuneActivity() {
         permissionResult(requestCode, arrayOf(*permissions), grantResults)
     }
 
-    private external fun initialize(context: Context, files: String)
+    private external fun initialize(context: Context, activity: Activity, files: String)
+
+    /** Rust drops the activity it keeps for the notifications' prompt. */
+    private external fun activityGone()
 
     /** Rust's `permissionResult`: the answer to a prompt, by its request code. */
     private external fun permissionResult(

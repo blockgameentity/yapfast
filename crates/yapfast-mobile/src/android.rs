@@ -77,12 +77,14 @@ rune::android_main!(start);
 
 /// `YapfastActivity.initialize`, before Rune's own start: the data folder,
 /// and the Java VM and the application's context for the audio and call
-/// libraries, which can't ask Java for them later.
+/// libraries, which can't ask Java for them later, and the activity for the
+/// notifications' permission prompt.
 #[unsafe(no_mangle)]
 pub extern "system" fn Java_dev_yapfast_YapfastActivity_initialize<'local>(
     mut env: JNIEnv<'local>,
     _this: JObject<'local>,
     context: JObject<'local>,
+    activity: JObject<'local>,
     files: JString<'local>,
 ) {
     if let Ok(files) = env.get_string(&files) {
@@ -90,6 +92,13 @@ pub extern "system" fn Java_dev_yapfast_YapfastActivity_initialize<'local>(
         let _ = yapfast_core::set_default_directory(PathBuf::from(String::from(files)));
     }
     certificate_verifier(&env, &context);
+    // SAFETY: the VM is live for the process, and the activity is a local
+    // reference of this call, which Rune's notifications promote to their own.
+    if let Ok(vm) = env.get_java_vm() {
+        unsafe {
+            rune_notify::android::init(vm.get_java_vm_pointer().cast(), activity.as_raw().cast())
+        };
+    }
     let (Ok(vm), Ok(context)) = (env.get_java_vm(), env.new_global_ref(&context)) else {
         return;
     };
@@ -137,6 +146,17 @@ fn certificate_verifier(env: &JNIEnv<'_>, context: &JObject<'_>) {
         Outcome::Err(error) => tracing::error!(%error, "TLS certificates can't be checked"),
         Outcome::Panic(_) => tracing::error!("TLS certificates can't be checked"),
     }
+}
+
+/// `YapfastActivity.activityGone`: the activity is being destroyed, so
+/// Rune's notifications must not keep it.
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_dev_yapfast_YapfastActivity_activityGone<'local>(
+    _env: JNIEnv<'local>,
+    _this: JObject<'local>,
+) {
+    // SAFETY: null clears the reference, as the function says.
+    unsafe { rune_notify::android::set_activity(std::ptr::null_mut()) };
 }
 
 /// `YapfastActivity.permissionResult`: the answer to a prompt. The
