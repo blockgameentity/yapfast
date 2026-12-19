@@ -1,7 +1,7 @@
 //! Discord's block and inline grammar lives in the core. Only the visible
 //! rows build Rune spans, and unchanged bodies reuse the mounted subtree.
 
-use rune::{Color, El, Link, Span, TextStyle, col, el, memo, rich, row};
+use rune::{Color, El, Link, Span, TextHelp, TextStyle, col, el, memo, rich, row};
 use yapfast_core::{
     application::Action,
     blocks::{self, Block, Kind},
@@ -258,6 +258,8 @@ struct Line {
     spans: Vec<Span>,
     strikes: Vec<(usize, usize, Option<Color>)>,
     links: Vec<Link>,
+    /// The host a web link leads to, over the link.
+    helps: Vec<TextHelp>,
 }
 
 impl Line {
@@ -290,6 +292,9 @@ impl Line {
                 } else if web {
                     span = span.color(rgb(LINK)).underline(rgb(LINK));
                 }
+                if web && !hidden {
+                    line.helps.extend(super::link_tip::help(start..end, id));
+                }
                 if hidden
                     || matches!(
                         target,
@@ -314,6 +319,9 @@ impl Line {
         }
         if self.links.is_empty() {
             return words;
+        }
+        if !self.helps.is_empty() {
+            words = words.text_helps(self.helps);
         }
         for link in self.links {
             words = words.link(link);
@@ -341,9 +349,8 @@ pub(super) fn follow(w: &mut Window, id: &str) {
         }
     } else if let Some(action) = crate::links::discord_action(w.client.state(), id) {
         w.dispatch(action);
-    } else if let Some(url) = links::masked(id) {
-        w.leaving = Some(url.to_owned());
-    } else if links::openable(id) {
+    } else if links::masked(id).is_some() || links::openable(id) {
+        // Kept as the link says it, so the question can warn about its text.
         w.leaving = Some(id.to_owned());
     }
 }
