@@ -20,12 +20,18 @@ development and cross-builds:
   with MSVC. See the [Windows beta guide](windows-beta.md).
 
 The repository's own `flake.nix` builds no shell, only the package that
-`nix profile add github:yapfast/yapfast#yapfast` installs: the Discord-only
+`nix profile add github:desicebreak/icebreak#yapfast` installs: the Discord-only
 release build, from `nix/package.nix`. It shares libwebrtc and the
 system libraries with the development shell through `nix/native.nix`. Both
 flakes pin the same revision of `nixos-unstable`. The nightly's Linux and
 Windows builds run on self-hosted NixOS runners with their own Nix. `nix build`
-puts the package in `result`.
+puts the package in `result`. Its `nixConfig` offers the public cache at
+https://nix.desu.re/desu. The maintainer's
+[package flake](https://github.com/blockgameentity/pkgs) builds the app as
+`icebreak` every day and pushes it there, so
+`nix profile add github:blockgameentity/pkgs#icebreak` downloads instead of
+compiling; that build follows the package flake's own nixpkgs, so this flake's
+build is a different store path and is cached only when built for it.
 It also builds the AppDir that the [AppImage](packaging.md#linux-appimage) is packed from.
 `nix/package.nix` holds one hash per Git dependency's repository and commit,
 in `outputHashes`. Moving a Git dependency to another commit needs a new

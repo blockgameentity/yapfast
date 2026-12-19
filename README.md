@@ -323,10 +323,13 @@ It's one command (pretty sure, anyway :D), and you get the same Discord-only
 app the releases ship, in your launcher:
 
 ```sh
-nix profile add github:yapfast/yapfast#yapfast
+nix profile add github:blockgameentity/pkgs#icebreak
 ```
 
-It compiles from source, so give it a few minutes. An older glibc and no Nix?
+Nix offers the binary cache at nix.desu.re; say yes and it downloads a
+prebuilt build, updated daily. To build this repository's `main` from source
+instead (a few minutes): `nix profile add github:desicebreak/icebreak#yapfast`.
+An older glibc and no Nix?
 Then [build it yourself](#build-it-yourself).
 
 </details>
