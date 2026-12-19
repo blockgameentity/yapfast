@@ -385,7 +385,7 @@ fn participant_row(w: &Window, p: ParticipantTile<'_>) -> El {
                 .py(2.0)
                 .radius(4.0)
                 .fill(look.danger)
-                .child(text("LIVE").font(type_::SMALL).color(look.on_danger)),
+                .child(text(tr("LIVE")).font(type_::SMALL).color(look.on_danger)),
         );
     }
     if p.can_watch {

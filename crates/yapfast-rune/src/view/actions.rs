@@ -16,26 +16,43 @@ pub fn message(w: &Window, message: &ChatMessage, mut body: El, row_el: El) -> E
     let item = &message.item;
     let look = &w.look;
     if state.confirm_delete.as_ref() == Some(item) {
-        let prompt = row()
-            .items_center()
-            .gap(8.0)
-            .child(text(tr("Delete Message")).font(type_::ROW).color(look.text))
-            .child(button(
-                look,
-                "delete/cancel",
-                tr("Cancel"),
-                Kind::Plain,
-                Some(|w| w.dispatch(Action::CancelDelete)),
-            ))
+        let prompt = col()
+            .key("delete/prompt")
+            .w(380.0)
+            .gap(6.0)
             .child(
-                button(
-                    look,
-                    "delete/confirm",
-                    tr("Delete"),
-                    Kind::Plain,
-                    Some(|w| w.dispatch(Action::ConfirmDelete)),
-                )
-                .fill(look.danger),
+                text(tr("Delete Message"))
+                    .font(type_::NAME)
+                    .color(look.text),
+            )
+            .child(
+                text(tr("Are you sure you want to delete this message?"))
+                    .font(type_::ROW)
+                    .color(look.secondary)
+                    .wrap(),
+            )
+            .child(super::chrome::dialogs::delete_tip(w))
+            .child(
+                row()
+                    .items_center()
+                    .gap(8.0)
+                    .child(button(
+                        look,
+                        "delete/cancel",
+                        tr("Cancel"),
+                        Kind::Plain,
+                        Some(|w| w.dispatch(Action::CancelDelete)),
+                    ))
+                    .child(
+                        button(
+                            look,
+                            "delete/confirm",
+                            tr("Delete"),
+                            Kind::Plain,
+                            Some(|w| w.dispatch(Action::ConfirmDelete)),
+                        )
+                        .fill(look.danger),
+                    ),
             );
         return row_el.child(body.child(prompt));
     }
@@ -54,6 +71,7 @@ pub fn message(w: &Window, message: &ChatMessage, mut body: El, row_el: El) -> E
         let choice =
             |name: &str, label: &str, action: fn(String) -> Action, focus: Option<&'static str>| {
                 let item = item.clone();
+                let skippable = name == "delete";
                 row()
                     .key(format!("action/{name}"))
                     .role("button")
@@ -69,6 +87,10 @@ pub fn message(w: &Window, message: &ChatMessage, mut body: El, row_el: El) -> E
                     .on_press(move |w: &mut Window, tx: &mut Tx| {
                         w.menu = None;
                         w.dispatch(action(item.clone()));
+                        // Shift skips the question, as the dialog says.
+                        if skippable && tx.mods().shift {
+                            w.dispatch(Action::ConfirmDelete);
+                        }
                         if let Some(key) = focus {
                             tx.focus_when_shown(key, false);
                         }
@@ -168,7 +190,10 @@ pub fn message(w: &Window, message: &ChatMessage, mut body: El, row_el: El) -> E
 }
 
 pub fn reply(w: &Window, composer: El) -> El {
-    let Some(Compose::Reply { author, body, .. }) = w.client.state().compose() else {
+    let Some(Compose::Reply {
+        author, body, ping, ..
+    }) = w.client.state().compose()
+    else {
         return composer;
     };
     let look = &w.look;
@@ -188,13 +213,8 @@ pub fn reply(w: &Window, composer: El) -> El {
                         .grow(1.0)
                         .truncate(),
                 )
-                .child(button(
-                    look,
-                    "reply/cancel",
-                    tr("Cancel"),
-                    Kind::Plain,
-                    Some(|w| w.dispatch(Action::CancelCompose)),
-                )),
+                .child(super::chrome::composer::ping_toggle(w, *ping))
+                .child(super::chrome::composer::cancel_reply(w)),
         )
         .child(composer)
 }

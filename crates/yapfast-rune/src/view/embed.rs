@@ -119,5 +119,12 @@ pub fn view(w: &Window, message: &ChatMessage, index: usize, embed: &Embed) -> E
     if let Some(thumbnail) = thumbnail {
         frame = frame.child(thumbnail);
     }
+    if message.can_suppress_embeds {
+        frame = frame.child(
+            col()
+                .padding(2.0)
+                .child(super::chrome::dialogs::suppress_button(w, &message.item)),
+        );
+    }
     frame
 }

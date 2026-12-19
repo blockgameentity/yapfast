@@ -10,6 +10,7 @@ mod attachment;
 pub(crate) mod call_video;
 pub(crate) mod channel_settings;
 mod channels;
+pub(crate) mod chrome;
 mod commands;
 pub(crate) mod composer_tools;
 mod conversation;
@@ -76,7 +77,12 @@ pub fn view(w: &Window, cx: &mut Cx<Window>) -> El {
     {
         discover::discover_view(w, disc)
     } else if let Some(screen) = dm_screen {
-        friends::view(w, screen)
+        let page = friends::view(w, screen);
+        if screen == DmScreen::Friends {
+            chrome::active_now::beside(w, page, cx.window_size().0)
+        } else {
+            page
+        }
     } else {
         conversation::view(w, members)
     };
@@ -108,7 +114,7 @@ pub fn view(w: &Window, cx: &mut Cx<Window>) -> El {
     } else if state.aside.is_some() {
         workspace = workspace.child(aside::panel(w));
     } else if let Some(list) = state.thread_list() {
-        workspace = workspace.child(threads::list_panel(w, list));
+        workspace = workspace.child(chrome::thread_list::panel(w, list));
     } else if members {
         workspace = workspace.child(members::view(w));
     }

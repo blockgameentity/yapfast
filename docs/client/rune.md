@@ -139,6 +139,15 @@ on the core’s preview
   `new_dm.rs`, `servers.rs`, `server_dialogs.rs`, `discover.rs`,
   `onboarding.rs`, `interactions.rs`, `interaction_modals.rs`, `inbox.rs`,
   `mfa.rs`, `person_dialog.rs` and the shared primitives in `kit.rs`.
+  `chrome/` holds the pieces around the timeline that `area/chrome.rs` hooks
+  in: the composer (its hint strip, request bar, tooltip buttons and
+  formatting preview), the Unreads tab and its Mark All as Read question
+  and notification settings, the thread list, Select Friends, system
+  notices, Active Now beside the friends list (wide windows only), the
+  server tag chip and its card, search's count, Indexing and bots
+  question, and the delete, pins and embeds protips and questions. The
+  field menu's words (Cut, Copy, Paste, Select All) are set once from
+  `tr` by that area.
   `settings/` is User Settings: the frame and nav in `mod.rs`, a module
   per group of pages (`keybinds.rs` the Keybinds page and the keys row
   Voice shares, `about.rs` About and the notice of a release under the
@@ -254,6 +263,9 @@ tray start, `rune::power::system_idle_time()` away detection, and
 Remaining areas before making Rune the default desktop window:
 
 1. Keybinds' mouse buttons (Windows).
+   Also not yet in Rune: the `:emoji` suggestions, the Filters dialog of search,
+   a profile activity's menu (View All Activity, Manage Privacy), the bot
+   command dropdown's empty state and the link dialogs' server picker.
 2. Plugin screens, slots, overlays, notifications, and keybinds (`yapfast-plugin-host`).
 3. Final cutover: make Rune the default window, remove `yapfast-iced`,
    `yapfast-iced-kit`, and the iced patches under `vendor/`, and replace any

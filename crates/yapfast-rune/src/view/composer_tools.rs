@@ -191,9 +191,28 @@ pub fn mentions_bar(w: &Window) -> Option<El> {
     }
     let look = &w.look;
     let mut rows = col().w_full().gap(2.0);
+    let mut previous: Option<(bool, bool)> = None;
     for (idx, cand) in suggestions.into_iter().enumerate() {
         let label = format!("{}{}", cand.sigil(), cand.name);
-        let detail = cand.username.clone().unwrap_or_default();
+        let detail = match cand.mention.as_str() {
+            "@everyone" => tr("Everyone in this channel").to_owned(),
+            "@here" => tr("Everyone online here").to_owned(),
+            _ => cand.username.clone().unwrap_or_default(),
+        };
+        if previous != Some((cand.group, cand.channel)) {
+            previous = Some((cand.group, cand.channel));
+            rows = rows.child(
+                row().px(10.0).child(
+                    text(match (cand.group, cand.channel) {
+                        (false, _) => tr("MEMBERS"),
+                        (true, false) => tr("ROLES"),
+                        (true, true) => tr("CHANNELS"),
+                    })
+                    .font(type_::SMALL)
+                    .color(look.muted),
+                ),
+            );
+        }
         let ink = cand.color.map_or(look.text, rgb);
         let picked = cand;
         let mut item = row()
@@ -348,8 +367,8 @@ pub fn poll_modal(w: &Window, draft: &PollDraft) -> El {
         let mut r = row().w_full().gap(6.0).items_center().child(
             text_input(edit, type_::ROW)
                 .key(format!("poll-draft/answer/{id}"))
-                .label(format!("Answer {}", index + 1))
-                .placeholder(format!("Answer {}", index + 1), look.faint)
+                .label(tr("Type your answer"))
+                .placeholder(tr("Type your answer"), look.faint)
                 .align_y(Align::Center)
                 .color(look.text)
                 .grow(1.0)
@@ -360,13 +379,16 @@ pub fn poll_modal(w: &Window, draft: &PollDraft) -> El {
                 .on_edit(move |w: &mut Window| &mut w.composer_tools.poll_answers[index].1),
         );
         if draft.answers.len() > 1 {
-            r = r.child(small_button(
-                look,
-                format!("poll-draft/remove/{id}"),
-                "×",
-                Kind::Plain,
-                move |w| w.dispatch(Action::EditPoll(PollEdit::RemoveAnswer(index))),
-            ));
+            r = r.child(
+                small_button(
+                    look,
+                    format!("poll-draft/remove/{id}"),
+                    "×",
+                    Kind::Plain,
+                    move |w| w.dispatch(Action::EditPoll(PollEdit::RemoveAnswer(index))),
+                )
+                .help(tr("Remove answer")),
+            );
         }
         answers_col = answers_col.child(r);
     }
@@ -383,10 +405,13 @@ pub fn poll_modal(w: &Window, draft: &PollDraft) -> El {
     let mut durations = row().w_full().gap(6.0).wrap();
     for (idx, &hours) in POLL_HOURS.iter().enumerate() {
         let label = match hours {
-            h if h < 24 => format!("{h}h"),
-            24 => "1d".to_owned(),
-            h if h % 168 == 0 => format!("{}w", h / 168),
-            h => format!("{}d", h / 24),
+            1 => tr("1 hour"),
+            4 => tr("4 hours"),
+            8 => tr("8 hours"),
+            24 => tr("1 day"),
+            72 => tr("3 days"),
+            168 => tr("1 week"),
+            _ => tr("2 weeks"),
         };
         durations = durations.child(small_button(
             look,
@@ -405,12 +430,12 @@ pub fn poll_modal(w: &Window, draft: &PollDraft) -> El {
     let mut body = col()
         .w_full()
         .gap(10.0)
-        .child(text("QUESTION").font(type_::HEADING).color(look.muted))
+        .child(text(tr("QUESTION")).font(type_::HEADING).color(look.muted))
         .child(
             text_input(&w.composer_tools.poll_question, type_::ROW)
                 .key("poll-draft/question")
-                .label("Question")
-                .placeholder("What question do you want to ask?", look.faint)
+                .label(tr("QUESTION"))
+                .placeholder(tr("What question do you want to ask?"), look.faint)
                 .align_y(Align::Center)
                 .color(look.text)
                 .w_full()
@@ -420,7 +445,7 @@ pub fn poll_modal(w: &Window, draft: &PollDraft) -> El {
                 .fill(look.field)
                 .on_edit(|w: &mut Window| &mut w.composer_tools.poll_question),
         )
-        .child(text("ANSWERS").font(type_::HEADING).color(look.muted))
+        .child(text(tr("ANSWERS")).font(type_::HEADING).color(look.muted))
         .child(answers_col)
         .child(text("DURATION").font(type_::HEADING).color(look.muted))
         .child(durations)
