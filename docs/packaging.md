@@ -70,7 +70,7 @@ The flake sees only the files Git tracks, so add a new file under `nix/` or
 `packaging/` before building.
 
 Screen sharing hasn't been tried from the AppImage, and nobody has run the
-aarch64 AppImage yet beyond the nightly's `--smoke-test`.
+aarch64 AppImage yet: stable releases build it, and nightlies don't.
 
 ## Windows ZIPs and installer
 
@@ -90,9 +90,9 @@ the Matrix preview, pass `full`, and the files land in `target/dist/full`. The
 [Windows guide](windows-beta.md) has the rest.
 
 `scripts/package-windows.py --installer-from-zip ZIP` makes the same installer
-on Windows from the x64 ZIP, with Inno Setup's own installer, pinned by
-SHA-256, unpacked into a temporary folder. The nightly uses it, since Wine
-doesn't start on GitHub's Linux runners.
+from the x64 ZIP: under Wine on Linux, which is how the nightly makes it, or on
+Windows with Inno Setup's own installer, pinned by SHA-256, unpacked into a
+temporary folder.
 
 ## macOS app
 
@@ -191,8 +191,8 @@ After `scripts/set-version VERSION` and the release's commit, from that commit:
 A release can go out without the aarch64 AppImage. Then an aarch64 AppImage
 can't update to it: About says there's no AppImage for this version, and
 AppImageUpdate finds no `.zsync` file. The ARM64 builds have had no run on
-ARM64 hardware beyond the nightly's `--smoke-test`; try them on a real
-ARM64 PC before the first stable release that carries them.
+ARM64 hardware; try them on a real ARM64 PC before the first stable release
+that carries them.
 
 Put every build's packages in one clean directory, without the builds' own
 `SHA256SUMS.txt` files. Each build zips the same source snapshot, so `cmp` the
@@ -216,41 +216,49 @@ that every build has the same one, and `scripts/set-version` writes it into
 packages and `SOURCE.txt` name it. It is the `nightly` branch's own commit
 that builds, whatever `main` holds.
 
-The builds run on the self-hosted runners, each job in a fresh VM that nothing
-survives (so there are no caches), and are:
+Every job runs on the self-hosted runners, each in a fresh VM that nothing
+survives (so there are no caches), and none on GitHub's. The repository's
+Actions policy allows only actions from the repository itself, so the workflow
+has no `uses:` at all. A step with plain `git` checks the commit out, and the
+jobs hand their files to one another through the release: `version` opens a
+draft pre-release, each build uploads its own files to it with `gh`
+(`scripts/ci-upload`, which retries), and `release` collects them. The builds
+are:
 
 | Job | Runs on | Makes |
 | --- | --- | --- |
+| `version` | self-hosted Linux | the version, and the draft pre-release the others upload to; deletes the drafts of earlier cancelled runs |
 | `linux-x86_64` | self-hosted Linux, Nix | `scripts/build-appimage`: the x86_64 AppImage and its `.zsync`, the source snapshot; `scripts/package-arch`: the Arch package, in an `archlinux:base-devel` container. The AppImage is started with `--smoke-test` in an Ubuntu 24.04 container, which has the GLib and PulseAudio libraries the NixOS guest lacks and the glibc the AppImage is built for |
-| `linux-aarch64` | GitHub's `ubuntu-26.04-arm` | the aarch64 AppImage and its `.zsync`, started with `--smoke-test`. It builds natively there because Nix builds for the machine's own architecture, `scripts/package-linux.py` runs the AppImage to check it, and the pool has no ARM64 machine or emulation |
-| `windows` (x64, ARM64) | self-hosted Linux, Nix | `scripts/build-windows` in the x64 and ARM64 Windows shells, with cargo-xwin's MSVC files downloaded each time: the ZIPs |
-| `windows-installer` | GitHub's `windows-2025` | the x64 Setup EXE, made from the x64 ZIP with `scripts/package-windows.py --installer-from-zip`, installed and started with `--smoke-test`; Wine doesn't start in the VMs |
-| `windows-arm64-smoke` | GitHub's `windows-11-arm` | starts the ARM64 ZIP's `yapfast.exe` with `--smoke-test` |
+| `windows` (x64, ARM64) | self-hosted Linux, Nix | `scripts/build-windows` in the x64 and ARM64 Windows shells, with cargo-xwin's MSVC files downloaded each time: the ZIPs. The x64 ZIP is started with `--smoke-test` under Wine (`scripts/smoke-windows-wine`), then Inno Setup under Wine makes the x64 Setup EXE from it (`--installer-from-zip`), which is installed in a Wine prefix and its `yapfast.exe` started |
 | `macos` | self-hosted macOS (an Intel VM) | `packaging/macos/package.sh` ([macOS app](#macos-app)) |
-| `release` | self-hosted Linux | publishes what built |
+| `release` | self-hosted Linux | `scripts/ci-publish-nightly`: publishes what built |
 
 The self-hosted pools are `ci-icebreak-x64` (Linux; three at a time) and
-`ci-icebreak-macos-x64` (macOS; one at a time). GitHub's own runners are free
-for a public repository, and the self-hosted ones run only workflows a
-maintainer pushed: a push to `nightly` or a manual run, not a pull request.
+`ci-icebreak-macos-x64` (macOS; one at a time). They run only workflows a
+maintainer pushed: a push to `nightly` or a manual run, not a pull request. On
+Linux the job's `PATH` leaves out Nix's, so each job adds it, and gets `gh`
+from Nixpkgs; the Mac has no Nix, so the job downloads a pinned `gh` release,
+checked by hash, as it does `nasm` and `protoc`. Nix reads GitHub with the
+job's token, so that the runners, which share an address, don't hit its limit.
 
-`release` publishes whatever built, so one broken target doesn't hold back the
-others, and the notes name each target that is missing. A build counts as
-built only once its own check passed: the x64 ZIP and the Setup EXE need
-`windows-installer` to have passed, the ARM64 ZIP needs `windows-arm64-smoke`.
-It checks that every Linux and Windows build zipped the same source snapshot
-(each zips it with the commit's time on every file, so they make the same file),
-and publishes the AppImages and their `.zsync` files, the Arch package, both
-Windows ZIPs, the installer, the macOS ZIP, the source snapshot and
-`SHA256SUMS.txt` as a prerelease on that commit, first as a draft that it
-publishes once every file is up. The release's notes list the commits since
-the previous nightly, or the latest release, each with its author's GitHub
-account: features and fixes by their Conventional Commit type, the rest folded
-away (`.github/nightly-notes.jq`). Only the newest 14 nightly prereleases stay,
-with their tags (`KEEP_NIGHTLIES`); older ones, and drafts of cancelled runs,
-are deleted. A prerelease is never `latest`, so the AppImage's update
-information leaves stable installs on stable releases, and takes a nightly
-AppImage to the latest stable release, not the next nightly.
+`scripts/ci-publish-nightly` publishes whatever built, so one broken target
+doesn't hold back the others, and the notes name each target that is missing.
+A target is published only if every file it should have arrived, so a job that
+failed in the middle of its upload leaves nothing half there. The Setup EXE is
+a target of its own, since a failure under Wine leaves the ZIP useful. The
+script checks that every build zipped the same source snapshot (each zips it
+with the commit's time on every file, so they make the same file; each build
+uploads it as `ci-source-LABEL.zip`), publishes one as
+`Yapfast-VERSION-source.zip`, and adds `SHA256SUMS.txt` and the notes. The
+release is a prerelease on that commit, a draft until every file is up. The
+notes list the commits since the previous nightly, or the latest release, each
+with its author's GitHub account: features and fixes by their Conventional
+Commit type, the rest folded away (`.github/nightly-notes.jq`). Only the newest
+14 nightly prereleases stay, with their tags (`KEEP_NIGHTLIES`); older ones,
+and drafts of cancelled runs, are deleted. A prerelease is never `latest`, so
+the AppImage's update information leaves stable installs on stable releases,
+and takes a nightly AppImage to the latest stable release, not the next
+nightly.
 
 **Nightlies are not signed.** The workflow makes `SHA256SUMS.txt` but no
 `SHA256SUMS.txt.minisig`, so Update and restart installs none of them
@@ -258,9 +266,25 @@ AppImage to the latest stable release, not the next nightly.
 it can't install it. Download a nightly from its release page instead, and
 check it against `SHA256SUMS.txt`.
 
-What the repository needs for it: the `nightly` branch, and the runner pools
-registered to the repository with the labels above. It uses no secrets and
-no environment; its `GITHUB_TOKEN` writes releases from the `release` job only.
+What a nightly leaves out:
+
+- **The aarch64 AppImage.** The runners are x86-64. The flake can cross-compile
+  it (`pkgsCross.aarch64-multiplatform` builds the same `nix/package.nix`), but
+  the cross build takes every library the app links with it, and a GCC cross
+  compiler with Fortran and Boost on the way: some 300 derivations that the
+  Nix binary cache doesn't have, and that a VM that starts empty would build
+  every night. Cross-building in an Ubuntu 24.04 container with
+  `gcc-aarch64-linux-gnu` and the arm64 libraries would be cheaper, but it needs
+  a second AppDir assembly beside `nix/appimage.nix`, which nobody has
+  written. Stable releases build it on an ARM64 machine.
+- **A Windows ARM64 start.** Nothing here runs ARM64 Windows, so that ZIP is
+  built and not started. The x64 builds are started under Wine, not on Windows.
+
+What the repository needs for it: the `nightly` branch, the runner pools
+registered to the repository with the labels above, and Actions allowed to
+create releases (the `contents: write` the jobs ask for; the repository's
+default token permission can stay read). It uses no secrets and no
+environment.
 
 ## Which build is running
 

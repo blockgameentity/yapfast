@@ -23,9 +23,8 @@ The repository's own `flake.nix` builds no shell, only the package that
 `nix profile add github:yapfast/yapfast#yapfast` installs: the Discord-only
 release build, from `nix/package.nix`. It shares libwebrtc and the
 system libraries with the development shell through `nix/native.nix`. Both
-flakes pin the same revision of `nixos-unstable`. CI uses Ubuntu
-26.04. The nightly's x86_64 builds run on a self-hosted NixOS runner with its
-own Nix, and its aarch64 AppImage on Ubuntu 26.04 with Nix 2.36.0. `nix build`
+flakes pin the same revision of `nixos-unstable`. The nightly's Linux and
+Windows builds run on self-hosted NixOS runners with their own Nix. `nix build`
 puts the package in `result`.
 It also builds the AppDir that the [AppImage](packaging.md#linux-appimage) is packed from.
 `nix/package.nix` holds one hash per Git dependency's repository and commit,
@@ -426,8 +425,11 @@ the default, or the full preview with Matrix, and passes the options to
 flavour's portable ZIP. On x64 it also compiles the Inno Setup installer,
 `packaging/windows/yapfast.iss`, with Wine. The first run downloads Inno Setup's installer,
 pinned by SHA-256, and installs it into its own Wine prefix in
-`.local/windows/inno-setup`, under `xvfb-run`, since it opens windows even
-when silent. `--no-installer` makes only the ZIP.
+`.local/windows/inno-setup`. Wine makes the prefix first, with no display, and
+then runs the installer under `xvfb-run`, since it opens windows even when
+silent; a prefix made inside `xvfb-run` can stall and be left without its
+32-bit half. `--no-installer` makes only the ZIP, and
+`--installer-from-zip ZIP` makes the installer from an x64 ZIP.
 
 Binaries people download name no folder of the machine that built them.
 Rust embeds source paths for panic messages, and C's `__FILE__` reaches

@@ -3,11 +3,23 @@
 # publishes them as a pre-release of the next minor version, such as
 # v0.2.0-nightly.20261020.5. See docs/packaging.md.
 #
-# Linux, Windows and macOS build on the self-hosted runners: a fresh VM for
-# each job, with no cache between them. The Setup EXE and the Windows smoke
-# tests need Windows, which has no self-hosted runner, and the aarch64
-# AppImage needs ARM64 Linux, so those run on GitHub's own runners, which are
-# free for a public repository.
+# Every job runs on the self-hosted runners: a fresh VM for each job, with no
+# cache between them, and none on GitHub's own. The repository allows only
+# its own actions, so the workflow uses none: the checkout is plain git, and
+# the build jobs hand their files over through the release. The `version` job
+# opens a draft pre-release, each build uploads its files to it with `gh`, and
+# the `release` job collects them, adds the checksums and the notes, and
+# publishes it.
+#
+# Not here, on purpose:
+# - An aarch64 AppImage. The runners are x86-64. Nix cross-compiles the app
+#   (`pkgsCross`), but also every library it links and, on the way, a GCC
+#   cross compiler with Fortran and Boost: some 300 derivations that Nix's
+#   binary cache doesn't have, which a VM that starts empty would build every
+#   night. Building it in an Ubuntu 24.04 container with the cross GCC instead
+#   would mean a second AppDir assembly beside nix/appimage.nix. See
+#   docs/packaging.md, Nightly releases.
+# - A Windows ARM64 smoke test: there is no ARM64 Windows here.
 name: Nightly
 
 on:
@@ -20,7 +32,8 @@ concurrency:
   group: nightly
   cancel-in-progress: true
 
-# Builds only read the repository; the release job alone asks for write access.
+# Builds only read the repository; the jobs that upload to the release ask for
+# write access themselves.
 permissions:
   contents: read
 
@@ -28,16 +41,41 @@ env:
   CARGO_TERM_COLOR: always
   # Every VM starts empty, so incremental compilation only costs time.
   CARGO_INCREMENTAL: "0"
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+  # Nix fetches its flake inputs from GitHub; the token lifts the limit for
+  # requests without one, which the runners share.
+  NIX_CONFIG: access-tokens = github.com=${{ github.token }}
 
 jobs:
+  # Opens the draft the other jobs upload to, and clears what a cancelled run
+  # left: its draft, which has no tag yet and nobody sees.
   version:
-    runs-on: ubuntu-26.04
-    timeout-minutes: 5
+    runs-on: [self-hosted, Linux, X64, ci-icebreak-x64]
+    timeout-minutes: 15
+    permissions:
+      contents: write
     outputs:
       version: ${{ steps.version.outputs.version }}
-      commit: ${{ github.sha }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # The guest's job service PATH leaves out the system profile, where nix is.
+      - name: Put nix on PATH
+        run: echo /run/current-system/sw/bin >> "$GITHUB_PATH"
+
+      # Plain git: the repository's Actions policy runs no actions/checkout.
+      - name: Check out the commit
+        run: |
+          git init -q .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\n')
+          git -c "http.extraheader=Authorization: basic $auth" fetch -q --depth=1 origin "$GITHUB_SHA"
+          git checkout -q --detach FETCH_HEAD
+
+      - name: Install gh
+        run: |
+          gh=$(nix build --no-link --print-out-paths nixpkgs#gh)
+          echo "$gh/bin" >> "$GITHUB_PATH"
+
       - id: version
         run: |
           current=$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -1)
@@ -45,26 +83,46 @@ jobs:
           # The run number orders nightlies of one day and keeps each tag
           # new; the release's title names the commit. Every job builds this
           # version, so a build that crosses midnight doesn't split.
-          echo "version=$major.$((minor + 1)).0-nightly.$(date -u +%Y%m%d).$GITHUB_RUN_NUMBER" >> "$GITHUB_OUTPUT"
+          version="$major.$((minor + 1)).0-nightly.$(date -u +%Y%m%d).$GITHUB_RUN_NUMBER"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          # A nightly's draft that is still here belongs to a run that never
+          # published, since every run publishes its own at the end.
+          # A draft has no tag to clean up.
+          gh release list --limit 200 --json tagName,isDraft \
+            --jq '.[] | select(.isDraft and (.tagName | contains("-nightly."))) | .tagName' \
+            | while read -r stale; do
+                gh release delete "$stale" --yes
+              done
+          # The tag appears when the release is published.
+          gh release create "v$version" --draft --prerelease --latest=false \
+            --target "$GITHUB_SHA" \
+            --title "Yapfast $version (${GITHUB_SHA:0:7})" \
+            --notes "This nightly is still building."
 
   linux-x86_64:
     needs: version
     runs-on: [self-hosted, Linux, X64, ci-icebreak-x64]
     timeout-minutes: 150
+    permissions:
+      contents: write
     env:
       VERSION: ${{ needs.version.outputs.version }}
-      # Nix fetches its flake inputs from GitHub; the token lifts the limit
-      # for requests without one, which the runners share.
-      NIX_CONFIG: access-tokens = github.com=${{ github.token }}
     steps:
-      # The guest's job service PATH leaves out the system profile, where nix is.
       - name: Put nix on PATH
         run: echo /run/current-system/sw/bin >> "$GITHUB_PATH"
 
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ needs.version.outputs.commit }}
-          fetch-depth: 0
+      - name: Check out the commit
+        run: |
+          git init -q .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\n')
+          git -c "http.extraheader=Authorization: basic $auth" fetch -q --depth=1 origin "$GITHUB_SHA"
+          git checkout -q --detach FETCH_HEAD
+
+      - name: Install gh
+        run: |
+          gh=$(nix build --no-link --print-out-paths nixpkgs#gh)
+          echo "$gh/bin" >> "$GITHUB_PATH"
 
       - run: scripts/set-version "$VERSION"
 
@@ -91,58 +149,21 @@ jobs:
               "/dist/Yapfast-$VERSION-x86_64.AppImage" --appimage-extract-and-run --smoke-test
             '
 
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: linux-x86_64
-          path: |
-            target/dist/linux/Yapfast-*
-            target/dist/linux/yapfast-*.pkg.tar.zst
-          if-no-files-found: error
-          compression-level: 0
-
-  # GitHub's ARM64 runner, because the AppImage is built natively: Nix builds it
-  # for the machine's own architecture, scripts/package-linux.py names it after
-  # `uname -m` and starts it to check it, and the flake has no cross-compiling
-  # outputs. The self-hosted pool is x86-64 only, without emulation.
-  linux-aarch64:
-    needs: version
-    runs-on: ubuntu-26.04-arm
-    timeout-minutes: 150
-    env:
-      VERSION: ${{ needs.version.outputs.version }}
-    steps:
-      - name: Free disk space
-        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
-      - name: Install host libraries for the AppImage smoke test
+      - name: Upload to the release
         run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends libglib2.0-0t64 libpulse0
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ needs.version.outputs.commit }}
-          fetch-depth: 0
-      - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
-        with:
-          github_access_token: ${{ github.token }}
-      - run: scripts/set-version "$VERSION"
-      - name: Fetch the toolchain and crates
-        run: nix develop path:./nix --command cargo fetch --locked
-      - run: scripts/build-appimage
-      - name: Smoke-test the AppImage
-        run: |
-          "target/dist/linux/Yapfast-$VERSION-aarch64.AppImage" --appimage-extract-and-run --smoke-test
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: linux-aarch64
-          path: target/dist/linux/Yapfast-*
-          if-no-files-found: error
-          compression-level: 0
+          scripts/ci-upload "v$VERSION" linux-x86_64 \
+            "target/dist/linux/Yapfast-$VERSION-x86_64.AppImage" \
+            "target/dist/linux/Yapfast-$VERSION-x86_64.AppImage.zsync" \
+            "target/dist/linux/yapfast-${VERSION/-/}-1-x86_64.pkg.tar.zst" \
+            "target/dist/linux/Yapfast-$VERSION-source.zip"
 
   windows:
     name: windows-${{ matrix.arch }}
     needs: version
     runs-on: [self-hosted, Linux, X64, ci-icebreak-x64]
     timeout-minutes: 150
+    permissions:
+      contents: write
     strategy:
       fail-fast: false
       matrix:
@@ -153,91 +174,57 @@ jobs:
             shell: windows-arm64
     env:
       VERSION: ${{ needs.version.outputs.version }}
-      NIX_CONFIG: access-tokens = github.com=${{ github.token }}
     steps:
-      # The guest's job service PATH leaves out the system profile, where nix is.
       - name: Put nix on PATH
         run: echo /run/current-system/sw/bin >> "$GITHUB_PATH"
 
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ needs.version.outputs.commit }}
+      - name: Check out the commit
+        run: |
+          git init -q .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\n')
+          git -c "http.extraheader=Authorization: basic $auth" fetch -q --depth=1 origin "$GITHUB_SHA"
+          git checkout -q --detach FETCH_HEAD
+
+      - name: Install gh
+        run: |
+          gh=$(nix build --no-link --print-out-paths nixpkgs#gh)
+          echo "$gh/bin" >> "$GITHUB_PATH"
 
       - run: scripts/set-version "$VERSION"
 
       # Cross-compiled with the MSVC CRT and Windows SDK cargo-xwin downloads.
-      # Wine doesn't start in a VM, so Inno Setup can't make the installer
-      # here: the windows-installer job makes it, on Windows.
       - name: Build the ZIP
         run: nix develop path:./nix#${{ matrix.shell }} --command scripts/build-windows discord --no-installer
 
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: windows-${{ matrix.arch }}
-          path: target/dist/discord/Yapfast-*
-          if-no-files-found: error
-          compression-level: 0
-
-  # The x64 Setup EXE, made from the x64 ZIP on a Windows runner, which
-  # installs it and starts what it installed.
-  windows-installer:
-    needs: [version, windows]
-    # The ARM64 build failing leaves the x64 one alone.
-    if: ${{ !cancelled() && needs.windows.result != 'skipped' }}
-    runs-on: windows-2025
-    timeout-minutes: 30
-    env:
-      VERSION: ${{ needs.version.outputs.version }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ needs.version.outputs.commit }}
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: windows-x64
-          path: dist
-      - name: Build the x64 Setup EXE
-        run: python scripts/package-windows.py --installer-from-zip "dist/Yapfast-$env:VERSION-windows-x64.zip" --output installer
-      - name: Install and smoke-test the x64 Setup EXE
+      # The only start the x64 build gets before it is published; the ARM64
+      # one gets none, since nothing here runs ARM64 Windows.
+      - name: Smoke-test the x64 ZIP under Wine
+        if: matrix.arch == 'x64'
         run: |
-          $setup = (Resolve-Path "installer/Yapfast-$env:VERSION-windows-x64-setup.exe").Path
-          $installDir = Join-Path $env:RUNNER_TEMP yapfast-setup
-          $log = Join-Path $env:RUNNER_TEMP yapfast-setup.log
-          $arguments = '/SP- /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /TASKS="" /DIR="{0}" /LOG="{1}"' -f $installDir, $log
-          $install = Start-Process $setup -ArgumentList $arguments -Wait -PassThru -WindowStyle Hidden
-          if ($install.ExitCode -ne 0) {
-            Get-Content $log -Tail 100
-            exit $install.ExitCode
-          }
-          $program = Join-Path $installDir yapfast.exe
-          exit (Start-Process $program -ArgumentList '--smoke-test' -Wait -PassThru -WindowStyle Hidden).ExitCode
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: installer
-          path: installer/*-windows-x64-setup.exe
-          if-no-files-found: error
-          compression-level: 0
+          nix develop path:./nix#windows --command \
+            scripts/smoke-windows-wine "target/dist/discord/Yapfast-$VERSION-windows-x64.zip"
 
-  # The ARM64 ZIP starts on an ARM64 PC: the only run that build gets before
-  # it is published. The x64 one is the Setup EXE's.
-  windows-arm64-smoke:
-    needs: [version, windows]
-    if: ${{ !cancelled() && needs.windows.result != 'skipped' }}
-    runs-on: windows-11-arm
-    timeout-minutes: 15
-    env:
-      VERSION: ${{ needs.version.outputs.version }}
-    steps:
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: windows-arm64
-          path: dist
-      - name: Extract and smoke-test the ZIP
+      - name: Upload the ZIP to the release
         run: |
-          $name = "Yapfast-$env:VERSION-windows-arm64"
-          Expand-Archive "dist/$name.zip" -DestinationPath $env:RUNNER_TEMP
-          $program = Join-Path $env:RUNNER_TEMP "$name/yapfast.exe"
-          exit (Start-Process $program -ArgumentList '--smoke-test' -Wait -PassThru -WindowStyle Hidden).ExitCode
+          scripts/ci-upload "v$VERSION" "windows-${{ matrix.arch }}" \
+            "target/dist/discord/Yapfast-$VERSION-windows-${{ matrix.arch }}.zip" \
+            "target/dist/discord/Yapfast-$VERSION-source.zip"
+
+      # Inno Setup under Wine in the x64 shell. A Setup EXE that fails to build
+      # leaves the ZIP published, and the release notes name it as missing.
+      - name: Build, smoke-test and upload the x64 Setup EXE
+        if: matrix.arch == 'x64'
+        continue-on-error: true
+        run: |
+          # shellcheck disable=SC2016 # expanded by the inner bash, in the nix shell
+          nix develop path:./nix#windows --command bash -euo pipefail -c '
+            python3 scripts/package-windows.py --installer-from-zip "target/dist/discord/Yapfast-$VERSION-windows-x64.zip"
+            scripts/smoke-windows-wine "target/dist/discord/Yapfast-$VERSION-windows-x64.zip" \
+              "target/dist/discord/Yapfast-$VERSION-windows-x64-setup.exe"
+          '
+          scripts/ci-upload "v$VERSION" windows-x64-setup \
+            "target/dist/discord/Yapfast-$VERSION-windows-x64-setup.exe"
 
   macos:
     name: macos-universal
@@ -245,6 +232,8 @@ jobs:
     # The pool runs one macOS VM at a time.
     runs-on: [self-hosted, macOS, X64, ci-icebreak-macos-x64]
     timeout-minutes: 150
+    permissions:
+      contents: write
     env:
       VERSION: ${{ needs.version.outputs.version }}
       # 8 GiB for rustc and the linker; the default is one job per vCPU.
@@ -259,9 +248,13 @@ jobs:
           clang --version
           python3 --version
 
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ needs.version.outputs.commit }}
+      - name: Check out the commit
+        run: |
+          git init -q .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\n')
+          git -c "http.extraheader=Authorization: basic $auth" fetch -q --depth=1 origin "$GITHUB_SHA"
+          git checkout -q --detach FETCH_HEAD
 
       - name: Install the pinned Rust toolchain
         run: |
@@ -273,24 +266,31 @@ jobs:
           rustup toolchain install
           rustup target add x86_64-apple-darwin aarch64-apple-darwin
 
-      # The image has Xcode and no Homebrew. nasm assembles x264's x86-64 code
-      # (vendor/x264-src) and protoc compiles the LiveKit protocol; both come
-      # from their own project's downloads, checked by hash.
-      - name: Install nasm and protoc
+      # The image has Xcode and no Homebrew. gh uploads the build; nasm
+      # assembles x264's x86-64 code (vendor/x264-src) and protoc compiles the
+      # LiveKit protocol. Each comes from its own project's downloads, checked
+      # by hash.
+      - name: Install gh, nasm and protoc
         run: |
           tools="$RUNNER_TEMP/tools"
           mkdir -p "$tools"
+          curl --proto '=https' --tlsv1.2 -sSfL -o "$tools/gh.zip" \
+            https://github.com/cli/cli/releases/download/v2.108.0/gh_2.108.0_macOS_amd64.zip
+          echo "6cbee34b495083414c5d24539741b1cd0628ac96f8ee1007ca205f1a4a3f50c4  $tools/gh.zip" | shasum -a 256 -c -
           curl --proto '=https' --tlsv1.2 -sSfL -o "$tools/nasm.zip" \
             https://www.nasm.us/pub/nasm/releasebuilds/2.16.03/macosx/nasm-2.16.03-macosx.zip
           echo "0d29bcd8a5fc617333f4549c7c1f93d1866a4a0915c40359e0a8585bb1a5aa75  $tools/nasm.zip" | shasum -a 256 -c -
           curl --proto '=https' --tlsv1.2 -sSfL -o "$tools/protoc.zip" \
             https://github.com/protocolbuffers/protobuf/releases/download/v33.0/protoc-33.0-osx-universal_binary.zip
           echo "88c0a52f048827d6892cd3403e3ae4181208ab261f93428c86d1736f536a60ec  $tools/protoc.zip" | shasum -a 256 -c -
+          unzip -q "$tools/gh.zip" -d "$tools/gh"
           unzip -q "$tools/nasm.zip" -d "$tools/nasm"
           unzip -q "$tools/protoc.zip" -d "$tools/protoc"
           chmod +x "$tools/nasm/nasm-2.16.03/nasm" "$tools/protoc/bin/protoc"
+          "$tools/gh/gh_2.108.0_macOS_amd64/bin/gh" --version
           "$tools/nasm/nasm-2.16.03/nasm" --version
           "$tools/protoc/bin/protoc" --version
+          echo "$tools/gh/gh_2.108.0_macOS_amd64/bin" >> "$GITHUB_PATH"
           {
             echo "NASM=$tools/nasm/nasm-2.16.03/nasm"
             echo "PROTOC=$tools/protoc/bin/protoc"
@@ -303,154 +303,45 @@ jobs:
       - name: Build and package
         run: packaging/macos/package.sh
 
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: macos-universal
-          path: target/dist/macos/Yapfast-*-macos-universal.zip
-          if-no-files-found: error
-          compression-level: 0
+      - name: Upload to the release
+        run: |
+          scripts/ci-upload "v$VERSION" macos-universal \
+            "target/dist/macos/Yapfast-$VERSION-macos-universal.zip"
 
   release:
     needs:
       - version
       - linux-x86_64
-      - linux-aarch64
       - windows
-      - windows-installer
-      - windows-arm64-smoke
       - macos
     # Publish whatever built: one broken target should not hold back the others.
     # The release notes name the targets that failed.
-    if: ${{ !cancelled() && (needs.linux-x86_64.result == 'success' || needs.linux-aarch64.result == 'success' || needs.windows-installer.result == 'success' || needs.windows-arm64-smoke.result == 'success' || needs.macos.result == 'success') }}
+    if: ${{ !cancelled() && needs.version.result == 'success' }}
     runs-on: [self-hosted, Linux, X64, ci-icebreak-x64]
     timeout-minutes: 30
     permissions:
       contents: write
     env:
-      GH_TOKEN: ${{ github.token }}
-      GH_REPO: ${{ github.repository }}
-      NIX_CONFIG: access-tokens = github.com=${{ github.token }}
       VERSION: ${{ needs.version.outputs.version }}
-      COMMIT: ${{ needs.version.outputs.commit }}
-      INSTALLER_RESULT: ${{ needs.windows-installer.result }}
-      ARM64_SMOKE_RESULT: ${{ needs.windows-arm64-smoke.result }}
       # Older nightly pre-releases (and their tags) beyond this many are deleted.
       KEEP_NIGHTLIES: "14"
     steps:
-      # The guest's job service PATH leaves out the system profile, where nix is.
       - name: Put nix on PATH
         run: echo /run/current-system/sw/bin >> "$GITHUB_PATH"
 
-      # Only the notes' jq filter; the artifacts below are the release.
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ needs.version.outputs.commit }}
-          sparse-checkout: .github
-          sparse-checkout-cone-mode: false
+      # Only the script and the notes' jq filter; the files are on the release.
+      - name: Check out the commit
+        run: |
+          git init -q .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\n')
+          git -c "http.extraheader=Authorization: basic $auth" fetch -q --depth=1 origin "$GITHUB_SHA"
+          git checkout -q --detach FETCH_HEAD
 
-      # One folder for each build that finished; a failed one has none.
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          path: dist
+      - name: Install gh
+        run: |
+          gh=$(nix build --no-link --print-out-paths nixpkgs#gh)
+          echo "$gh/bin" >> "$GITHUB_PATH"
 
       - name: Publish the pre-release
-        run: |
-          # shellcheck disable=SC2016 # expanded by the inner bash, inside nix shell
-          nix shell nixpkgs#gh -c bash -euo pipefail -c '
-            ls dist
-            # A build is published only once its own check passed: the Setup
-            # EXE job tests the x64 ZIP, the ARM64 one the ARM64 ZIP.
-            mkdir release
-            missing=""
-            if [ -d dist/linux-x86_64 ]; then
-              cp dist/linux-x86_64/*.AppImage{,.zsync} dist/linux-x86_64/*.pkg.tar.zst release/
-            else
-              missing="$missing Linux x86_64"
-            fi
-            if [ -d dist/linux-aarch64 ]; then
-              cp dist/linux-aarch64/*.AppImage{,.zsync} release/
-            else
-              missing="$missing Linux aarch64"
-            fi
-            if [ -d dist/windows-x64 ] && [ -d dist/installer ] && [ "$INSTALLER_RESULT" = success ]; then
-              cp dist/windows-x64/*-windows-x64.zip dist/installer/*-windows-x64-setup.exe release/
-            else
-              missing="$missing Windows x64"
-            fi
-            if [ -d dist/windows-arm64 ] && [ "$ARM64_SMOKE_RESULT" = success ]; then
-              cp dist/windows-arm64/*-windows-arm64.zip release/
-            else
-              missing="$missing Windows ARM64"
-            fi
-            if [ -d dist/macos-universal ]; then
-              cp dist/macos-universal/*-macos-universal.zip release/
-            else
-              missing="$missing macOS"
-            fi
-            # The builds zip the commit source; SOURCE.txt and each BUILD.json
-            # name the one file the release carries. Every Linux and Windows
-            # build made the same one, so keep the first and check the rest.
-            source="Yapfast-$VERSION-source.zip"
-            kept=""
-            for build in linux-x86_64 linux-aarch64 windows-x64 windows-arm64; do
-              [ -f "dist/$build/$source" ] || continue
-              if [ -z "$kept" ]; then
-                kept=dist/$build/$source
-                cp "$kept" release/
-              else
-                cmp "$kept" "dist/$build/$source"
-              fi
-            done
-            (cd release && sha256sum -- * > SHA256SUMS.txt)
-
-            # The newest nightly, or before the first one the latest release.
-            previous=$(gh release list --exclude-drafts --limit 100 --json tagName \
-              --jq "[.[].tagName | select(contains(\"-nightly.\"))][0] // empty")
-            if [ -z "$previous" ]; then
-              previous=$(gh release view --json tagName --jq .tagName || true)
-            fi
-            {
-              echo "A nightly build of , for testing what is coming in the next release. Expect rough edges."
-              echo
-              if [ -n "$previous" ]; then
-                echo "## Changes since $previous"
-                echo
-                # The API lists at most 250 commits; the link below has them all.
-                gh api "repos/$GH_REPO/compare/$previous...$COMMIT" | jq -r -f .github/nightly-notes.jq
-                echo "All changes: https://github.com/$GH_REPO/compare/$previous...$COMMIT"
-                echo
-              fi
-              echo "On Windows, the x64 Setup EXE installs just for you; the portable ZIPs are for x64 and ARM64 PCs. On Linux, pick the AppImage for x86_64 or aarch64."
-              echo
-              echo "On Arch Linux, install the .pkg.tar.zst with \`sudo pacman -U\` and its link."
-              echo
-              echo "On macOS, unzip the universal ZIP (Intel and Apple silicon) and move Yapfast.app to Applications. It is not notarized, so macOS says it is damaged or from an unidentified developer: run \`xattr -dr com.apple.quarantine /Applications/Yapfast.app\` once."
-              echo
-              echo "Nightlies are not signed, so the in-app updater does not install them: download them from this page. AppImage updaters take the AppImage to the latest stable release, not to newer nightlies. \`SHA256SUMS.txt\` lists the checksum of every file."
-              if [ -n "$missing" ]; then
-                echo
-                echo "**Missing from this build (it failed):**$missing. See the workflow run:"
-                echo "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
-              fi
-            } > "$RUNNER_TEMP/notes.md"
-
-            # A draft, published once every file is in, so a cancelled run
-            # leaves no half-finished release for anyone to find.
-            tag="v$VERSION"
-            gh release create "$tag" release/* --draft --prerelease --latest=false \
-              --target "$COMMIT" \
-              --title "Yapfast $VERSION (${COMMIT:0:7})" --notes-file "$RUNNER_TEMP/notes.md"
-            gh release edit "$tag" --draft=false --prerelease --latest=false
-
-            # Only the newest nightlies stay, with their tags; so do no drafts
-            # of earlier cancelled runs.
-            gh release list --limit 200 --json tagName,isDraft,isPrerelease,createdAt \
-              --jq "[.[] | select(.tagName | contains(\"-nightly.\"))
-                          | select((.isDraft or .isPrerelease) and .tagName != \"$tag\")]
-                    | sort_by(.createdAt) | reverse
-                    | (map(select(.isDraft)) + (map(select(.isDraft | not)) | .[$((KEEP_NIGHTLIES - 1)):]))
-                    | .[].tagName" \
-              | while read -r old; do
-                  gh release delete "$old" --cleanup-tag --yes
-                done
-          '
+        run: scripts/ci-publish-nightly "$VERSION" "$GITHUB_SHA"
