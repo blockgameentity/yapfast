@@ -44,8 +44,8 @@ windows (`Tx::open_shared_window`, `AppHandle::open_shared_window`).
 
 | Feature | iced | Rune | Notes |
 |---|---|---|---|
-| Yapfast's title bar: Back and Forward, Inbox, Help, minimize, maximize, close, a drag to move, a double click to maximize | `window_bar.rs`, `frame.rs` | missing | Rune can: `App::titlebar` at creation, which draws the caption buttons itself, and the app marks its band `.window_drag()`; the header has Inbox and Help already |
-| Title bar setting (`system_title_bar`, `discord_bar`), applying from the next start | `frame.rs` | missing | the frame is chosen when the window is made |
+| Yapfast's title bar: Back and Forward, Inbox, Help, minimize, maximize, close, a drag to move, a double click to maximize | `window_bar.rs`, `frame.rs` | done | `titlebar.rs` (policy), `view/title_bar.rs` (band), `App::titlebar(.own_frame(true))` at start; Rune draws the caption buttons, move and maximize by `.window_drag()`. Rune draws the resize edges too. The arrows and tools are text faces with a help string, not iced's glyphs and tips |
+| Title bar setting (`system_title_bar`, `discord_bar`), applying from the next start | `frame.rs` | done | the frame at the next start, `discord_bar` at once (`Cx::titlebar_height`); the Inbox and Help move between the bar and the header |
 | Window zoom (Ctrl+`=`, Ctrl+`-`, Ctrl+0) | `shell.rs` | missing | |
 | A call tile popped out (Pop Out Stream, Video, User) with Stay On Top and Return | `call/popout.rs` | partial | Rune draws the pop-out over the window (`view/call/popout.rs`). A window of its own is `Tx::open_shared_window`, which takes a state shared by `Rc`; `Window` isn't built for that |
 | Several Yapfast windows (`multiple_windows`) | `instance.rs` | done | Rune's `single_instance` skip |

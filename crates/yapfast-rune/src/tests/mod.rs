@@ -46,6 +46,7 @@ mod settings_catalog;
 mod shortcuts;
 mod themes;
 mod threads;
+mod title_bar;
 mod updates;
 mod uploads;
 mod voice;

@@ -2,7 +2,7 @@
 
 use rune::{Color, El, col, el, row, text};
 
-use yapfast_core::i18n::tr;
+use yapfast_core::i18n::{self, tr};
 
 use super::{ICON, drag, press, press_home};
 use crate::{
@@ -193,7 +193,13 @@ pub fn item(w: &Window, item: &Item) -> El {
         },
     };
     let rest = if folder { 16.0 } else { ICON / 2.0 };
-    let tile = shell(look, &key, &item.name, face(w, item), marks, rest);
+    // A server Discord reports down says so in its tooltip.
+    let name = if item.unavailable {
+        i18n::fill(tr("{} (unavailable in a Discord outage)"), &[&item.name])
+    } else {
+        item.name.clone()
+    };
+    let tile = shell(look, &key, &name, face(w, item), marks, rest);
     let id = item.id.clone();
     let pressed = item.clone();
     let mut tile = tile.on_press(move |w: &mut Window| press(w, &pressed));

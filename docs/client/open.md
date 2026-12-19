@@ -4,9 +4,7 @@ What the window doesn't do yet. Settings keeps the choices for most of
 these, and the window doesn't read them (see
 [Rune](rune.md)).
 
-- The window has no UI zoom and always has the desktop's title bar; the bar
-  Yapfast drew (Back and Forward, Inbox and Help, the window's buttons) is
-  not there, and the window restores its size and place on macOS only.
+- The window has no UI zoom, and restores its size and place on macOS only.
 - A theme package's art, fonts, sounds and motion are not drawn; only its
   colours are.
 - Channel and category drag to move, the DM list's typing badges, peeking

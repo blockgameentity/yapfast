@@ -239,7 +239,7 @@ pub(in crate::view::settings) fn picked_icon(
 /// "Use the system title bar", and Discord's bar under it or in
 /// Yapfast's own.
 fn title_bar_card(w: &Window) -> El {
-    let system = w.prefs.flag("system_title_bar", true);
+    let system = crate::titlebar::system(&w.prefs);
     let (label, off) = if system {
         (
             tr("Show Discord's bar under it"),

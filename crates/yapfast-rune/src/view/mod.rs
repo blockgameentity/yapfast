@@ -80,6 +80,7 @@ pub(crate) mod switcher;
 pub(crate) mod threads;
 mod timeline;
 mod timeline_edges;
+mod title_bar;
 pub(crate) mod uploads;
 mod viewer;
 mod voice;
@@ -90,7 +91,14 @@ use yapfast_core::application::{DmScreen, Navigation};
 
 use crate::window::Window;
 
+/// The window: the page under the title bar, where there is one.
 pub fn view(w: &Window, cx: &mut Cx<Window>) -> El {
+    let bar = title_bar::plan(w, cx);
+    let page = page(w, cx);
+    title_bar::wrap(w, cx, bar, page)
+}
+
+fn page(w: &Window, cx: &mut Cx<Window>) -> El {
     w.around.observe(cx);
     if w.motion_reduced() {
         // Settings' reduced motion holds Rune's own transitions too.

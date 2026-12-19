@@ -103,9 +103,7 @@ own, which the window's pump hands to Rune as events; nothing polls.
   sections. A look nobody asked for tells of a newer release once in a
   notification that opens About.
 
-The window has no UI zoom, and it always has the desktop's title bar: the
-Inbox and Help sit in the conversation's header, and Alt+Left and Alt+Right
-go back and forward through the conversations visited.
+The window has no UI zoom. Its title bar is Yapfast's own, drawn across the top, where the desktop draws none (the default on Windows and on a Linux desktop not known to frame windows, such as a tiling compositor) or Appearance's "Use the system title bar" is off: Back and Forward through the conversations visited, the place, the Inbox and Help, and the window's buttons, which Rune draws (`view/title_bar.rs`). Alt+Left and Alt+Right go back and forward too. Appearance's "Show Discord's bar" puts Discord's bar under the desktop's title bar, or in Yapfast's own; off, the Inbox and Help are in the conversation's header and an own frame is a slim band holding only the window's buttons. The choice of frame applies from the next start; Discord's bar at once.
 
 ## Theme
 

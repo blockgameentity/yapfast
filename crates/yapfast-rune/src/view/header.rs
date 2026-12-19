@@ -134,6 +134,25 @@ pub(crate) fn toggle_members(w: &mut Window, showing: bool) {
     w.roster.open = Some(covered || !showing);
 }
 
+/// The Inbox, lit while its panel is open.
+pub(crate) fn inbox_tool(w: &Window) -> El {
+    tool(
+        w,
+        "inbox/toggle",
+        tr("Inbox"),
+        tr("Inbox"),
+        w.inbox_ui.open,
+        |w, _| w.toggle_inbox(),
+    )
+}
+
+/// Help, which opens Discord's support site.
+pub(crate) fn help_tool(w: &Window) -> El {
+    tool(w, "help/open", "?", tr("Help"), false, |_, tx| {
+        let _ = tx.open_url(SUPPORT);
+    })
+}
+
 /// The header of `room`, with the member list `members` showing or not.
 pub fn bar(w: &Window, room: &ChatRoom, members: bool) -> El {
     let look = &w.look;
@@ -336,19 +355,12 @@ pub fn bar(w: &Window, room: &ChatRoom, members: bool) -> El {
             header = header.child(super::chrome::search::clear(w));
         }
     }
-    let inbox_open = w.inbox_ui.open;
-    let header = header
-        .child(tool(
-            w,
-            "inbox/toggle",
-            tr("Inbox"),
-            tr("Inbox"),
-            inbox_open,
-            |w, _| w.toggle_inbox(),
-        ))
-        .child(tool(w, "help/open", "?", tr("Help"), false, |_, tx| {
-            let _ = tx.open_url(SUPPORT);
-        }));
+    // The title bar holds them while it shows Discord's parts (`view/title_bar.rs`).
+    let header = if w.areas.titlebar.parts.get() {
+        header
+    } else {
+        header.child(inbox_tool(w)).child(help_tool(w))
+    };
     match title {
         Some(title) => super::mobile::header(w, title, header),
         None => header,

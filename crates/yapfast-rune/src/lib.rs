@@ -42,6 +42,7 @@ mod shortcuts;
 mod sidebar_rows;
 mod staging;
 pub mod theme_cli;
+mod titlebar;
 #[cfg_attr(desktop, path = "tray.rs")]
 #[cfg_attr(not(desktop), path = "tray_unsupported.rs")]
 mod tray;
@@ -55,7 +56,7 @@ mod tests;
 
 use std::{path::PathBuf, sync::Arc};
 
-use rune::{App, AppSpec, ColorScheme, CpuFirst, WindowOptions};
+use rune::{App, AppSpec, ColorScheme, CpuFirst, Titlebar, WindowOptions};
 use yapfast_core::{application::Action, desktop::Desktop, runtime::BackgroundRuntime};
 
 use crate::{client::Client, prefs::Prefs, window::Window};
@@ -159,6 +160,15 @@ pub fn run(
     // Scroll speed: Rune takes the wheel's line when the app is made.
     if let Some(line) = apply::wheel_line(&prefs) {
         app = app.wheel_line(line);
+    }
+    // Yapfast's own title bar: the window opens without the desktop's frame, and
+    // the view draws the band (`view/title_bar.rs`). Appearance's switch
+    // applies at the next start, as the frame is chosen when the window is made.
+    let own_bar = titlebar::own(&prefs);
+    titlebar::started(own_bar);
+    if own_bar {
+        let discord = titlebar::discord(&prefs);
+        app = app.titlebar(Titlebar::new(titlebar::height(true, discord)).own_frame(true));
     }
     // See-through: a window that starts transparent isn't made again for it.
     let backdrop = prefs.see_through.wanted(gpu);

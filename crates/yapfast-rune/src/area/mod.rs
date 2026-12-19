@@ -14,6 +14,7 @@ pub mod server_admin;
 pub mod servers;
 pub mod settings;
 pub mod themes;
+pub mod titlebar;
 
 use rune::{El, Tx};
 
@@ -43,6 +44,7 @@ pub struct Areas {
     pub servers: servers::Ui,
     pub settings: settings::Ui,
     pub themes: themes::Ui,
+    pub titlebar: titlebar::Ui,
 }
 
 impl Window {
