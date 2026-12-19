@@ -207,10 +207,20 @@ on the core’s preview
   formatting preview), the Unreads tab and its Mark All as Read question
   and notification settings, the thread list, Select Friends, system
   notices, Active Now beside the friends list (wide windows only), the
-  server tag chip and its card, search's count, Indexing and bots
-  question, and the delete, pins and embeds protips and questions. The
+  server tag chip and its card, the `:emoji` suggestions over the composer
+  (`emoji_suggest.rs`), search's count, Indexing, bots question and
+  Filters button, and the delete, pins and embeds protips and questions. The
   field menu's words (Cut, Copy, Paste, Select All) are set once from
   `tr` by that area.
+  `friends_extra.rs` also draws Add Friend's dialog off the friends list.
+  `link_dialogs.rs` is the scheduled event, gift and OAuth dialogs (the OAuth one
+  picks the server to add to; `LinkUi` keeps its dropdown and the copied address).
+  `search_filters/` is the popout under the header's search box (its
+  Filters, History, people, channels and answers, a date filter's
+  calendar; `area/search.rs` hooks it) and Discord's Filters dialog
+  (From, In, Has, Mentions, up to four dates, Author Type, Pinned; Apply
+  Filters writes them back into the box, a filter past 512 characters asks
+  to go back). The popout's History is kept for the session only.
   `settings/` is User Settings: the frame, the search field and the nav
   by group in `mod.rs`; the iced window's settings table in `catalog/`
   (each setting's name, what it does, the rest behind its info button,
@@ -223,7 +233,7 @@ on the core’s preview
   `voice/` Voice & Video with its mic test, sensitivity meter and camera
   test, `sounds/` Sounds with the soundboard and Streamer Mode,
   `theme/` Appearance, Themes (installed packages with Apply, a 30-second
-  try with Keep and Revert, and Turn off theme), the colour editor whose
+  try with Keep and Revert, and Turn off theme; the applied package's options under Appearance's Theme options, kept as `theme_options`), the colour editor whose
   colours show as they're typed, and Window's icon, title bar and
   see-through cards, which keep what the iced window reads (what the Rune
   window applies of them is under "Settings the window applies"),
@@ -527,9 +537,11 @@ tray start, `rune::power::system_idle_time()` away detection, and
 Remaining areas before making Rune the default desktop window:
 
 1. Keybinds' mouse buttons (Windows).
-   Also not yet in Rune: the `:emoji` suggestions, the Filters dialog of search,
-   a profile activity's menu (View All Activity, Manage Privacy), the bot
-   command dropdown's empty state and the link dialogs' server picker.
+   Left to the iced window, which Rune can't draw or hear: a theme package's art, fonts,
+   sounds and motion, an unidentified key in a keybind ("Unknown key"; Rune hears
+   identified keys only), font smoothing's restart note (Rune's smoothing is its own
+   pipeline, switched live), the GPU-failure banner (Rune opens on the CPU painter and
+   hands over to the GPU, with no failure to report) and the Debug-only sign-in labels.
 2. Plugin screens, slots, overlays, notifications, and keybinds (`yapfast-plugin-host`).
 3. Final cutover: make Rune the default window, remove `yapfast-iced`,
    `yapfast-iced-kit`, and the iced patches under `vendor/`, and replace any

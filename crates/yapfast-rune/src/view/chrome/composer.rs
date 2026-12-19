@@ -263,6 +263,7 @@ pub(crate) fn view(w: &Window, room: &ChatRoom) -> El {
     if !inert {
         field = field
             .on_edit(|w: &mut Window| &mut w.composer)
+            .on_input_key(|w: &mut Window, event, tx| w.emoji_key(event, tx))
             .on_submit(|w: &mut Window, _| w.send());
     }
     let mut input_row = row().w_full().gap(8.0).items_center();
@@ -306,6 +307,8 @@ pub(crate) fn view(w: &Window, room: &ChatRoom) -> El {
         frame = frame.child(commands);
     } else if let Some(mentions) = composer_tools::mentions_bar(w) {
         frame = frame.child(mentions);
+    } else if let Some(emoji) = super::emoji_suggest::bar(w) {
+        frame = frame.child(emoji);
     }
     if let Some(pills) = crate::view::commands::pills_bar(w) {
         frame = frame.child(pills);

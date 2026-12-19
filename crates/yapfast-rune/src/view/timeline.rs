@@ -64,6 +64,17 @@ pub fn view(w: &Window) -> El {
         .grow(1.0)
         .min_h(0.0)
         .scroll(ScrollSpec { stick_bottom: true })
+        .on_selection_change(
+            |w: &mut Window, change: &rune::SelectionChange, _: &mut rune::Tx| {
+                let words = change
+                    .selection()
+                    .map(|selection| selection.text())
+                    .filter(|words| !words.is_empty());
+                if w.areas.messages.selected.as_deref() != words {
+                    w.areas.messages.selected = words.map(str::to_owned);
+                }
+            },
+        )
         .child(stack)
         .child(rows);
     if let Some(newer) = timeline_edges::newer_edge(w) {
@@ -154,7 +165,11 @@ fn message_row(w: &Window, message: &Arc<ChatMessage>, joined: bool) -> El {
     if w.editing.as_ref() == Some(&message.item) {
         body = body.child(super::actions::editor(w));
     } else if !message.body.is_empty() {
-        body = body.child(super::markdown::view(w, message, body_ink));
+        body = body.child(super::fold::body(
+            w,
+            &message.item,
+            super::markdown::view(w, message, body_ink),
+        ));
     }
     if message.flags & message_extras::LOADING != 0 {
         body = body.child(message_extras::thinking(w, message));

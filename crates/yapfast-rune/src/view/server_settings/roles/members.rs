@@ -207,7 +207,7 @@ pub fn add_members_dialog(w: &Window, page: &RolesPage) -> El {
                 .child(button(
                     look,
                     "server-settings/role-add/submit",
-                    &fill(tr("Add ({0})"), &[&adding.chosen.len()]),
+                    tr("Add"),
                     Kind::Primary,
                     (!adding.chosen.is_empty()).then_some(|w: &mut Window| {
                         w.dispatch(Action::Roles(RoleInput::AddPicked));

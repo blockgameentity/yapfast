@@ -121,3 +121,37 @@ fn more_actions_offers_copying_the_user_id() {
     press(&mut runtime, "profile/more");
     assert!(runtime.find("profile/copy-id").is_some());
 }
+
+#[test]
+fn an_activitys_menu_shows_all_activity_or_its_privacy() {
+    use yapfast_core::yapfast_discord::activity::{Activity, Kind};
+    let mut runtime = preview();
+    let mut profile = person();
+    profile.activities = vec![Activity::new(Kind::Playing, "Chess")].into();
+    show(&mut runtime, profile.clone(), false);
+    press(&mut runtime, "profile/activity-more/2");
+    let menu = runtime.state.areas.menus.menu.as_ref().expect("a menu");
+    let labels: Vec<_> = menu.rows.iter().map(|row| row.label.to_string()).collect();
+    assert_eq!(labels, ["View All Activity"], "another's has no privacy");
+    press(&mut runtime, "menu/row/0");
+    assert!(runtime.state.areas.menus.menu.is_none());
+    let view = runtime.state.client.app.state.profile.as_ref().unwrap();
+    assert!(view.large, "the full profile");
+    assert_eq!(
+        runtime.state.areas.profile.full.tab,
+        Some(crate::view::profile_look::Tab::Activity)
+    );
+    // One's own game offers its privacy too, which opens Settings.
+    profile.id = "1".into();
+    show(&mut runtime, profile, false);
+    runtime.state.areas.profile.full.tab = None;
+    press(&mut runtime, "profile/activity-more/1");
+    let menu = runtime.state.areas.menus.menu.as_ref().expect("a menu");
+    assert_eq!(menu.rows.len(), 2);
+    press(&mut runtime, "menu/row/1");
+    assert!(runtime.state.client.app.state.profile.is_none());
+    assert_eq!(
+        runtime.state.settings.section,
+        crate::view::settings::Section::Games
+    );
+}

@@ -36,7 +36,15 @@ pub(super) fn keys_row(w: &Window, target: Target, keys: Option<String>) -> El {
     let shown = match recording {
         Some(recording) if recording.shown().is_empty() => tr("Press a key...").to_owned(),
         Some(recording) => recording.shown(),
-        None => keys.unwrap_or_else(|| tr("No Keybind Set").to_owned()),
+        // The Keybinds page capitalises it; Voice & Video's push to talk does not.
+        None => keys.unwrap_or_else(|| {
+            if target == Target::Talk {
+                tr("No keybind set")
+            } else {
+                tr("No Keybind Set")
+            }
+            .to_owned()
+        }),
     };
     let recorded = recording.is_some();
     // A custom keybind's row is compact, as the iced window's: Record and

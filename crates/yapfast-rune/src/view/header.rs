@@ -102,7 +102,7 @@ fn calls(w: &Window, room: &ChatRoom, out: &mut Vec<El>) {
 }
 
 /// A panel opens over the right column, so the ones it replaces close first.
-fn close_side_panels(w: &mut Window) {
+pub(crate) fn close_side_panels(w: &mut Window) {
     if w.client.state().profile.is_some() {
         w.save_profile_note();
         w.dispatch(Action::CloseProfile);
@@ -318,17 +318,10 @@ pub fn bar(w: &Window, room: &ChatRoom, members: bool) -> El {
                 .radius(6.0)
                 .fill(look.field)
                 .on_edit(|w: &mut Window| &mut w.search_input)
+                .on_input_key(|w: &mut Window, event, tx| w.search_key(event, tx))
                 .on_submit(|w: &mut Window, _| {
-                    let query = w.search_input.text.trim().to_owned();
-                    if query.is_empty() {
-                        w.dispatch(Action::Search(String::new()));
-                    } else {
-                        close_side_panels(w);
-                        if w.client.state().pins.is_some() {
-                            w.dispatch(Action::ShowPins(false));
-                        }
-                        w.dispatch(Action::Search(query));
-                    }
+                    let text = w.search_input.text.clone();
+                    w.run_search(text);
                 }),
         );
         if !w.search_input.text.is_empty() {

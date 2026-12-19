@@ -46,8 +46,12 @@ pub(in crate::view::settings) fn page(w: &Window) -> El {
     if let Some(note) = note(w) {
         page = page.child(note);
     }
-    page.child(theme_card(w))
-        .child(form::card(w, Card::Font, font_rows(w)))
+    page = page.child(theme_card(w));
+    let options = super::package_options::rows(w);
+    if !options.is_empty() {
+        page = page.child(form::titled(w, tr("Theme options"), options));
+    }
+    page.child(form::card(w, Card::Font, font_rows(w)))
         .child(form::card(
             w,
             Card::Text,

@@ -8,6 +8,7 @@ pub mod chrome;
 pub mod menus;
 pub mod messages;
 pub mod profile;
+pub mod search;
 pub mod server_admin;
 pub mod servers;
 pub mod settings;
@@ -35,6 +36,7 @@ pub struct Areas {
     pub menus: menus::Ui,
     pub messages: messages::Ui,
     pub profile: profile::Ui,
+    pub search: search::Ui,
     pub server_admin: server_admin::Ui,
     pub servers: servers::Ui,
     pub settings: settings::Ui,
@@ -49,6 +51,7 @@ impl Window {
             || menus::escape(self, layer)
             || messages::escape(self, layer)
             || profile::escape(self, layer)
+            || search::escape(self, layer)
             || server_admin::escape(self, layer)
             || servers::escape(self, layer)
             || settings::escape(self, layer)
@@ -63,6 +66,7 @@ impl Window {
         changed |= menus::sync(self, tx);
         changed |= messages::sync(self, tx);
         changed |= profile::sync(self, tx);
+        changed |= search::sync(self, tx);
         changed |= server_admin::sync(self, tx);
         changed |= servers::sync(self, tx);
         changed |= settings::sync(self, tx);
@@ -76,6 +80,7 @@ impl Window {
         servers::overlays(self, &mut out);
         server_admin::overlays(self, &mut out);
         profile::overlays(self, &mut out);
+        search::overlays(self, &mut out);
         settings::overlays(self, &mut out);
         themes::overlays(self, &mut out);
         calls::overlays(self, &mut out);

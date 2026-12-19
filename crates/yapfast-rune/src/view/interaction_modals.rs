@@ -30,7 +30,16 @@ pub fn select_modal(w: &Window, menu: &SelectMenu) -> El {
         menu.label.clone()
     };
     let mut list = col().w_full().gap(4.0);
+    let query = menu.query.to_lowercase();
+    let mut shown = 0;
     for (idx, choice) in menu.choices.iter().enumerate() {
+        if !query.is_empty()
+            && !choice.label.to_lowercase().contains(&query)
+            && !choice.description.to_lowercase().contains(&query)
+        {
+            continue;
+        }
+        shown += 1;
         let mut label_col = col().grow(1.0).gap(2.0).child(
             text(if choice.emoji.is_empty() {
                 choice.label.clone()
@@ -74,6 +83,16 @@ pub fn select_modal(w: &Window, menu: &SelectMenu) -> El {
                         .color(look.accent),
                 )
                 .on_press(move |w: &mut Window| w.dispatch(Action::ToggleSelect(idx))),
+        );
+    }
+    if shown == 0 {
+        list = list.child(
+            row().w_full().h(40.0).center().child(
+                text(tr("No matching options."))
+                    .key("select/empty")
+                    .font(type_::ROW)
+                    .color(look.secondary),
+            ),
         );
     }
 

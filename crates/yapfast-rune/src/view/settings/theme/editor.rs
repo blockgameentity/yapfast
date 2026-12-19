@@ -548,6 +548,20 @@ fn colour_row(w: &Window, editor: &Editor, index: usize, field: &Field) -> El {
                 None => &mut ui.scratch,
             }
         });
+    // Its name, with "Not a colour" under it while its text isn't one.
+    let mut words = col().grow(1.0).min_w(0.0).child(
+        text(field.token.as_str())
+            .font(type_::ROW)
+            .color(look.text)
+            .truncate(),
+    );
+    if field.wrong {
+        words = words.child(
+            text(tr("Not a colour"))
+                .font(type_::SMALL)
+                .color(look.danger),
+        );
+    }
     row()
         .w_full()
         .px(12.0)
@@ -555,12 +569,6 @@ fn colour_row(w: &Window, editor: &Editor, index: usize, field: &Field) -> El {
         .gap(10.0)
         .items_center()
         .child(el().size(22.0, 22.0).radius(6.0).fill(shown))
-        .child(
-            text(field.token.as_str())
-                .font(type_::ROW)
-                .color(look.text)
-                .grow(1.0)
-                .truncate(),
-        )
+        .child(words)
         .child(input)
 }

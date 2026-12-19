@@ -378,7 +378,11 @@ fn see_through_card(w: &Window) -> El {
     if see.look.blurs() {
         below = below.child(form::note(
             w,
-            tr("Your system blurs what's behind the window, as strongly as it blurs its own."),
+            if w.around.blur_supported() {
+                tr("Your system blurs what's behind the window, as strongly as it blurs its own.")
+            } else {
+                tr("Your system doesn't support blur behind windows, so this is tint only.")
+            },
         ));
     }
     if cfg!(windows) && see.look.blurs() {

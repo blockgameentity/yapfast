@@ -7,6 +7,7 @@ pub(crate) mod ago;
 pub(crate) mod bell;
 pub(crate) mod composer;
 pub(crate) mod dialogs;
+pub(crate) mod emoji_suggest;
 pub(crate) mod modal;
 pub(crate) mod notice;
 pub(crate) mod search;

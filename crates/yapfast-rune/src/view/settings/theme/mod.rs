@@ -6,6 +6,7 @@
 
 mod appearance;
 mod editor;
+mod package_options;
 mod page;
 mod window_look;
 
@@ -38,6 +39,8 @@ pub struct Packaged {
     pub description: String,
     pub authors: Vec<String>,
     pub palette: palette::Theme,
+    /// What its person can switch, choose or slide in it.
+    pub options: Vec<yapfast_core::themes::options::ThemeOption>,
     /// What it makes of the window behind it, if anything.
     pub window: Option<window::Window>,
 }
@@ -93,6 +96,7 @@ fn installed(prefs: &Prefs, root: &Path) -> (Vec<Packaged>, Vec<(String, String)
                 name: theme.package.name.clone(),
                 description: theme.package.description.clone(),
                 authors: theme.package.authors.clone(),
+                options: theme.package.options.clone(),
                 id: theme.id,
                 palette,
                 window,

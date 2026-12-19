@@ -5,6 +5,7 @@
 //! mute times and notification levels both offer, `labels.rs` the words,
 //! and `choose.rs` carries out the row chosen (docs/client/menus.md).
 
+mod activity;
 mod choose;
 mod labels;
 mod notify;
@@ -50,6 +51,11 @@ pub enum Act {
     /// Open the server in the row's `key`.
     GoServer,
     ViewServerIcon,
+    /// A profile activity's View All Activity and Manage Privacy.
+    AllActivity,
+    ActivityPrivacy,
+    /// Close every open folder on the rail, as Discord's folder menu does.
+    CloseFolders,
     /// One of a server's scheduled events, which only shows.
     Event,
 }
