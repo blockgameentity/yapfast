@@ -1,0 +1,123 @@
+//! The window hearing keys for keybinds: every key going down or up, by
+//! Rune's window-wide hooks, which hear it before whatever has the focus
+//! (the composer, a dialog), and lone modifier keys by `on_key`. While a
+//! recording is under way the key is the recording's alone; otherwise it
+//! goes to the root crate, by scan code, which runs keybinds by it while no
+//! other app hears the key, and on to the window as well.
+
+use rune::{App, Key, KeyEvent, Modifier, PhysicalKeyCode as Code, Tx};
+use rune_window::{keyboard::PhysicalKey, platform::scancode::PhysicalKeyExtScancode};
+
+use crate::window::Window;
+
+/// Puts the hooks on the app: lone modifier keys reach `on_key` only once
+/// asked for (`modifier_keys`), as push to talk is often one alone.
+pub fn hear_keys(app: App<Window>) -> App<Window> {
+    app.modifier_keys()
+        .on_key_capture(Window::key_down)
+        .on_key_up_capture(Window::key_up)
+}
+
+impl Window {
+    fn key_down(&mut self, event: &KeyEvent, tx: &mut Tx) -> bool {
+        let repeat = tx.key_repeat();
+        #[cfg(feature = "plugins")]
+        if self.keybinds.recording.is_none()
+            && let Some(code) = tx.physical_key()
+        {
+            crate::plugins::keys::forward(self, event, Some(code), true, repeat);
+        }
+        if repeat {
+            return self.keybinds.recording.is_some();
+        }
+        crate::away::mark_used();
+        if self.keybinds.recording.is_none()
+            && event.key == Key::Tab
+            && !event.mods.primary()
+            && !event.mods.alt
+            && self.client.state().viewer.is_none()
+            && self.client.state().switcher.is_none()
+            && self.client.state().command_draft().is_some()
+            && self.step_command_option(event.mods.shift)
+        {
+            return true;
+        }
+        if self.keybinds.recording.is_none()
+            && event.mods.primary()
+            && !event.mods.alt
+            && matches!(&event.key, Key::Text(t) if t.eq_ignore_ascii_case("v"))
+        {
+            self.try_paste_attachments();
+        }
+        let text = match &event.key {
+            Key::Text(text) => Some(text.as_str()),
+            _ => None,
+        };
+        let base = tx.key_base().map(String::from);
+        self.keybind_key(tx.physical_key(), base.as_deref().or(text), true)
+    }
+
+    /// A key coming up; a modifier alone comes up by `modifier_key` as well,
+    /// which hears it.
+    fn key_up(&mut self, event: &KeyEvent, tx: &mut Tx) -> bool {
+        if matches!(event.key, Key::Modifier { .. }) {
+            return false;
+        }
+        #[cfg(feature = "plugins")]
+        if self.keybinds.recording.is_none()
+            && let Some(code) = tx.physical_key()
+        {
+            crate::plugins::keys::forward(self, event, Some(code), false, false);
+        }
+        self.keybind_key(tx.physical_key(), None, false)
+    }
+
+    /// A modifier key alone, from `on_key`: true when a recording took it.
+    pub(crate) fn modifier_key(&mut self, event: &KeyEvent, tx: &Tx) -> bool {
+        let Key::Modifier { modifier, pressed } = event.key else {
+            return false;
+        };
+        let code = tx.physical_key().or_else(|| modifier_code(modifier));
+        self.keybind_key(code, None, pressed)
+    }
+
+    /// The window lost the focus: its held keys are let go, and a
+    /// recording keeps what was held.
+    pub(crate) fn keys_lost(&mut self) {
+        self.record_lost();
+        if !self.keybinds.watched.is_empty() {
+            self.around.desktop().window_key(None, false);
+        }
+    }
+
+    fn keybind_key(&mut self, code: Option<Code>, text: Option<&str>, pressed: bool) -> bool {
+        let Some(code) = code else {
+            return self.keybinds.recording.is_some();
+        };
+        if self.record_key(code, text, pressed) {
+            return true;
+        }
+        if !self.keybinds.watched.is_empty()
+            && let Some(scancode) = PhysicalKey::Code(code).to_scancode()
+        {
+            self.around.desktop().window_key(Some(scancode), pressed);
+        }
+        false
+    }
+}
+
+/// The key a modifier sits on, for a press or release Rune inferred from
+/// the modifiers changing, which names no key.
+fn modifier_code(modifier: Modifier) -> Option<Code> {
+    Some(match modifier {
+        Modifier::ShiftLeft => Code::ShiftLeft,
+        Modifier::ShiftRight => Code::ShiftRight,
+        Modifier::ControlLeft => Code::ControlLeft,
+        Modifier::ControlRight => Code::ControlRight,
+        Modifier::AltLeft => Code::AltLeft,
+        Modifier::AltRight => Code::AltRight,
+        Modifier::SuperLeft => Code::SuperLeft,
+        Modifier::SuperRight => Code::SuperRight,
+        _ => return None,
+    })
+}

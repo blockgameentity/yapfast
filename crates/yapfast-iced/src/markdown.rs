@@ -11,21 +11,18 @@
 //! Custom emoji ([`with_emoji`]) take the room of their picture in the
 //! text, which is drawn there.
 
-use std::ops::Range;
-
 use iced::{
     Color, Element, Font, Length, Padding,
     border::Radius,
     font::Style as FontStyle,
     widget::{Space, column, container, row, span, text::Span},
 };
-use pulldown_cmark::{Event, Options, Parser, Tag, TagEnd};
 use yapfast_core::{
     blocks::{self, Block, Kind},
     chat::{ChatMessage, Notice, NoticeKind},
     i18n::{self, tr},
     links,
-    mention::{self, Mentioned},
+    mention::Mentioned,
     spoiler,
 };
 
@@ -860,25 +857,15 @@ pub fn parse(
                 ..Run::default()
             }]
         } else {
-            // The mentions in this block, at their places in its text.
-            let here: Vec<Mentioned> = mentions
-                .iter()
-                .filter_map(|mention| {
-                    let at: Vec<usize> = mention
-                        .at
-                        .iter()
-                        .filter_map(|&at| block.offset(at, mention.text.len()))
-                        .collect();
-                    (!at.is_empty()).then(|| Mentioned {
-                        at,
-                        ..mention.clone()
-                    })
-                })
-                .collect();
-            let linked = mention::linked(&typed, &here, link_color);
-            let marked = spoiler::mark(&linked, item, spoilers, &revealed);
-            spoilers += spoiler::count(&linked);
-            inline(&links::mark_masked(&links::linkify(&marked)))
+            inline(&yapfast_core::inline::prepare(
+                block,
+                &typed,
+                mentions,
+                link_color,
+                yapfast_core::inline::Spoilers::Cover(item),
+                &mut spoilers,
+                &revealed,
+            ))
         };
         let (margin, padding) = spacing(&split, index);
         parts.push(Part {
@@ -1334,46 +1321,24 @@ fn spacing(blocks: &[Block], index: usize) -> (f32, f32) {
     }
 }
 
-/// The style the parser is in.
-#[derive(Default)]
-struct Style {
-    bold: u8,
-    italic: u8,
-    underline: u8,
-    strike: u8,
-    links: Vec<String>,
-    colors: Vec<u32>,
-}
-
-/// Inline Markdown as runs. Paragraphs and list items keep the line breaks
-/// between them as typed; block syntax Discord hasn't shows as typed.
+/// Keep Iced's plugin and rendering metadata out of the shared parser.
 fn inline(markdown: &str) -> Vec<Run> {
     let mut runs: Vec<Run> = Vec::new();
-    let mut style = Style::default();
-    // Where the last paragraph or item ended in `markdown`, for the line
-    // breaks between it and the next.
-    let mut ended: Option<usize> = None;
-    // Lists open, each with its next number when ordered.
-    let mut lists: Vec<Option<u64>> = Vec::new();
-    // Inside block syntax shown as typed, until it ends.
-    let mut typed: Option<Range<usize>> = None;
-    let push = |runs: &mut Vec<Run>, style: &Style, text: &str, code: bool| {
-        if text.is_empty() {
-            return;
-        }
-        let link = style.links.last().cloned();
+    yapfast_core::inline::parse(markdown, &mut runs, |runs, style| {
+        let text = style.text;
+        let link = style.link.map(str::to_owned);
         let run = Run {
             text: String::new(),
-            bold: style.bold > 0,
-            italic: style.italic > 0,
-            underline: style.underline > 0,
-            strike: style.strike > 0,
-            code,
+            bold: style.bold,
+            italic: style.italic,
+            underline: style.underline,
+            strike: style.strike,
+            code: style.code,
             hidden: link
                 .as_deref()
                 .is_some_and(|link| spoiler::target(link).is_some()),
             link,
-            color: style.colors.last().copied(),
+            color: style.color,
             ground: None,
             emoji: None,
             highlight: false,
@@ -1392,171 +1357,8 @@ fn inline(markdown: &str) -> Vec<Run> {
                 ..run
             }),
         }
-    };
-    // The line breaks typed between the end of one paragraph or item and
-    // the start of the next, at least one.
-    let breaks = |runs: &mut Vec<Run>, ended: Option<usize>, start: usize| {
-        if let Some(end) = ended {
-            let count = markdown
-                .get(end..start)
-                .map_or(1, |gap| gap.matches('\n').count().max(1));
-            push(runs, &Style::default(), &"\n".repeat(count), false);
-        }
-    };
-    // Where a block's text ends, before the line breaks it takes in.
-    let end =
-        |range: &Range<usize>| range.start + markdown[range.clone()].trim_end_matches('\n').len();
-    // Discord strikes only `~~words~~`: with subscript on, the parser reads
-    // a single `~words~` as subscript, which Discord hasn't, so its tildes
-    // show as typed.
-    let options = Options::ENABLE_STRIKETHROUGH | Options::ENABLE_SUBSCRIPT;
-    for (event, range) in Parser::new_ext(markdown, options).into_offset_iter() {
-        if let Some(shown) = &typed {
-            if range.end <= shown.end && range != *shown {
-                continue;
-            }
-            if range == *shown && matches!(event, Event::End(_)) {
-                typed = None;
-                ended = Some(end(&range));
-                continue;
-            }
-        }
-        match event {
-            Event::Start(Tag::Heading { .. })
-                if setext_underline(&markdown[range.clone()]).is_some() =>
-            {
-                breaks(&mut runs, ended.take(), range.start);
-            }
-            Event::End(TagEnd::Heading(_))
-                if let Some(underline) = setext_underline(&markdown[range.clone()]) =>
-            {
-                push(&mut runs, &Style::default(), "\n", false);
-                push(&mut runs, &Style::default(), underline, false);
-                ended = Some(end(&range));
-            }
-            Event::Start(
-                Tag::Heading { .. }
-                | Tag::CodeBlock(_)
-                | Tag::BlockQuote(_)
-                | Tag::HtmlBlock
-                | Tag::Table(_),
-            ) => {
-                breaks(&mut runs, ended.take(), range.start);
-                let text = markdown[range.clone()].trim_end_matches('\n');
-                push(&mut runs, &Style::default(), text, false);
-                typed = Some(range);
-            }
-            Event::Rule => {
-                breaks(&mut runs, ended.take(), range.start);
-                let text = markdown[range.clone()].trim_end_matches('\n');
-                push(&mut runs, &Style::default(), text, false);
-                ended = Some(end(&range));
-            }
-            Event::Start(Tag::Paragraph) => {
-                breaks(&mut runs, ended.take(), range.start);
-            }
-            Event::End(TagEnd::Paragraph) => ended = Some(end(&range)),
-            Event::Start(Tag::List(start)) => {
-                breaks(&mut runs, ended.take(), range.start);
-                lists.push(start);
-            }
-            Event::End(TagEnd::List(_)) => {
-                lists.pop();
-                ended = Some(end(&range));
-            }
-            Event::Start(Tag::Item) => {
-                breaks(&mut runs, ended.take(), range.start);
-                let depth = lists.len().saturating_sub(1);
-                let marker = match lists.last_mut() {
-                    Some(Some(number)) => {
-                        *number += 1;
-                        format!("{}. ", *number - 1)
-                    }
-                    _ => "• ".to_owned(),
-                };
-                push(
-                    &mut runs,
-                    &Style::default(),
-                    &format!("{}{marker}", "    ".repeat(depth)),
-                    false,
-                );
-            }
-            Event::End(TagEnd::Item) => {
-                ended = Some(end(&range));
-            }
-            // `__text__` is Discord's underline; CommonMark reads it as
-            // strong, so the delimiter tells them apart.
-            Event::Start(Tag::Strong) if markdown[range.start..].starts_with("__") => {
-                style.underline += 1;
-            }
-            Event::End(TagEnd::Strong) if markdown[range.start..].starts_with("__") => {
-                style.underline = style.underline.saturating_sub(1);
-            }
-            Event::Start(Tag::Strong) => style.bold += 1,
-            Event::End(TagEnd::Strong) => style.bold = style.bold.saturating_sub(1),
-            Event::Start(Tag::Emphasis) => style.italic += 1,
-            Event::End(TagEnd::Emphasis) => style.italic = style.italic.saturating_sub(1),
-            Event::Start(Tag::Strikethrough) => style.strike += 1,
-            Event::End(TagEnd::Strikethrough) => style.strike = style.strike.saturating_sub(1),
-            Event::Start(Tag::Subscript) | Event::End(TagEnd::Subscript) => {
-                push(&mut runs, &style, "~", false);
-            }
-            Event::Start(Tag::Link { dest_url, .. }) => style.links.push(dest_url.into_string()),
-            Event::End(TagEnd::Link) => {
-                style.links.pop();
-            }
-            // An image's text shows as typed, as Discord has none.
-            Event::Start(Tag::Image { .. }) => {
-                push(&mut runs, &style, &markdown[range.clone()], false);
-                typed = Some(range);
-            }
-            Event::Text(text) => {
-                // Discord's `emoticon` rule keeps the shrug's backslash,
-                // which CommonMark takes as an escape.
-                if markdown[..range.start].ends_with(SHRUG_ESCAPED)
-                    && markdown[range.start..].starts_with(SHRUG_REST)
-                {
-                    push(&mut runs, &style, "\\", false);
-                }
-                push(&mut runs, &style, &text, false);
-            }
-            Event::Code(code) => push(&mut runs, &style, &code, true),
-            Event::SoftBreak | Event::HardBreak => push(&mut runs, &style, "\n", false),
-            Event::InlineHtml(html) | Event::Html(html) => {
-                if let Some(color) = font_color(&html) {
-                    style.colors.push(color);
-                } else if html.trim().eq_ignore_ascii_case("</font>") {
-                    style.colors.pop();
-                } else {
-                    push(&mut runs, &style, &html, false);
-                }
-            }
-            _ => {}
-        }
-    }
+    });
     runs
-}
-
-/// The shrug, `¯\_(ツ)_/¯`, either side of its backslash, which Discord keeps.
-const SHRUG_ESCAPED: &str = "\u{af}\\";
-const SHRUG_REST: &str = "_(\u{30c4})_/\u{af}";
-
-// Discord leaves Setext underlines visible and still styles the text above them.
-fn setext_underline(heading: &str) -> Option<&str> {
-    let (_, last) = heading.trim_end_matches('\n').rsplit_once('\n')?;
-    let line = last.trim();
-    (!line.is_empty()
-        && (line.bytes().all(|byte| byte == b'-') || line.bytes().all(|byte| byte == b'=')))
-    .then_some(last)
-}
-
-/// The colour of a `<font color="#rrggbb">` tag.
-fn font_color(html: &str) -> Option<u32> {
-    let hex = html
-        .trim()
-        .strip_prefix("<font color=\"#")?
-        .strip_suffix("\">")?;
-    u32::from_str_radix(hex, 16).ok()
 }
 
 /// Whether `text` is one to thirty emoji and nothing else but spaces, which
@@ -2069,6 +1871,7 @@ const QUOTE_INSET: f32 = 12.0;
 #[cfg(test)]
 mod tests {
     use super::*;
+    use yapfast_core::mention;
 
     fn runs(markdown: &str) -> Vec<Run> {
         parse(markdown, &[], 0x00a8fc, "m", |_| false)

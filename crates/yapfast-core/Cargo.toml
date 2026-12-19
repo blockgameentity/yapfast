@@ -128,6 +128,10 @@ tracing-subscriber.workspace = true
 thorvg-sys = { version = "0.4", default-features = false, features = ["vendored", "lottie", "threads"], optional = true }
 uuid.workspace = true
 url = { workspace = true, optional = true }
+# Yapfast's own sound on Linux, macOS, iOS and Android, and Windows's second
+# choice: ALSA, WASAPI, CoreAudio and AAudio behind one API; see
+# `audio_io/portable.rs`.
+cpal = { version = "0.18", default-features = false }
 # Levels the voice in LiveKit's calls, and sends the camera from pooled
 # buffers, through Yapfast's patch to its WebRTC bindings.
 webrtc-sys = "=0.3.35"
@@ -141,12 +145,23 @@ cc = "1"
 webrtc-sys-build = "=0.3.18"
 
 [target.'cfg(target_os = "linux")'.dependencies]
+# cpal's PulseAudio host, a client of the sound server that needs no libpulse,
+# and talks to PipeWire's PulseAudio server too; devices go by the server's
+# descriptions, as LiveKit's do.
+cpal = { version = "0.18", default-features = false, features = ["pulseaudio"] }
 # Real-time priority for the audio threads.
 libc = "0.2"
 # The input meter reads the microphone locally through PulseAudio, the sound
 # server WebRTC already uses on Linux, without involving a call.
 libpulse-binding = { version = "2", default-features = false }
 libpulse-simple-binding = { version = "2", default-features = false }
+
+[target.'cfg(target_os = "android")'.dependencies]
+# cpal opens AAudio through the Java VM and a context, and libwebrtc
+# finds its Java classes through them; `audio_io` hands both.
+ndk-context = "0.1"
+# LiveKit's libwebrtc takes the VM and context as these, the version it uses.
+jni = "0.21"
 
 [target.'cfg(windows)'.dependencies]
 # Yapfast's own sound goes through WASAPI. sysinfo already builds this

@@ -18,6 +18,8 @@ development and cross-builds:
 - On x86_64 Linux, `nix develop path:./nix#windows` and
   `nix develop path:./nix#windows-arm64` cross-build for Windows x64 and ARM64
   with MSVC. See the [Windows beta guide](windows-beta.md).
+- On x86_64 Linux, `nix develop path:./nix#android` has the Android NDK, SDK
+  build tools, a JDK and Kotlin; see [Android](#android).
 
 The repository's own `flake.nix` builds no shell, only the package that
 `nix profile add github:yapfast/yapfast#yapfast` installs: the Discord-only
@@ -493,6 +495,94 @@ The downloadable package needs none of these tools to run.
 Before accepting the Windows build, check text entry, selection, copy/paste,
 keyboard focus, navigation, both renderers, resizing, normal close, and reopen
 on the tester's actual GPU.
+
+## Android
+
+Android is an x86_64 Linux cross-build. `nix develop path:./nix#android` brings
+everything from Nix: the NDK r27c, platform 35 and build tools 35.0.0 (`aapt2`,
+`d8`, `zipalign`, `apksigner`, for [Rune's packager](https://github.com/anomalyco/rune)),
+JDK 17, Kotlin, `nasm`, `rustup` and LiveKit's Android libwebrtc for each ABI.
+The first entry downloads the SDK, a few GB; the Nix store keeps it. The SDK
+licence is accepted in `nix/flake.nix`, for this shell only.
+
+The shell sets, for `aarch64-linux-android` and `x86_64-linux-android`, the
+NDK's API 26 clang as `CC_<target>`, `CXX_<target>` and the Cargo linker,
+`AR_<target>`, and `BINDGEN_EXTRA_CLANG_ARGS_<target>` with the NDK sysroot.
+`CLANG_PATH` is the NDK's clang, since bindgen asks it for include folders and
+the shell's own clang would answer with the host glibc's. It also sets
+`ANDROID_HOME`, `ANDROID_NDK_HOME` and `ANDROID_NDK_LATEST_HOME`, `JAVA_HOME` and
+`KOTLIN_HOME`, which `rune android build` reads. Its hook runs
+`rustup target add` for both targets, which takes a moment the first time.
+
+The shell leaves `LK_CUSTOM_WEBRTC` unset: webrtc-sys takes one archive in it,
+so a command names the target's. `YAPFAST_ANDROID_WEBRTC_AARCH64` and
+`YAPFAST_ANDROID_WEBRTC_X86_64` hold the two folders, and the Linux archive the
+default shell sets would fail the link.
+
+`scripts/check-android [aarch64|x86_64]...` enters the shell and runs
+`cargo check --locked --profile fast` for `yapfast-core`, `yapfast-discord` and `yapfast-rune`
+on each target, or on both without arguments, into `target/android-<triple>`.
+To run another command, set the target's archive, as the script does:
+
+```sh
+nix develop path:./nix#android --command bash -c \
+  'LK_CUSTOM_WEBRTC=$YAPFAST_ANDROID_WEBRTC_AARCH64 cargo check --locked --profile fast --target aarch64-linux-android -p yapfast-core'
+```
+
+`scripts/build-android [--final] [arm64-v8a|x86_64]...` builds a debug-signed
+APK for each ABI into `dist/android/`, from the same shell. It builds Rune's
+packager once (`cargo install` of the pinned `rune-cli` revision, into
+`target/rune-cli`), and runs `rune android build` for `crates/yapfast-mobile`:
+that compiles the crate, dexes Rune's Kotlin host and `android/src`
+(`YapfastActivity`, which hands the app's folder and context to Rust through
+JNI before Rune starts), and aligns and signs the APK. The script then dexes
+LiveKit's `libwebrtc.jar`, the Java half of libwebrtc, into one more `classes`
+file (`packaging/android/add_dex.py`; `rune android build` takes no extra jars)
+and signs again with the same key. The build is Cargo's release profile without
+LTO, as `fast` is to the desktop's; `--final` uses the release profile itself.
+`rune android build` makes the debug key in `target/android-<abi>/android/`, so
+APKs built on two machines don't install over each other.
+
+`yapfast-mobile` builds without plugins, whose helper process can't start on
+Android, and without the desktop: `yapfast_rune::Options::desktop` is
+`Nothing`. Both it and `yapfast-rune` turn off Rune's `desktop-shell` and the
+other desktop-only features on a phone (the list is in `yapfast-rune`'s
+`Cargo.toml`; Cargo unions features, so each names the same one), and
+`yapfast-rune`'s `shell` module stands in for the three desktop-shell calls
+the window makes (idle time, the taskbar badge and desktop id). That is about
+1% of the APK; what weighs it is `libyapfast_mobile.so`, libwebrtc's and Rune's
+code. FFmpeg isn't in Android's libwebrtc, so `yapfast-core` links `native/no_ffmpeg.c` there
+instead of the video reader and the H264 and VP8 decoders, and tells Discord it
+decodes AV1 only. libwebrtc has no screen capture there either, so `yapfast-core`
+lists no screen or window to share and fails to start one; a camera is all it
+can share.
+
+`yapfast-rune` has the `desktop` cfg (its `build.rs`: every target but Android
+and iOS) for what only a desktop has: the tray, single instance, the crash
+dialog and starting at sign-in. `directories` gives no data folder on Android,
+so `YapfastActivity` passes `filesDir` to `yapfast_core::set_default_directory`
+before anything asks for `default_directory`; `pictures_directory` is `None`
+there.
+
+To try an APK, `nix develop path:./nix#android-emulator` adds the emulator and
+an x86_64 Android 35 system image. Make an AVD under `target/`, boot it without a
+window, and name the emulator for `adb -s`, since a phone on the bench is
+another device:
+
+```sh
+export ANDROID_USER_HOME=$PWD/target/android-avd ANDROID_AVD_HOME=$PWD/target/android-avd/avd
+mkdir -p "$ANDROID_AVD_HOME"
+avdmanager create avd -n yapfast -k "system-images;android-35;google_apis;x86_64" -d pixel_6
+emulator -avd yapfast -no-window -no-audio -no-snapshot -gpu swiftshader_indirect &
+adb -s emulator-5554 wait-for-device
+adb -s emulator-5554 install dist/android/yapfast-*-android-x86_64.apk
+adb -s emulator-5554 shell am start -n dev.yapfast.mobile/dev.yapfast.YapfastActivity
+adb -s emulator-5554 exec-out screencap -p > shot.png
+```
+
+What isn't there yet: the window is the desktop's layout, squeezed into a
+phone; the keyring crate has no Android store, so sign-in logs "no OS credential
+store"; and the app does nothing in the background.
 
 ## Logs
 

@@ -9,6 +9,8 @@ mod autostart;
 #[cfg(feature = "desktop")]
 mod blur;
 mod build_info;
+#[cfg(feature = "desktop")]
+mod claim;
 #[cfg(all(feature = "desktop", target_os = "linux"))]
 mod color_scheme;
 #[cfg(feature = "desktop")]
@@ -37,6 +39,10 @@ mod notify;
 mod paste;
 #[cfg(feature = "desktop")]
 mod protocol;
+#[cfg(feature = "desktop")]
+mod relaunch;
+#[cfg(feature = "rune")]
+mod rune_window;
 #[cfg(all(feature = "desktop", target_os = "linux"))]
 mod taskbar;
 
@@ -52,6 +58,8 @@ mod update;
 mod window_place;
 
 use anyhow::{Context, Result, bail};
+#[cfg(feature = "desktop")]
+use relaunch::{relaunch, relaunch_program};
 use yapfast_core::{cli, logging, runtime::BackgroundRuntime};
 #[cfg(feature = "matrix")]
 use yapfast_core::{experiment, voice_demo};
@@ -388,55 +396,6 @@ fn finish_update(prepared: update::install::Prepared, arguments: &[String]) -> R
     }
 }
 
-/// The window system allows one renderer per process, so a failed GPU start,
-/// or a changed renderer setting, continues in a new process after this one
-/// released its session and runtime. `arguments` are
-/// [`Start::restart_arguments`].
-#[cfg(feature = "desktop")]
-fn relaunch(arguments: &[String], gpu_failure: Option<&str>, link: Option<&str>) -> Result<()> {
-    let program = std::env::current_exe().context("could not find Yapfast to restart it")?;
-    relaunch_program(&program, arguments, gpu_failure, link)
-}
-
-/// [`relaunch`] with another file, such as the AppImage an update replaced the
-/// running one with, whose old path inside its mount is gone.
-#[cfg(feature = "desktop")]
-fn relaunch_program(
-    program: &std::path::Path,
-    arguments: &[String],
-    gpu_failure: Option<&str>,
-    link: Option<&str>,
-) -> Result<()> {
-    let mut command = std::process::Command::new(program);
-    command.args(arguments);
-    #[cfg(feature = "plugins")]
-    if yapfast_core::plugins::safe_mode() {
-        command.arg(NO_PLUGINS);
-    }
-    match gpu_failure {
-        Some(reason) => command
-            .args(["--renderer", "software"])
-            .env(GPU_FALLBACK_REASON, reason),
-        None => command.env_remove(GPU_FALLBACK_REASON),
-    };
-    // Last, as nothing after it is read.
-    if let Some(link) = link {
-        command.args([OPEN_LINK, link]);
-    }
-    #[cfg(unix)]
-    {
-        use std::os::unix::process::CommandExt;
-        Err(command.exec()).context("could not restart Yapfast")
-    }
-    #[cfg(not(unix))]
-    {
-        // Waiting for the replacement would keep this process and its stopped
-        // window alive until the new client closes.
-        command.spawn().context("could not restart Yapfast")?;
-        std::process::exit(0);
-    }
-}
-
 /// Opens the window (docs/client/window.md) with the desktop around it
 /// (`desktop`): one Yapfast for each data folder, the desktop entry,
 /// starting at sign-in and Discord's links kept up to date.
@@ -460,18 +419,8 @@ fn launch(
     // Before the single-instance check, so what it says is kept.
     logging::init_desktop(&root, start.console, log_level);
     log_link_notice(link_notice);
-    let instance = if preview {
-        instance::Instance::default()
-    } else {
-        match instance::claim(
-            &root,
-            !multiple_windows,
-            start.background,
-            start.open_link.clone(),
-        ) {
-            instance::Start::Run(instance) => instance,
-            instance::Start::Handed => return Ok(()),
-        }
+    let Some(instance) = claim::claim(&root, preview, !multiple_windows, &start) else {
+        return Ok(());
     };
     let result = crash::run(&root, || {
         run_desktop(root.clone(), preview, start, instance)
@@ -504,6 +453,10 @@ fn run_desktop(
     yapfast_core::keep_discord_files(&root);
     let runtime = std::sync::Arc::new(runtime);
     let shell = desktop::Shell::new(runtime.clone(), preview, instance);
+    #[cfg(feature = "rune")]
+    if rune_window::chosen() {
+        return rune_window::run(runtime, root, preview, &start, &shell);
+    }
     let ran = yapfast_iced::run(
         runtime,
         root,

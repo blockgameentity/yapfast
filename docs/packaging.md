@@ -42,7 +42,8 @@ one built on a distribution would. That's what lets the host's GPU driver,
 Mesa or NVIDIA's, load into it: a driver needs the glibc it was built for, and
 NVIDIA's must match the kernel module, so neither can come in the AppImage.
 Nothing else is bundled either. Besides the C and C++ runtimes, the binary
-links only GLib and PulseAudio's client, which every desktop has, and it
+links only GLib, PulseAudio's client and ALSA's library (cpal's ALSA host links it),
+which every desktop has, and it
 loads EGL, Vulkan, Wayland, X11 and PipeWire at runtime.
 
 The derivation fails if the binary links anything else, or asks for a glibc
@@ -242,7 +243,9 @@ release that follows it.
 what to offer, in functions the tests call without a network;
 `src/desktop.rs` keeps the last list for the session (its `Updates`), and
 `crates/yapfast-iced/src/updates.rs` asks for a look on its timer and shows
-what was found, which About draws (`settings/updates.rs`). The saved choices
+what was found, which About draws (`settings/updates.rs`); the Rune window's
+`crates/yapfast-rune/src/updates.rs` does the same, with About in
+`view/settings/about.rs`. The saved choices
 are `check_for_updates`,
 `update_nightlies` and `skipped_update` in `layout.json`.
 

@@ -54,7 +54,9 @@ free heap, `hide` and `show` hide and show the window, `close` and `quit`
 end it, `destroy` drops the window without giving its memory back,
 `open` and `create` open it as the tray's Open Yapfast does, `theme ID`
 chooses a theme and keeps it, and `stage`, `stage-aside` and `pick` go to
-the core.
+the core. The Rune window runs only lines written after it started, so a
+Yapfast that restarts itself in place (the tray's Restart) doesn't run the
+session's earlier commands again.
 
 ## The window and the desktop
 
@@ -82,10 +84,14 @@ show on no monitor, as after one was unplugged, is left for where Windows
 made the window, and a window larger than its monitor's work area is
 shrunk to it.
 What iced doesn't do, the root crate's desktop modules do:
-`src/desktop.rs` fills in the window's `Desktop` (`desktop.rs`) with the
-tray, notifications, the single
-instance, starting at sign-in, Discord's links, the clipboard's pictures,
-updates, the window's icon and, on Wayland, files dragged over it. They
+`src/desktop.rs` fills in the window's desktop with the tray,
+notifications, the single instance, starting at sign-in, Discord's links,
+the clipboard's pictures, updates, the window's icon and, on Wayland,
+files dragged over it. Most of it needs no window and is
+`yapfast_core::desktop::Desktop` (`src/desktop/neutral.rs`), which the
+Rune window takes as well; yapfast-iced's `Desktop` (`desktop.rs`) adds
+what acts on iced's window: bringing it forward, blurring behind it, its
+place and its taskbar icon. They
 tell the window what they hear through a `Tell`, from threads of their
 own, which a stream hands to the event loop as messages; nothing polls.
 On Wayland, a seat has one data device for both Iced's text clipboard

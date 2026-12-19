@@ -1,6 +1,6 @@
 # Application core and client UI
 
-Yapfast's Cargo workspace has nine packages: the executable and the crates that
+Yapfast's Cargo workspace has ten packages: the executable and the crates that
 build into its process, the three that make up the plugin system, one of which
 is a binary of its own, and the stand-ins the test display runs beside the
 window. The root `yapfast` package is the executable: the command-line entry
@@ -15,6 +15,12 @@ login, the gateway, the HTTP API and voice.
 [`crates/yapfast-iced-kit`](../crates/yapfast-iced-kit) is what its screens are
 built from (the theme, controls, forms, dialog frames and its own widgets),
 knowing nothing of the core.
+[`crates/yapfast-rune`](../crates/yapfast-rune) is the window again, in
+[Rune](https://github.com/anomalyco/rune), replacing the iced one area by
+(../crates/yapfast-mobile) is that window on a phone: the
+entry point Android loads, with Discord and no desktop around it, and the
+Kotlin activity that hands it the app's folder; see
+[Android](building.md#android).
 [`crates/yapfast-plugin-api`](../crates/yapfast-plugin-api) holds the wire types
 Yapfast and the plugin helper both build,
 [`crates/yapfast-plugins`](../crates/yapfast-plugins) holds the plugin system's
@@ -46,7 +52,9 @@ its tests in `tests/`. The menus a right click opens are in `menus.rs`,
 `place_menus.rs` and `person_menu.rs`. The widgets, fonts and icons are
 `crates/yapfast-iced-kit`. The root crate's `src/` holds `main.rs` and one
 module per part of the desktop, which `desktop.rs` hands the window as its
-`Desktop`.
+desktop: `yapfast_core::desktop::Desktop`, the parts that don't need the
+window, which the Rune window (`crates/yapfast-rune`) takes too, and
+yapfast-iced's `Desktop` on top of it, the parts that act on iced's window.
 
 The Discord connection is `crates/yapfast-discord/src/service.rs`, with its
 parts in `service/`: `tracker.rs` keeps the account's servers, voice, DMs,
@@ -178,9 +186,10 @@ Yapfast's own sound outside LiveKit's calls goes through
 meter, ringing, Yapfast's sounds, a watched stream's or a video's sound, and what
 other applications play for Go Live. It opens a microphone or speakers by the
 device id LiveKit lists, `None` being the system's default, and reads or writes
-on the caller's thread in the caller's own buffers. On Linux that's
-PulseAudio, or PipeWire's PulseAudio server; on Windows it's WASAPI in shared
-mode, with WebRTC's device ids naming its endpoints.
+on the caller's thread in the caller's own buffers. That's libpulse on Linux
+(PulseAudio, or PipeWire's PulseAudio server), cpal on macOS, iOS and
+Android, and WASAPI in shared mode on Windows, with
+WebRTC's device ids naming its endpoints; see [Sound backends](voice.md#sound-backends).
 
 Each `ChatRoom` carries its `network` and its `capabilities`, such as
 whether its messages can be forwarded or its channels sit under
