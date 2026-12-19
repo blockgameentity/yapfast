@@ -462,7 +462,7 @@ fn link_arguments(arguments: &mut Vec<String>) -> Vec<String> {
 /// A link as one word, when it names a place this Yapfast can open.
 fn written_link(link: &str) -> Option<String> {
     #[cfg(feature = "desktop")]
-    return yapfast_core::discord::discord_link(link);
+    return yapfast_rune::link_to_open(link);
     #[cfg(not(feature = "desktop"))]
     {
         let _ = link;

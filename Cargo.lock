@@ -12419,6 +12419,7 @@ dependencies = [
  "tokio",
  "tracing",
  "windows-registry",
+ "x11rb",
  "xkeysym",
  "yapfast-core",
  "yapfast-plugin-api",

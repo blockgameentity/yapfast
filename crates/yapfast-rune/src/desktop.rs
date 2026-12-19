@@ -55,6 +55,8 @@ pub struct Around {
     /// Whether the window is transparent and what the desktop draws behind
     /// it, as last asked (`see_through`).
     pub(crate) backdrop: (bool, rune::WindowBackdrop),
+    /// The native window's handle, as Rune last made it (`native`).
+    pub(crate) window: Option<rune::WindowHandle>,
     /// Decoded custom sound files loaded from `<root>/custom-sounds/`.
     pub(crate) custom_sounds: crate::custom_sounds::CustomSounds,
     /// Last error when decoding or saving a custom sound file.
@@ -82,6 +84,7 @@ impl Default for Around {
             taskbar: None,
             system: Default::default(),
             backdrop: (false, rune::WindowBackdrop::None),
+            window: None,
             custom_sounds: Default::default(),
             custom_sound_error: None,
             pending_link: None,
@@ -416,6 +419,12 @@ impl Window {
         let Some(link) = self.around.pending_link.take() else {
             return;
         };
+        // A click on a notification that started Yapfast, or reached it as a
+        // link, opens what a click on it does.
+        if let Some(room) = crate::notify::room_of_link(&link) {
+            self.heard(Heard::Opened(room));
+            return;
+        }
         match crate::links::discord_action(self.client.state(), &link) {
             Some(action) => self.dispatch(action),
             None => tracing::warn!("a later start handed Yapfast a link it can't open"),
@@ -436,6 +445,9 @@ impl Window {
                 Sound::Message
             };
             self.play(sound, share);
+        }
+        if !alert.call {
+            self.flash_taskbar();
         }
         let sharing = self.client.state().voice.sharing.is_some();
         let streamer = self.prefs.streamer.active(sharing);
@@ -514,6 +526,9 @@ impl Window {
     pub fn on_focus(&mut self, focused: bool, tx: &mut Tx) {
         self.around.focused = focused;
         self.sync_images(tx);
+        if focused {
+            self.stop_flashing();
+        }
         if !focused {
             self.keys_lost();
         }

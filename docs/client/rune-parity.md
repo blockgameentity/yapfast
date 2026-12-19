@@ -50,9 +50,9 @@ windows (`Tx::open_shared_window`, `AppHandle::open_shared_window`).
 | A call tile popped out (Pop Out Stream, Video, User) with Stay On Top and Return | `call/popout.rs` | partial | Rune draws the pop-out over the window (`view/call/popout.rs`). A window of its own is `Tx::open_shared_window`, which takes a state shared by `Rc`; `Window` isn't built for that |
 | Several Yapfast windows (`multiple_windows`) | `instance.rs` | done | Rune's `single_instance` skip |
 | Placement kept across starts | `shell.rs` | impossible | Rune restores a frame on macOS only (`remember_frame`) |
-| Flash the taskbar on Windows (`flash_taskbar`) | `shell.rs` | impossible | no `Tx` call flashes the taskbar |
+| Flash the taskbar on Windows (`flash_taskbar`) | `shell.rs` | done | `native.rs`: `WindowHandle::flash`, which Rune does with `FlashWindowEx`, on a message that arrives while Yapfast isn't focused (not a call), stopped when the window is focused again. The handle comes from `App::on_window`, not a `Tx` call. Written for Windows and checked only as types: no Windows machine here |
 | GPU-failure banner | `graphics.rs` | impossible | Rune opens on the CPU painter and hands over, with no failure to report |
-| Blur behind a see-through window on X11 | `src/blur.rs` | impossible | `_KDE_NET_WM_BLUR_BEHIND_REGION` isn't one of `WindowBackdrop`'s |
+| Blur behind a see-through window on X11 | `src/blur.rs` | done | `native/x11_blur.rs`: `x11rb` sets `_KDE_NET_WM_BLUR_BEHIND_REGION` on the window id from `WindowHandle::with_raw_handle`, when the window is made and when Appearance's look changes. Tested against Xvfb; on KWin's X11 session only, which isn't here |
 | Closing into the tray, tray menu, notifications, sounds, single instance, links, autostart, updates, away | `shell.rs`, `desktop.rs` | done | see [rune.md](rune.md) |
 
 ## Keyboard
@@ -87,7 +87,8 @@ windows (`Tx::open_shared_window`, `AppHandle::open_shared_window`).
 | Peeking at channels (`peek_channels`) | `peek.rs` | missing | |
 | Submenus beside or sliding (`submenus_beside`, `submenus_slide`) | `menus.rs` | missing | |
 | Theme packages: art, fonts, sounds, motion, chrome, text effects, transitions, readable text, text glow (`theme_art.rs`, `theme_chrome.rs`, `theme_effects.rs`, `theme_transition.rs`) | `theme*.rs` | missing | Rune draws a package's colours only; a large port of its own |
-| Notification's click when Yapfast isn't running; the tray menu's Open focusing a Wayland window | `notify.rs`, `tray.rs` | impossible | needs `Identity::activation` and the installer; a menu pick has no activation token |
+| Notification's click when Yapfast isn't running | `notify.rs` | partial | Windows: done as written, with `Identity::activation("yapfast")`: a toast opens `yapfast://notification/<id>?room=…`, which starts Yapfast or reaches the running one, and `notify::room_of_link` reads the conversation from it (unit-tested; no Windows machine here). Linux: impossible, as a notification server hands a click back only to the process that posted it, so the desktop entry hint raises a Yapfast that runs, and cannot carry the room to one that doesn't |
+| The tray menu's Open focusing a Wayland window | `tray.rs` | impossible | Rune hands an xdg-activation token only with the icon's click (`TrayEvent::Activate`); `TrayEvent::Menu(String)` carries none and its dbusmenu never reads the token the host provides. The app can't make a token itself: one needs the serial of an input event on its own surface, and a window closed into the tray has none. Needs Rune to put the token in `TrayEvent::Menu` |
 | Font smoothing's restart note | `settings/font.rs` | impossible | Rune switches smoothing live |
 | Linux idle on sway, Hyprland, COSMIC and X11 | `idle.rs` | partial | the root crate's helper stays |
 

@@ -30,6 +30,7 @@ mod keybinds;
 mod links;
 mod lists;
 mod look;
+mod native;
 mod notify;
 mod pictures;
 mod plugins;
@@ -68,6 +69,7 @@ pub use crash_dialog::show as show_crash_dialog;
 pub use desktop::release_discord_links;
 #[cfg(desktop)]
 pub use instance::{claim_instance, instance_id, release_instance};
+pub use links::link_to_open;
 pub use updates::{Build, Exit};
 
 /// How the window starts.
@@ -160,6 +162,13 @@ pub fn run(
     if options.background {
         app = app.windowless();
     }
+    // The window's own handle, for what only it can do (`native`): flashing the
+    // taskbar, and blur behind it on X11.
+    let window_handle = app.handle();
+    app = app.on_window(move |window| {
+        let window = window.clone();
+        window_handle.update(move |w, _| w.window_made(window));
+    });
     // Scroll speed: Rune takes the wheel's line when the app is made.
     if let Some(line) = apply::wheel_line(&prefs) {
         app = app.wheel_line(line);
