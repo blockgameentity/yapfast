@@ -45,6 +45,8 @@ pub struct Prefs {
     pub notification_text: bool,
     /// Closing the window leaves Yapfast in the tray, where there is one.
     pub close_to_tray: bool,
+    /// Whether the sign-in entry starts Yapfast in the tray (`autostart`).
+    pub autostart_tray: Option<bool>,
     /// Tell Discord when the user is idle/away.
     pub show_idle: bool,
     /// The desktop icons' artwork, as iced's Appearance keeps it.
@@ -203,6 +205,7 @@ impl Prefs {
             notifications: flag("notifications", true),
             notification_text: flag("notification_text", true),
             close_to_tray: flag("close_to_tray", true),
+            autostart_tray: raw.get("autostart_tray").and_then(Value::as_bool),
             show_idle: flag("show_idle", true),
             application_icon: icon("application_icon").unwrap_or_default(),
             tray_icon: icon("tray_icon"),
@@ -309,6 +312,11 @@ impl Prefs {
     pub fn set_notifications(&mut self, on: bool) {
         self.notifications = on;
         self.set_bool("notifications", on);
+    }
+
+    pub fn set_autostart_tray(&mut self, on: bool) {
+        self.autostart_tray = Some(on);
+        self.set_bool("autostart_tray", on);
     }
 
     pub fn set_notification_text(&mut self, on: bool) {

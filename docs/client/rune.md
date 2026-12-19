@@ -165,6 +165,8 @@ uses now:
 | Concern | The Rune window | `src/` left | Gap |
 |---|---|---|---|
 | Light or dark, reduced motion | `appearance.rs`: `ColorScheme::System`, and what the view reads (`Cx::system_dark`, `Cx::system_reduced_motion`) from Rune's portal watch (GSettings, GTK and `kdeglobals` where there is no portal), the system's own on Windows and macOS, the platform's on iOS and Android | `color_scheme.rs`, `motion.rs`: delete at cutover | none |
+| Starting at sign-in | `autostart.rs`: `rune::login_item` writes the entry the iced window and the installer do (Linux `<app id>.desktop`; Windows the `Run` value `Yapfast`) | `autostart.rs`: delete at cutover (`main` still refreshes the entry each start) | Rune says an entry is there, not its arguments, so the tray mode is kept in `layout.json` (`autostart_tray`); an entry with none yet is read once through `Desktop::autostart`. Flatpak's Background portal has no status query, so there the page is hidden |
+| Launcher and taskbar badge | `rune::taskbar::set_app_badge` | `taskbar.rs`: delete at cutover | none |
 
 ## What it does so far
 

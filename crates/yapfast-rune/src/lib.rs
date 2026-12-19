@@ -10,6 +10,7 @@
 
 mod appearance;
 mod area;
+mod autostart;
 mod away;
 mod client;
 mod control_file;
