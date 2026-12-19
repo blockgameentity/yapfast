@@ -4,15 +4,16 @@
 
 use std::sync::OnceLock;
 
-use yapfast_core::desktop::{Desktop, Heard, Tell};
+use yapfast_core::desktop::{Desktop, Tell};
 
 /// The window's ear, for the answer to a prompt.
 static TELL: OnceLock<Tell> = OnceLock::new();
 
 /// Tells the window the microphone's prompt was answered.
+#[cfg(target_os = "android")]
 pub fn microphone_answered(granted: bool) {
     if let Some(tell) = TELL.get() {
-        tell(Heard::Microphone(granted));
+        tell(yapfast_core::desktop::Heard::Microphone(granted));
     }
 }
 

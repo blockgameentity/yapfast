@@ -496,7 +496,9 @@ ported to the desktop layout is on the phone. The page stack is the window's,
 not the core's: `AppState.selected` stays, so drafts, history and unread
 marks keep working. Actions that open a conversation or a screen beside it
 push Conversation (`Window::mobile_enter`, in `dispatch`); a wide window keeps
-Conversation, so narrowing it keeps what is open.
+Conversation, so narrowing it keeps what is open. The sign-in screen notes the
+window's size too, for its own layout, but the page stack waits for the preview
+or an account (`Window::mobile_sync`).
 
 **Back is Escape.** The Back button, the Back key and Android's Back (which
 Rune sends as `Key::Escape`, through `App::on_key`) all run

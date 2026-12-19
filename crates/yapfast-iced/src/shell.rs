@@ -638,6 +638,8 @@ impl App {
             }
             Heard::Updates => crate::updates::updates_heard(self),
             Heard::Drag(drag) => self.dragged(drag),
+            // Only a phone asks for the microphone.
+            Heard::Microphone(_) => Task::none(),
         }
     }
 
