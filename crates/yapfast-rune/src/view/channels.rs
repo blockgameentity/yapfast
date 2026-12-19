@@ -316,6 +316,9 @@ fn room_row(w: &Window, room: &ChatRoom) -> El {
     if open {
         item = item.fill(look.active);
     }
+    if room.voice && !room.people.is_empty() {
+        item = super::call::roster::mark(item, room);
+    }
     if room.voice && occupants > 0 {
         item = item.child(
             text(occupants.to_string())

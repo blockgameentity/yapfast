@@ -250,5 +250,15 @@ previews, the connection card's stats, the input meter) and `overlays`.
 - `details.rs` is the connection card (Connection, Privacy, Stream tabs).
 - `dm.rs` shows a DM's call over its messages, the incoming card (a ring
   that pulses while the tone plays) and the switch modal.
-- Rune has no tooltip, icon or second-window API, so controls are small
-  buttons carrying their words, and nothing pops out into its own window.
+- `popout.rs` is a tile popped out of the stage (a button on each tile): a card
+  over the window with its picture, Return to Yapfast, and Stay On Top /
+  Remove From Top, which puts it over the call's popups or under them. Rune
+  draws one window, so a card is in it and not an operating-system window.
+- `corner.rs` is the call while it isn't on screen: the stream watched, this
+  account's screen or someone's camera in a corner (a click returns to the
+  call, a drag to another corner moves it, its grip resizes it and
+  `corner_width` in `layout.json` keeps the width).
+- `roster.rs` is the card beside a voice channel's sidebar row, while the
+  pointer is on it: who is there, their cameras and LIVE, and how long.
+- Rune has no tooltip or icon API, so controls are small buttons carrying
+  their words.

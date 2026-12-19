@@ -57,6 +57,14 @@ pub struct Ui {
     pub members_hidden: HashSet<String>,
     /// The tiles popped out of the stage.
     pub popped: Vec<Focus>,
+    /// Which of them stay on top of the call's popups.
+    pub on_top: Vec<Focus>,
+    /// The corner's picture: the window's corner it sits in, its width as the
+    /// grip left it, and the room the window has for it.
+    pub corner_left: bool,
+    pub corner_top: bool,
+    pub corner_width: Option<f32>,
+    pub area: Option<Size>,
     /// Whose camera this account has disabled, by user id.
     pub disabled_video: BTreeSet<String>,
     /// The stage's size as the window last laid it out.
@@ -64,6 +72,9 @@ pub struct Ui {
     /// A call ringing this account, while it rings, and since when.
     pub ringer: Option<Ringer>,
     pub ring_began: Option<Instant>,
+    /// The voice channel in the sidebar the pointer is on, whose people
+    /// show on a card.
+    pub roster: Option<String>,
 }
 
 /// True when this area closed something at `layer`.
@@ -133,6 +144,10 @@ pub(super) fn overlays(w: &Window, out: &mut Vec<El>) {
     if let Some(card) = call::dm::incoming_card(w) {
         out.push(card);
     }
+    call::popout::overlay(w, out, false);
     call::popups::overlay(w, out);
     call::popups::person::overlay(w, out);
+    call::roster::overlay(w, out);
+    call::popout::overlay(w, out, true);
+    call::corner::overlay(w, out);
 }

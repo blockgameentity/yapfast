@@ -11,10 +11,13 @@ use crate::{
     window::Window,
 };
 
+pub mod corner;
 pub mod details;
 pub mod dm;
 pub mod dock;
+pub mod popout;
 pub mod popups;
+pub mod roster;
 pub mod slider;
 pub mod stage;
 pub mod stage_controls;

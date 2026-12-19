@@ -5,6 +5,7 @@
 use yapfast_core::{
     chat::VoicePerson,
     i18n::{self, tr},
+    voice,
 };
 
 pub use super::stage_layout::*;
@@ -112,6 +113,9 @@ pub fn description(w: &Window) -> String {
         return tr("Your roles on this Discord server don't let you join this channel.").into();
     }
     if let Some(room) = super::dm::dm_call(w).filter(|_| voice_here(w)) {
+        if !room.ringing.is_empty() && w.prefs.streamer.active(voice.sharing.is_some()) {
+            return tr("Calling...").into();
+        }
         let ringing: Vec<&str> = room
             .ringing
             .iter()
@@ -143,4 +147,19 @@ pub fn description(w: &Window) -> String {
         let here = call_summary(present, tr("{} is here."), tr("{} are here."));
         format!("{here} {join}")
     }
+}
+
+/// Who watches a stream, in the call's order, but its streamer, in words.
+pub fn stream_viewers(
+    voice: &voice::State,
+    ids: &[String],
+    streamer: Option<&str>,
+) -> Option<String> {
+    let names: Vec<&str> = voice
+        .participants
+        .iter()
+        .filter(|person| Some(person.id.as_str()) != streamer && ids.contains(&person.id))
+        .map(|person| person.user.as_str())
+        .collect();
+    (!names.is_empty()).then(|| i18n::fill(tr("Watching: {}"), &[&names.join(", ")]))
 }

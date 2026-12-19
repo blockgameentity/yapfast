@@ -19,7 +19,7 @@ use crate::{
 };
 
 /// A pill over a tile's picture.
-fn pill(text_: &str, ground: rune::Color, ink: rune::Color) -> El {
+pub fn pill(text_: &str, ground: rune::Color, ink: rune::Color) -> El {
     el().px(8.0)
         .py(2.0)
         .radius(10.0)
@@ -28,7 +28,7 @@ fn pill(text_: &str, ground: rune::Color, ink: rune::Color) -> El {
 }
 
 /// A button on a tile's picture.
-fn glass(look: &Look, key: String, label: &str, press: impl Fn(&mut Window) + 'static) -> El {
+pub fn glass(look: &Look, key: String, label: &str, press: impl Fn(&mut Window) + 'static) -> El {
     row()
         .key(key)
         .role("button")
@@ -44,7 +44,7 @@ fn glass(look: &Look, key: String, label: &str, press: impl Fn(&mut Window) + 's
         .child(text(label).font(type_::SMALL).color(look.text))
 }
 
-fn watch_status(watching: &voice::Watching) -> String {
+pub fn watch_status(watching: &voice::Watching) -> String {
     if watching.frames.is_none() {
         return tr("Waiting for stream...").to_owned();
     }
@@ -262,16 +262,20 @@ pub fn tile(
         .child(chip);
     if live {
         bottom = bottom.child(pill(tr("Live"), look.danger, look.on_danger));
-        let watchers = match slot {
-            Slot::OwnScreen => voice.sharing.as_ref().map_or(0, |s| s.viewers.len()),
-            _ => 0,
+        let viewers = match slot {
+            Slot::OwnScreen => voice
+                .sharing
+                .as_ref()
+                .and_then(|s| stage::stream_viewers(voice, &s.viewers, None)),
+            Slot::Stream(index) | Slot::Person(index) => {
+                let id = &voice.participants[index].id;
+                watched(id).and_then(|watching| {
+                    stage::stream_viewers(voice, &watching.viewers, Some(&watching.user))
+                })
+            }
         };
-        if watchers > 0 {
-            bottom = bottom.child(pill(
-                &watchers.to_string(),
-                rgb(0x111214).alpha(0.7),
-                rgb(0xffffff),
-            ));
+        if let Some(viewers) = viewers {
+            bottom = bottom.child(pill(&viewers, rgb(0x111214).alpha(0.7), rgb(0xffffff)));
         }
     }
     tile = tile.child(bottom);
@@ -341,6 +345,16 @@ pub fn tile(
             move |w| {
                 w.areas.calls.full = !full;
             },
+        ));
+    }
+    if width >= 160.0 {
+        any = true;
+        let tile_focus = stage.tile_of(slot);
+        top = top.child(glass(
+            look,
+            format!("stage/pop-out/{place}"),
+            super::popout::label(w, &tile_focus),
+            move |w| super::popout::pop(w, tile_focus.clone()),
         ));
     }
     if any {
