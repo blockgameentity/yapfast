@@ -9444,6 +9444,19 @@ version = "0.1.0"
 source = "git+https://github.com/anomalyco/rune?rev=158edb00bcd15de5f28a074ae723ea326960504d#158edb00bcd15de5f28a074ae723ea326960504d"
 
 [[package]]
+name = "rune-notify"
+version = "0.0.1"
+source = "git+https://github.com/anomalyco/rune?rev=158edb00bcd15de5f28a074ae723ea326960504d#158edb00bcd15de5f28a074ae723ea326960504d"
+dependencies = [
+ "js-sys",
+ "rune-core",
+ "rune-dbus",
+ "rune-objc",
+ "rune-win32",
+ "wasm-bindgen",
+]
+
+[[package]]
 name = "rune-objc"
 version = "0.1.0"
 source = "git+https://github.com/anomalyco/rune?rev=158edb00bcd15de5f28a074ae723ea326960504d#158edb00bcd15de5f28a074ae723ea326960504d"
@@ -13844,6 +13857,7 @@ dependencies = [
  "qrcode",
  "rfd",
  "rune",
+ "rune-notify",
  "rune-window",
  "serde",
  "serde_json",

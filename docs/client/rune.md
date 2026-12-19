@@ -82,7 +82,8 @@ on the core’s preview
   are dropped.
 - `desktop.rs` is the desktop around the window: the root crate's
   `desktop::Shell`, the same the iced window takes, through
-  `yapfast_core::desktop::Desktop`. It starts the tray and notifications
+  `yapfast_core::desktop::Desktop`, for what Rune doesn't give (later
+  starts, updates, the artwork). It starts the tray and notifications
   once Rune gives the waker; what they hear (the tray's menu, a
   notification's click, a later start of Yapfast handing over) comes
   through the pump. Opening, bringing forward and quitting happen on the
@@ -94,6 +95,32 @@ on the core’s preview
   change. Closing the window closes it into the tray where one shows the
   icon and Close to tray is on (Rune keeps running, `App::keep_running`);
   otherwise Yapfast quits.
+- `tray.rs` and `notify.rs` are the tray and notifications on Rune, on every
+  platform with the same code. The tray is `rune::Tray` (a StatusNotifierItem
+  with its dbusmenu on Linux, `Shell_NotifyIcon` on its own thread on
+  Windows, an `NSStatusItem` on macOS): its menu is Open Yapfast, Disconnect
+  (only in a call, by `set_menu`), Check for updates, Restart Yapfast and
+  Quit; the unread dot is a second set of frames, drawn by the root crate's
+  resvg code (`Desktop::tray_icons`) and swapped by `set_icon` when the dot
+  comes or goes. `TrayEvent::HostChanged` becomes `TrayChoice::Available`, so
+  closing into the tray follows whether a host shows the icon (until the bus
+  says, the tray counts as shown, as before). A click's xdg-activation token
+  (the tray's `Activate`, a notification's `Click::activation_token`) goes to
+  `AppHandle::activate`. Notifications are `rune-notify`: `notify::identity`
+  gives the process its name, icon and desktop entry before the window opens
+  (on Windows the AppUserModelID, with the icon written to
+  `notifications/icon.png` in the data folder); each notification is silent,
+  carries its conversation, and a click opens it, or a plugin's button on it
+  hands over `room\u{1f}button` as the iced window's. A real window uses
+  these; the tests' fake desktop (no window) still goes through
+  `Desktop::tray` and `Desktop::notifier`, which the iced window also uses and
+  which go at the cutover with `src/tray.rs` and `src/notify.rs`.
+  Gaps against the iced window: a menu pick has no activation token, so
+  Open from the menu can't focus a Wayland window, though clicking the icon
+  can; a toast left in the notification centre after Yapfast quit does not
+  start it (that needs `Identity::activation("yapfast")` and the installer's
+  or Settings' scheme registration, with `rune_notify::click_from_url` on the
+  link `--open-link` hands over).
 - `updates.rs` looks for releases as the iced window does: at start and
   every six hours with Check for updates on (a wake on Rune's clock, not a
   timer thread), on Check now and the tray's Check for updates, and tells

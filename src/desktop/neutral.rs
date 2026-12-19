@@ -84,6 +84,33 @@ impl yapfast_core::desktop::Desktop for Shell {
         Some(Box::new(Tray(tray)))
     }
 
+    fn tray_icons(
+        &self,
+        root: &Path,
+        source: IconTarget,
+        choice: &IconChoice,
+        unread: bool,
+        sizes: &[u32],
+    ) -> Vec<(Vec<u8>, u32, u32)> {
+        let artwork = Artwork::load(root, source, choice);
+        sizes
+            .iter()
+            .filter_map(|&size| artwork.tray(size, unread))
+            .map(|icon| (icon.pixels, icon.width, icon.height))
+            .collect()
+    }
+
+    fn notification_icon(&self) -> Option<&'static [u8]> {
+        #[cfg(windows)]
+        {
+            crate::notify::icon_png()
+        }
+        #[cfg(not(windows))]
+        {
+            None
+        }
+    }
+
     fn tray_token(&self) -> Option<String> {
         crate::tray::take_activation_token()
     }
