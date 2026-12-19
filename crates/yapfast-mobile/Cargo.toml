@@ -27,6 +27,10 @@ yapfast-rune = { path = "../yapfast-rune", default-features = false }
 # The activity's reference and the VM, which JNI calls from Kotlin hand over.
 # The version libwebrtc uses.
 jni = "0.21"
+# The one the certificate verifier takes its environment in.
+jni_verifier = { package = "jni", version = "0.22" }
+# Its Java half is dexed into the APK; this hands it the application's context.
+rustls-platform-verifier = "0.7"
 # Rune's notifications ask for their permission; this crate forwards the answer.
 rune-notify = { git = "https://github.com/anomalyco/rune", rev = "158edb00bcd15de5f28a074ae723ea326960504d" }
 

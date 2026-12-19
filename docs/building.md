@@ -536,10 +536,20 @@ packager once (`cargo install` of the pinned `rune-cli` revision, into
 that compiles the crate, dexes Rune's Kotlin host and `android/src`
 (`YapfastActivity`, which hands the app's folder and context to Rust through
 JNI before Rune starts), and aligns and signs the APK. The script then dexes
-LiveKit's `libwebrtc.jar`, the Java half of libwebrtc, into one more `classes`
-file (`packaging/android/add_dex.py`; `rune android build` takes no extra jars)
-and signs again with the same key. The build is Cargo's release profile without
-LTO, as `fast` is to the desktop's; `--final` uses the release profile itself.
+LiveKit's `libwebrtc.jar`, the Java half of libwebrtc, and the classes of
+`rustls-platform-verifier-android` (the Java half of the TLS certificate
+verifier, from the pinned AAR the script downloads once into
+`target/rustls-platform-verifier/`, checked against a SHA-256) into one more
+`classes` file each (`packaging/android/add_dex.py`; `rune android build` takes
+no extra jars) and signs again with the same key. `YapfastActivity`'s
+`initialize` hands the verifier the application's context
+(`android::certificate_verifier`); without both halves the first TLS
+connection panics. Android's revocation checks fetch over HTTP, which an app
+refuses by default and reports as a revoked certificate, so the manifest
+points `networkSecurityConfig` at `res/xml/network_security_config.xml`, the
+AAR's list of the CAs' revocation hosts (copy it again when the version
+moves). The build is Cargo's release profile without LTO, as `fast` is to the
+desktop's; `--final` uses the release profile itself.
 `rune android build` makes the debug key in `target/android-<abi>/android/`, so
 APKs built on two machines don't install over each other.
 

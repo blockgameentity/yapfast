@@ -2,7 +2,7 @@
 //! [`Java_dev_yapfast_YapfastActivity_initialize`] with what only Java has,
 //! then runs [`start`] when its view is ready.
 
-use std::{path::PathBuf, sync::OnceLock};
+use std::{mem::ManuallyDrop, path::PathBuf, sync::OnceLock};
 
 use jni::{
     JNIEnv, JavaVM,
@@ -89,6 +89,7 @@ pub extern "system" fn Java_dev_yapfast_YapfastActivity_initialize<'local>(
         // Only the first start's folder counts, and it's always the same.
         let _ = yapfast_core::set_default_directory(PathBuf::from(String::from(files)));
     }
+    certificate_verifier(&env, &context);
     let (Ok(vm), Ok(context)) = (env.get_java_vm(), env.new_global_ref(&context)) else {
         return;
     };
@@ -109,6 +110,32 @@ pub extern "system" fn Java_dev_yapfast_YapfastActivity_initialize<'local>(
             vm.get_java_vm_pointer().cast(),
             context.as_obj().as_raw().cast(),
         );
+    }
+}
+
+/// Gives `rustls-platform-verifier` the application's context, so a TLS
+/// connection checks the server's certificate with Android's trust store: the
+/// verifier panics on the first connection without it. Its Java half,
+/// `org.rustls.platformverifier`, is dexed in by `scripts/build-android`.
+fn certificate_verifier(env: &JNIEnv<'_>, context: &JObject<'_>) {
+    use jni_verifier::{EnvUnowned, Outcome, objects::JObject as Object};
+    // SAFETY: the pointer is the live environment of this native call, and
+    // the context one of its local references, which `borrowed` never frees:
+    // `owned` is the reference the verifier takes.
+    let outcome = unsafe {
+        let mut unowned = EnvUnowned::from_raw(env.get_raw().cast());
+        unowned
+            .with_env(|env| -> jni_verifier::errors::Result<()> {
+                let borrowed = ManuallyDrop::new(Object::from_raw(env, context.as_raw().cast()));
+                let owned = env.new_local_ref(&*borrowed)?;
+                rustls_platform_verifier::android::init_with_env(env, owned)
+            })
+            .into_outcome()
+    };
+    match outcome {
+        Outcome::Ok(()) => {}
+        Outcome::Err(error) => tracing::error!(%error, "TLS certificates can't be checked"),
+        Outcome::Panic(_) => tracing::error!("TLS certificates can't be checked"),
     }
 }
 
