@@ -12111,7 +12111,10 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "jni 0.21.1",
+ "jni 0.22.4",
  "rune",
+ "rune-notify",
+ "rustls-platform-verifier",
  "tracing",
  "yapfast-core",
  "yapfast-rune",

@@ -492,7 +492,9 @@ ported to the desktop layout is on the phone. The page stack is the window's,
 not the core's: `AppState.selected` stays, so drafts, history and unread
 marks keep working. Actions that open a conversation or a screen beside it
 push Conversation (`Window::mobile_enter`, in `dispatch`); a wide window keeps
-Conversation, so narrowing it keeps what is open.
+Conversation, so narrowing it keeps what is open. The sign-in screen notes the
+window's size too, for its own layout, but the page stack waits for the preview
+or an account (`Window::mobile_sync`).
 
 **Back is Escape.** The Back button, the Back key and Android's Back (which
 Rune sends as `Key::Escape`, through `App::on_key`) all run
@@ -502,6 +504,18 @@ sheet and Conversation (`mobile_escape`). On Home it closes nothing, and
 Android leaves the app. `App::on_back_gesture` is set to a handler that
 declines: Android hands the system's Back to Rune only when the window has a
 handler, and a declined gesture falls back to Escape.
+
+**Permissions** (`permissions.rs`). On a phone the microphone's is asked
+before the first call: the actions that join or unmute, a click on a voice
+channel and calling someone included (`Window::opens_microphone`), wait in
+`Window::dispatch` while `Desktop::ask_microphone` shows the system's
+prompt, then go ahead on `Heard::Microphone`, allowed or not, since the core
+already says "Check permissions" when the microphone won't open. Notifications'
+(Android 13 and later) is asked once an account is linked, through
+`rune_notify::request_permission`. `yapfast-mobile` implements the prompt in
+`YapfastActivity` and forwards the answers; `rune_notify` asks through the
+activity, which `initialize` hands it (`rune_notify::android::init`) and
+`onDestroy` takes back, and without it no dialog shows.
 
 Tests are in `src/tests/mobile_*.rs`, at 390×844. Screenshots at that size:
 `YAPFAST_RUNE_ARGS="--snap shot.png --settle --size 390x844"

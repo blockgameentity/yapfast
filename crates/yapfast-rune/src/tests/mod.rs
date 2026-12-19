@@ -27,7 +27,9 @@ mod messages;
 mod mobile_nav;
 mod mobile_pages;
 mod mobile_settings;
+mod mobile_signin;
 mod people;
+mod permissions;
 mod picker;
 #[cfg(feature = "plugins")]
 mod plugin_column;

@@ -33,6 +33,7 @@ mod lists;
 mod look;
 mod native;
 mod notify;
+mod permissions;
 mod pictures;
 mod placement;
 mod plugins;
