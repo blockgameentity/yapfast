@@ -16,6 +16,9 @@ enum Source {
     X11(x11rb::rust_connection::RustConnection, u32),
     #[cfg(windows)]
     Win32(isize),
+    /// Nothing reads the pointer on this platform; `at` says so.
+    #[cfg(not(any(target_os = "linux", windows)))]
+    Unavailable,
 }
 
 impl Pointer {
@@ -24,8 +27,12 @@ impl Pointer {
         window: &(impl raw_window_handle::HasWindowHandle + ?Sized),
         scale: f64,
     ) -> Option<Self> {
+        #[cfg(any(target_os = "linux", windows))]
         use raw_window_handle::RawWindowHandle;
         let handle = window.window_handle().ok()?.as_raw();
+        #[cfg(not(any(target_os = "linux", windows)))]
+        let _ = handle;
+        #[cfg(any(target_os = "linux", windows))]
         let source = match handle {
             #[cfg(target_os = "linux")]
             RawWindowHandle::Xlib(handle) => Self::x11(handle.window as u32)?,
@@ -35,6 +42,8 @@ impl Pointer {
             RawWindowHandle::Win32(handle) => Source::Win32(handle.hwnd.get()),
             _ => return None,
         };
+        #[cfg(not(any(target_os = "linux", windows)))]
+        let source = Source::Unavailable;
         Some(Self { source, scale })
     }
 
@@ -50,6 +59,15 @@ impl Pointer {
     }
 
     /// Where it is now, unless the platform won't say.
+    #[cfg(not(any(target_os = "linux", windows)))]
+    pub fn at(&self) -> Option<(f64, f64)> {
+        let Source::Unavailable = self.source;
+        let _ = self.scale;
+        None
+    }
+
+    /// Where it is now, unless the platform won't say.
+    #[cfg(any(target_os = "linux", windows))]
     pub fn at(&self) -> Option<(f64, f64)> {
         let (x, y) = match &self.source {
             #[cfg(target_os = "linux")]
