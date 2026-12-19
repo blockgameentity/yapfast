@@ -272,7 +272,7 @@ pub fn tools_bar(w: &Window) -> Option<El> {
         strip = strip.child(small_button(
             look,
             "composer/create-poll",
-            tr("Create a Poll"),
+            tr("Create Poll"),
             Kind::Primary,
             |w| {
                 w.composer_tools.tools_open = false;

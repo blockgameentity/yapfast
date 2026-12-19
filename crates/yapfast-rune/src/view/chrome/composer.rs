@@ -288,7 +288,7 @@ pub(crate) fn view(w: &Window, room: &ChatRoom) -> El {
         );
         if state.can_attach() {
             input_row = input_row.child(
-                tool(w, "composer/attach", tr("Attach files"), "📎", false, true).on_press(
+                tool(w, "composer/attach", tr("Upload a File"), "📎", false, true).on_press(
                     |w: &mut Window| w.attach_files(crate::view::uploads::Place::Channel),
                 ),
             );
