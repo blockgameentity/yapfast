@@ -30,6 +30,8 @@ mod mobile_settings;
 mod people;
 mod picker;
 #[cfg(feature = "plugins")]
+mod plugin_column;
+#[cfg(feature = "plugins")]
 mod plugin_dress;
 #[cfg(feature = "plugins")]
 mod plugin_menus;

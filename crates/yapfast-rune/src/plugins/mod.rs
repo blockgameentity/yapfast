@@ -5,6 +5,8 @@
 //! indicators, web-named key forwarding, and the declarative `Tree` renderer.
 
 #[cfg(feature = "plugins")]
+pub(crate) mod column;
+#[cfg(feature = "plugins")]
 pub(crate) mod files;
 #[cfg(feature = "plugins")]
 pub(crate) mod kit_icons;
@@ -61,6 +63,8 @@ pub(crate) struct PluginsUi {
     pub toasts_expanded: bool,
     #[cfg(feature = "plugins")]
     pub strip: tabs::Strip,
+    #[cfg(feature = "plugins")]
+    pub column: column::Column,
     #[cfg(feature = "plugins")]
     pub tabs: BTreeMap<String, usize>,
     #[cfg(feature = "plugins")]

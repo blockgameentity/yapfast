@@ -110,6 +110,17 @@ mod off {
         pub(crate) fn plugin_strip(&self, _: bool) -> Option<rune::El> {
             None
         }
+        pub(crate) fn plugin_taken_folders(&self) -> &std::collections::BTreeSet<String> {
+            static NONE: std::collections::BTreeSet<String> = std::collections::BTreeSet::new();
+            &NONE
+        }
+        pub(crate) fn follow_column(&mut self) -> bool {
+            false
+        }
+        pub(crate) fn plugin_column_view(&self) -> Option<rune::El> {
+            None
+        }
+        pub(crate) fn plugin_column_click(&mut self, _: &crate::rail::Item, _: bool) {}
         pub(crate) fn plugin_surface_rows(&self, _: super::Surface, _: &str) -> Vec<Row> {
             Vec::new()
         }

@@ -650,6 +650,16 @@ off (`plugin_looks_off`) or that is off where they are keeps only what it adds.
   a right click opens the plugins' `tab` rows. Pictures from Discord's CDN are
   asked of the picture store with `Window::load_strip_pictures`; a picture from
   anywhere else isn't fetched, and the tab shows its room's face.
+- The rail column (`plugins/column.rs`, `ui.set_column`): a column as wide as the
+  rail, on the rail's ground, between it and the channel list, made of the
+  rail's own tiles (`view/rail/mod.rs::tiles`) from a rail that has the column's
+  folders open (`rail::items` with `Folders`); the folders it lists stay shut in
+  the rail (`Window::plugin_taken_folders`, which the rail's key hashes). Its
+  entries are folders (with their face when `folder_faces`), servers, lines and
+  the plugin's tiles (an `https://` picture, a count badge as mentions, other
+  words as an unread dot). A tile does what the rail's does and the plugin hears
+  `column_click` (`server`, `folder` or `item`); the column's tiles aren't
+  dragged. `ui.open_folder` opens or closes a folder as a click would.
 
 Times: message times are worked out in the view (`view/times.rs`) on the
 clock Settings chose, 12-hour, 24-hour or Auto (the system's, read once by

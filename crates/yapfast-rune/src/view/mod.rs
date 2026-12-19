@@ -62,7 +62,7 @@ pub(crate) mod profile_kit;
 pub(crate) mod profile_look;
 pub(crate) mod profile_tabs;
 pub mod qr;
-mod rail;
+pub(crate) mod rail;
 pub(crate) mod reaction_tip;
 pub(crate) mod reactions;
 mod requests;
@@ -150,6 +150,7 @@ fn page(w: &Window, cx: &mut Cx<Window>) -> El {
             w.stage_dropped(uploads::Place::Channel, paths);
         })
         .child(mobile::home(w, rail::view))
+        .child(mobile::home(w, rail::column))
         .child(mobile::home(w, channels::view))
         .child(main);
     if mobile::on_home(w) {

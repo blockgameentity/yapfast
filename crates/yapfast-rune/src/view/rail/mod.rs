@@ -28,8 +28,7 @@ pub fn view(w: &Window) -> El {
         return el().key("rail").w(0.0).h_full();
     }
     let model = &w.areas.rail.model;
-    let state = w.client.state();
-    let mut list = col()
+    let list = col()
         .key("rail/list")
         .w_full()
         .gap(8.0)
@@ -37,39 +36,7 @@ pub fn view(w: &Window) -> El {
         .items_center()
         .child(tile::home(w, &model.home))
         .child(el().w(32.0).child(line(look)));
-    let mut items = model.items.iter().peekable();
-    let mut first = true;
-    while let Some(item) = items.next() {
-        match &item.kind {
-            Kind::Divider => {
-                // Nothing above it to divide from: no line.
-                if !first {
-                    list = list.child(el().w(32.0).child(line(look)));
-                }
-            }
-            Kind::Folder {
-                open: true, tint, ..
-            } => {
-                let mut group = col()
-                    .w(ICON + 8.0)
-                    .items_center()
-                    .gap(8.0)
-                    .py(4.0)
-                    .radius(16.0 + 4.0)
-                    .fill(tile::tinted(*tint, 0.22))
-                    .child(tile::item(w, item));
-                while let Some(nested) =
-                    items.next_if(|next| matches!(next.kind, Kind::Nested { .. }))
-                {
-                    group = group.child(tile::item(w, nested));
-                }
-                list = list.child(group);
-            }
-            _ => list = list.child(tile::item(w, item)),
-        }
-        first = false;
-    }
-    let _ = state;
+    let mut list = tiles(w, list, &model.items, false);
     // The buttons plugins add, at the foot.
     for button in w.plugin_rail_buttons(ICON) {
         list = list.child(button);
@@ -89,8 +56,57 @@ pub fn view(w: &Window) -> El {
         )
 }
 
+/// Adds `items` to `list` as tiles: the lines between them and an open
+/// folder's servers on its tinted strip. A plugin's column draws the same,
+/// its tiles telling the plugin of a click (`column`).
+pub(crate) fn tiles(w: &Window, mut list: El, items: &[Item], column: bool) -> El {
+    let look = &w.look;
+    let mut items = items.iter().peekable();
+    let mut first = true;
+    while let Some(item) = items.next() {
+        match &item.kind {
+            Kind::Divider => {
+                // Nothing above it to divide from: no line.
+                if !first {
+                    list = list.child(el().w(32.0).child(line(look)));
+                }
+            }
+            Kind::Folder {
+                open: true, tint, ..
+            } => {
+                let mut group = col()
+                    .w(ICON + 8.0)
+                    .items_center()
+                    .gap(8.0)
+                    .py(4.0)
+                    .radius(16.0 + 4.0)
+                    .fill(tile::tinted(*tint, 0.22))
+                    .child(tile::item(w, item, column));
+                while let Some(nested) =
+                    items.next_if(|next| matches!(next.kind, Kind::Nested { .. }))
+                {
+                    group = group.child(tile::item(w, nested, column));
+                }
+                list = list.child(group);
+            }
+            _ => list = list.child(tile::item(w, item, column)),
+        }
+        first = false;
+    }
+    list
+}
+
+/// A plugin's column between the rail and the channel list, or nothing.
+pub fn column(w: &Window) -> El {
+    w.plugin_column_view().unwrap_or_else(el)
+}
+
 /// What pressing a tile does.
 fn press(w: &mut Window, item: &Item) {
+    // A plugin's own tile goes nowhere but to the plugin.
+    if item.id.starts_with(crate::rail::PLUGIN_ITEM) {
+        return;
+    }
     match &item.kind {
         Kind::Dm => w.dispatch(Action::Open(item.id.clone())),
         Kind::Favorites => w.dispatch(Action::Navigate(Navigation::Favorites)),

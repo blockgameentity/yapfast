@@ -31,7 +31,7 @@ windows (`Tx::open_shared_window`, `AppHandle::open_shared_window`).
 | Plain folder icons (`plain_folder_icons`) | `rail.rs` | done | read from `layout.json`; boost goal is `view/sidebar_top.rs` |
 | Plugin buttons at the rail's foot (`ui.rail`) | `rail.rs` | done | see Plugins |
 | Rail resizing by a theme, text rail, a theme's tiles, ground and foot art | `rail.rs` (`RailTiles`), `theme_art.rs` | missing | theme packages: below |
-| Plugin column in the rail (`plugin_column`) | `plugin_column.rs` | missing | |
+| Plugin column in the rail (`plugin_column`) | `plugin_column.rs` | done | `plugins/column.rs`: folders (with faces), servers, lines and the plugin's tiles; its folders stay shut in the rail; clicks tell the plugin; a badge that isn't a number shows as an unread dot |
 | Channel and category drag in the sidebar (`Action::MoveChannel`, the permissions question) | `arrange.rs` | missing | |
 | A person in a voice channel dragged onto another channel (Move to) | `arrange.rs` | missing | |
 | Row drag onto the conversation's right half (a plugin's `row_drags`) | `row_drag.rs` | missing | needs a split view Rune doesn't have |
@@ -103,4 +103,4 @@ windows (`Tx::open_shared_window`, `AppHandle::open_shared_window`).
 | Manifest `ui`: rows added to menus, rows relabelled, hidden or moved | `plugins_ui.rs`, `menus.rs`, `place_menus.rs`, `person_menu.rs` | done | place menus, a person's, a message's (and a voice message's), the composer's field menu, the attach tools, a picture's and sticker's, a reaction's emoji, a profile's role: `plugins/look/surfaces.rs`. Not drawn: an emoji in a message's text (Rune gives an inline image no right click of its own), a profile's overflow (Rune has no such menu) |
 | Manifest `ui`: buttons in the rail and in a conversation's header | `rail.rs`, `header.rs` | done | a tile of the label's first letter or its kit icon, and a text or icon button; `plugins/kit_icons.rs` draws every `ui::ICONS` name, in rows and widget cells too |
 | Pane tabs (`plugin_tabs`) | `plugin_tabs.rs` | done | `plugins/tabs.rs`: top or bottom strip, bookmarks, add, X and middle click, number badges, drag reorder, a right click's `tab` rows; a tab picture not on Discord's CDN shows the room's face (Rune has no fetch for a plugin's web pictures) |
-| Rail column, folding panes, row drags | `plugin_column.rs`, `pane_fold.rs`, `row_drag.rs` | missing | |
+| Folding panes, row drags | `pane_fold.rs`, `row_drag.rs` | missing | |
