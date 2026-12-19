@@ -107,7 +107,7 @@ impl Window {
 
     /// The window over `prefs` as `run` loaded them, drawing on the GPU or not.
     pub fn with_prefs(mut client: Client, prefs: Prefs, gpu: bool) -> Self {
-        let look = Look::from_id(prefs.theme.as_deref()).1;
+        let look = crate::view::settings::theme_look(&prefs, client.root());
         for action in prefs.startup_actions() {
             client.dispatch(action);
         }
@@ -226,6 +226,9 @@ impl Window {
                 Inbound::Attached(place, paths) => self.stage_picked(place, paths),
                 Inbound::ModalFiles(index, files) => {
                     self.dispatch(Action::AddModalFiles { index, files });
+                }
+                Inbound::SettingsFiles(purpose, paths) => {
+                    crate::view::settings::picked(self, purpose, &paths);
                 }
                 Inbound::CopyPicture(image) => {
                     tx.copy_rich(rune::ClipboardContent::default().with_image(image));

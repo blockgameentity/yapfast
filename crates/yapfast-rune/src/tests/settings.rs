@@ -122,23 +122,24 @@ fn settings_persists_theme_and_toggles_preserving_unknown_layout_keys() {
     assert!(runtime.find("settings").is_some());
 
     // Switch to Appearance and pick a different built-in theme + Compact mode.
-    press(&mut runtime, "settings/nav/appearance");
+    super::settings_catalog::tap(&mut runtime, "settings/nav/appearance");
     let target_theme = BUILT_IN
         .iter()
         .find(|b| b.id != "bonfire")
         .expect("second built-in theme")
         .id;
-    press(&mut runtime, &format!("settings/theme/{target_theme}"));
+    super::settings_catalog::tap(&mut runtime, &format!("settings/theme/{target_theme}"));
     assert_eq!(runtime.state.prefs.theme.as_deref(), Some(target_theme));
     let expected = Look::from_id(Some(target_theme)).1;
     assert_eq!(runtime.state.look.chat, expected.chat);
 
-    press(&mut runtime, "settings/compact");
+    super::settings_catalog::tap(&mut runtime, "settings/nav/accessibility");
+    super::settings_catalog::tap(&mut runtime, "settings/chat-display/1");
     assert!(runtime.state.prefs.message_display_compact);
 
     // Switch to Advanced and enable Developer Mode.
-    press(&mut runtime, "settings/nav/advanced");
-    press(&mut runtime, "settings/developer-mode");
+    super::settings_catalog::tap(&mut runtime, "settings/nav/advanced");
+    super::settings_catalog::tap(&mut runtime, "settings/developer-mode");
     assert!(runtime.state.prefs.developer_mode);
 
     // The GPU draws by default; software rendering is kept for the next start.
@@ -195,19 +196,19 @@ fn sounds_and_streamer_mode_settings_persist_and_preserve_unknown_keys() {
     runtime.frame(1.0 / 60.0);
 
     // Sounds page: pick Felt, adjust master volume, enable per-sound adjustment.
-    press(&mut runtime, "settings/nav/sounds");
-    press(&mut runtime, "settings/sound-set/felt");
+    super::settings_catalog::tap(&mut runtime, "settings/nav/sounds");
+    super::settings_catalog::tap(&mut runtime, "settings/sound-set/1");
     assert_eq!(
         runtime.state.prefs.sounds.sound_set,
         yapfast_core::sounds::SoundSet::Felt
     );
-    press(&mut runtime, "settings/sound-volume-down");
+    super::settings_catalog::tap(&mut runtime, "settings/sound-volume/down");
     assert_eq!(runtime.state.prefs.sounds.sound_volume, Some(90));
-    press(&mut runtime, "settings/custom-sound-set");
+    super::settings_catalog::tap(&mut runtime, "settings/custom-sound-set");
     assert!(runtime.state.prefs.sounds.custom_sound_set);
-    press(&mut runtime, "settings/adjust-each-sound");
+    super::settings_catalog::tap(&mut runtime, "settings/adjust-each-sound");
     assert!(runtime.state.prefs.sounds.adjust_each_sound);
-    press(&mut runtime, "settings/sound-down/join");
+    super::settings_catalog::tap(&mut runtime, "settings/sound/join/volume/down");
     assert_eq!(
         runtime
             .state
@@ -219,7 +220,7 @@ fn sounds_and_streamer_mode_settings_persist_and_preserve_unknown_keys() {
     );
 
     // Streamer Mode page: enable, silence sounds & notifications.
-    press(&mut runtime, "settings/nav/streamer-mode");
+    super::settings_catalog::tap(&mut runtime, "settings/nav/streamer-mode");
     press(&mut runtime, "settings/streamer-on");
     press(&mut runtime, "settings/streamer-silence-sounds");
     press(&mut runtime, "settings/streamer-silence-notifications");

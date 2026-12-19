@@ -10,7 +10,12 @@
 use std::{collections::VecDeque, path::PathBuf, sync::Arc};
 
 use rune::{FileDialogOptions, FileHandle, FileHandleResult, FileHandlesResult, Tx};
-use yapfast_core::{application::Action, chat::ServerPicture, i18n::tr, themes::media::SoundSlot};
+use yapfast_core::{
+    application::Action,
+    chat::ServerPicture,
+    i18n::{fill, tr},
+    themes::media::{SOUND_EXTENSIONS, SoundSlot},
+};
 
 use crate::{
     pump::{DialogIcon, Inbound},
@@ -43,6 +48,8 @@ pub(crate) enum Ask {
     CommandFile(usize),
     /// Files for a bot form's file upload, by the form field's index.
     ModalFiles(usize),
+    /// A file for a Settings page: a game, a theme, fonts, an icon.
+    Settings(crate::view::settings::SettingsAsk),
     #[cfg(feature = "plugins")]
     PluginSave(yapfast_core::application::plugins::SaveAsk),
     #[cfg(feature = "plugins")]
@@ -102,7 +109,7 @@ impl Ask {
             }
             Ask::CustomSound { root, slot } => {
                 let options =
-                    options(tr("Choose sound")).filter(tr("Audio"), &["wav", "mp3", "ogg", "flac"]);
+                    options(tr("Choose a custom sound")).filter(tr("Audio"), &SOUND_EXTENSIONS);
                 tx.pick_file(options, move |w: &mut Window, result, _| {
                     w.picked_one(result, move |path| custom_sound(&root, slot, &path));
                 });
@@ -126,6 +133,7 @@ impl Ask {
                     w.picked_many(result, move |files| Inbound::ModalFiles(index, files));
                 });
             }
+            Ask::Settings(ask) => crate::view::settings::show_dialog(ask, tx),
             Ask::CommandFile(index) => {
                 tx.pick_file(
                     options(tr("Choose a file")),
@@ -159,7 +167,7 @@ pub(crate) fn options(title: &str) -> FileDialogOptions {
 fn custom_sound(root: &std::path::Path, slot: SoundSlot, path: &std::path::Path) -> Inbound {
     let result = crate::custom_sounds::decode(slot, path).and_then(|samples| {
         crate::custom_sounds::save(root, slot, &samples)
-            .map_err(|error| format!("Couldn't save sound: {error}"))?;
+            .map_err(|error| fill(tr("Couldn't save the sound. {}"), &[&error.to_string()]))?;
         Ok(samples)
     });
     Inbound::CustomSound(slot, result)

@@ -225,3 +225,40 @@ in view, in the corner or popped out, at the size it shows in the window's pixel
 the zoom), as a message's video and the camera's preview in Settings
 are; `Video` lays a frame out in those pixels, so one made at its tile's
 size is copied one to one.
+
+## In the Rune window
+
+`crates/yapfast-rune/src/view/call/` draws the call; `area/calls.rs` holds
+its state (`Ui`) and the hooks the window calls: `escape` (a popup closes
+with Escape, the person menu and the share-side list first), `sync` (the
+dock's clock, the incoming ring and its pulse, the share listing and its
+previews, the connection card's stats, the input meter) and `overlays`.
+
+- `dock.rs` is the call's line over the account's card: status, room, the
+  input/output/soundboard/camera/share controls and, with `dock_people` on,
+  the people (eight, then "and N more"). `stage_view.rs` is a voice
+  channel's Join or its stage; `tile_view.rs` the tiles, `stage_controls.rs`
+  the controls under them, and `stage_layout.rs` places tiles without a
+  window (the same rules as the iced stage).
+- `popups/` opens above the control that asked for it (`.above(key)`), with
+  a backdrop that closes it: the device lists with their volume sliders,
+  input level and noise suppression, Go Live (`share.rs` holds its
+  state, `share_view.rs` the menu and the side lists), the soundboard,
+  More Options (grid view, own camera, non-video people, the region) and
+  someone's volume, opened by a right click on their row or tile.
+- `slider.rs` is the volume track (a drag; 0–400 %, the middle at 100 %).
+- `details.rs` is the connection card (Connection, Privacy, Stream tabs).
+- `dm.rs` shows a DM's call over its messages, the incoming card (a ring
+  that pulses while the tone plays) and the switch modal.
+- `popout.rs` is a tile popped out of the stage (a button on each tile): a card
+  over the window with its picture, Return to Yapfast, and Stay On Top /
+  Remove From Top, which puts it over the call's popups or under them. Rune
+  draws one window, so a card is in it and not an operating-system window.
+- `corner.rs` is the call while it isn't on screen: the stream watched, this
+  account's screen or someone's camera in a corner (a click returns to the
+  call, a drag to another corner moves it, its grip resizes it and
+  `corner_width` in `layout.json` keeps the width).
+- `roster.rs` is the card beside a voice channel's sidebar row, while the
+  pointer is on it: who is there, their cameras and LIVE, and how long.
+- Rune has no tooltip or icon API, so controls are small buttons carrying
+  their words.

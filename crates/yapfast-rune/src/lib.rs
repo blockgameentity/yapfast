@@ -99,6 +99,7 @@ pub fn run(
     let restore = !options.preview && yapfast_core::chat::can_restore(&root);
     let prefs = Prefs::load(&root);
     prefs.voice.apply();
+    view::settings::apply(&prefs);
     let gpu = options.gpu.unwrap_or(!prefs.software_rendering);
     let mut client = Client::new(runtime, root);
     if options.preview {

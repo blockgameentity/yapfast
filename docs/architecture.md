@@ -183,9 +183,10 @@ Yapfast's own sound outside LiveKit's calls goes through
 meter, ringing, Yapfast's sounds, a watched stream's or a video's sound, and what
 other applications play for Go Live. It opens a microphone or speakers by the
 device id LiveKit lists, `None` being the system's default, and reads or writes
-on the caller's thread in the caller's own buffers. On Linux that's
-PulseAudio, or PipeWire's PulseAudio server; on Windows it's WASAPI in shared
-mode, with WebRTC's device ids naming its endpoints.
+on the caller's thread in the caller's own buffers. That's libpulse on Linux
+(PulseAudio, or PipeWire's PulseAudio server), cpal on macOS, iOS and
+Android, and WASAPI in shared mode on Windows, with
+WebRTC's device ids naming its endpoints; see [Sound backends](voice.md#sound-backends).
 
 Each `ChatRoom` carries its `network` and its `capabilities`, such as
 whether its messages can be forwarded or its channels sit under

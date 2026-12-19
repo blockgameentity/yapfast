@@ -12,6 +12,8 @@ pub use yapfast_discord;
 
 pub mod application;
 mod audio_io;
+#[cfg(target_os = "android")]
+pub use audio_io::initialize_android;
 pub use audio_io::{set_windows_effects, silence_audio};
 pub mod backend;
 pub mod blocks;

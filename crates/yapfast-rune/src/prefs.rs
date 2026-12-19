@@ -20,6 +20,9 @@ use yapfast_core::keybinds::{Action as KeybindAction, Binding, Shortcut};
 
 use crate::voice_prefs::{InputMode, VoicePrefs};
 
+mod more;
+mod voice_set;
+
 #[derive(Clone, Debug)]
 pub struct Prefs {
     root: PathBuf,
@@ -426,7 +429,12 @@ impl Prefs {
         self.voice.keybinds = keybinds;
     }
 
-    fn set_value(&mut self, key: &str, value: &impl serde::Serialize) {
+    /// A `layout.json` key's value, as iced's layout wrote it, if it reads.
+    pub(crate) fn value<T: serde::de::DeserializeOwned>(&self, key: &str) -> Option<T> {
+        parsed(&self.raw, key)
+    }
+
+    pub(crate) fn set_value(&mut self, key: &str, value: &impl serde::Serialize) {
         match serde_json::to_value(value) {
             Ok(value) => {
                 self.raw.insert(key.into(), value);
@@ -482,7 +490,7 @@ impl Prefs {
     }
 
     pub fn set_sound_volume(&mut self, volume: u8) {
-        let volume = volume.min(100);
+        let volume = volume.min(200);
         self.sounds.sound_volume = Some(volume);
         self.set_value("sound_volume", &volume);
     }

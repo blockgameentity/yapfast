@@ -186,8 +186,11 @@ on the core’s preview
   The first row to draw it creates a Rune handle sharing those bytes.
   Rune’s visible row ranges drive DM and author avatar requests, attachment
   decoding and history paging. Visibility alone does not mark a room read.
-- `look.rs` reads the core's built-in themes (`yapfast_core::theme`), the
-  same colours the iced window draws, into Rune's.
+- `look.rs` reads a theme's colours (`yapfast_core::theme`), the same
+  colours the iced window draws, into Rune's: a built-in theme, one of the
+  person's own (`custom_themes`), or an installed package resolved to its
+  colours. Rune draws a package's colours alone; its art, fonts, sounds
+  and motion are the iced window's.
 - `view/` is split into focused modules (each kept under the 600-line cap):
   `signin.rs`, `rail.rs`, `channels.rs`, `conversation.rs`, `timeline.rs`,
   `actions.rs`, `attachment.rs`, `embed.rs`, `markdown.rs`, `poll.rs`,
@@ -197,12 +200,27 @@ on the core’s preview
   `composer_tools.rs`, `new_dm.rs`, `servers.rs`, `discover.rs`,
   `onboarding.rs`, `interactions.rs`, `interaction_modals.rs`, `inbox.rs`,
   `mfa.rs`, `person_dialog.rs` and the shared primitives in `kit.rs`. Right-click menus are described in [menus](menus.md).
-  `settings/` is User Settings: the frame and nav in `mod.rs`, a module
-  per group of pages (`keybinds.rs` the Keybinds page and the keys row
-  Voice shares, `about.rs` About and the notice of a release under the
-  sections); Window's and Advanced's switches for starting at
-  sign-in and Discord's links ask the desktop as Settings opens, not each
-  frame. `server_settings/` is a folder of its own: the frame, nav and bar in
+  `settings/` is User Settings: the frame, the search field and the nav
+  by group in `mod.rs`; the iced window's settings table in `catalog/`
+  (each setting's name, what it does, the rest behind its info button,
+  its card and where a search finds it), the search's results in
+  `search.rs`, each card's Reset in `restore.rs`, the rows, switches,
+  steppers and choices pages are made of in `form.rs`, the file dialogs
+  pages open in `picking.rs` (asked through `dialogs.rs` as `Ask::Settings`;
+  what opens comes back as `Inbound::SettingsFiles`), and a module per group of pages
+  (`keybinds.rs` the Keybinds page and the keys row Voice shares,
+  `voice/` Voice & Video with its mic test, sensitivity meter and camera
+  test, `sounds/` Sounds with the soundboard and Streamer Mode,
+  `theme/` Appearance, Themes (installed packages with Apply, a 30-second
+  try with Keep and Revert, and Turn off theme), the colour editor whose
+  colours show as they're typed, and Window's icon, title bar and
+  see-through cards, which keep what the iced window reads; Rune keeps its
+  window solid and its icons change at the next start,
+  `about.rs` About and the notice of a release under the sections). Rune
+  has no sliders or dropdowns, so volumes and levels are steppers and a
+  setting's few options sit side by side. Window's and Advanced's
+  switches for starting at sign-in and Discord's links ask the desktop as
+  Settings opens, not each frame. `server_settings/` is a folder of its own: the frame, nav and bar in
   `mod.rs`, the controls its pages share in `form.rs`, and a module per
   group of pages. The sidebar, timeline,
   member list and friends list use `virtual_rows`, which build only the
@@ -281,9 +299,9 @@ uses now:
   private switch, first message, the leave question), and the Forum channel
   view with its Sort & View menu, tag filters, list or gallery cards, the
   New Post form with tags and guidelines, and the post bar.
-- Voice & Calls: voice dock with Mute/Deafen/Disconnect controls, voice
-  stage with participants and Voice/Chat toggle, incoming DM call banner
-  (Accept/Decline), and voice channel switch confirmation modal.
+- Voice & Calls: the dock, the stage, its controls, the popups that open from
+  them, a DM's call over its messages, the incoming call card and the voice
+  channel switch modal. `docs/client/calls.md` has the Rune section.
 - Server lifecycle & Discovery: Create Server, Join Server (with invite
   lookup & preview), Invite People, Leave Server/Group, Channel create /
   duplicate / delete modals, Server Discovery search/categories, Browse
@@ -317,9 +335,10 @@ uses now:
   Discord link it was given; the Linux launcher's unread count; copying a
   picture. Settings has Notifications (on, and whether they say what
   messages say) and Window (starting at sign-in and minimized, Close to
-  tray, Discord's links). Push to talk (Voice: on or off, and its keys)
-  and Keybinds (add one, choose its action, record its keys, turn it off,
-  remove it); toggling keybinds mute, deafen and switch push to talk.
+  tray); Advanced has Discord's links, the log level and the log. Push to
+  talk (Voice: on or off, its keys and release delay) and Keybinds (add
+  one, choose its action, record its keys, turn it off, remove it, and the
+  window's own shortcuts as the shared keymap lists them); toggling keybinds mute, deafen and switch push to talk.
   About: the build (Copy version), what the last look at the releases
   found, an update's progress, the release's notes, Update and restart,
   View release, Skip this version, Check now, Check for updates and
@@ -408,3 +427,7 @@ To try it under `scripts/ui-session`: start it with `--discord` (the preview
 never claims the folder) and `YAPFAST_UI=rune`, then `do 'again LINK'` starts a
 second Yapfast on the same folder and says how it ended: exit 0, the link open
 in the first, which keeps its window closed for `again --background`.
+
+Audio needs no cutover step: `audio_io` is in `yapfast-core`, shared by both windows, and
+uses cpal, libpulse or WASAPI by platform (see [Sound backends](../voice.md#sound-backends)).
+

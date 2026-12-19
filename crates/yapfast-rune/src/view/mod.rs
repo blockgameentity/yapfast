@@ -10,6 +10,7 @@ mod aside;
 mod attachment;
 pub(crate) mod boosts;
 mod browse;
+pub(crate) mod call;
 pub(crate) mod call_video;
 pub(crate) mod channel_settings;
 mod channels;
