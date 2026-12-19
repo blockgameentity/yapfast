@@ -508,8 +508,9 @@ declines: Android hands the system's Back to Rune only when the window has a
 handler, and a declined gesture falls back to Escape.
 
 **Permissions** (`permissions.rs`). On a phone the microphone's is asked
-before the first call: the actions that join or unmute (`opens_microphone`)
-wait in `Window::dispatch` while `Desktop::ask_microphone` shows the system's
+before the first call: the actions that join or unmute, a click on a voice
+channel and calling someone included (`Window::opens_microphone`), wait in
+`Window::dispatch` while `Desktop::ask_microphone` shows the system's
 prompt, then go ahead on `Heard::Microphone`, allowed or not, since the core
 already says "Check permissions" when the microphone won't open. Notifications'
 (Android 13 and later) is asked once an account is linked, through

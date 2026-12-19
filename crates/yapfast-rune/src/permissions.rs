@@ -17,22 +17,30 @@ pub struct Waiting {
     notifications_asked: bool,
 }
 
-/// Whether `action` opens the microphone: joins a call, or unmutes in one.
-fn opens_microphone(action: &Action) -> bool {
-    matches!(
-        action,
-        Action::RequestJoinVoice(_)
+impl Window {
+    /// Whether `action` opens the microphone: joins a call, or unmutes in
+    /// one. Clicking a voice channel joins it, and so does calling someone.
+    fn opens_microphone(&self, action: &Action) -> bool {
+        match action {
+            Action::RequestJoinVoice(_)
             | Action::StartVideoCall(_)
             | Action::AcceptCall(_)
-            | Action::Voice(Command::Join(_) | Command::Mute(false))
-    )
-}
+            | Action::CallPerson(_)
+            | Action::Voice(Command::Join(_) | Command::Mute(false)) => true,
+            Action::SelectRoom(id) => self
+                .client
+                .state()
+                .rooms
+                .iter()
+                .any(|room| &room.id == id && room.voice),
+            _ => false,
+        }
+    }
 
-impl Window {
     /// `action`, or none if it waits for the microphone's permission, which
     /// is asked for now.
     pub(crate) fn gate_microphone(&mut self, action: Action) -> Option<Action> {
-        if !opens_microphone(&action) || self.around.desktop().microphone_allowed() {
+        if !self.opens_microphone(&action) || self.around.desktop().microphone_allowed() {
             return Some(action);
         }
         if self.around.permissions.action.replace(action).is_none() {

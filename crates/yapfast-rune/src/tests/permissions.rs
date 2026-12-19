@@ -80,3 +80,22 @@ fn what_needs_no_microphone_does_not_wait() {
     runtime.state.dispatch(Action::Preview);
     assert_eq!(phone.asked.load(Ordering::Relaxed), 0);
 }
+
+#[test]
+fn clicking_a_voice_channel_asks_before_it_joins() {
+    let mut runtime = preview();
+    let room = {
+        let state = &mut runtime.state.client.app.state;
+        state.discord_online = true;
+        let room = state.rooms.iter_mut().find(|r| r.voice).unwrap();
+        Arc::make_mut(room).network = yapfast_core::network::Network::Discord;
+        room.id.clone()
+    };
+    let phone = Phone::default();
+    runtime.state.around = Around::for_tests(Arc::new(phone.clone()));
+    runtime.state.dispatch(Action::SelectRoom(room));
+    assert_eq!(phone.asked.load(Ordering::Relaxed), 1);
+    assert!(!runtime.state.client.state().voice.active());
+    runtime.state.heard(Heard::Microphone(true));
+    assert!(runtime.state.client.state().voice.active());
+}
