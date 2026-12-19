@@ -8,6 +8,7 @@ pub mod chrome;
 pub mod menus;
 pub mod messages;
 pub mod profile;
+pub mod rail;
 pub mod search;
 pub mod server_admin;
 pub mod servers;
@@ -34,6 +35,7 @@ pub struct Areas {
     pub calls: calls::Ui,
     pub chrome: chrome::Ui,
     pub menus: menus::Ui,
+    pub rail: rail::Ui,
     pub messages: messages::Ui,
     pub profile: profile::Ui,
     pub search: search::Ui,
@@ -49,6 +51,7 @@ impl Window {
         calls::escape(self, layer)
             || chrome::escape(self, layer)
             || menus::escape(self, layer)
+            || rail::escape(self, layer)
             || messages::escape(self, layer)
             || profile::escape(self, layer)
             || search::escape(self, layer)
@@ -64,6 +67,7 @@ impl Window {
         let mut changed = calls::sync(self, tx);
         changed |= chrome::sync(self, tx);
         changed |= menus::sync(self, tx);
+        changed |= rail::sync(self, tx);
         changed |= messages::sync(self, tx);
         changed |= profile::sync(self, tx);
         changed |= search::sync(self, tx);
@@ -86,6 +90,7 @@ impl Window {
         calls::overlays(self, &mut out);
         chrome::overlays(self, &mut out);
         menus::overlays(self, &mut out);
+        rail::overlays(self, &mut out);
         messages::overlays(self, &mut out);
         out
     }

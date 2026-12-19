@@ -310,3 +310,27 @@ View, Open or Join, which does what a click on the channel in the list
 does (Join joins a voice channel's call), and a box ticked while the
 channel list follows it; a
 click on the row ticks it or clears it, unless its category follows it.
+
+## The rail in Rune
+
+`crates/yapfast-rune/src/rail.rs` works out the rail's rows from the core
+(the DM home's marks, the unread DMs, Favorites, each server and each
+folder with its servers while it's open, Add and Discover) only when what
+they're made from changes: one hash of the core's list version, the open
+place, the voice call, the friend requests and the plain-icons choice is
+compared each frame, and nothing is allocated for it. `view/rail/` draws
+them: a tile's pill is tall while it's open and a dot while it's unread, its
+mentions are a red count, and a speaker on its corner (green in a call this
+account is in) says people are in its voice channels. An open folder wraps
+its servers in its colour. The folders left open are the core's
+`open_folders`, kept in `layout.json` under the iced window's key and told
+to the core as the window starts (`area/rail.rs`). A right click opens the
+place's menu and a middle click marks it read.
+
+A server or folder is dragged with Rune's payload drag (`view/rail/drag.rs`):
+over a tile's edge a line says the drop is before or after it, over a
+server's middle an outline says it makes or joins a folder, and the drop
+sends `Action::FileServer` as the iced window does. What iced's tooltip says
+under a server (who is in which voice channel) and the pill's half height
+under the pointer aren't drawn: Rune's tooltip is a text and an element's
+hover style doesn't reach its child.

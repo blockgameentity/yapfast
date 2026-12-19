@@ -26,9 +26,6 @@ pub struct Lists {
     made_from: Option<(u64, Navigation)>,
     /// The open place's rows, in order.
     pub rows: Vec<Row>,
-    /// Each server's mentions, by its id, and the DMs'.
-    pub server_mentions: HashMap<String, u64>,
-    pub dm_mentions: u64,
     /// The DM filter or the search that narrows the rows, and whether the
     /// open server lists all its voice channels.
     query: String,
@@ -50,25 +47,6 @@ impl Lists {
             .iter()
             .map(|room| (room.id.as_str(), room))
             .collect();
-        self.server_mentions = state
-            .servers
-            .iter()
-            .map(|server| {
-                let mentions = server
-                    .channels
-                    .iter()
-                    .filter_map(|id| rooms.get(id.as_str()))
-                    .map(|room| room.mentions)
-                    .sum();
-                (server.id.clone(), mentions)
-            })
-            .collect();
-        self.dm_mentions = state
-            .rooms
-            .iter()
-            .filter(|room| room.direct)
-            .map(|room| room.mentions)
-            .sum();
         self.rows = crate::sidebar_rows::rows(state, &rooms, &self.query, self.voice_all);
         true
     }

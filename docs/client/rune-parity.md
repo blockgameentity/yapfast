@@ -20,15 +20,15 @@ windows (`Tx::open_shared_window`, `AppHandle::open_shared_window`).
 
 | Feature | iced | Rune | Notes |
 |---|---|---|---|
-| Server folders: tile with a preview, open and close, nested servers, the folder's mentions and unread dot, `Action::OpenFolders`, the folder's name tooltip and menu | `rail.rs` (`Kind::Folder`, `Kind::Nested`, `Event::Folder`) | missing | `view/rail.rs` loops `state.servers` and never reads `ChatServer::folder`, so a folder's servers show as a flat list and "Close all folders" has nothing to close |
-| Unread DMs on the rail above a divider, DM home's unread dot and badge with friend requests | `rail.rs` (`Kind::Dm`, `home`) | missing | Rune shows the DM mentions count only |
-| Favorites tile | `rail.rs` (`@favorites`) | missing | |
-| Pill: tall while open, a dot while unread, half under the pointer | `rail.rs` | partial | open only |
-| Speaker on a server with people in voice (green in a call) and the busy channels in its tooltip | `rail.rs` (`Media`, `Busy`) | missing | |
-| Server badge counts as Discord counts them (muted, unlisted, voice chats) | `rail.rs` (`marks`) | partial | `lists.rs` sums mentions only |
-| Middle click marks a server or folder read | `rail.rs` (`Event::MarkRead`) | missing | Rune has `on_middle_press` |
-| Drag a server or folder to reorder it, or onto a folder (`Action::FileServer`) | `rail.rs` (`Drag`, `Destination`) | missing | Rune has `on_drag` with a `Phase` and window coordinates |
-| Plain folder icons (`plain_folder_icons`), `boost_goal` | `rail.rs` | missing / done | boost goal is read by `view/sidebar_top.rs` |
+| Server folders: tile with a preview, open and close, nested servers, the folder's mentions and unread dot, `Action::OpenFolders`, the folder's name tooltip and menu | `rail.rs` (`Kind::Folder`, `Kind::Nested`, `Event::Folder`) | done | `rail.rs`, `view/rail/`; Close all folders keeps what it closes |
+| Unread DMs on the rail above a divider, DM home's unread dot and badge with friend requests | `rail.rs` (`Kind::Dm`, `home`) | done | `rail.rs` |
+| Favorites tile | `rail.rs` (`@favorites`) | done | |
+| Pill: tall while open, a dot while unread, half under the pointer | `rail.rs` | partial | tall and dot; not half-tall under the pointer (an element's hover style doesn't reach its child) |
+| Speaker on a server with people in voice (green in a call) and the busy channels in its tooltip | `rail.rs` (`Media`, `Busy`) | partial | the speaker; not the tooltip's list of who is where |
+| Server badge counts as Discord counts them (muted, unlisted, voice chats) | `rail.rs` (`marks`) | done | `rail.rs` ports iced's marks |
+| Middle click marks a server or folder read | `rail.rs` (`Event::MarkRead`) | done | |
+| Drag a server or folder to reorder it, or onto a folder (`Action::FileServer`) | `rail.rs` (`Drag`, `Destination`) | done | Rune's payload drag, `view/rail/drag.rs` |
+| Plain folder icons (`plain_folder_icons`) | `rail.rs` | done | read from `layout.json`; boost goal is `view/sidebar_top.rs` |
 | Plugin buttons at the rail's foot (`ui.rail`) | `rail.rs` | missing | see Plugins |
 | Rail resizing by a theme, text rail, a theme's tiles, ground and foot art | `rail.rs` (`RailTiles`), `theme_art.rs` | missing | theme packages: below |
 | Plugin column in the rail (`plugin_column`) | `plugin_column.rs` | missing | |

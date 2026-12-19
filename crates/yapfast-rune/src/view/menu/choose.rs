@@ -109,7 +109,7 @@ pub fn choose(w: &mut Window, row: &Row) {
             yapfast_core::application::Navigation::Server(row.key.clone()),
         )),
         Act::ViewServerIcon => w.view_server_icon(&place),
-        Act::CloseFolders => w.dispatch(Action::OpenFolders(Vec::new())),
+        Act::CloseFolders => w.keep_folders(Default::default()),
         Act::AllActivity => w.show_all_activity(),
         Act::ActivityPrivacy => w.show_activity_privacy(),
         Act::Event => {}

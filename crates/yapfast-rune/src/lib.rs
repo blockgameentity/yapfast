@@ -36,6 +36,7 @@ mod pictures;
 mod plugins;
 mod prefs;
 mod pump;
+mod rail;
 mod see_through;
 mod shell;
 mod sidebar_rows;

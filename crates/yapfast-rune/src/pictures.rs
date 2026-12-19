@@ -216,7 +216,14 @@ impl Window {
             .servers
             .iter()
             .filter_map(|s| s.icon.as_deref())
-            .chain(state.account_avatar.as_deref());
+            .chain(state.account_avatar.as_deref())
+            .chain(self.areas.rail.model.items.iter().flat_map(|item| {
+                let faces = item
+                    .group
+                    .iter()
+                    .flat_map(|pair| pair.iter().map(|face| face.avatar.as_str()));
+                item.icon.as_deref().into_iter().chain(faces)
+            }));
         let urls = self.missing(wanted);
         self.load(urls);
     }

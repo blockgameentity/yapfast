@@ -34,6 +34,7 @@ mod plugins;
 mod profile_account;
 mod profile_editor;
 mod profile_full;
+mod rail;
 mod search_filters;
 mod server_admin;
 mod server_settings;
