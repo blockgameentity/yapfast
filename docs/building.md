@@ -530,7 +530,9 @@ nix develop path:./nix#android --command bash -c \
 ```
 
 Only type checking is covered: nothing links, packages or runs on Android yet,
-and the window crate and the root crate don't build for it.
+and the window crate and the root crate don't build for it. libwebrtc has no
+screen capture there, so `yapfast-core` lists no screen or window to share and
+fails to start one; a camera is all it can share.
 
 ## Logs
 

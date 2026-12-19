@@ -99,6 +99,8 @@ fn main() {
     let os = match target_os.as_str() {
         "windows" => "win",
         "macos" => "mac",
+        "android" => "android",
+        "ios" => "ios",
         _ => "linux",
     };
     let arch = match std::env::var("CARGO_CFG_TARGET_ARCH").as_deref() {
