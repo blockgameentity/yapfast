@@ -7,7 +7,7 @@ local playing = true
 local PANEL_PAUSE = '{"method":"ui.set_slot","payload":{"slot":"voice.panel","tree":{"rows":[{"cells":[{"kind":"button","id":"back","icon":"previous","text":"Back","tooltip":"Previous song"},{"kind":"button","id":"toggle","icon":"pause","text":"Pause","tooltip":"Pause"},{"kind":"button","id":"next","icon":"next","text":"Next","tooltip":"Next song"}]}]}}}'
 local PANEL_PLAY = '{"method":"ui.set_slot","payload":{"slot":"voice.panel","tree":{"rows":[{"cells":[{"kind":"button","id":"back","icon":"previous","text":"Back","tooltip":"Previous song"},{"kind":"button","id":"toggle","icon":"play","text":"Play","tooltip":"Play"},{"kind":"button","id":"next","icon":"next","text":"Next","tooltip":"Next song"}]}]}}}'
 local COMPOSER = '{"method":"ui.set_slot","payload":{"slot":"composer","tree":{"rows":[{"cells":[{"kind":"button","id":"share","text":"Share logo"}]}]}}}'
-local ACTIVITY_SET = '{"method":"activity.set","payload":{"kind":"listening","name":"Controls sample","details":"Skipping songs from Yapfast","buttons":[{"label":"Yapfast","url":"https://github.com/yapfast/yapfast"}]}}'
+local ACTIVITY_SET = '{"method":"activity.set","payload":{"kind":"listening","name":"Controls sample","details":"Skipping songs from Icebreak","buttons":[{"label":"Icebreak","url":"https://github.com/desicebreak/icebreak"}]}}'
 
 local function update_panel()
 	yf_call(if playing then PANEL_PAUSE else PANEL_PLAY)

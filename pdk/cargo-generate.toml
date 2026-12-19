@@ -1,8 +1,8 @@
-# Standalone Luau plugin starter for Yapfast.
+# Standalone Luau plugin starter for Icebreak.
 [template]
 cargo_generate_version = ">=0.26.0"
 ignore = ["cargo-generate.toml"]
-include = ["README.md", "yapfast-plugin.json"]
+include = ["README.md", "icebreak-plugin.json"]
 
 [placeholders.plugin_id]
 type = "string"

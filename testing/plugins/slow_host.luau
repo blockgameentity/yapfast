@@ -1,4 +1,4 @@
--- A plugin whose event handler asks Yapfast for an `http.fetch`, which the
+-- A plugin whose event handler asks Icebreak for an `http.fetch`, which the
 -- parent's network gate answers asynchronously via a later event.
 local M = {}
 

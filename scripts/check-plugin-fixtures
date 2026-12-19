@@ -8,7 +8,7 @@ artifact to drift out of sync with its source. This script verifies:
 - Every top-level `testing/plugins/*.luau` fixture is non-empty valid UTF-8
   without NUL bytes and is not committed with executable permissions.
 - Every folder plugin under `testing/plugins/*/` and `plugins/*/` with a
-  `yapfast-plugin.json` has valid JSON, matches `API_VERSION`, and its declared
+  `icebreak-plugin.json` has valid JSON, matches `API_VERSION`, and its declared
   `entry`, `icon`, and `assets` exist and are valid.
 - `plugins/ping` still declares `id == "com.example.ping"` and
   `entry == "plugin.luau"`.
@@ -27,7 +27,7 @@ ROOT = Path(__file__).resolve().parent.parent
 FIXTURES = ROOT / "testing" / "plugins"
 BUNDLED = ROOT / "plugins"
 SAMPLE = BUNDLED / "ping"
-API_VERSION = ROOT / "crates" / "yapfast-plugin-api" / "src" / "lib.rs"
+API_VERSION = ROOT / "crates" / "icebreak-plugin-api" / "src" / "lib.rs"
 SAMPLE_ID = "com.example.ping"
 SAMPLE_ENTRY = "plugin.luau"
 USAGE = "usage: scripts/check-plugin-fixtures"
@@ -79,7 +79,7 @@ def check_stray_wasm(problems):
 
 def check_folder_plugin(folder, speaking, problems):
     """Validate one folder plugin's manifest, entry module, icon, and assets."""
-    manifest_path = folder / "yapfast-plugin.json"
+    manifest_path = folder / "icebreak-plugin.json"
     label = manifest_path.relative_to(ROOT)
     try:
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
@@ -135,7 +135,7 @@ def verify():
         p.parent
         for base in (FIXTURES, BUNDLED)
         if base.exists()
-        for p in base.glob("*/yapfast-plugin.json")
+        for p in base.glob("*/icebreak-plugin.json")
     )
     for folder in folders:
         check_folder_plugin(folder, speaking, problems)

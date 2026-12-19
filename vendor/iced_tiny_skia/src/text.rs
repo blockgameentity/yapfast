@@ -15,7 +15,7 @@ use std::collections::hash_map;
 pub struct Pipeline {
     glyph_cache: GlyphCache,
     cache: RefCell<Cache>,
-    // Yapfast port (patch 16): one scaler context for every glyph drawn,
+    // Icebreak port (patch 16): one scaler context for every glyph drawn,
     // so its fonts and hinting instances stay between draws; see `draw`.
     swash: cosmic_text::SwashCache,
 }
@@ -201,7 +201,7 @@ fn draw(
 ) {
     let position = position * transformation;
 
-    // Yapfast port (patch 16): the pipeline's scaler context. Stock made a
+    // Icebreak port (patch 16): the pipeline's scaler context. Stock made a
     // new one for each text drawn, so each glyph not yet in the glyph cache
     // set up its font's hinting anew (running the font's programs), which
     // cost several times the glyph's own rasterizing.
@@ -278,7 +278,7 @@ enum GlyphPixels {
     Subpixel(Vec<u8>),
 }
 
-// Yapfast port (patch 50): keep one coverage mask across all text
+// Icebreak port (patch 50): keep one coverage mask across all text
 // colours. The use bit replaces a second hash table of the same keys.
 #[derive(Debug, Clone)]
 struct Glyph {

@@ -1,4 +1,4 @@
--- A plugin whose input handler starts a share, for the path where Yapfast's
+-- A plugin whose input handler starts a share, for the path where Icebreak's
 -- answer is late. `yf_input` calls `yf_call` with `voice.go_live`, which waits
 -- on the parent, and then does a short loop of its own work once the wait ends.
 -- The test checks the instance is never faulted for the host's lateness.

@@ -1,4 +1,4 @@
-//! Yapfast port (patch 47): winit requests a redraw for X11 Expose,
+//! Icebreak port (patch 47): winit requests a redraw for X11 Expose,
 //! but by the time iced presents it looks like any other frame. Listen
 //! for the same events on a separate connection so we never take events
 //! from winit or replace its event mask.

@@ -131,7 +131,7 @@ function M.yf_event(payload: string)
 								cells = {
 									{
 										kind = "text",
-										text = "This welcome is the Extras plugin's, in place of Yapfast's.",
+										text = "This welcome is the Extras plugin's, in place of Icebreak's.",
 									},
 								},
 							},

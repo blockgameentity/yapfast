@@ -82,7 +82,7 @@ member list, the DMs, and the lists still to come build on it.
   `ActivityLook::buttons`, whose click sends
   `Action::OpenActivityButton`: the core answers with
   `Effect::AskToOpen`, which the `Client` keeps until `App::shell_sync`
-  puts it in `app.leaving`, the "Leaving Yapfast" question a masked link
+  puts it in `app.leaving`, the "Leaving Icebreak" question a masked link
   asks, and moves the keys to `NOBODY`), the mutual line
   (which opens the full profile on its tab; in the docked card with no
   mutual friend it leads with the first three mutual servers' icons, 16 px
@@ -177,7 +177,7 @@ member list, the DMs, and the lists still to come build on it.
   closes it. Escape closes the pad, then the window. The main profile
   shows its Board, Activity and Wishlist tabs where the card is 880 px or
   wider, in the editor's words ("Your Widgets", "N Items", "Current
-  activity", that adding more from Yapfast is coming soon, and the board's
+  activity", that adding more from Icebreak is coming soon, and the board's
   note while the profile loads or after it failed to). A server's has what it edits over its banner and Nitro's offer
   over what takes it. Once something changed the form kit's
   `Unsaved` bar offers Reset and Save Changes, which waits while a text is
@@ -247,7 +247,7 @@ glyph cache. The card shows if the restore fails.
   says a pasted token can make Discord sign its app out, and that the QR
   code is the safe way. After unlinking or signing out of the last account
   when it was a pasted token's (the core's `discord_session_kept`), the panel
-  says Yapfast forgot the login and that the app a pasted token came from is
+  says Icebreak forgot the login and that the app a pasted token came from is
   still signed in, until linking starts again. A refused token stays
   to fix; once the account is linked it's let go, its field closed. A
   linked account starts the workspace. Manage Accounts' "Add an account" shows

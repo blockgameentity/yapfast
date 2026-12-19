@@ -1,19 +1,19 @@
 # Packaging and releases
 
 How the Linux, Windows and macOS releases are made and published. Building and
-checking Yapfast for development is in [building](building.md).
+checking Icebreak for development is in [building](building.md).
 
 ## The plugin helper
 
-Every release has the plugins feature, and plugins run in `yapfast-plugins`, a
-binary of its own that Yapfast looks for beside its own executable (or where
-`YAPFAST_PLUGINS` says). A package with only `yapfast` starts, and its Plugins
+Every release has the plugins feature, and plugins run in `icebreak-plugins`, a
+binary of its own that Icebreak looks for beside its own executable (or where
+`ICEBREAK_PLUGINS` says). A package with only `icebreak` starts, and its Plugins
 page says plugins can't run. Each package ships it: the AppImage copies it into
 `usr/bin` beside the app (`nix/appimage.nix`), `nix/package.nix` installs and
 wraps it, the PKGBUILD installs it into `/usr/bin`, and
-`scripts/package-windows.py` puts `yapfast-plugins.exe` beside `yapfast.exe`,
+`scripts/package-windows.py` puts `icebreak-plugins.exe` beside `icebreak.exe`,
 refusing to make a package without it. A plain `cargo build` at the root builds
-it, as the workspace's default members include `crates/yapfast-plugin-host`.
+it, as the workspace's default members include `crates/icebreak-plugin-host`.
 
 ## Linux AppImage
 
@@ -22,10 +22,10 @@ the architecture of the machine it runs on: Nix builds natively, and
 `scripts/package-linux.py` names the file after `uname -m` and runs it to
 check it. So the x86_64 AppImage needs an x86_64 Linux machine with Nix, and
 the aarch64 one an aarch64 Linux machine with Nix. Each build produces
-`Yapfast-VERSION-ARCH.AppImage`, its `.zsync` file, the source snapshot and
+`Icebreak-VERSION-ARCH.AppImage`, its `.zsync` file, the source snapshot and
 `SHA256SUMS.txt`. AppImageUpdate and managers such as Gear Lever use the
 runtime's architecture-specific update information,
-`gh-releases-zsync|yapfast|yapfast|latest|Yapfast-*-ARCH.AppImage.zsync`.
+`gh-releases-zsync|desicebreak|icebreak|latest|Icebreak-*-ARCH.AppImage.zsync`.
 The first build compiles every dependency in the Nix sandbox; packing takes
 about 10 seconds after that.
 
@@ -34,7 +34,7 @@ On aarch64, Nix's Cargo build hook uses GCC as the linker driver. The package
 passes `-fuse-ld=lld` to link the ARM64 WebRTC archive with LLD.
 
 `nix/appimage.nix` puts the binary in an AppDir with the desktop file, the icons and
-the AppStream metainfo, `packaging/linux/io.github.yapfast.Yapfast.metainfo.xml`.
+the AppStream metainfo, `packaging/linux/io.github.desicebreak.Icebreak.metainfo.xml`.
 It sets the binary's interpreter to `/lib64/ld-linux-x86-64.so.2` on x86_64 or
 `/lib/ld-linux-aarch64.so.1` on aarch64, and removes Nix's RUNPATH so the binary
 runs on the host's loader, glibc and libstdc++, as
@@ -59,7 +59,7 @@ glibc.
 `scripts/package-linux.py`, which runs in the development shell, with
 squashfs-tools and zsync added from the shell's nixpkgs, adds the
 licenses and notices, `THIRD-PARTY.json`, `SOURCE.txt` and `BUILD.json` to
-`usr/share/doc/yapfast`, as the Windows package has them, through the helpers
+`usr/share/doc/icebreak`, as the Windows package has them, through the helpers
 in `scripts/release_package.py` that both packaging scripts use. Then it
 packs the AppDir with mksquashfs
 (zstd level 19, 1 MiB blocks, fixed owners and times, so the same AppDir packs
@@ -82,9 +82,9 @@ nix develop path:./nix#windows --command scripts/build-windows
 nix develop path:./nix#windows-arm64 --command scripts/build-windows
 ```
 
-`target/dist/discord` then holds `Yapfast-VERSION-windows-x64.zip`, the
-per-user installer `Yapfast-VERSION-windows-x64-setup.exe`, and
-`Yapfast-VERSION-windows-arm64.zip`. There's no ARM64 installer: Inno Setup
+`target/dist/discord` then holds `Icebreak-VERSION-windows-x64.zip`, the
+per-user installer `Icebreak-VERSION-windows-x64-setup.exe`, and
+`Icebreak-VERSION-windows-arm64.zip`. There's no ARM64 installer: Inno Setup
 runs under Wine only in the x64 shell, and the ARM64 ZIP is portable only. For
 the Matrix preview, pass `full`, and the files land in `target/dist/full`. The
 [Windows guide](windows-beta.md) has the rest.
@@ -96,20 +96,20 @@ temporary folder.
 
 ## macOS app
 
-`packaging/macos/package.sh` makes `Yapfast-VERSION-macos-universal.zip` in
+`packaging/macos/package.sh` makes `Icebreak-VERSION-macos-universal.zip` in
 `target/dist/macos`, on a Mac with Xcode, Rust, [nasm](https://www.nasm.us/)
 (`$NASM`, for x264's x86-64 assembly) and `protoc` (`$PROTOC`). It builds the
 release for `x86_64-apple-darwin` and `aarch64-apple-darwin` (either Mac builds
 both, since Apple's SDK is universal), joins each program with `lipo` and puts
-them in `Yapfast.app`:
+them in `Icebreak.app`:
 
-- `Contents/MacOS/yapfast` and `yapfast-plugins`, the [plugin
+- `Contents/MacOS/icebreak` and `icebreak-plugins`, the [plugin
   helper](#the-plugin-helper) the app looks for beside itself.
-- `Info.plist`: the bundle id `io.github.yapfast.Yapfast`, the version (the
+- `Info.plist`: the bundle id `io.github.desicebreak.Icebreak`, the version (the
   short one without the nightly part, as macOS wants numbers), the
-  `yapfast:` link scheme, macOS 13 as the oldest system, and the microphone
+  `icebreak:` link scheme, macOS 13 as the oldest system, and the microphone
   and camera descriptions macOS shows when a call first asks.
-- `Resources/Yapfast.icns`, drawn from `assets/icons/app/icon.svg` by
+- `Resources/Icebreak.icns`, drawn from `assets/icons/app/icon.svg` by
   `scripts/make-macos-icon`; run it after changing the icon.
 - `Resources/` also holds what the Windows ZIP holds beside the program: the
   license, the dependencies' licenses and notices, `THIRD-PARTY.json`,
@@ -127,10 +127,10 @@ The app is signed ad hoc, with `codesign --sign -`: Apple silicon won't run
 arm64 code without any signature, but there is no Developer ID, so the app isn't
 notarized. A browser marks a downloaded ZIP as quarantined, and macOS then
 says the app is damaged or from an unidentified developer. To open it, unzip it,
-move `Yapfast.app` to Applications and run
+move `Icebreak.app` to Applications and run
 
 ```sh
-xattr -dr com.apple.quarantine /Applications/Yapfast.app
+xattr -dr com.apple.quarantine /Applications/Icebreak.app
 ```
 
 once, or try to open it and allow it in System Settings, Privacy & Security,
@@ -145,7 +145,7 @@ The code for the desktop integrations is Linux's and Windows's, and macOS
 has stand-ins that do nothing: no tray icon, notifications, starting at login,
 global keybinds (they work while the window has focus), pasted pictures,
 following files dragged over the window or handling of `discord:` links, and
-the `yapfast:` scheme starts the app without passing the link to it. The
+the `icebreak:` scheme starts the app without passing the link to it. The
 window's move to Rune will give macOS its own shell for these, so they are not
 built separately. The Discord token goes in the macOS Keychain, through
 `keyring`.
@@ -163,12 +163,12 @@ Nothing builds this PKGBUILD automatically: build it in a clean
 
 The releases carry a package of their own binary instead. `scripts/package-arch`,
 run after `scripts/build-appimage`, packs the AppImage's binary, desktop file,
-icon, metainfo and notices into `yapfast-VERSION-1-x86_64.pkg.tar.zst` beside
+icon, metainfo and notices into `icebreak-VERSION-1-x86_64.pkg.tar.zst` beside
 it, through `packaging/arch/release.PKGBUILD`, and adds it to
 `SHA256SUMS.txt`. It's the AppImage's binary, which runs on the host's loader
 and libraries, so the two packages can't differ. The script runs makepkg in an
 `archlinux:base-devel` container with Docker, then installs the package there
-and runs `yapfast --smoke-test`, in about 20 seconds. A nightly's version
+and runs `icebreak --smoke-test`, in about 20 seconds. A nightly's version
 becomes `0.2.0nightly.20261020.5`, which pacman sorts after 0.1.0 and before
 0.2.0, as SemVer sorts the nightly; with a dot before `nightly`, pacman would
 sort it after 0.2.0. `sudo pacman -U` installs the file or its link; there's no
@@ -196,7 +196,7 @@ that carries them.
 
 Put every build's packages in one clean directory, without the builds' own
 `SHA256SUMS.txt` files. Each build zips the same source snapshot, so `cmp` the
-`Yapfast-VERSION-source.zip` files and keep one.
+`Icebreak-VERSION-source.zip` files and keep one.
 In that directory run `sha256sum -- * > SHA256SUMS.txt`, then sign it
 ([Signing releases](#signing-releases)).
 
@@ -208,7 +208,7 @@ from Actions, Nightly, Run workflow. A newer push supersedes a nightly still
 building. `.github/workflows/nightly.yml` names it after the next minor
 version, the day (UTC) and the workflow's run number, such as
 `v0.2.0-nightly.20261020.5`, and titles it as the stable releases are, with the
-commit: `Yapfast 0.2.0-nightly.20261020.5 (396abe2)`. The run number puts two
+commit: `Icebreak 0.2.0-nightly.20261020.5 (396abe2)`. The run number puts two
 nightlies of one day in order, as a commit hash wouldn't, and gives a second
 run on one commit a tag of its own. A first job works the version out, so
 that every build has the same one, and `scripts/set-version` writes it into
@@ -229,7 +229,7 @@ are:
 | --- | --- | --- |
 | `version` | self-hosted Linux | the version, and the draft pre-release the others upload to; deletes the drafts of earlier cancelled runs |
 | `linux-x86_64` | self-hosted Linux, Nix | `scripts/build-appimage`: the x86_64 AppImage and its `.zsync`, the source snapshot; `scripts/package-arch`: the Arch package, in an `archlinux:base-devel` container. The AppImage is started with `--smoke-test` in an Ubuntu 24.04 container, which has the GLib and PulseAudio libraries the NixOS guest lacks and the glibc the AppImage is built for |
-| `windows` (x64, ARM64) | self-hosted Linux, Nix | `scripts/build-windows` in the x64 and ARM64 Windows shells, with cargo-xwin's MSVC files downloaded each time: the ZIPs. The x64 ZIP is started with `--smoke-test` under Wine (`scripts/smoke-windows-wine`), then Inno Setup under Wine makes the x64 Setup EXE from it (`--installer-from-zip`), which is installed in a Wine prefix and its `yapfast.exe` started |
+| `windows` (x64, ARM64) | self-hosted Linux, Nix | `scripts/build-windows` in the x64 and ARM64 Windows shells, with cargo-xwin's MSVC files downloaded each time: the ZIPs. The x64 ZIP is started with `--smoke-test` under Wine (`scripts/smoke-windows-wine`), then Inno Setup under Wine makes the x64 Setup EXE from it (`--installer-from-zip`), which is installed in a Wine prefix and its `icebreak.exe` started |
 | `macos` | self-hosted macOS (an Intel VM) | `packaging/macos/package.sh` ([macOS app](#macos-app)) |
 | `release` | self-hosted Linux | `scripts/ci-publish-nightly`: publishes what built |
 
@@ -249,7 +249,7 @@ a target of its own, since a failure under Wine leaves the ZIP useful. The
 script checks that every build zipped the same source snapshot (each zips it
 with the commit's time on every file, so they make the same file; each build
 uploads it as `ci-source-LABEL.zip`), publishes one as
-`Yapfast-VERSION-source.zip`, and adds `SHA256SUMS.txt` and the notes. The
+`Icebreak-VERSION-source.zip`, and adds `SHA256SUMS.txt` and the notes. The
 release is a prerelease on that commit, a draft until every file is up. The
 notes list the commits since the previous nightly, or the latest release, each
 with its author's GitHub account: features and fixes by their Conventional
@@ -289,12 +289,12 @@ environment.
 ## Which build is running
 
 Settings shows which build it's in, in two lines under its sections, and
-`yapfast --version` prints it, so a report says at once whether it comes from
+`icebreak --version` prints it, so a report says at once whether it comes from
 a stable release, a nightly or a build from source, and whether that has a fix
 or a feature. A click on the lines copies them as one line for a bug report:
 
 ```
-Yapfast v0.4.0-nightly.20261107.12 · Nightly · 59391f96 · 2026-11-07
+Icebreak v0.4.0-nightly.20261107.12 · Nightly · 59391f96 · 2026-11-07
 ```
 
 The channel is Stable, Nightly, Pre-release (a release whose version has some
@@ -307,13 +307,13 @@ A build is a release only when its packaging says so. `Cargo.toml` holds a
 stable release's version between releases too, so the version alone would call
 every build from source a stable release. `scripts/build-windows`, the
 `release` package in the flake (which the AppImage holds) and the Arch
-PKGBUILD set `YAPFAST_RELEASE`; a plain `cargo run` doesn't, and is a
+PKGBUILD set `ICEBREAK_RELEASE`; a plain `cargo run` doesn't, and is a
 development build. A nightly says what it is in its version, which only the
 Nightly workflow sets.
 
 The commit comes from Git where the build runs in a checkout of this
 repository. Nix's sandbox has no Git, so the flake gives it `self.rev` as
-`YAPFAST_COMMIT`, and the commit's time as `YAPFAST_COMMIT_DATE`; a release
+`ICEBREAK_COMMIT`, and the commit's time as `ICEBREAK_COMMIT_DATE`; a release
 built after `scripts/set-version` has a dirty tree, and the flake's
 `dirtyRev` names its commit as well. This makes Nix rebuild the program for a
 new commit even when no file it reads changed. A build outside a repository,
@@ -332,10 +332,10 @@ newer one comes. It also links to the website, the GitHub project and the
 Discord server, each button with its mark.
 
 The look is off until a person turns on Check for updates, so a fresh install
-makes no request to GitHub. On, Yapfast looks when it starts and every six
+makes no request to GitHub. On, Icebreak looks when it starts and every six
 hours while it runs, with one request for the list of releases
-(`api.github.com/repos/yapfast/yapfast/releases`) that carries only
-`Yapfast/VERSION` as its user agent and no account or identifier. A look nobody
+(`api.github.com/repos/desicebreak/icebreak/releases`) that carries only
+`Icebreak/VERSION` as its user agent and no account or identifier. A look nobody
 asked for tells of a newer release in a notification, once for each release
 (`announced_update` in `layout.json`), unless notifications are off or the
 release was skipped; clicking it opens About. Check now looks once, whatever
@@ -348,12 +348,12 @@ release that follows it.
 `src/update.rs` compares versions as SemVer does and decides from the list
 what to offer, in functions the tests call without a network;
 `src/desktop.rs` keeps the last list for the session (its `Updates`), and
-`crates/yapfast-iced/src/updates.rs` asks for a look on its timer and shows
+`crates/icebreak-iced/src/updates.rs` asks for a look on its timer and shows
 what was found, which About draws (`settings/updates.rs`). The saved choices
 are `check_for_updates`,
 `update_nightlies` and `skipped_update` in `layout.json`.
 
-It also works out how Yapfast was installed, from the program's path and the
+It also works out how Icebreak was installed, from the program's path and the
 `APPIMAGE` and `FLATPAK_ID` variables: Scoop, Chocolatey, WinGet, the Microsoft
 Store, Nix, Snap, Homebrew, Flatpak and a distribution's `/usr` are managed, and
 About then says to update through that package manager.
@@ -382,19 +382,19 @@ About's "Install updates automatically" switch stays greyed out and off.
   deleted. It
   then runs once with `--smoke-test` (a minute at most), so a build that
   can't start on this computer never replaces one that can. It is renamed
-  over the old file, which is atomic on one filesystem, and Yapfast
+  over the old file, which is atomic on one filesystem, and Icebreak
   restarts into that path. The running program keeps the old file open
   until then.
 - **Windows' installer**, when `unins000.exe` is beside the program (the
   installer wrote it) and the folder can be written to. The release's
-  `Yapfast-VERSION-windows-x64-setup.exe` is downloaded to a unique
-  temporary file in `%TEMP%\yapfast-update` and checked the same way. Yapfast quits, and a
+  `Icebreak-VERSION-windows-x64-setup.exe` is downloaded to a unique
+  temporary file in `%TEMP%\icebreak-update` and checked the same way. Icebreak quits, and a
   hidden `cmd` runs the installer with `/SILENT /SUPPRESSMSGBOXES /NORESTART
-  /CLOSEAPPLICATIONS`, waits for it, starts Yapfast again and deletes the
+  /CLOSEAPPLICATIONS`, waits for it, starts Icebreak again and deletes the
   installer; the installer's log stays beside it. A silent run of the
   installer starts nothing itself, so that `cmd` does. A path that holds a `%`
   or `"` is refused, as `cmd` would read it as more than a name. If `cmd`
-  can't start, the old Yapfast starts again.
+  can't start, the old Icebreak starts again.
 
 Everything else is left alone, with the reason on the page: a package manager's
 or Flatpak's copy (it updates it), a portable ZIP or a build of one's own
@@ -403,7 +403,7 @@ or Flatpak's copy (it updates it), a portable ZIP or a build of one's own
 without `SHA256SUMS.txt` or its signature (every nightly, which is
 [unsigned](#nightly-releases)), and a folder that can't be written
 to. Any failure (no network, a signature or sum that doesn't match, a failed
-start-up check) is shown on the page with the old Yapfast still running and
+start-up check) is shown on the page with the old Icebreak still running and
 the downloaded file removed. Cancel stops the current download and cleans up
 its temporary file. An immediate retry uses its own file. A file left by an
 attempt that died (a crash, a power cut) is removed by a later update once it
@@ -412,7 +412,7 @@ Before anything is downloaded, `src/update/signature.rs` checks the sums'
 signature, so a release someone changed on GitHub isn't installed; the sums
 then catch a broken or cut-off download.
 
-The window ends with `yapfast_iced::Exit::Update`, and `main::finish_update`
+The window ends with `icebreak_iced::Exit::Update`, and `main::finish_update`
 finishes it once the window, the tray icon and the session are gone. Test it
 with `cargo test --profile fast update`: the tests serve files from a
 local HTTP server, and on Unix start a script as the AppImage.
@@ -421,7 +421,7 @@ local HTTP server, and on Unix start a script as the AppImage.
 
 A setting added by an update shows a NEW tag until the person has been on its
 page, and so does its section's entry in the list
-(`crates/yapfast-core/src/new_tags.rs`). Each tagged setting is listed there,
+(`crates/icebreak-core/src/new_tags.rs`). Each tagged setting is listed there,
 in `NEW`, with the release it first shipped in.
 A setting is new when that release is newer than the version the person's
 `layout.json` counts as having met (`first_version`) and they haven't left its
@@ -447,7 +447,7 @@ keys, `packaging/keys/*.pub`, and checks with the `minisign-verify` crate. Two
 kinds of key sign, and the app takes each only for its own releases:
 
 - **Stable**, `stable.pub`, for every version that isn't a nightly. Its secret
-  key is in `~/.minisign/yapfast-stable.key` on the maintainer's machine,
+  key is in `~/.minisign/icebreak-stable.key` on the maintainer's machine,
   behind a password, and never on GitHub. `stable-backup.pub` is a second key,
   kept offline apart from the first, for when that one is lost or has to be
   retired: without it, installs would have to be updated by hand.
@@ -456,7 +456,7 @@ kinds of key sign, and the app takes each only for its own releases:
   nightly someone signs by hand, the way a stable release is (below), would
   install.
 
-The trusted comment, which the signature covers, is `yapfast TAG
+The trusted comment, which the signature covers, is `icebreak TAG
 SHA256SUMS.txt`, and the app requires the tag of the release it is
 installing, so one release's signed sums can't stand in for another's.
 
@@ -469,7 +469,7 @@ draft release, the release is signed the same way: download its
 `SHA256SUMS.txt`, sign it, upload the signature and publish.
 
 A new key is made with `minisign -G -p packaging/keys/NAME.pub -s
-~/.minisign/yapfast-NAME.key`. A build trusts the keys it was built with, so
+~/.minisign/icebreak-NAME.key`. A build trusts the keys it was built with, so
 a key added now signs releases only once the builds that carry it are what
 people run; a key retired from the list stops releases it signed from
 installing in builds made after.
@@ -480,16 +480,16 @@ changes what it serves.
 
 ## The app icon
 
-`assets/icons/app/icon.svg` is Yapfast's icon: the logo in marigold, its dots in
+`assets/icons/app/icon.svg` is Icebreak's icon: the logo in marigold, its dots in
 on-accent ink, so it reads on a light taskbar as well as a dark one. The UI
 keeps drawing `assets/icons/ui/logo.svg`.
 
-On Linux the window's app ID is `io.github.yapfast.Yapfast` (`src/icon.rs`).
+On Linux the window's app ID is `io.github.desicebreak.Icebreak` (`src/icon.rs`).
 Wayland desktops show a window's icon only through the desktop entry of that
-name, `packaging/linux/io.github.yapfast.Yapfast.desktop`;
+name, `packaging/linux/io.github.desicebreak.Icebreak.desktop`;
 `scripts/install-desktop-entry [EXECUTABLE]` installs it and the icon for
-this user, running `target/release/yapfast` unless told otherwise. The
-AppImage installs nothing, so Yapfast run from one writes the entry and the
+this user, running `target/release/icebreak` unless told otherwise. The
+AppImage installs nothing, so Icebreak run from one writes the entry and the
 icon to `~/.local/share` itself before it opens its window
 (`src/desktop_entry.rs`), with Exec and TryExec naming the AppImage. It
 rewrites them when the AppImage has moved, and leaves them alone when a package
@@ -498,9 +498,9 @@ made one that runs the same file. On X11 the window also carries the icon
 itself. Notifications name the entry, so the notification server shows the
 same name and icon.
 
-On Windows, `build.rs` compiles `packaging/windows/yapfast.rc` with `llvm-rc`,
+On Windows, `build.rs` compiles `packaging/windows/icebreak.rc` with `llvm-rc`,
 or the Windows SDK's `rc.exe` where there is none,
-and links the icon into `yapfast.exe`, for Explorer and shortcuts; the window
+and links the icon into `icebreak.exe`, for Explorer and shortcuts; the window
 loads it from there for its title bar and the taskbar, each at the size
 Windows draws it. After changing `assets/icons/app/icon.svg`, run
-`scripts/make-windows-icon` to regenerate `assets/icons/app/yapfast.ico`.
+`scripts/make-windows-icon` to regenerate `assets/icons/app/icebreak.ico`.

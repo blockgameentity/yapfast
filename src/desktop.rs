@@ -1,4 +1,4 @@
-//! The window's desktop (`yapfast_iced::Desktop`), made of this crate's
+//! The window's desktop (`icebreak_iced::Desktop`), made of this crate's
 //! desktop modules: the tray (`tray`), notifications (`notify`), the single
 //! instance (`instance`), starting at sign-in (`autostart`), Discord's links
 //! (`protocol`), copied pictures (`copy`), pasted files and pictures
@@ -11,12 +11,12 @@ use std::{
     sync::{Arc, Mutex, OnceLock},
 };
 
-use yapfast_core::{
+use icebreak_core::{
     chat::Alert,
     i18n::{self, tr},
     runtime::BackgroundRuntime,
 };
-use yapfast_iced::{
+use icebreak_iced::{
     Autostart, Heard, IconChoice, IconTarget, Offered, Tell, TrayChoice, UpdateChoices,
     UpdateStatus, UpdatesShown,
 };
@@ -30,7 +30,7 @@ use crate::{
     },
 };
 
-/// What the window asks of the desktop, for one start of Yapfast.
+/// What the window asks of the desktop, for one start of Icebreak.
 pub struct Shell {
     runtime: Arc<BackgroundRuntime>,
     /// The preview offers neither starting at sign-in nor Discord's links.
@@ -38,7 +38,7 @@ pub struct Shell {
     instance: Mutex<crate::instance::Instance>,
     tell: OnceLock<Tell>,
     updates: Arc<Mutex<Updating>>,
-    /// Where pasted pictures are saved, until Yapfast closes.
+    /// Where pasted pictures are saved, until Icebreak closes.
     pasted: Arc<Mutex<Option<tempfile::TempDir>>>,
     #[cfg(target_os = "linux")]
     taskbar: Mutex<Option<crate::taskbar::Badge>>,
@@ -53,8 +53,8 @@ struct Updating {
     checking: bool,
     /// The last look's task and the last update's: dropping one stops it,
     /// and a finished one is replaced by the next.
-    look: Option<yapfast_core::runtime::BackgroundTask<()>>,
-    install: Option<yapfast_core::runtime::BackgroundTask<()>>,
+    look: Option<icebreak_core::runtime::BackgroundTask<()>>,
+    install: Option<icebreak_core::runtime::BackgroundTask<()>>,
     installing: Option<Arc<Progress>>,
     install_error: String,
     /// An update that is ready for `main` to finish once the window closes.
@@ -130,7 +130,7 @@ fn the_replacement_can_claim_the_folder_before_the_old_process_exits() {
         false,
         instance,
     );
-    yapfast_iced::Desktop::start(&*shell, Arc::new(|_| {}));
+    icebreak_iced::Desktop::start(&*shell, Arc::new(|_| {}));
     assert!(matches!(claim(), Start::Handed));
 
     shell.closed();
@@ -141,7 +141,7 @@ fn the_replacement_can_claim_the_folder_before_the_old_process_exits() {
 /// The tray, as `tray::Tray`.
 struct Tray(crate::tray::Tray);
 
-impl yapfast_iced::Tray for Tray {
+impl icebreak_iced::Tray for Tray {
     fn available(&self) -> bool {
         self.0.available()
     }
@@ -157,13 +157,13 @@ impl yapfast_iced::Tray for Tray {
 
 struct Notifier(crate::notify::Notifier);
 
-impl yapfast_iced::Notifier for Notifier {
+impl icebreak_iced::Notifier for Notifier {
     fn show(&self, alert: Alert, text: bool) {
         self.0.show(alert, crate::notify::Style { text });
     }
 }
 
-impl yapfast_iced::Desktop for Shell {
+impl icebreak_iced::Desktop for Shell {
     fn app_id(&self) -> &'static str {
         crate::APP_ID
     }
@@ -189,7 +189,7 @@ impl yapfast_iced::Desktop for Shell {
         root: &Path,
         source: IconTarget,
         choice: &IconChoice,
-    ) -> Option<Box<dyn yapfast_iced::Tray>> {
+    ) -> Option<Box<dyn icebreak_iced::Tray>> {
         let artwork = Artwork::load(root, source, choice);
         let chosen = Arc::new(move |choice| {
             tell(Heard::Tray(match choice {
@@ -209,13 +209,13 @@ impl yapfast_iced::Desktop for Shell {
         crate::tray::take_activation_token()
     }
 
-    fn notifier(&self, root: &Path, tell: Tell) -> Option<Box<dyn yapfast_iced::Notifier>> {
+    fn notifier(&self, root: &Path, tell: Tell) -> Option<Box<dyn icebreak_iced::Notifier>> {
         let notifier =
             crate::notify::Notifier::start(Arc::new(move |room| tell(Heard::Opened(room))), root);
         Some(Box::new(Notifier(notifier)))
     }
 
-    fn activate(&self, window: &dyn yapfast_iced::Window, token: &str) {
+    fn activate(&self, window: &dyn icebreak_iced::Window, token: &str) {
         #[cfg(target_os = "linux")]
         crate::instance::activate(window, token);
         #[cfg(not(target_os = "linux"))]
@@ -224,24 +224,24 @@ impl yapfast_iced::Desktop for Shell {
 
     fn pointer(
         &self,
-        window: &dyn yapfast_iced::Window,
+        window: &dyn icebreak_iced::Window,
         scale: f64,
-    ) -> Option<Box<dyn yapfast_iced::PointerAt>> {
+    ) -> Option<Box<dyn icebreak_iced::PointerAt>> {
         crate::drop::Pointer::of(window, scale)
-            .map(|pointer| Box::new(pointer) as Box<dyn yapfast_iced::PointerAt>)
+            .map(|pointer| Box::new(pointer) as Box<dyn icebreak_iced::PointerAt>)
     }
 
     fn blur_behind(
         &self,
-        window: &dyn yapfast_iced::Window,
-        backdrop: Option<yapfast_iced::Backdrop>,
+        window: &dyn icebreak_iced::Window,
+        backdrop: Option<icebreak_iced::Backdrop>,
         fresh: bool,
     ) -> Option<bool> {
         crate::blur::ask(window, backdrop, fresh)
     }
 
     #[cfg(windows)]
-    fn taskbar_unread(&self, window: &dyn yapfast_iced::Window, unread: u8) {
+    fn taskbar_unread(&self, window: &dyn icebreak_iced::Window, unread: u8) {
         if let Some(hwnd) = win32(window) {
             crate::icon::set_taskbar(hwnd, unread);
         }
@@ -258,7 +258,7 @@ impl yapfast_iced::Desktop for Shell {
         }
     }
 
-    fn window_place(&self, window: &dyn yapfast_iced::Window) -> Option<[i32; 2]> {
+    fn window_place(&self, window: &dyn icebreak_iced::Window) -> Option<[i32; 2]> {
         #[cfg(windows)]
         {
             crate::window_place::read(win32(window)?)
@@ -270,7 +270,7 @@ impl yapfast_iced::Desktop for Shell {
         }
     }
 
-    fn put_window(&self, window: &dyn yapfast_iced::Window, at: [i32; 2]) {
+    fn put_window(&self, window: &dyn icebreak_iced::Window, at: [i32; 2]) {
         #[cfg(windows)]
         if let Some(window) = win32(window) {
             crate::window_place::put(window, at);
@@ -279,7 +279,7 @@ impl yapfast_iced::Desktop for Shell {
         let _ = (window, at);
     }
 
-    fn monitor_scale(&self, window: &dyn yapfast_iced::Window) -> Option<f32> {
+    fn monitor_scale(&self, window: &dyn icebreak_iced::Window) -> Option<f32> {
         #[cfg(windows)]
         {
             use windows_sys::Win32::{
@@ -316,7 +316,7 @@ impl yapfast_iced::Desktop for Shell {
     #[cfg(windows)]
     fn set_window_icon(
         &self,
-        window: &dyn yapfast_iced::Window,
+        window: &dyn icebreak_iced::Window,
         root: &Path,
         choice: &IconChoice,
         unread: u8,
@@ -394,11 +394,11 @@ impl yapfast_iced::Desktop for Shell {
     }
 
     #[cfg(target_os = "linux")]
-    fn color_schemes(&self) -> Option<yapfast_iced::ColorSchemes> {
+    fn color_schemes(&self) -> Option<icebreak_iced::ColorSchemes> {
         Some(crate::color_scheme::changes())
     }
 
-    fn paste_reader(&self) -> Option<yapfast_iced::PasteReader> {
+    fn paste_reader(&self) -> Option<icebreak_iced::PasteReader> {
         let pasted = self.pasted.clone();
         Some(Box::new(move || pasted_files(&pasted)))
     }
@@ -407,7 +407,7 @@ impl yapfast_iced::Desktop for Shell {
         &self,
         watched: Vec<keybinds::Watched>,
         runtime: &BackgroundRuntime,
-        toggled: yapfast_iced::Toggled,
+        toggled: icebreak_iced::Toggled,
         told: Box<dyn Fn(keybinds::Status) + Send + Sync>,
     ) -> Option<Box<dyn std::any::Any>> {
         if watched.is_empty() {
@@ -428,14 +428,14 @@ impl yapfast_iced::Desktop for Shell {
         keybinds::window_key(scancode, pressed);
     }
 
-    fn updates(&self) -> Option<&dyn yapfast_iced::Updates> {
+    fn updates(&self) -> Option<&dyn icebreak_iced::Updates> {
         Some(self)
     }
 }
 
 /// The window's Win32 handle.
 #[cfg(windows)]
-fn win32(window: &dyn yapfast_iced::Window) -> Option<windows_sys::Win32::Foundation::HWND> {
+fn win32(window: &dyn icebreak_iced::Window) -> Option<windows_sys::Win32::Foundation::HWND> {
     let handle = window.window_handle().ok()?;
     match handle.as_raw() {
         raw_window_handle::RawWindowHandle::Win32(handle) => Some(handle.hwnd.get() as _),
@@ -446,8 +446,8 @@ fn win32(window: &dyn yapfast_iced::Window) -> Option<windows_sys::Win32::Founda
 /// Files dragged over a Wayland window, through Iced's clipboard device.
 #[cfg(target_os = "linux")]
 fn watch_wayland_drops(tell: Tell) {
+    use icebreak_iced::Drag;
     use smithay_clipboard::FileDrop;
-    use yapfast_iced::Drag;
 
     smithay_clipboard::on_file_drop(move |event| {
         let drag = match event {
@@ -461,7 +461,7 @@ fn watch_wayland_drops(tell: Tell) {
                 let report = tell.clone();
                 // Checking a file on a mounted filesystem can block.
                 let checked = std::thread::Builder::new()
-                    .name("yapfast-drop".into())
+                    .name("icebreak-drop".into())
                     .stack_size(128 * 1024)
                     .spawn(move || {
                         let files = paste::files(&uris);
@@ -533,7 +533,10 @@ fn install_offer(release: &Release) -> (bool, String) {
             let megabytes = target.asset().size.div_ceil(1_000_000);
             (
                 true,
-                i18n::fill(tr("{} MB. Yapfast restarts when it's done."), &[&megabytes]),
+                i18n::fill(
+                    tr("{} MB. Icebreak restarts when it's done."),
+                    &[&megabytes],
+                ),
             )
         }
         Err(_) if update::source().manager().is_some() => (false, String::new()),
@@ -541,7 +544,7 @@ fn install_offer(release: &Release) -> (bool, String) {
     }
 }
 
-impl yapfast_iced::Updates for Shell {
+impl icebreak_iced::Updates for Shell {
     fn look(&self) {
         let mut updating = self.lock_updates();
         if updating.checking {
@@ -727,7 +730,7 @@ impl yapfast_iced::Updates for Shell {
     }
 }
 
-impl yapfast_iced::PointerAt for crate::drop::Pointer {
+impl icebreak_iced::PointerAt for crate::drop::Pointer {
     fn at(&self) -> Option<(f64, f64)> {
         crate::drop::Pointer::at(self)
     }
@@ -743,7 +746,7 @@ fn pasted_files(pasted: &Mutex<Option<tempfile::TempDir>>) -> Option<Vec<PathBuf
             let mut folder = pasted.lock().ok()?;
             if folder.is_none() {
                 *folder = tempfile::Builder::new()
-                    .prefix("yapfast-pasted-")
+                    .prefix("icebreak-pasted-")
                     .tempdir()
                     .inspect_err(
                         |error| tracing::warn!(%error, "could not make a folder for pasted pictures"),

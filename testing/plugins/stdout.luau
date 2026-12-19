@@ -1,5 +1,5 @@
 -- A plugin that prints text during `yf_event`. Because the helper's stdout is
--- the framed JSON pipe to Yapfast, `print` must be intercepted and routed to
+-- the framed JSON pipe to Icebreak, `print` must be intercepted and routed to
 -- the plugin log stream so the next frame still reads cleanly.
 local M = {}
 

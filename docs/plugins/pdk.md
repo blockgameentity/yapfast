@@ -1,13 +1,13 @@
 # Writing a plugin
 
 A plugin is a [Luau](https://luau.org/) source file (`plugin.luau`) and a
-manifest (`yapfast-plugin.json`). No compiler toolchain, cross-target, or build
-step is needed: Yapfast reads the `.luau` file directly, compiles it to Luau
+manifest (`icebreak-plugin.json`). No compiler toolchain, cross-target, or build
+step is needed: Icebreak reads the `.luau` file directly, compiles it to Luau
 bytecode in memory (~0.5 ms), and runs each active plugin inside its own
 sandboxed Luau VM.
 
 Type declarations for Luau LSP and editor completion live in
-[`pdk/luau/yapfast.d.luau`](../../pdk/luau/yapfast.d.luau) (see
+[`pdk/luau/icebreak.d.luau`](../../pdk/luau/icebreak.d.luau) (see
 [`pdk/luau/README.md`](../../pdk/luau/README.md)).
 
 ## Starting here
@@ -18,33 +18,33 @@ declarations:
 
 ```sh
 cargo install cargo-generate --version 0.26.1 --locked
-cargo generate --git https://github.com/yapfast/yapfast.git pdk
+cargo generate --git https://github.com/desicebreak/icebreak.git pdk
 ```
 
 Choose a name and a reverse-DNS plugin id at the prompts. For a non-interactive
 start:
 
 ```sh
-cargo generate --git https://github.com/yapfast/yapfast.git pdk \
+cargo generate --git https://github.com/desicebreak/icebreak.git pdk \
   --name my-plugin --define plugin_id=com.example.my-plugin --no-workspace
 ```
 
 The same template works locally as `cargo generate --path pdk` from a checkout.
 Install the generated folder with **Settings → Plugins → Advanced → Load
 development folder** and type `/hello`. Saving `plugin.luau` or
-`yapfast-plugin.json` reloads the plugin automatically within a second.
+`icebreak-plugin.json` reloads the plugin automatically within a second.
 
 ## The manifest, checked as you type
 
 To catch misspelled keys as you type, configure your editor to validate
-`yapfast-plugin.json` against
-[`schemas/yapfast-plugin.schema.json`](../../schemas/yapfast-plugin.schema.json).
+`icebreak-plugin.json` against
+[`schemas/icebreak-plugin.schema.json`](../../schemas/icebreak-plugin.schema.json).
 You can also put the schema's raw URL in the manifest's `"$schema"` field.
-Yapfast ignores that field.
+Icebreak ignores that field.
 
 The parser's own rules that are not about one field's shape — a plugin that
 depends on itself, two settings with one key, `min` above `max` — stay with
-Yapfast, and the schema says so in its `$comment`.
+Icebreak, and the schema says so in its `$comment`.
 
 ## Examples in this repository
 
@@ -112,7 +112,7 @@ return M
 ```
 
 `plugin.luau` beside the manifest is what `"entry"` names in
-`yapfast-plugin.json`, and what an install copies into the store.
+`icebreak-plugin.json`, and what an install copies into the store.
 
 ## Host globals
 
@@ -207,7 +207,7 @@ end
 
 ## The eviction contract
 
-**An instance may vanish between any two calls.** Yapfast evicts idle instances
+**An instance may vanish between any two calls.** Icebreak evicts idle instances
 after five minutes, at once when the window closes to the tray, and when its
 memory budget is full. Nothing tells a plugin it is about to go.
 

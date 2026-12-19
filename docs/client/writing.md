@@ -41,7 +41,7 @@ channel's composer, the thread beside's, the New Thread form's or a new
 forum post's message (files
 copied in a file manager, or a picture, which
 the root crate's `paste.rs` reads and saves as `image.<extension>` in a
-folder removed as Yapfast closes; text otherwise; files are looked for
+folder removed as Icebreak closes; text otherwise; files are looked for
 even with ten waiting, so the core says why they can't go, and not where
 files never go, the preview or a channel not to write in, which take the
 text), or dropped on the
@@ -80,7 +80,7 @@ regardless of case. Within each group, matches at the start of a name,
 username or later word come first. For example, `@bo` finds Bob and
 Status Bot before Rainbow. A `:name` word of two letters or more suggests
 the emoji whose names hold it, a server's own first
-(`yapfast_core::emoji`). Up and Down
+(`icebreak_core::emoji`). Up and Down
 light one, Tab, Enter or a click takes it, Escape closes them until the
 word is left.
 
@@ -208,7 +208,7 @@ An app's form (`bot_modal.rs`) shows over
 the dimmed window: its title, then its parts in order (Markdown to read,
 a line or a paragraph to write, a select menu with its dropdown, radio
 buttons, checkboxes, a checkbox of its own, files to upload with Choose
-files and each file's Remove, or a note for a part Yapfast can't fill),
+files and each file's Remove, or a note for a part Icebreak can't fill),
 why it failed, and Cancel and Submit ("Submitting…" while Discord
 answers). Escape, Cancel or a click outside closes it. What it holds is
 the core's; the window keeps only the paragraphs' editors and the text to

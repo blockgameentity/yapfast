@@ -1,4 +1,4 @@
--- /ping: the smallest Yapfast plugin that does something.
+-- /ping: the smallest Icebreak plugin that does something.
 --
 -- Adds one command (`/ping`) that reads the plugin's `reply` setting (default
 -- "pong") and returns it as a notice in the room where it was typed. Also

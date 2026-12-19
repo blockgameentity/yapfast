@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Writes into Yapfast.app's Resources folder what every release package holds
+"""Writes into Icebreak.app's Resources folder what every release package holds
 beside the program: the license, the dependencies' licenses and notices,
 THIRD-PARTY.json, SOURCE.txt and BUILD.json, as scripts/package-windows.py
 does for the Windows ZIP.
@@ -54,17 +54,17 @@ def main():
         )
     )
     version = next(
-        package["version"] for package in metadata["packages"] if package["name"] == "yapfast"
+        package["version"] for package in metadata["packages"] if package["name"] == "icebreak"
     )
     resources = args.resources
     resources.mkdir(parents=True, exist_ok=True)
     (resources / "LICENSE.txt").write_bytes((ROOT / "LICENSE").read_bytes())
     server = os.environ.get("GITHUB_SERVER_URL", "https://github.com")
-    repository = os.environ.get("GITHUB_REPOSITORY", "yapfast/yapfast")
+    repository = os.environ.get("GITHUB_REPOSITORY", "icebreak/icebreak")
     (resources / "SOURCE.txt").write_text(
-        f"The source code of this build of Yapfast {version} is published with it:\n\n"
+        f"The source code of this build of Icebreak {version} is published with it:\n\n"
         f"  {server}/{repository}/releases/tag/v{version}\n"
-        f"  Yapfast-{version}-source.zip\n\n"
+        f"  Icebreak-{version}-source.zip\n\n"
         f"and in the repository, {server}/{repository}. The licenses folder\n"
         "holds every dependency's own license and notices.\n",
         encoding="utf-8",

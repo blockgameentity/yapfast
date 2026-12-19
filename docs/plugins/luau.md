@@ -1,7 +1,7 @@
 # The Luau plugin runtime
 
-Yapfast runs plugins on [Luau](https://luau.org/) embedded through `mlua`
-(`crates/yapfast-plugin-host/src/runtime/`).
+Icebreak runs plugins on [Luau](https://luau.org/) embedded through `mlua`
+(`crates/icebreak-plugin-host/src/runtime/`).
 
 The choice rests on the empirical comparison in
 [Extism (Rust, AssemblyScript) and Luau](../measurements/README.md#extism-rust-assemblyscript-and-luau):
@@ -32,7 +32,7 @@ events, and host-call crossings **2.6–65×** faster.
 ## Guest module contract
 
 A Luau plugin is a single `.luau` source file (referenced by `"entry"` in
-`yapfast-plugin.json`) returning a table of handler functions matching the ABI
+`icebreak-plugin.json`) returning a table of handler functions matching the ABI
 names (`yf_activate`, `yf_deactivate`, `yf_event`, `yf_hook`, `yf_command`, and
 optionally `yf_input`, `yf_decorate`, `yf_member_decorate`, `yf_identity`,
 `yf_code_block`, plus any export called via `plugin.call`).
@@ -49,5 +49,5 @@ Empty Luau tables (`{}`) serialize as JSON objects (`{}`).
 ## Running the runtime tests
 
 ```sh
-nix develop path:./nix --command cargo test --profile fast -p yapfast-plugin-host
+nix develop path:./nix --command cargo test --profile fast -p icebreak-plugin-host
 ```

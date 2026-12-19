@@ -5,8 +5,8 @@ tests. Each fixture exercises one corner of the plugin contract — activation,
 events, hooks, host calls, deadlines, memory limits, traps, and output
 isolation — so the tests prove the real helper and Luau VM enforce every limit.
 
-`crates/yapfast-plugin-host/tests/e2e.rs` loads these through the real
-`yapfast-plugins` helper and Luau runtime. `testing/measure_plugins.py` loads
+`crates/icebreak-plugin-host/tests/e2e.rs` loads these through the real
+`icebreak-plugins` helper and Luau runtime. `testing/measure_plugins.py` loads
 `echo.luau` to measure memory and thread overhead.
 
 | Fixture | What it does | What a test expects |
@@ -21,12 +21,12 @@ isolation — so the tests prove the real helper and Luau VM enforce every limit
 | `filter.luau` | Answers `yf_hook` with a rewritten draft | `HookDone` carrying that draft, which the send then goes out with |
 | `spin_hook.luau` | Loops forever in `yf_hook` | `Fault` of kind `Deadline`, the chain answering without it |
 | `settings_hook.luau` | Reads its setting `signature` with `yf_call` inside `yf_hook` and answers a draft whose body is the value | A `Call` for `settings.get`, and once answered, `HookDone` with that value |
-| `late_input.luau` | Calls `yf_call` with a `voice.go_live` from `yf_input` | A `Call` answered 600 ms later, past the input's 250 ms, with no fault: host-call wait is Yapfast's time, not guest CPU |
+| `late_input.luau` | Calls `yf_call` with a `voice.go_live` from `yf_input` | A `Call` answered 600 ms later, past the input's 250 ms, with no fault: host-call wait is Icebreak's time, not guest CPU |
 | `stdout.luau` | Calls `print("hello")` on every event | Output is routed to the plugin's log channel; every later pipe frame still reads |
 
 ## Folder plugins
 
-- `showcase/` — whole plugin (`plugin.luau`, `yapfast-plugin.json`, `assets/`)
+- `showcase/` — whole plugin (`plugin.luau`, `icebreak-plugin.json`, `assets/`)
   exercising sound playback, save dialogs, host calls, asset listing, and
   message decorations.
 - `controls/` — SpotifyControls-style folder plugin exercising voice panel
@@ -44,7 +44,7 @@ and CI) verifies that:
 
 - No stray `.wasm` or `.wat` files exist under `testing/plugins/` or `plugins/`.
 - Every `.luau` file is non-empty, valid NUL-free UTF-8, and not executable (`0644`).
-- Every folder plugin's `yapfast-plugin.json` matches `API_VERSION` and all
+- Every folder plugin's `icebreak-plugin.json` matches `API_VERSION` and all
   declared `entry`, `icon`, and `assets` files exist.
 
 ## Writing a fixture

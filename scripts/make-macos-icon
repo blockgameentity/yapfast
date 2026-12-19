@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Draws assets/icons/app/yapfast.icns from assets/icons/app/icon.svg, at each
+# Draws assets/icons/app/icebreak.icns from assets/icons/app/icon.svg, at each
 # size macOS asks for, 16 px to 1024 px, with the margin around the picture
 # that Dock icons have. Needs ImageMagick and Python 3; macOS's own iconutil
 # isn't needed, since an .icns is a list of PNGs.
@@ -12,7 +12,7 @@ for size in 16 32 64 128 256 512 1024; do
     magick -background none -density 1200 assets/icons/app/icon.svg -resize "${inner}x${inner}" \
         -gravity center -extent "${size}x${size}" "PNG32:$work/$size.png"
 done
-python3 - "$work" assets/icons/app/yapfast.icns <<'PY'
+python3 - "$work" assets/icons/app/icebreak.icns <<'PY'
 import struct
 import sys
 from pathlib import Path

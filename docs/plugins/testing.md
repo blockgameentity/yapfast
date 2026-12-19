@@ -3,14 +3,14 @@
 The plugin system is tested at four levels, because four different things can be
 wrong: a guest that breaks the ABI, the helper's ordering and deadlines, the
 parent's permissions and network gate, and whether any of it happens at all in a
-running Yapfast. Everything runs in the dev shell, with the `fast` profile, as
+running Icebreak. Everything runs in the dev shell, with the `fast` profile, as
 [the rest of the repository](../development.md) does.
 
 ## Standalone starter
 
 From a checkout, run `cargo generate --path pdk --name greeter --define
 plugin_id=com.example.greeter --no-workspace` with an output directory outside
-Yapfast. Follow the generated README. Check that the root manifest names
+Icebreak. Follow the generated README. Check that the root manifest names
 `plugin.luau` under `"entry"`. Install the project root, then try `/hello name:
 Ada`. The starter should show a notice containing `Ada`.
 
@@ -33,15 +33,15 @@ in memory at load, and calls each export function in the returned table.
 | `spin_hook.luau` | Activates, then never leaves `yf_hook` | A `deadline` fault, the chain answering without it, and a helper still serving — M4's second |
 
 `testing/plugins/showcase/` is a plugin to install whole, from a folder:
-`plugin.luau`, `yapfast-plugin.json`, and a sound and a picture under `assets`.
+`plugin.luau`, `icebreak-plugin.json`, and a sound and a picture under `assets`.
 Its commands send `audio.play` with its own asset, `files.save`, `voice.state`
 and `assets.list`, and its `yf_decorate` answers a line, two marks and a card.
 `e2e.rs` runs it through the real helper
 (`the_showcase_decorates_and_its_new_calls_reach_the_parent`), and
 `scripts/check-plugin-fixtures` validates every fixture and bundled plugin.
 
-The bridge tests in `crates/yapfast-plugins/src/bridge/tests/` are grouped by
-behavior. Run a category with `cargo test --profile fast -p yapfast-plugins
+The bridge tests in `crates/icebreak-plugins/src/bridge/tests/` are grouped by
+behavior. Run a category with `cargo test --profile fast -p icebreak-plugins
 bridge::tests::hooks` or narrow the filter to a module such as
 `bridge::tests::hooks::sends`.
 
@@ -61,7 +61,7 @@ which the ABI reads as a no-op.
 ## The helper
 
 ```sh
-cargo test --profile fast -p yapfast-plugin-host
+cargo test --profile fast -p icebreak-plugin-host
 ```
 
 That runs the crate's unit tests, which cover the parts that are decisions
@@ -76,8 +76,8 @@ admission against the helper's budget are tested without loading a module. That
 separation is why `backend.rs` exists: the scheduler decides when and in what
 order, and knows nothing about Luau.
 
-The fixtures are what `crates/yapfast-plugin-host/tests/e2e.rs` drives: it starts
-`yapfast-plugins run` on a pair of pipes, says `hello`, loads a fixture, and reads
+The fixtures are what `crates/icebreak-plugin-host/tests/e2e.rs` drives: it starts
+`icebreak-plugins run` on a pair of pipes, says `hello`, loads a fixture, and reads
 the frames back, checking the fault kinds and statuses in the table above. Each
 test starts its own helper and kills it when it ends, so a scenario that hangs is
 that test's problem alone, and every wait has a budget. A deadline test that
@@ -87,8 +87,8 @@ each one also checks that the helper is still serving afterwards.
 ## The parent
 
 ```sh
-cargo test --profile fast -p yapfast-core --features plugins plugins
-cargo test --profile fast -p yapfast-core --features plugins --test plugins_gate
+cargo test --profile fast -p icebreak-core --features plugins plugins
+cargo test --profile fast -p icebreak-core --features plugins --test plugins_gate
 ```
 
 The filter in the first line matches test names, so it runs the plugin modules'
@@ -98,7 +98,7 @@ second line.
 The plugin system is behind the `plugins` feature, so these tests only exist in a
 build that has it. They cover the network gate, permissions, grants, the store,
 the registry and the crash counter. The gate's tests are the security ones, in
-`crates/yapfast-core/tests/plugins_gate.rs`, one per rule, each refused with a
+`crates/icebreak-core/tests/plugins_gate.rs`, one per rule, each refused with a
 sentence rather than a status code:
 
 - a request to a name that resolves to a private address, and a redirect that
@@ -110,15 +110,15 @@ sentence rather than a status code:
 - a response past the plugin's cap, and a fifth request while four are in flight;
 - a loopback address, a port other than the one the manifest named, and a
   `network.local` with no port;
-- a header the plugin may not set, and a `User-Agent` that isn't Yapfast's.
+- a header the plugin may not set, and a `User-Agent` that isn't Icebreak's.
 
 The application's side is tested with a fake bridge in
-`crates/yapfast-core/src/application/tests.rs`: a send with an intercepting
+`crates/icebreak-core/src/application/tests.rs`: a send with an intercepting
 plugin goes out once, in order, and a chain that fails or runs late lets it go
 unchanged.
 
 A hook's budgets are tested where they are enforced, which is two places. In the
-helper, `crates/yapfast-plugin-host/tests/e2e.rs` sends a chain to
+helper, `crates/icebreak-plugin-host/tests/e2e.rs` sends a chain to
 `spin_hook.luau` and measures the whole thing from the frame to `HookDone`: the
 plugin's own 25 ms, not the chain's 100 and not an activation's two seconds, with
 a `deadline` fault against it and the helper still serving afterwards. The same
@@ -138,21 +138,21 @@ change, while one that never asked is told nothing.
 What the parent answers itself needs no `.luau` fixture, because the helper only
 carries the call: `plugins/world.rs`'s own tests publish an account, a room list
 and a timeline and check the answers, the frame cap and that publishing what
-hasn't changed replaces nothing, and `yapfast-plugins`' `bridge/` drives a fake session
+hasn't changed replaces nothing, and `icebreak-plugins`' `bridge/` drives a fake session
 to check that a read answers and that a read without its capability is refused
 by the name of the one it needs.
 
 Three test binaries run the real helper, which is the only way to see the two
-halves agree. Each takes the binary `YAPFAST_PLUGINS` names, or the one beside
+halves agree. Each takes the binary `ICEBREAK_PLUGINS` names, or the one beside
 the test binary in its profile's directory, and fails when it finds neither: a
 test that ran nothing doesn't pass, and the message it fails with gives the
 build command for the profile it needed.
 
 ```sh
-cargo build --profile fast -p yapfast-plugin-host
+cargo build --profile fast -p icebreak-plugin-host
 for test in plugins_runtime plugins_install plugins_marketplace; do
-  YAPFAST_PLUGINS=$PWD/target/fast/yapfast-plugins \
-    cargo test --profile fast -p yapfast-core --features plugins --test $test
+  ICEBREAK_PLUGINS=$PWD/target/fast/icebreak-plugins \
+    cargo test --profile fast -p icebreak-core --features plugins --test $test
 done
 ```
 
@@ -181,7 +181,7 @@ the Discord event taps turn into plugin events. The argument is a filter, as it 
 for any other area; run it with no filter before the last commit of work on the
 plugin bridge or the core's Discord side, which takes about 30 seconds.
 `scripts/check` runs `cargo test --workspace`, which builds and tests both plugin
-crates, and has steps of its own for `yapfast-core` with the `plugins` feature,
+crates, and has steps of its own for `icebreak-core` with the `plugins` feature,
 which the workspace build doesn't reach. It doesn't run the fake Discord suite
 either.
 
@@ -189,7 +189,7 @@ either.
 which is how the Plugins page, a plugin's settings rows and a consent dialog are
 looked at rather than asserted.
 
-A test binary of `yapfast-core` links the native media stack, so in the Nix
+A test binary of `icebreak-core` links the native media stack, so in the Nix
 development shell it needs a 64-bit `libstdc++` on the library path to run at
 all: `LD_LIBRARY_PATH=$(dirname "$(gcc -print-file-name=libstdc++.so)"):$LD_LIBRARY_PATH`.
 Without it the binary exits before a test starts, with a missing
@@ -210,16 +210,16 @@ through activation and eviction. Use the same module and number of plugins
 when comparing runs.
 
 ```sh
-nix develop path:./nix --command cargo build --locked --profile measure -p yapfast-plugin-host
-nix develop path:./nix --command cargo test --locked --profile measure -p yapfast-core \
+nix develop path:./nix --command cargo build --locked --profile measure -p icebreak-plugin-host
+nix develop path:./nix --command cargo test --locked --profile measure -p icebreak-core \
   --features plugins --test plugins_runtime measure_plugin_parent -- --ignored --nocapture
-python3 testing/measure_plugins.py --helper target/measure/yapfast-plugins \
+python3 testing/measure_plugins.py --helper target/measure/icebreak-plugins \
   --plugin testing/plugins/echo.luau --plugins 10 --runs 3
 ```
 
 ## Speed
 
-`crates/yapfast-plugin-host/tests/perf.rs` measures what a plugin costs in
+`crates/icebreak-plugin-host/tests/perf.rs` measures what a plugin costs in
 time, on the real helper with the OS sandbox on: the start to `Ready`, an
 activation, a send hook, a typing hook, a
 decoration and a 1 KiB event one at a time at p50 and p99, a thousand of them written
@@ -229,13 +229,13 @@ asserting a threshold a busy machine could miss:
 
 ```sh
 nix develop path:./nix --command cargo test --locked --profile measure \
-  -p yapfast-plugin-host --test perf -- --ignored --nocapture --test-threads 1
+  -p icebreak-plugin-host --test perf -- --ignored --nocapture --test-threads 1
 ```
 
-`YAPFAST_PLUGINS` names a copy of the helper to measure, so a before and an
+`ICEBREAK_PLUGINS` names a copy of the helper to measure, so a before and an
 after can be run back to back from one build directory that other builds share.
 
-`crates/yapfast-core/tests/plugins_perf.rs` measures the other side: how long
+`crates/icebreak-core/tests/plugins_perf.rs` measures the other side: how long
 each call the application makes on its own thread holds it, with nothing
 installed and with three plugins, how long a held send and a held typing
 indicator take to come back as a notice, how long `open` and `start` take, and
@@ -243,7 +243,7 @@ what the helper spends while a screenful of decorated rows scrolls for ten
 seconds. It needs the helper built first, as `plugins_runtime` does:
 
 ```sh
-nix develop path:./nix --command cargo build --locked --profile measure -p yapfast-plugin-host
-nix develop path:./nix --command cargo test --locked --profile measure -p yapfast-core \
+nix develop path:./nix --command cargo build --locked --profile measure -p icebreak-plugin-host
+nix develop path:./nix --command cargo test --locked --profile measure -p icebreak-core \
   --features plugins --test plugins_perf -- --ignored --nocapture --test-threads 1
 ```

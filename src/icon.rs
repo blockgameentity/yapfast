@@ -5,9 +5,9 @@ use std::{
     path::Path,
 };
 
+use icebreak_core::theme::{self, Theme};
+use icebreak_iced::{IconChoice, IconTarget};
 use image::{ImageFormat, ImageReader, RgbaImage, imageops};
-use yapfast_core::theme::{self, Theme};
-use yapfast_iced::{IconChoice, IconTarget};
 
 #[cfg(any(target_os = "linux", windows))]
 pub use crate::APP_ID;
@@ -84,7 +84,7 @@ pub fn prepare(path: &Path) -> Result<Vec<u8>, String> {
 
 /// Replaces the saved copy only once the new file is complete.
 pub fn save(root: &Path, target: IconTarget, png: &[u8]) -> Result<(), String> {
-    let save = "Could not save the icon in Yapfast’s data folder.";
+    let save = "Could not save the icon in Icebreak’s data folder.";
     std::fs::create_dir_all(root).map_err(|_| save)?;
     let mut file = tempfile::NamedTempFile::new_in(root).map_err(|_| save)?;
     file.write_all(png).map_err(|_| save)?;
@@ -216,7 +216,7 @@ pub fn rasterize(svg: &[u8], size: u32) -> Option<Rgba> {
     })
 }
 
-/// The icon in packaging/windows/yapfast.rc.
+/// The icon in packaging/windows/icebreak.rc.
 #[cfg(windows)]
 const RESOURCE: u16 = 1;
 
@@ -280,7 +280,7 @@ impl Drop for NativeIcon {
 #[cfg(windows)]
 type WindowIcons = [NativeIcon; 2];
 #[cfg(windows)]
-const ICON_PROPERTY: windows_sys::core::PCWSTR = windows_sys::w!("YapfastWindowIcons");
+const ICON_PROPERTY: windows_sys::core::PCWSTR = windows_sys::w!("IcebreakWindowIcons");
 
 /// Gives the running window its own icons at the Windows title bar and
 /// taskbar sizes. The window owns both until they are replaced or it closes.

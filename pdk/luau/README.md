@@ -1,13 +1,13 @@
-# Yapfast Luau PDK
+# Icebreak Luau PDK
 
-Yapfast plugins are plain Luau source files (`.luau`). The host compiles them
+Icebreak plugins are plain Luau source files (`.luau`). The host compiles them
 directly into sandboxed Luau bytecode — no external toolchain or build step is
 required.
 
 ## Module shape
 
 A plugin's entry module (by convention `plugin.luau`, declared as `"entry"` in
-`yapfast-plugin.json`) evaluates to a table of handler functions:
+`icebreak-plugin.json`) evaluates to a table of handler functions:
 
 ```luau
 --!strict
@@ -27,7 +27,7 @@ return M
 
 ## Globals
 
-Before entering the sandbox (`lua.sandbox(true)`), Yapfast exposes:
+Before entering the sandbox (`lua.sandbox(true)`), Icebreak exposes:
 
 - `yf_call(json: string) -> string`: Synchronous host call (`HostCall` JSON -> `HostReturn` JSON).
 - `yf_post(json: string)`: Fire-and-forget host call.
@@ -35,5 +35,5 @@ Before entering the sandbox (`lua.sandbox(true)`), Yapfast exposes:
 - `yf_json_encode(value: any) -> string`: Encodes a Luau value to JSON. Note: an empty Luau table `{}` encodes as a JSON object `{}`; emit literal `"[]"` when an empty JSON array is required.
 - `print(...)`: Routes log lines to the plugin's log channel (never touches stdout).
 
-See [`yapfast.d.luau`](yapfast.d.luau) for `luau-lsp` type declarations and
+See [`icebreak.d.luau`](icebreak.d.luau) for `luau-lsp` type declarations and
 [`docs/plugins/abi.md`](../../docs/plugins/abi.md) for the full contract.
