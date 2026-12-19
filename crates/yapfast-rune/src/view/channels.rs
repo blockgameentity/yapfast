@@ -15,17 +15,23 @@ use super::kit::{count_pill, initials, line};
 use crate::{
     lists::Row,
     look::{Look, type_},
-    plugins::look::Part,
+    plugins::look::{Part, Sized},
     window::Window,
 };
 
 pub const WIDTH: f32 = 240.0;
 const ROW: f32 = 34.0;
 
+/// A row's height: a plugin's while one sets it (`channel-row-height`).
+fn row_height(w: &Window) -> f32 {
+    w.plugin_size(Sized::ChannelRow).unwrap_or(ROW)
+}
+
 pub fn view(w: &Window) -> El {
     if w.plugin_hides(Part::Sidebar) {
         return el().key("sidebar").w(0.0).h_full();
     }
+    let row_h = row_height(w);
     let look = &w.look;
     let state = w.client.state();
     let title = match &state.navigation {
@@ -101,7 +107,7 @@ pub fn view(w: &Window) -> El {
         .growth(GrowthSpec::default())
         .virtual_rows(
             count,
-            ROW,
+            row_h,
             |w: &Window, index| match w.lists.rows.get(index) {
                 Some(Row::Room(room)) => room.id.as_str().into(),
                 Some(Row::Heading(heading)) => format!("heading/{heading}").into(),
@@ -109,10 +115,10 @@ pub fn view(w: &Window) -> El {
                 Some(Row::VoiceToggle(_)) => "voice-toggle".into(),
                 None => "".into(),
             },
-            |w: &Window, index| match w.lists.rows.get(index) {
-                Some(Row::Heading(heading)) => heading_row(&w.look, heading),
+            move |w: &Window, index| match w.lists.rows.get(index) {
+                Some(Row::Heading(heading)) => heading_row(&w.look, heading, row_h),
                 Some(Row::Room(room)) => room_row(w, room),
-                Some(Row::Empty(words)) => empty_row(&w.look, words),
+                Some(Row::Empty(words)) => empty_row(&w.look, words, row_h),
                 Some(Row::VoiceToggle(open)) => voice_toggle(w, *open),
                 None => el(),
             },
@@ -129,10 +135,11 @@ pub fn view(w: &Window) -> El {
         .child(rows);
     let mut sidebar = col()
         .key("sidebar")
-        .w(w.sidebar_width(WIDTH))
+        .w(w.sidebar_width(w.plugin_size(Sized::SidebarWidth).unwrap_or(WIDTH)))
         .h_full()
         .min_h(0.0)
         .fill(look.sidebar)
+        .children(w.art_under(yapfast_core::themes::package::art::ArtSurface::Sidebar))
         .child(header)
         .child(line(look));
     if let Some(banner) = crate::plugins::plugin_sidebar_banner(w) {
@@ -161,7 +168,7 @@ pub fn view(w: &Window) -> El {
                     .label(tr("Browse channels"))
                     .focusable(true)
                     .w_full()
-                    .h(ROW - 2.0)
+                    .h(row_h - 2.0)
                     .px(8.0)
                     .items_center()
                     .radius(6.0)
@@ -196,7 +203,7 @@ pub fn view(w: &Window) -> El {
                     .label(label)
                     .focusable(true)
                     .w_full()
-                    .h(ROW - 2.0)
+                    .h(row_h - 2.0)
                     .px(8.0)
                     .gap(8.0)
                     .items_center()
@@ -270,17 +277,24 @@ pub fn view(w: &Window) -> El {
     sidebar.child(super::account::bar(w))
 }
 
-fn heading_row(look: &Look, heading: &str) -> El {
-    row().w_full().h(ROW).px(8.0).pt(12.0).items_center().child(
-        text(heading.to_owned())
-            .font(type_::HEADING)
-            .color(look.muted)
-            .truncate(),
-    )
+fn heading_row(look: &Look, heading: &str, row_h: f32) -> El {
+    row()
+        .w_full()
+        .h(row_h)
+        .px(8.0)
+        .pt(12.0)
+        .items_center()
+        .child(
+            text(heading.to_owned())
+                .font(type_::HEADING)
+                .color(look.muted)
+                .truncate(),
+        )
 }
 
 fn room_row(w: &Window, room: &ChatRoom) -> El {
     let look = &w.look;
+    let row_h = row_height(w);
     let state = w.client.state();
     let open = state.selected.as_deref() == Some(room.id.as_str());
     let unread = room.unread > 0 && !room.muted;
@@ -326,7 +340,7 @@ fn room_row(w: &Window, room: &ChatRoom) -> El {
         .label(room.name.as_str())
         .focusable(true)
         .w_full()
-        .h(ROW - 2.0)
+        .h(row_h - 2.0)
         .px(8.0)
         .gap(8.0)
         .items_center()
@@ -434,12 +448,14 @@ fn room_row(w: &Window, room: &ChatRoom) -> El {
     if room.mentions > 0 {
         item = item.child(count_pill(look, room.mentions));
     }
-    el().w_full().h(ROW).child(item)
+    el().w_full()
+        .h(row_h)
+        .child(w.plugin_row_drag(item, &room.id))
 }
 
 /// What the list says when it has no rows.
-fn empty_row(look: &Look, words: &str) -> El {
-    el().w_full().h(ROW).px(8.0).child(
+fn empty_row(look: &Look, words: &str, row_h: f32) -> El {
+    el().w_full().h(row_h).px(8.0).child(
         text(words.to_owned())
             .font(type_::SMALL)
             .color(look.muted)
@@ -451,19 +467,20 @@ fn empty_row(look: &Look, words: &str) -> El {
 /// Show All, or Hide Voice Channels while they all show.
 fn voice_toggle(w: &Window, open: bool) -> El {
     let look = &w.look;
+    let row_h = row_height(w);
     let label = if open {
         tr("Hide Voice Channels")
     } else {
         tr("Show All")
     };
-    el().w_full().h(ROW).child(
+    el().w_full().h(row_h).child(
         row()
             .key("sidebar/voice-toggle")
             .role("button")
             .label(label)
             .focusable(true)
             .w_full()
-            .h(ROW - 2.0)
+            .h(row_h - 2.0)
             .px(8.0)
             .gap(8.0)
             .items_center()

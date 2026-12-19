@@ -605,8 +605,106 @@ off (`plugin_looks_off`) or that is off where they are keeps only what it adds.
 - Menus: `plugin_edit_place_rows` and `plugin_edit_person_rows` hide, relabel
   and move the built-in rows named in `ui::EDITABLE_ROWS`, and add the plugins'
   rows under a line, each with its plugin's name under it (`Act::Plugin`).
+- Colours (`plugins/look/dress.rs`): the manifests' `ui.colors` and the running
+  plugins' `ui.set_colors` are laid over the person's `Look` by token, once the
+  text-on-surface check (`ui::unreadable`) has left out any that would make
+  text hard to read. Rune's `Look` holds 17 of the 37 tokens (rail, sidebar,
+  chat, raised, field, hover, active, line, text, secondary, muted, faint,
+  accent, on-accent, avatar, and the locked danger pair); a plugin's colour for
+  another token is accepted and not drawn. The person's own look is kept
+  (`Worn`) so a plugin going away, a theme chosen, or a screen no plugin may
+  restyle (sign-in, the security question, a plugin's consent, the leave-for-a-link
+  question, Settings → Plugins) shows it as it was. `Window::sync_look` runs
+  after `sync_prefs` each poll and tells the core the person's own colours
+  (`Action::ThemeColours`), which `ui.colors()` returns to a plugin.
+- Sizes: `Window::plugin_size(Sized)` gives `sidebar-width` (channel list),
+  `members-width`, `channel-row-height`, `message-gap` (half above and half
+  under each message) and `message-group-gap` to the views that read them, and
+  `text-size` becomes messages' text size (`Window::shown_chat`, which
+  `sync_prefs` uses in place of Accessibility's size while a plugin sets one).
+- Other menus (`plugins/look/surfaces.rs`, rows built by `plugins/look/rows.rs`,
+  which also edits any menu's built-in rows through the `Editable` trait):
+  a message's menu (`view/message_menu.rs`) gets the plugins' `message` rows,
+  a voice message's its `voice_message` ones, and its Pin, Copy Message Link
+  and Copy Message ID rows can be hidden, relabelled or moved; the composer's
+  own field menu gets the `composer` rows through `El::field_menu`; the
+  composer's `+` tools bar gets a button for each `attach` row; a picture's
+  right-click menu (`view/media_menu.rs`) gets the `image` rows (a sticker's the
+  `sticker` rows, by the sticker's id); a reaction chip's right click opens a menu
+  of the `emoji` rows and a role in a profile's of the `role` rows
+  (`Window::open_plugin_rows`). A row names its plugin under it, and an emoji
+  row tells its plugin what the emoji is.
+- Kit icons (`plugins/kit_icons.rs`): every name in `ui::ICONS` is one of
+  Yapfast's own SVGs (`assets/icons/ui`), drawn tinted by `rune::icon`. A rail
+  item or header button that names one draws it in place of the label's first
+  letter or the label; a menu row (`Row::icon`) and a widget tree's Icon and
+  Button cells draw it too, a button's text then being its tip.
+- Pane tabs (`plugins/tabs.rs`, `ui.set_tabs`): a strip over the conversation
+  (above its header) or under the composer, as the plugin says: 32 px of tabs
+  that scroll sideways, an add button, and a 28 px row of bookmarks under them.
+  A tab shows its number badge (`numbers`), its face (the plugin's kit icon or
+  Discord picture, else the room's: a DM's avatar, a speaker, a hash), its
+  words up to `width_percent` of 200 px, the plugin's or the room's mention
+  count or unread dot, and an X. The open tab is raised with an accent border.
+  A click opens its room (`opens_rooms`) and tells the plugin `tab_select`; the X
+  and a middle click `tab_close`, the plus `tab_add`; a tab dragged by Rune's
+  payload drag shows an accent bar where it would land and tells `tab_reorder`;
+  a right click opens the plugins' `tab` rows. Pictures from Discord's CDN are
+  asked of the picture store with `Window::load_strip_pictures`; a picture from
+  anywhere else isn't fetched, and the tab shows its room's face.
+- The rail column (`plugins/column.rs`, `ui.set_column`): a column as wide as the
+  rail, on the rail's ground, between it and the channel list, made of the
+  rail's own tiles (`view/rail/mod.rs::tiles`) from a rail that has the column's
+  folders open (`rail::items` with `Folders`); the folders it lists stay shut in
+  the rail (`Window::plugin_taken_folders`, which the rail's key hashes). Its
+  entries are folders (with their face when `folder_faces`), servers, lines and
+  the plugin's tiles (an `https://` picture, a count badge as mentions, other
+  words as an unread dot). A tile does what the rail's does and the plugin hears
+  `column_click` (`server`, `folder` or `item`); the column's tiles aren't
+  dragged. `ui.open_folder` opens or closes a folder as a click would.
+- Folded panes (`plugins/fold.rs`, `plugins/sliver.rs`, `ui.fold_panes`): the
+  channel list and the member list shrink to a sliver of `width` px: the list's
+  row icons (bright while unread, with the unread notch, the mentions on the
+  corner and a green dot where someone is in voice), the server's icon where the
+  header was, or the member list's faces. Resting the pointer on a pane for
+  `open_ms` unrolls it (Rune's `hover_delays`, `animated_width` over
+  `animate_ms`) and it folds `close_ms` after the pointer leaves. With `over` it
+  unrolls over the chat from a layer above the page (`plugin_fold_overlays`),
+  with a shadow when asked, leaving the chat where it is; otherwise it takes its
+  room. A pin at the head of the unrolled pane (`pin_button`, or `ui.pin_pane`)
+  keeps it open in its room; the plugin hears `pane_fold` when a pane unrolls,
+  folds, is pinned or unpinned. Not folded: a pane in a compact window.
+- Row drags (`plugins/row_drag.rs`, `row_drags: ["beside"]`): while a plugin takes
+  them, a channel, thread or DM row of the sidebar that can show beside the open
+  room (or the open room itself) is dragged by Rune's payload drag
+  (`Window::plugin_row_drag`, which `view/channels.rs` calls on each row). The
+  conversation's right half lights as a drop zone (`plugin_row_zone`, a layer in
+  the conversation) while a row is dragged, and a row let go there tells the
+  plugin `row_drop { room, zone: "beside" }`; the plugin answers with
+  `ui.open_beside`, which shows in the right panel (`view/aside.rs`). A row
+  carries one payload, so the sidebar's own channel drag has to carry the room
+  too for this zone to take it.
 
 Times: message times are worked out in the view (`view/times.rs`) on the
 clock Settings chose, 12-hour, 24-hour or Auto (the system's, read once by
 `system_clock.rs`), with seconds when `clock_seconds` is on. A time shown
 isn't moved on when the minute or the day turns until the view is built again.
+
+## Theme packages
+
+A package's colours and window look are applied by `view/settings/theme`. Its
+art is drawn by `theme_art.rs`: `Window::sync_art` reads the chosen installed
+theme (`Themes::installed_and_refused`, resolved for the mode and the options
+chosen) when the theme or its options change, and decodes each layer whose
+source is a picture in the theme's folder, once, at most 1600 px a side. Each
+surface's layers (`rail`, `sidebar`, `chat`, `members`, `header`) are the first
+child of its pane (`Window::art_under`, key `art/<surface>`): over the pane's
+ground, under its content, filling it by the layer's `cover` (fill), `contain`
+(fit) or `stretch`, with its `opacity` and `dim`; a layer with a `size` is
+drawn at it, placed by `position` at the start, middle or end. Not drawn:
+`tile` layers, procedural textures, `blur`, `blend`, `drift`, sprite
+`frames`, `reserve`, overlays, glass, text looks and glow, readable text,
+transitions, particles, events, foil, composer keys, package sounds and
+`chrome` words, a theme's tree sidebar, a resizable rail, tiles and foot art,
+and the `window` surface (every pane has an opaque ground). Fonts are the
+fonts area's.

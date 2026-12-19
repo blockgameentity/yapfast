@@ -14,7 +14,7 @@ mod browse;
 pub(crate) mod call;
 pub(crate) mod call_video;
 pub(crate) mod channel_settings;
-mod channels;
+pub(crate) mod channels;
 pub(crate) mod chrome;
 mod commands;
 pub(crate) mod composer_tools;
@@ -63,7 +63,7 @@ pub(crate) mod profile_kit;
 pub(crate) mod profile_look;
 pub(crate) mod profile_tabs;
 pub mod qr;
-mod rail;
+pub(crate) mod rail;
 pub(crate) mod reaction_tip;
 pub(crate) mod reactions;
 mod requests;
@@ -151,7 +151,8 @@ fn page(w: &Window, cx: &mut Cx<Window>) -> El {
             w.stage_dropped(uploads::Place::Channel, paths);
         })
         .child(mobile::home(w, rail::view))
-        .child(mobile::home(w, channels::view))
+        .child(mobile::home(w, rail::column))
+        .child(mobile::home(w, Window::plugin_sidebar))
         .child(main);
     if mobile::on_home(w) {
         // Home shows the lists alone, whatever panel is open.
@@ -170,7 +171,7 @@ fn page(w: &Window, cx: &mut Cx<Window>) -> El {
     } else if let Some(list) = state.thread_list() {
         workspace = workspace.child(chrome::thread_list::panel(w, list));
     } else if members {
-        workspace = workspace.child(members::view(w));
+        workspace = workspace.child(w.plugin_members());
     }
     let workspace = mobile::frame(w, workspace);
     let server_menu_id = w
@@ -208,11 +209,12 @@ fn page(w: &Window, cx: &mut Cx<Window>) -> El {
         || w.picker.open
         || w.account_ui.open
         || server_menu_id.is_some()
-        || w.plugin_has_overlay();
+        || w.plugin_has_overlay()
+        || w.plugin_has_fold_overlay();
     if !has_overlay {
         return workspace;
     }
-    let mut root = el().w_full().h_full().child(workspace);
+    let mut root = w.plugin_fold_overlays(el().w_full().h_full().child(workspace));
     if let Some(server_id) = server_menu_id {
         root = root.child(servers::server_menu(w, server_id));
     }

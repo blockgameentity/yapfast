@@ -29,7 +29,19 @@ mod mobile_pages;
 mod mobile_settings;
 mod people;
 mod picker;
+#[cfg(feature = "plugins")]
+mod plugin_column;
+#[cfg(feature = "plugins")]
+mod plugin_dress;
+#[cfg(feature = "plugins")]
+mod plugin_fold;
 mod plugin_look;
+#[cfg(feature = "plugins")]
+mod plugin_menus;
+#[cfg(feature = "plugins")]
+mod plugin_rows;
+#[cfg(feature = "plugins")]
+mod plugin_tabs;
 #[cfg(feature = "plugins")]
 mod plugins;
 mod profile_account;
@@ -45,6 +57,7 @@ mod servers_a;
 mod settings;
 mod settings_catalog;
 mod shortcuts;
+mod theme_art;
 mod themes;
 mod threads;
 mod times;

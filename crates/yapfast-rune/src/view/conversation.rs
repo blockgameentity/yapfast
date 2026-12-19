@@ -40,6 +40,8 @@ pub fn view(w: &Window, members: bool) -> El {
         .h_full()
         .min_h(0.0)
         .fill(look.chat)
+        .children(w.art_under(yapfast_core::themes::package::art::ArtSurface::Chat))
+        .children(w.plugin_strip(false))
         .child(header)
         .child(line(look));
     if let Some(bar) = super::signin_matrix::verify_banner(w) {
@@ -90,14 +92,17 @@ pub fn view(w: &Window, members: bool) -> El {
     if state.detached {
         conversation = conversation.child(detached_bar(w));
     }
-    if let Some(url) = &w.leaving {
+    conversation = if let Some(url) = &w.leaving {
         conversation.child(super::link_tip::leaving(w, url))
     } else {
         conversation.child(super::actions::reply(
             w,
             super::chrome::composer::view(w, room),
         ))
-    }
+    };
+    conversation
+        .children(w.plugin_strip(true))
+        .children(w.plugin_row_zone())
 }
 
 fn detached_bar(w: &Window) -> El {

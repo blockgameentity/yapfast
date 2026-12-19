@@ -16,10 +16,11 @@ use yapfast_core::{
 use super::kit::{Kind, avatar, small_button};
 use crate::{
     look::{rgb, type_},
+    plugins::look::Sized,
     window::Window,
 };
 
-const WIDTH: f32 = 226.0;
+pub const WIDTH: f32 = 226.0;
 const HEIGHT: f32 = 44.0;
 
 #[derive(Default)]
@@ -146,10 +147,11 @@ pub fn view(w: &Window) -> El {
     };
     let mut panel = col()
         .key("members")
-        .w(w.side(WIDTH))
+        .w(w.side(w.plugin_size(Sized::MembersWidth).unwrap_or(WIDTH)))
         .h_full()
         .min_h(0.0)
         .fill(look.sidebar)
+        .children(w.art_under(yapfast_core::themes::package::art::ArtSurface::Members))
         .child(
             row()
                 .w_full()
@@ -372,4 +374,70 @@ fn person(w: &Window, member: &ChatMember) -> El {
         ));
     }
     line
+}
+
+/// What a plugin's folded member list shows while only its sliver does
+/// (`ui.fold_panes`): each person's face, one under another, with a gap where
+/// a heading was.
+pub(crate) fn sliver(w: &Window) -> El {
+    let look = &w.look;
+    let count = w.roster.len(w.client.state());
+    let rows = col()
+        .key("fold/members/rows")
+        .w_full()
+        .growth(GrowthSpec::default())
+        .virtual_rows(
+            count,
+            HEIGHT,
+            |w: &Window, i| match w.roster.line(w.client.state(), i) {
+                Line::Person(person) => format!("fold/member/{}", person.id).into(),
+                _ => format!("fold/position/{i}").into(),
+            },
+            |w: &Window, i| match w.roster.line(w.client.state(), i) {
+                Line::Person(member) => {
+                    let user = member.id.clone();
+                    row()
+                        .role("button")
+                        .label(&member.name)
+                        .help(&member.name)
+                        .focusable(true)
+                        .w_full()
+                        .h(HEIGHT)
+                        .center()
+                        .radius(6.0)
+                        .hover(w.look.hover)
+                        .child(avatar(
+                            w,
+                            member.avatar.as_deref(),
+                            &member.name,
+                            32.0,
+                            member.presence,
+                            w.look.sidebar,
+                        ))
+                        .on_press(move |w: &mut Window| {
+                            w.dispatch(Action::ShowProfile {
+                                user: user.clone(),
+                                large: false,
+                            });
+                        })
+                }
+                _ => row().w_full().h(HEIGHT),
+            },
+        );
+    col()
+        .key("fold/members/sliver")
+        .w_full()
+        .h_full()
+        .min_h(0.0)
+        .fill(look.sidebar)
+        .child(
+            col()
+                .grow(1.0)
+                .min_h(0.0)
+                .w_full()
+                .scroll(ScrollSpec {
+                    stick_bottom: false,
+                })
+                .child(rows),
+        )
 }

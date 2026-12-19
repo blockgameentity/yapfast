@@ -30,14 +30,12 @@ windows (`Tx::open_shared_window`, `AppHandle::open_shared_window`).
 | Drag a server or folder to reorder it, or onto a folder (`Action::FileServer`) | `rail.rs` (`Drag`, `Destination`) | done | Rune's payload drag, `view/rail/drag.rs` |
 | Plain folder icons (`plain_folder_icons`) | `rail.rs` | done | read from `layout.json`; boost goal is `view/sidebar_top.rs` |
 | Plugin buttons at the rail's foot (`ui.rail`) | `rail.rs` | done | see Plugins |
-| Rail resizing by a theme, text rail, a theme's tiles, ground and foot art | `rail.rs` (`RailTiles`), `theme_art.rs` | missing | theme packages: below |
-| Plugin column in the rail (`plugin_column`) | `plugin_column.rs` | missing | |
+| Rail resizing by a theme, text rail, a theme's tiles, ground and foot art | `rail.rs` (`RailTiles`), `theme_art.rs` | partial | a theme's picture layers on the rail draw (`art/rail`); no rail resizing, text rail, tiles or foot art |
+| Plugin column in the rail (`plugin_column`) | `plugin_column.rs` | done | `plugins/column.rs`: folders (with faces), servers, lines and the plugin's tiles; its folders stay shut in the rail; clicks tell the plugin; a badge that isn't a number shows as an unread dot |
 | Channel and category drag in the sidebar (`Action::MoveChannel`, the permissions question) | `arrange.rs` | missing | |
 | A person in a voice channel dragged onto another channel (Move to) | `arrange.rs` | missing | |
-| Row drag onto the conversation's right half (a plugin's `row_drags`) | `row_drag.rs` | missing | needs a split view Rune doesn't have |
 | Peek at a channel with Alt held (`peek_channels`, `AppState::peek`) | `peek.rs` | missing | |
-| Folding panes by a plugin (`ui.fold_panes`) | `pane_fold.rs` | missing | |
-| Tree sidebar of a theme | `sidebar/tree.rs` | missing | theme package feature |
+| Tree sidebar of a theme | `sidebar/tree.rs` | missing | needs a tree model of the sidebar that Rune's list rows do not have yet |
 | Channel list: categories, unread marks, pinned, voice, boosts, DM filter | `sidebar/*` | done | `area/server_admin.rs`, `sidebar_rows.rs` |
 
 ## The window's own frame
@@ -86,7 +84,7 @@ windows (`Tx::open_shared_window`, `AppHandle::open_shared_window`).
 | Search popout, Filters dialog | `search_popout.rs`, `search_filters.rs` | done | |
 | Peeking at channels (`peek_channels`) | `peek.rs` | missing | |
 | Submenus beside or sliding (`submenus_beside`, `submenus_slide`) | `menus.rs` | missing | |
-| Theme packages: art, fonts, sounds, motion, chrome, text effects, transitions, readable text, text glow (`theme_art.rs`, `theme_chrome.rs`, `theme_effects.rs`, `theme_transition.rs`) | `theme*.rs` | missing | Rune draws a package's colours only; a large port of its own |
+| Theme packages: art, fonts, sounds, motion, chrome, text effects, transitions, readable text, text glow (`theme_art.rs`, `theme_chrome.rs`, `theme_effects.rs`, `theme_transition.rs`) | `theme*.rs` | partial | colours, window look and static picture layers on the rail, sidebar, chat, members and header (`theme_art.rs`); not drawn: tile, textures, blur/blend, drift, sprite frames, overlays, glass (need Rune shader and backdrop-blur APIs), text looks and glow, transitions, particles, events, foil, sounds, chrome words |
 | Notification's click when Yapfast isn't running | `notify.rs` | partial | Windows: done as written, with `Identity::activation("yapfast")`: a toast opens `yapfast://notification/<id>?room=…`, which starts Yapfast or reaches the running one, and `notify::room_of_link` reads the conversation from it (unit-tested; no Windows machine here). Linux: impossible, as a notification server hands a click back only to the process that posted it, so the desktop entry hint raises a Yapfast that runs, and cannot carry the room to one that doesn't |
 | The tray menu's Open focusing a Wayland window | `tray.rs` | impossible | Rune hands an xdg-activation token only with the icon's click (`TrayEvent::Activate`); `TrayEvent::Menu(String)` carries none and its dbusmenu never reads the token the host provides. The app can't make a token itself: one needs the serial of an input event on its own surface, and a window closed into the tray has none. Needs Rune to put the token in `TrayEvent::Menu` |
 | Font smoothing's restart note | `settings/font.rs` | impossible | Rune switches smoothing live |
@@ -100,7 +98,9 @@ windows (`Tx::open_shared_window`, `AppHandle::open_shared_window`).
 | Tree widgets | `plugin_tree.rs` | partial | `plugins/tree.rs` draws the common ones |
 | Settings → Plugins, consent, sign-in, safe mode, toasts, web-named keys, overlay | `plugin_*.rs`, `settings/pages/plugins*` | done | |
 | Manifest `ui`: hidden parts (`Part`) | `plugins_ui.rs` | partial | `plugins/look.rs` derives `UiOverrides` when the core says the plugins changed (`Effect::Interface`, which the window ignored until now, so no real plugin's name reached the slots either) and hides the rail, channel list, header, account panel, member list, account identity, typing line, welcome, the composer's +, GIF, sticker and emoji buttons, and a message's Reply, React and More. Not drawn: the sidebar banner (Rune draws none), replaced parts |
-| Manifest `ui`: colours and sizes | `plugins_ui.rs` (`dressed`, `keep_sizes`) | missing | the colour tokens are iced theme fields; Rune's `Look` has to name each by hand, and the sizes (gaps, row height, widths) are read in many views |
-| Manifest `ui`: rows added to menus, rows relabelled, hidden or moved | `plugins_ui.rs`, `menus.rs`, `place_menus.rs`, `person_menu.rs` | partial | done for place menus (server, header, folder, category, channel, thread, DM, group DM) and a person's; missing for the message menu, the composer's and attach menus, a picture's, an emoji's, sticker's and role's, and a profile's overflow (Rune has no such menu yet) |
-| Manifest `ui`: buttons in the rail and in a conversation's header | `rail.rs`, `header.rs` | done | a tile of the label's first letter, and a text button; no kit icon (`ui::ICONS`) is drawn, and the tooltip always names the plugin |
-| Pane tabs (`plugin_tabs`), the rail column, folding panes, row drags | `plugin_tabs.rs`, `plugin_column.rs`, `pane_fold.rs`, `row_drag.rs` | missing | |
+| Manifest `ui`: colours and sizes | `plugins_ui.rs` (`dressed`, `keep_sizes`) | done | `plugins/look/dress.rs`: the 17 colours Rune's `Look` has (a token it has no field for is accepted, not drawn), kept readable, off on the screens no plugin may restyle; the six sizes are read where the views lay out |
+| Manifest `ui`: rows added to menus, rows relabelled, hidden or moved | `plugins_ui.rs`, `menus.rs`, `place_menus.rs`, `person_menu.rs` | done | place menus, a person's, a message's (and a voice message's), the composer's field menu, the attach tools, a picture's and sticker's, a reaction's emoji, a profile's role: `plugins/look/surfaces.rs`. Not drawn: an emoji in a message's text (Rune gives an inline image no right click of its own), a profile's overflow (Rune has no such menu) |
+| Manifest `ui`: buttons in the rail and in a conversation's header | `rail.rs`, `header.rs` | done | a tile of the label's first letter or its kit icon, and a text or icon button; `plugins/kit_icons.rs` draws every `ui::ICONS` name, in rows and widget cells too |
+| Pane tabs (`plugin_tabs`) | `plugin_tabs.rs` | done | `plugins/tabs.rs`: top or bottom strip, bookmarks, add, X and middle click, number badges, drag reorder, a right click's `tab` rows; a tab picture not on Discord's CDN shows the room's face (Rune has no fetch for a plugin's web pictures) |
+| Folding panes by a plugin (`ui.fold_panes`) | `pane_fold.rs` | done | `plugins/fold.rs`, `plugins/sliver.rs`: slivers, hover delays, over the chat or in the room, pin, `pane_fold`; the sliver doesn't follow the list's scroll, a voice channel's people show as a dot, not faces, and the rail doesn't hold a pane open as it did |
+| Row drag onto the conversation's right half (a plugin's `row_drags`) | `row_drag.rs` | done | `plugins/row_drag.rs`: Rune's payload drag from a sidebar row, a drop zone over the right half, `row_drop`; the answer opens in the right panel |
