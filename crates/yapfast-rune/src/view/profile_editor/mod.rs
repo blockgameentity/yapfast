@@ -8,6 +8,7 @@
 
 mod card;
 mod form;
+mod pages;
 mod servers;
 mod styles;
 mod tags;
@@ -86,6 +87,10 @@ pub struct EditorUi {
     /// The code of the colour the name style window is on.
     pub style_code: TextEdit,
     pub tab: Tab,
+    /// The tab under the card: Board, Activity or Wishlist.
+    pub tab_page: crate::view::profile_look::Tab,
+    /// The board's widgets showing all their games.
+    pub expanded: std::collections::HashSet<usize>,
     /// The server list's choices are open on the Servers tab.
     pub choosing: bool,
     /// Settings' Profiles was the page in view at the last look.
@@ -114,6 +119,8 @@ impl Default for EditorUi {
             tag_query: TextEdit::default(),
             style_code: TextEdit::default(),
             tab: Tab::Main,
+            tab_page: crate::view::profile_look::Tab::Activity,
+            expanded: std::collections::HashSet::new(),
             choosing: false,
             here: false,
             side: true,
@@ -248,6 +255,7 @@ fn pictures(w: &Window) -> Vec<String> {
     .into_iter()
     .flatten()
     .map(str::to_owned)
+    .chain(crate::view::profile_tabs::pictures(own).map(str::to_owned))
     .chain(own.badges.iter().map(|badge| badge.icon.clone()))
     .collect()
 }

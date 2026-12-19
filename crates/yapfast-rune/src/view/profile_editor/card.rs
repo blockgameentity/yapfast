@@ -500,6 +500,9 @@ pub(super) fn view(w: &Window) -> Option<El> {
         body = body.child(nitro_offer(w, core));
     }
     body = body.child(bio(w, core, ui)).child(about(w, core));
+    if main {
+        body = body.child(super::pages::tabs(w, core, ui));
+    }
     if let Some(error) = &core.error {
         body = body.child(kit_form::error(look, error));
     }

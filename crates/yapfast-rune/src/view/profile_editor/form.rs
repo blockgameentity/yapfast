@@ -349,12 +349,12 @@ fn theme_section(w: &Window, core: &ProfileEditor, ui: &EditorUi) -> El {
     } else {
         let handle = |edit: &rune::TextEdit,
                       key: &'static str,
-                      label: &'static str,
+                      label: &str,
                       find: fn(&mut Window) -> &mut rune::TextEdit| {
             let swatch = parse_colour(&edit.text).map_or(look.raised, rgb);
             col()
                 .gap(6.0)
-                .child(text(tr(label)).font(type_::SMALL).color(look.muted))
+                .child(text(label).font(type_::SMALL).color(look.muted))
                 .child(
                     row()
                         .gap(8.0)
@@ -366,7 +366,7 @@ fn theme_section(w: &Window, core: &ProfileEditor, ui: &EditorUi) -> El {
                                 .border(2.0, rgb(0xffffff))
                                 .fill(swatch),
                         )
-                        .child(form::field(look, edit, key, tr(label), "#rrggbb", find).w(120.0)),
+                        .child(form::field(look, edit, key, label, "#rrggbb", find).w(120.0)),
                 )
         };
         row()
@@ -374,13 +374,13 @@ fn theme_section(w: &Window, core: &ProfileEditor, ui: &EditorUi) -> El {
             .child(handle(
                 &ui.top.edit,
                 "profile-editor/theme-top",
-                "Primary",
+                tr("Primary"),
                 |w| &mut w.areas.profile.editor.top.edit,
             ))
             .child(handle(
                 &ui.bottom.edit,
                 "profile-editor/theme-bottom",
-                "Accent",
+                tr("Accent"),
                 |w| &mut w.areas.profile.editor.bottom.edit,
             ))
     };

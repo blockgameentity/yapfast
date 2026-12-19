@@ -36,8 +36,12 @@ pub(crate) mod picker;
 pub(crate) mod playback;
 mod poll;
 mod profile;
+pub(crate) mod profile_actions;
 pub(crate) mod profile_editor;
+pub(crate) mod profile_full;
 pub(crate) mod profile_kit;
+pub(crate) mod profile_look;
+pub(crate) mod profile_tabs;
 pub mod qr;
 mod rail;
 mod requests;
@@ -103,7 +107,7 @@ pub fn view(w: &Window, cx: &mut Cx<Window>) -> El {
         .child(main);
     if w.inbox_ui.open {
         workspace = workspace.child(inbox::panel(w));
-    } else if let Some(profile) = &state.profile {
+    } else if let Some(profile) = state.profile.as_ref().filter(|view| !view.large) {
         workspace = workspace.child(profile::view(w, profile));
     } else if let Some(pins) = &state.pins {
         workspace = workspace.child(panels::pins(w, pins));

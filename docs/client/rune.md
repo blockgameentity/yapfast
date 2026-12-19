@@ -240,6 +240,14 @@ of modules, as `view/` is, rather than one long file.
   system file dialog through the pump (`Inbound::ProfilePicked`). The editor
   takes a hex code for the banner and name colours where iced has a colour
   pad.
+- The full profile (`view/profile_full.rs`, from View Full Profile or a
+  mutual count on the card): the card down its left, and Board, Activity,
+  Wishlist and the mutual friends and servers as tabs, each asking Discord
+  once when it opens and showing Discord's words while it's empty
+  (`profile_tabs.rs` draws what the tabs and the editor's share,
+  `profile_look.rs` works out the tabs, counts and offers). The card also
+  says Friends Since, Member since for a connection, the call someone is in
+  and its Join, and keeps Copy User ID under More actions.
 
 The fake Discord server with `--extra 100 --images 3` supplies an image
 for every third extra message in the general channel.

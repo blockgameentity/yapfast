@@ -242,7 +242,8 @@ impl Window {
             .chain(profile.server_icon.as_deref())
             .chain(profile.badges.iter().map(|b| b.icon.as_str()))
             .chain(profile.servers.iter().filter_map(|s| s.icon.as_deref()))
-            .chain(profile.friends.iter().filter_map(|f| f.avatar.as_deref()));
+            .chain(profile.friends.iter().filter_map(|f| f.avatar.as_deref()))
+            .chain(crate::view::profile_tabs::pictures(profile));
         let urls = self.missing(wanted);
         self.load(urls);
     }
