@@ -99,7 +99,7 @@ msgstr "（編集済み）"
 
 #: crates/yapfast-rune/src/view/settings/plugins/detail.rs
 msgid "(empty)"
-msgstr ""
+msgstr "（空）"
 
 #: crates/yapfast-rune/src/view/profile_editor/card.rs
 msgid "+  Add Connection"
@@ -647,7 +647,7 @@ msgstr "全ての操作"
 
 #: crates/yapfast-rune/src/view/call/popups/share.rs
 msgid "All applications"
-msgstr ""
+msgstr "すべてのアプリケーション"
 
 #: crates/yapfast-rune/src/view/friends.rs
 msgid "All Friends"
@@ -683,7 +683,7 @@ msgstr "すでに友達全員がここにいます。"
 
 #: crates/yapfast-rune/src/plugins/safe_mode.rs
 msgid "Allow"
-msgstr ""
+msgstr "許可"
 
 #: crates/yapfast-rune/src/view/server_settings/roles/editor.rs
 msgid "Allow anyone to @mention this role"
@@ -751,7 +751,7 @@ msgstr "複数のウィンドウを許可"
 
 #: crates/yapfast-rune/src/view/settings/plugins/mod.rs
 msgid "Allow powerful plugin capabilities"
-msgstr ""
+msgstr "強力なプラグイン機能を許可"
 
 #: crates/yapfast-core/src/application/server_settings/permissions.rs
 msgid "Allow requests to speak in Stage channels. Stage moderators manually approve or deny each request."
@@ -1307,7 +1307,7 @@ msgstr "AppImage は Linux 用です。"
 
 #: crates/yapfast-rune/src/view/server_settings/integrations.rs
 msgid "Application"
-msgstr ""
+msgstr "アプリケーション"
 
 #: crates/yapfast-rune/src/view/settings/catalog/table.rs
 msgid "Application icon"
@@ -1347,11 +1347,11 @@ msgstr "アプリの権限"
 
 #: crates/yapfast-rune/src/view/server_settings/soundboard.rs
 msgid "Are you sure you want to delete sound \"{0}\"?"
-msgstr ""
+msgstr "サウンド「{0}」を削除してもよろしいですか？"
 
 #: crates/yapfast-rune/src/view/server_settings/template.rs
 msgid "Are you sure you want to delete template \"{0}\"?"
-msgstr ""
+msgstr "テンプレート「{0}」を削除してもよろしいですか？"
 
 #: crates/yapfast-rune/src/view/server_settings/roles/mod.rs
 msgid "Are you sure you want to delete the {} role? This action cannot be undone."
@@ -1363,7 +1363,7 @@ msgstr "メッセージを削除します。よろしいですか？"
 
 #: crates/yapfast-rune/src/view/server_settings/integrations.rs
 msgid "Are you sure you want to delete webhook \"{0}\"?"
-msgstr ""
+msgstr "ウェブフック「{0}」を削除してもよろしいですか？"
 
 #: crates/yapfast-rune/src/view/channel_settings/dialogs.rs
 msgid "Are you sure you want to delete {} permissions? This action cannot be undone."
@@ -1611,7 +1611,7 @@ msgstr "Botを招待"
 
 #: crates/yapfast-rune/src/view/server_settings/integrations.rs
 msgid "Bots & Apps ({0})"
-msgstr ""
+msgstr "Botとアプリ（{0}）"
 
 #: crates/yapfast-rune/src/view/server_settings/soundboard.rs crates/yapfast-rune/src/view/server_settings/stickers.rs crates/yapfast-rune/src/view/settings/games.rs
 msgid "Browse"
@@ -1795,7 +1795,7 @@ msgstr "指定チャンネル内を検索"
 
 #: crates/yapfast-rune/src/view/server_settings/integrations.rs
 msgid "Channel Follower"
-msgstr ""
+msgstr "チャンネルフォロワー"
 
 #: crates/yapfast-rune/src/view/channel_settings/overview.rs crates/yapfast-rune/src/view/server_dialogs/channel.rs
 msgid "CHANNEL NAME"
@@ -1967,7 +1967,7 @@ msgstr "後に消去"
 
 #: crates/yapfast-rune/src/plugins/toasts.rs
 msgid "Clear all"
-msgstr ""
+msgstr "すべてクリア"
 
 #: crates/yapfast-rune/src/view/server_settings/roles/editor.rs
 msgid "Clear permissions"
@@ -2071,7 +2071,7 @@ msgstr "色、フォント、形状、間隔のみ：アニメーション、効
 
 #: crates/yapfast-rune/src/view/server_settings/template.rs
 msgid "Community Template"
-msgstr ""
+msgstr "コミュニティテンプレート"
 
 #: crates/yapfast-rune/src/view/settings/accessibility.rs
 msgid "Compact"
@@ -2143,7 +2143,7 @@ msgstr "定定ビットレート"
 
 #: crates/yapfast-rune/src/plugins/safe_mode.rs
 msgid "Continue"
-msgstr ""
+msgstr "続ける"
 
 #: crates/yapfast-rune/src/view/call/details.rs crates/yapfast-rune/src/view/link_dialogs.rs crates/yapfast-rune/src/view/server_dialogs/invite.rs crates/yapfast-rune/src/view/settings/about.rs
 msgid "Copied"
@@ -2415,7 +2415,7 @@ msgstr "{}を作成"
 
 #: crates/yapfast-rune/src/view/server_settings/template.rs
 msgid "Created by {0} · Used {1} times"
-msgstr ""
+msgstr "作成者: {0} · {1}回使用"
 
 #: crates/yapfast-rune/src/view/server_dialogs/create.rs
 msgid "Creating server..."
@@ -2667,7 +2667,7 @@ msgstr "サーバーを削除"
 
 #: crates/yapfast-rune/src/view/server_settings/soundboard.rs
 msgid "Delete Sound"
-msgstr ""
+msgstr "サウンドを削除"
 
 #: crates/yapfast-core/src/application/server_settings/audit_log.rs
 msgid "Delete Soundboard Sound"
@@ -2679,7 +2679,7 @@ msgstr "スタンプを削除"
 
 #: crates/yapfast-rune/src/view/server_settings/template.rs
 msgid "Delete Template"
-msgstr ""
+msgstr "テンプレートを削除"
 
 #: crates/yapfast-rune/src/view/person_dialog.rs
 msgid "DELETE THEIR MESSAGES FROM"
@@ -2715,11 +2715,11 @@ msgstr "削除中..."
 
 #: crates/yapfast-rune/src/plugins/safe_mode.rs
 msgid "Deny"
-msgstr ""
+msgstr "拒否"
 
 #: crates/yapfast-rune/src/view/server_settings/template.rs
 msgid "Describe how this template is set up"
-msgstr ""
+msgstr "このテンプレートの構成を説明してください"
 
 #: crates/yapfast-rune/src/view/server_settings/general.rs crates/yapfast-rune/src/view/server_settings/stickers.rs
 msgid "DESCRIPTION"
@@ -2727,7 +2727,7 @@ msgstr "概要"
 
 #: crates/yapfast-rune/src/view/server_settings/stickers.rs
 msgid "Description"
-msgstr ""
+msgstr "説明"
 
 #: crates/yapfast-rune/src/view/server_settings/stickers.rs
 msgid "Descriptions are optional but must be more than 1 character."
@@ -2775,15 +2775,15 @@ msgstr "ダイレクトメッセージ"
 
 #: crates/yapfast-rune/src/view/settings/plugins/detail.rs
 msgid "Disable"
-msgstr ""
+msgstr "無効化"
 
 #: crates/yapfast-rune/src/view/settings/sounds/streamer.rs
 msgid "Disable notifications"
-msgstr ""
+msgstr "通知を無効化"
 
 #: crates/yapfast-rune/src/view/settings/sounds/streamer.rs
 msgid "Disable sounds"
-msgstr ""
+msgstr "サウンドを無効化"
 
 #: crates/yapfast-rune/src/view/menu/labels.rs
 msgid "Disable Video"
@@ -2791,7 +2791,7 @@ msgstr "動画の無効化"
 
 #: crates/yapfast-rune/src/view/server_settings/integrations.rs
 msgid "Disabled"
-msgstr ""
+msgstr "無効"
 
 #: crates/yapfast-rune/src/view/server_dialogs/group.rs
 msgid "Discard"
@@ -2907,11 +2907,11 @@ msgstr "ステータスとして{}を表示します"
 
 #: crates/yapfast-rune/src/view/settings/plugins/detail.rs
 msgid "DMs: listed"
-msgstr ""
+msgstr "DM: リストにあり"
 
 #: crates/yapfast-rune/src/view/settings/plugins/detail.rs
 msgid "DMs: not listed"
-msgstr ""
+msgstr "DM: リストになし"
 
 #: crates/yapfast-rune/src/view/friends.rs crates/yapfast-rune/src/view/status/mod.rs
 msgid "Do Not Disturb"
@@ -3107,19 +3107,19 @@ msgstr "エモジマッチング :{}"
 
 #: crates/yapfast-rune/src/view/server_settings/expressions.rs
 msgid "Emoji Name"
-msgstr ""
+msgstr "絵文字名"
 
 #: crates/yapfast-rune/src/view/server_settings/expressions.rs
 msgid "Emoji name"
-msgstr ""
+msgstr "絵文字名"
 
 #: crates/yapfast-rune/src/view/server_settings/expressions.rs
 msgid "emoji_name"
-msgstr ""
+msgstr "絵文字名"
 
 #: crates/yapfast-rune/src/view/settings/plugins/detail.rs
 msgid "Enable"
-msgstr ""
+msgstr "有効化"
 
 #: crates/yapfast-rune/src/view/server_settings/invites.rs
 msgid "Enable Invites"
@@ -3131,11 +3131,11 @@ msgstr "視差効果を減らす"
 
 #: crates/yapfast-rune/src/view/settings/sounds/streamer.rs
 msgid "Enable Streamer Mode"
-msgstr ""
+msgstr "配信モードを有効化"
 
 #: crates/yapfast-rune/src/view/server_settings/integrations.rs crates/yapfast-rune/src/view/settings/keybinds.rs
 msgid "Enabled"
-msgstr ""
+msgstr "有効"
 
 #: crates/yapfast-rune/src/view/settings/catalog/table.rs
 msgid "Encode streams with the GPU"
@@ -3283,7 +3283,7 @@ msgstr "インストール済みテーマに含まれるすべての項目：ア
 
 #: crates/yapfast-rune/src/view/settings/plugins/detail.rs
 msgid "Everywhere except listed"
-msgstr ""
+msgstr "リスト以外のすべての場所"
 
 #: crates/yapfast-rune/src/view/search_filters/dialog_fields.rs
 msgid "ex. True"
@@ -3669,11 +3669,11 @@ msgstr "新しいリンクを生成"
 
 #: crates/yapfast-rune/src/view/server_settings/template.rs
 msgid "Generate Template"
-msgstr ""
+msgstr "テンプレートを生成"
 
 #: crates/yapfast-rune/src/view/server_settings/template.rs
 msgid "Generating..."
-msgstr ""
+msgstr "生成中..."
 
 #: crates/yapfast-rune/src/view/settings/catalog/table.rs
 msgid "Get the newest features before release. Expect some bugs."
@@ -4033,7 +4033,7 @@ msgstr "{}内"
 
 #: crates/yapfast-rune/src/view/profile_tabs.rs
 msgid "in {}"
-msgstr ""
+msgstr "{}内"
 
 #: crates/yapfast-rune/src/view/server_settings/general.rs
 msgid "INACTIVE CHANNEL"
@@ -4053,7 +4053,7 @@ msgstr "メッセージの時刻に秒を表示します。"
 
 #: crates/yapfast-rune/src/view/server_settings/integrations.rs
 msgid "Incoming"
-msgstr ""
+msgstr "受信"
 
 #: crates/yapfast-rune/src/view/call/dm.rs crates/yapfast-rune/src/view/settings/sounds/mod.rs
 msgid "Incoming call"
@@ -4089,7 +4089,7 @@ msgstr "入力感度"
 
 #: crates/yapfast-rune/src/view/settings/plugins/mod.rs
 msgid "Install .wasm…"
-msgstr ""
+msgstr ".wasmをインストール…"
 
 #: crates/yapfast-rune/src/view/settings/catalog/mod.rs
 msgid "Install a theme from its GitHub repository."
@@ -4341,7 +4341,7 @@ msgstr "ファイルに保存"
 
 #: crates/yapfast-rune/src/plugins/safe_mode.rs
 msgid "Keep them"
-msgstr ""
+msgstr "保持する"
 
 #: crates/yapfast-rune/src/view/settings/catalog/table.rs
 msgid "Keeps your mouse pointer out of shared screens and windows. Applies to your next stream."
@@ -4561,7 +4561,7 @@ msgstr "もっと見る"
 
 #: crates/yapfast-rune/src/view/forum/mod.rs
 msgid "Load more"
-msgstr ""
+msgstr "もっと見る"
 
 #: crates/yapfast-rune/src/view/discover.rs
 msgid "Load more servers"
@@ -4581,7 +4581,7 @@ msgstr "過去のメッセージの読み込み中..."
 
 #: crates/yapfast-rune/src/view/settings/plugins/mod.rs
 msgid "Loading installed plugins…"
-msgstr ""
+msgstr "インストール済みのプラグインを読み込み中…"
 
 #: crates/yapfast-rune/src/view/members.rs
 msgid "Loading members..."
@@ -4793,7 +4793,7 @@ msgstr "ウェブフックの管理"
 
 #: crates/yapfast-rune/src/view/settings/plugins/detail.rs
 msgid "Managed via plugin"
-msgstr ""
+msgstr "プラグインで管理"
 
 #: crates/yapfast-rune/src/view/server_settings/people.rs
 msgid "Manual Verification"
@@ -5225,7 +5225,7 @@ msgstr "お名前"
 
 #: crates/yapfast-rune/src/view/settings/theme/editor.rs
 msgid "Name"
-msgstr ""
+msgstr "名前"
 
 #: crates/yapfast-rune/src/view/settings/games.rs
 msgid "Name a game by its executable, a file name or a full path (Browse finds one), and what to show after Playing. These come before the games Yapfast knows, but a game's Rich Presence comes first."
@@ -5289,7 +5289,7 @@ msgstr "新しい投稿"
 
 #: crates/yapfast-rune/src/view/server_settings/roles/editor.rs
 msgid "New Role"
-msgstr ""
+msgstr "新しいロール"
 
 #: crates/yapfast-rune/src/view/settings/theme/appearance.rs
 msgid "New theme"
@@ -5301,7 +5301,7 @@ msgstr "新しいスレッド"
 
 #: crates/yapfast-rune/src/view/server_settings/integrations.rs
 msgid "New Webhook"
-msgstr ""
+msgstr "新しいウェブフック"
 
 #: crates/yapfast-rune/src/view/timeline_edges.rs
 msgid "Newer messages"
@@ -5333,7 +5333,7 @@ msgstr "該当するアプリはありません。"
 
 #: crates/yapfast-rune/src/view/call/popups/share.rs
 msgid "No audio"
-msgstr ""
+msgstr "音声なし"
 
 #: crates/yapfast-rune/src/view/profile_editor/styles.rs
 msgid "No banner"
@@ -5421,7 +5421,7 @@ msgstr "休止チャンネルはありません"
 
 #: crates/yapfast-rune/src/view/server_settings/integrations.rs
 msgid "No integrations connected."
-msgstr ""
+msgstr "接続されている連携サービスはありません。"
 
 #: crates/yapfast-rune/src/view/settings/keybinds.rs
 msgid "No Keybind Set"
@@ -5501,11 +5501,11 @@ msgstr "権限はありませんでした"
 
 #: crates/yapfast-rune/src/view/settings/plugins/mod.rs
 msgid "No plugins installed yet."
-msgstr ""
+msgstr "インストール済みのプラグインはまだありません。"
 
 #: crates/yapfast-rune/src/view/settings/plugins/mod.rs
 msgid "No plugins match your search."
-msgstr ""
+msgstr "検索に一致するプラグインはありません。"
 
 #: crates/yapfast-rune/src/view/forum/mod.rs
 msgid "No posts match the selected tags."
@@ -5597,7 +5597,7 @@ msgstr "予定はありません"
 
 #: crates/yapfast-rune/src/view/server_settings/integrations.rs
 msgid "No webhooks yet."
-msgstr ""
+msgstr "ウェブフックはまだありません。"
 
 #: crates/yapfast-rune/src/view/call/stage.rs
 msgid "Nobody else is in the call yet."
@@ -5717,7 +5717,7 @@ msgstr "今すぐ完了できる項目はありません。"
 
 #: crates/yapfast-rune/src/view/server_settings/people.rs
 msgid "Nothing you may do here."
-msgstr ""
+msgstr "ここでできることはありません。"
 
 #: crates/yapfast-rune/src/view/chrome/bell.rs crates/yapfast-rune/src/view/chrome/unreads.rs
 msgid "Notification Settings"
@@ -5853,7 +5853,7 @@ msgstr "古いスレッド"
 
 #: crates/yapfast-rune/src/view/settings/plugins/detail.rs crates/yapfast-rune/src/view/settings/plugins/mod.rs
 msgid "On"
-msgstr ""
+msgstr "オン"
 
 #: crates/yapfast-rune/src/view/message_extras.rs
 msgid "on @{}"
@@ -5881,7 +5881,7 @@ msgstr "@mentions のみ"
 
 #: crates/yapfast-rune/src/view/settings/plugins/detail.rs
 msgid "Only listed places"
-msgstr ""
+msgstr "リストにある場所のみ"
 
 #: crates/yapfast-rune/src/view/new_thread.rs
 msgid "Only people you invite and moderators can see"
@@ -5953,7 +5953,7 @@ msgstr "リンクを開く"
 
 #: crates/yapfast-rune/src/plugins/safe_mode.rs
 msgid "Open link"
-msgstr ""
+msgstr "リンクを開く"
 
 #: crates/yapfast-rune/src/view/server_dialogs/join.rs
 msgid "Open Server"
@@ -6001,7 +6001,7 @@ msgstr "元のメッセージが削除されました"
 
 #: crates/yapfast-rune/src/view/settings/plugins/mod.rs
 msgid "OS sandbox is unavailable here; plugins run under wasmtime isolation only."
-msgstr ""
+msgstr "ここではOSサンドボックスを利用できません。プラグインはwasmtimeの分離のみで実行されます。"
 
 #: crates/yapfast-rune/src/view/settings/catalog/mod.rs
 msgid "Other people's profiles"
@@ -6017,7 +6017,7 @@ msgstr "他の人が打鍵している間もここに表示されます。"
 
 #: crates/yapfast-rune/src/view/server_settings/template.rs
 msgid "Out of sync with current server settings."
-msgstr ""
+msgstr "現在のサーバー設定と同期していません。"
 
 #: crates/yapfast-rune/src/view/call/details.rs
 msgid "Outbound packet loss rate:"
@@ -6069,7 +6069,7 @@ msgstr "サーバーへの招待リンクまたはコードを貼り付けてく
 
 #: crates/yapfast-rune/src/plugins/safe_mode.rs
 msgid "Paste the token or redirect URL"
-msgstr ""
+msgstr "トークンまたはリダイレクトURLを貼り付け"
 
 #: crates/yapfast-rune/src/view/playback.rs crates/yapfast-rune/src/view/voice_message.rs
 msgid "Pause"
@@ -6242,7 +6242,7 @@ msgstr "数字、文字、アンダーバー（_）、ピリオドのみを使�
 
 #: crates/yapfast-rune/src/view/settings/plugins/detail.rs
 msgid "Plugin Settings"
-msgstr ""
+msgstr "プラグイン設定"
 
 #: crates/yapfast-rune/src/view/settings/mod.rs crates/yapfast-rune/src/view/settings/plugins/mod.rs
 msgid "Plugins"
@@ -6250,7 +6250,7 @@ msgstr "プラグイン"
 
 #: crates/yapfast-rune/src/plugins/safe_mode.rs
 msgid "Plugins stay off until you choose."
-msgstr ""
+msgstr "選択するまで、プラグインはオフのままです。"
 
 #: crates/yapfast-rune/src/view/poll.rs
 msgid "Poll closed"
@@ -6554,7 +6554,7 @@ msgstr "最近のアクティビティ"
 
 #: crates/yapfast-rune/src/view/settings/plugins/detail.rs
 msgid "Recent Log"
-msgstr ""
+msgstr "最近のログ"
 
 #: crates/yapfast-rune/src/view/server_settings/people.rs
 msgid "Recent Members"
@@ -6614,7 +6614,7 @@ msgstr "アニメーション、ホバー効果、他の移動効果を減らす
 
 #: crates/yapfast-rune/src/view/settings/plugins/mod.rs
 msgid "Refresh"
-msgstr ""
+msgstr "再読み込み"
 
 #: crates/yapfast-rune/src/view/settings/voice/mod.rs
 msgid "Refresh devices"
@@ -6634,7 +6634,7 @@ msgstr "関連する絵文字"
 
 #: crates/yapfast-rune/src/view/server_settings/soundboard.rs crates/yapfast-rune/src/view/server_settings/stickers.rs
 msgid "Related Emoji"
-msgstr ""
+msgstr "関連する絵文字"
 
 #: crates/yapfast-rune/src/view/interaction_modals.rs crates/yapfast-rune/src/view/server_dialogs/create.rs crates/yapfast-rune/src/view/server_settings/roles/mod.rs crates/yapfast-rune/src/view/settings/games.rs crates/yapfast-rune/src/view/settings/sounds/board.rs crates/yapfast-rune/src/view/settings/theme/appearance.rs crates/yapfast-rune/src/view/status/editor.rs
 msgid "Remove"
@@ -6642,11 +6642,11 @@ msgstr "削除"
 
 #: crates/yapfast-rune/src/view/settings/plugins/detail.rs
 msgid "Remove & delete data"
-msgstr ""
+msgstr "削除してデータも消去"
 
 #: crates/yapfast-rune/src/view/settings/plugins/detail.rs
 msgid "Remove (keep data)"
-msgstr ""
+msgstr "削除（データは保持）"
 
 #: crates/yapfast-rune/src/view/chrome/dialogs.rs
 msgid "Remove All Embeds"
@@ -6714,7 +6714,7 @@ msgstr "リアクションを削除"
 
 #: crates/yapfast-rune/src/view/person_dialog.rs
 msgid "Remove Timeout"
-msgstr ""
+msgstr "タイムアウトを解除"
 
 #: crates/yapfast-rune/src/view/menu/labels.rs
 msgid "Remove timeout"
@@ -6830,7 +6830,7 @@ msgstr "招待を開いています"
 
 #: crates/yapfast-rune/src/view/settings/plugins/detail.rs
 msgid "Restart"
-msgstr ""
+msgstr "再起動"
 
 #: crates/yapfast-rune/src/tray.rs crates/yapfast-rune/src/view/settings/advanced.rs
 msgid "Restart Yapfast"
@@ -6858,7 +6858,7 @@ msgstr "戻す"
 
 #: crates/yapfast-rune/src/view/server_settings/invites.rs crates/yapfast-rune/src/view/settings/plugins/detail.rs
 msgid "Revoke"
-msgstr ""
+msgstr "取り消す"
 
 #: crates/yapfast-rune/src/view/server_settings/moderation.rs
 msgid "Revoke Ban"
@@ -6898,7 +6898,7 @@ msgstr "ロール名"
 
 #: crates/yapfast-rune/src/view/server_settings/roles/editor.rs
 msgid "Role Name"
-msgstr ""
+msgstr "ロール名"
 
 #: crates/yapfast-rune/src/view/channel_settings/dialogs.rs
 msgid "Role/Member"
@@ -6922,7 +6922,7 @@ msgstr "ロール/メンバー"
 
 #: crates/yapfast-rune/src/view/settings/plugins/detail.rs
 msgid "Roll back"
-msgstr ""
+msgstr "ロールバック"
 
 #: crates/yapfast-rune/src/view/settings/catalog/table.rs
 msgid "Runs the effects Windows and your sound driver add to the microphone."
@@ -7034,7 +7034,7 @@ msgstr "お気に入りを検索"
 
 #: crates/yapfast-rune/src/view/server_settings/roles/members.rs
 msgid "Search for members to add to this role."
-msgstr ""
+msgstr "このロールに追加するメンバーを検索します。"
 
 #: crates/yapfast-rune/src/view/chrome/thread_list.rs
 msgid "Search for Thread Name"
@@ -7046,7 +7046,7 @@ msgstr "インストール済みアプリを検索"
 
 #: crates/yapfast-rune/src/view/settings/plugins/mod.rs
 msgid "Search installed plugins…"
-msgstr ""
+msgstr "インストール済みのプラグインを検索…"
 
 #: crates/yapfast-rune/src/view/picker/gifs.rs
 msgid "Search Klipy"
@@ -7070,7 +7070,7 @@ msgstr "検索の権限"
 
 #: crates/yapfast-rune/src/view/settings/plugins/mod.rs
 msgid "Search plugins"
-msgstr ""
+msgstr "プラグインを検索"
 
 #: crates/yapfast-rune/src/view/forum/mod.rs
 msgid "Search posts"
@@ -7138,7 +7138,7 @@ msgstr "透過ウィンドウ"
 
 #: crates/yapfast-rune/src/view/playback.rs crates/yapfast-rune/src/view/voice_message.rs
 msgid "Seek"
-msgstr ""
+msgstr "シーク"
 
 #: crates/yapfast-rune/src/area/chrome.rs
 msgid "Select All"
@@ -7350,7 +7350,7 @@ msgstr "サーバープロフィール"
 
 #: crates/yapfast-rune/src/view/servers.rs
 msgid "Server Settings"
-msgstr ""
+msgstr "サーバー設定"
 
 #: crates/yapfast-rune/src/view/menu/labels.rs crates/yapfast-rune/src/view/server_settings/mod.rs
 msgid "Server settings"
@@ -7486,7 +7486,7 @@ msgstr "Discordのバーを下に表示"
 
 #: crates/yapfast-rune/src/plugins/toasts.rs
 msgid "Show fewer"
-msgstr ""
+msgstr "表示を減らす"
 
 #: crates/yapfast-rune/src/view/message_extras.rs
 msgid "Show it"
@@ -7738,7 +7738,7 @@ msgstr "サウンド名"
 
 #: crates/yapfast-rune/src/view/server_settings/soundboard.rs
 msgid "Sound Name"
-msgstr ""
+msgstr "サウンド名"
 
 #: crates/yapfast-rune/src/view/settings/catalog/table.rs
 msgid "Sound set"
@@ -7814,7 +7814,7 @@ msgstr "すべての瞬間、静かな瞬間も含めて、ビットレートを
 
 #: crates/yapfast-rune/src/view/server_settings/integrations.rs
 msgid "Spidey Bot"
-msgstr ""
+msgstr "Spidey Bot"
 
 #: crates/yapfast-rune/src/view/forum/cards.rs
 msgid "SPOILER"
@@ -7822,7 +7822,7 @@ msgstr "ネタバレ"
 
 #: crates/yapfast-rune/src/view/attachment.rs crates/yapfast-rune/src/view/uploads.rs
 msgid "Spoiler"
-msgstr ""
+msgstr "ネタバレ"
 
 #: src/build_info.rs
 msgid "Stable"
@@ -7922,7 +7922,7 @@ msgstr "スタンプの名前"
 
 #: crates/yapfast-rune/src/view/server_settings/stickers.rs
 msgid "Sticker Name"
-msgstr ""
+msgstr "スタンプの名前"
 
 #: crates/yapfast-rune/src/view/attachment.rs
 msgid "Sticker: {}"
@@ -7990,7 +7990,7 @@ msgstr "配信モード"
 
 #: crates/yapfast-rune/src/view/settings/sounds/streamer.rs
 msgid "Streamer Mode is currently active."
-msgstr ""
+msgstr "配信モードは現在有効です。"
 
 #: crates/yapfast-rune/src/view/call/dock.rs
 msgid "Streaming to {0} · {1} watching"
@@ -8082,7 +8082,7 @@ msgstr "権限を同期しますか？"
 
 #: crates/yapfast-rune/src/view/server_settings/template.rs
 msgid "Sync Template"
-msgstr ""
+msgstr "テンプレートを同期"
 
 #: crates/yapfast-rune/src/view/settings/catalog/table.rs
 msgid "Sync with computer setting"
@@ -8090,7 +8090,7 @@ msgstr "「コンピューターと同期」設定"
 
 #: crates/yapfast-rune/src/view/server_settings/template.rs
 msgid "Syncing..."
-msgstr ""
+msgstr "同期中..."
 
 #: crates/yapfast-rune/src/view/settings/search.rs
 msgid "System"
@@ -8142,15 +8142,15 @@ msgstr "サーバーのみんなにあなたのことをちょこっと教えて
 
 #: crates/yapfast-rune/src/view/server_settings/template.rs
 msgid "Template Description"
-msgstr ""
+msgstr "テンプレートの説明"
 
 #: crates/yapfast-rune/src/view/server_settings/template.rs
 msgid "Template Title"
-msgstr ""
+msgstr "テンプレートのタイトル"
 
 #: crates/yapfast-rune/src/view/server_settings/template.rs
 msgid "Templates capture channels, categories, roles, and settings so others can start a server with the same layout."
-msgstr ""
+msgstr "テンプレートは、チャンネル、カテゴリ、ロール、設定を記録し、他の人が同じ構成でサーバーを始められるようにします。"
 
 #: crates/yapfast-rune/src/view/name_style.rs
 msgid "Tempo"
@@ -8718,7 +8718,7 @@ msgstr "{} でタイムアウトしました"
 
 #: crates/yapfast-rune/src/view/person_dialog.rs
 msgid "Timeout"
-msgstr ""
+msgstr "タイムアウト"
 
 #: crates/yapfast-core/src/application/server_settings/audit_log.rs crates/yapfast-core/src/application/server_settings/permissions.rs
 msgid "Timeout Members"
@@ -8758,7 +8758,7 @@ msgstr "TOKEN"
 
 #: crates/yapfast-rune/src/plugins/safe_mode.rs
 msgid "Token or redirect URL"
-msgstr ""
+msgstr "トークンまたはリダイレクトURL"
 
 #: crates/yapfast-core/src/clock.rs
 msgid "Tomorrow at {time}"
@@ -8822,11 +8822,11 @@ msgstr "サンプル会話でレイアウトを試してみましょう。この
 
 #: crates/yapfast-rune/src/view/settings/plugins/mod.rs
 msgid "Turn all off"
-msgstr ""
+msgstr "すべてオフにする"
 
 #: crates/yapfast-rune/src/plugins/safe_mode.rs
 msgid "Turn all plugins off"
-msgstr ""
+msgstr "すべてのプラグインをオフにする"
 
 #: crates/yapfast-rune/src/view/call/dock.rs crates/yapfast-rune/src/view/call/stage_controls.rs
 msgid "Turn off camera"
@@ -8842,7 +8842,7 @@ msgstr "テーマをオフ"
 
 #: crates/yapfast-rune/src/view/settings/sounds/streamer.rs
 msgid "Turn on automatically while sharing screen"
-msgstr ""
+msgstr "画面共有中に自動でオンにする"
 
 #: crates/yapfast-rune/src/view/call/dock.rs crates/yapfast-rune/src/view/call/stage_controls.rs
 msgid "Turn on camera"
@@ -8858,7 +8858,7 @@ msgstr "カルテに参加した際にマイクをオンにします"
 
 #: crates/yapfast-rune/src/view/settings/plugins/mod.rs
 msgid "Turn them back on"
-msgstr ""
+msgstr "再度オンにする"
 
 #: crates/yapfast-rune/src/view/settings/catalog/table.rs
 msgid "Turning it off gives them back to the app that had them."
@@ -8902,7 +8902,7 @@ msgstr "利用できません"
 
 #: crates/yapfast-rune/src/view/call/popups/share.rs
 msgid "Unavailable application"
-msgstr ""
+msgstr "利用できないアプリケーション"
 
 #: crates/yapfast-core/src/application/server_settings/audit_log.rs
 msgid "Unban Member"
@@ -8938,7 +8938,7 @@ msgstr "無視を解除"
 
 #: crates/yapfast-rune/src/view/settings/plugins/detail.rs
 msgid "Uninstall"
-msgstr ""
+msgstr "アンインストール"
 
 #: crates/yapfast-rune/src/view/call/details.rs crates/yapfast-rune/src/view/server_settings/people.rs
 msgid "Unknown"
@@ -8946,7 +8946,7 @@ msgstr "不明"
 
 #: crates/yapfast-rune/src/view/server_settings/integrations.rs
 msgid "Unknown channel"
-msgstr ""
+msgstr "不明なチャンネル"
 
 #: crates/yapfast-rune/src/view/chrome/tag_card.rs
 msgid "Unknown Server"
@@ -9150,7 +9150,7 @@ msgstr "ウェブフックを更新"
 
 #: crates/yapfast-rune/src/view/settings/about.rs
 msgid "UPDATES"
-msgstr ""
+msgstr "アップデート"
 
 #: crates/yapfast-rune/src/view/settings/catalog/mod.rs
 msgid "Updates"
@@ -9546,15 +9546,15 @@ msgstr "他の会話を見ている間も、音声は接続維持されます。
 
 #: crates/yapfast-rune/src/view/playback.rs
 msgid "Volume down"
-msgstr ""
+msgstr "音量を下げる"
 
 #: crates/yapfast-rune/src/view/playback.rs
 msgid "Volume up"
-msgstr ""
+msgstr "音量を上げる"
 
 #: crates/yapfast-rune/src/view/server_settings/soundboard.rs
 msgid "Volume: {0}%"
-msgstr ""
+msgstr "音量: {0}%"
 
 #: crates/yapfast-rune/src/view/poll.rs
 msgid "Vote"
@@ -9630,19 +9630,19 @@ msgstr "ヘッドフォンを着用してください。そうでなければ音
 
 #: crates/yapfast-rune/src/view/server_settings/integrations.rs
 msgid "Webhook"
-msgstr ""
+msgstr "ウェブフック"
 
 #: crates/yapfast-rune/src/view/server_settings/integrations.rs
 msgid "Webhook Name"
-msgstr ""
+msgstr "ウェブフック名"
 
 #: crates/yapfast-rune/src/view/server_settings/integrations.rs
 msgid "Webhooks ({0})"
-msgstr ""
+msgstr "ウェブフック（{0}）"
 
 #: crates/yapfast-rune/src/view/server_settings/integrations.rs
 msgid "Webhooks post messages into a text channel from other apps or scripts."
-msgstr ""
+msgstr "ウェブフックは、他のアプリやスクリプトからテキストチャンネルにメッセージを投稿します。"
 
 #: crates/yapfast-rune/src/view/settings/about.rs
 msgid "Website"
@@ -9702,7 +9702,7 @@ msgstr "あなたへのメンションがここに7日間保存されます。"
 
 #: crates/yapfast-rune/src/view/settings/plugins/detail.rs
 msgid "Where it runs"
-msgstr ""
+msgstr "実行場所"
 
 #: crates/yapfast-rune/src/view/switcher.rs
 msgid "Where would you like to go?"
@@ -9754,7 +9754,7 @@ msgstr "{} で"
 
 #: crates/yapfast-rune/src/view/server_settings/integrations.rs
 msgid "Working..."
-msgstr ""
+msgstr "処理中..."
 
 #: crates/yapfast-rune/src/view/channel_settings/dialogs.rs crates/yapfast-rune/src/view/server_dialogs/privacy.rs
 msgid "Would you like to sync {0} permissions with {1}?"
@@ -9806,7 +9806,7 @@ msgstr "Yapfast は他のアプリのキーボード入力を監視できませ�
 
 #: crates/yapfast-rune/src/plugins/safe_mode.rs
 msgid "Yapfast didn't close properly"
-msgstr ""
+msgstr "Yapfastが正常に終了しませんでした"
 
 #: crates/yapfast-rune/src/view/settings/desktop.rs
 msgid "Yapfast doesn't open when your computer starts."
@@ -9814,11 +9814,11 @@ msgstr "開始時にYapfastが起動しません。"
 
 #: crates/yapfast-rune/src/view/settings/advanced.rs
 msgid "Yapfast draws with the CPU."
-msgstr ""
+msgstr "YapfastはCPUで描画します。"
 
 #: crates/yapfast-rune/src/view/settings/advanced.rs
 msgid "Yapfast draws with the GPU, and with the CPU if no GPU starts."
-msgstr ""
+msgstr "YapfastはGPUで描画し、GPUが起動しない場合はCPUで描画します。"
 
 #: src/update/install.rs
 msgid "Yapfast has no folder."
@@ -9939,7 +9939,7 @@ msgstr "サーバー名を正しく入力して下さい。"
 
 #: crates/yapfast-rune/src/view/server_settings/integrations.rs
 msgid "You do not have permission to manage integrations or webhooks here."
-msgstr ""
+msgstr "ここで連携サービスやウェブフックを管理する権限がありません。"
 
 #: crates/yapfast-rune/src/view/aside.rs crates/yapfast-rune/src/view/chrome/composer.rs
 msgid "You do not have permission to send messages in this channel."
@@ -10622,7 +10622,7 @@ msgstr "• エンターで"
 
 #: crates/yapfast-rune/src/view/server_settings/roles/editor.rs
 msgid "← Back"
-msgstr ""
+msgstr "← 戻る"
 
 #: crates/yapfast-core/src/clock.rs
 msgctxt "12-hour time"
