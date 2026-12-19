@@ -28,6 +28,8 @@ pub struct Ui {
     pub read: std::collections::HashMap<String, Option<String>>,
     /// A server tag whose card shows.
     pub tag: Option<crate::view::chrome::tag_card::Shown>,
+    /// The composer's `:name` word and the emoji it suggests.
+    pub emoji: crate::view::chrome::emoji_suggest::Suggest,
 }
 
 /// True when this area closed something at `layer`.
@@ -78,7 +80,7 @@ pub(super) fn sync(w: &mut Window, _tx: &mut Tx) -> bool {
             )
         });
     }
-    false
+    w.sync_emoji()
 }
 
 /// Pushes this area's overlays over the workspace.

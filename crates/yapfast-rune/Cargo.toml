@@ -37,6 +37,8 @@ rune-window = { git = "https://github.com/anomalyco/rune", rev = "158edb00bcd15d
 yapfast-core = { path = "../yapfast-core", default-features = false, features = ["discord"] }
 yapfast-plugin-api = { path = "../yapfast-plugin-api", optional = true }
 tokio.workspace = true
+# The days Search's Filters dialog dates and its calendar shows.
+chrono.workspace = true
 tracing.workspace = true
 serde.workspace = true
 serde_json.workspace = true

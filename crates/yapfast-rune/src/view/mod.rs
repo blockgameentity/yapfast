@@ -63,6 +63,7 @@ mod rail;
 pub(crate) mod reaction_tip;
 pub(crate) mod reactions;
 mod requests;
+pub(crate) mod search_filters;
 pub(crate) mod server_dialogs;
 pub(crate) mod server_settings;
 pub(crate) mod servers;

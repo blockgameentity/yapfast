@@ -205,10 +205,17 @@ on the core’s preview
   formatting preview), the Unreads tab and its Mark All as Read question
   and notification settings, the thread list, Select Friends, system
   notices, Active Now beside the friends list (wide windows only), the
-  server tag chip and its card, search's count, Indexing and bots
-  question, and the delete, pins and embeds protips and questions. The
+  server tag chip and its card, the `:emoji` suggestions over the composer
+  (`emoji_suggest.rs`), search's count, Indexing, bots question and
+  Filters button, and the delete, pins and embeds protips and questions. The
   field menu's words (Cut, Copy, Paste, Select All) are set once from
   `tr` by that area.
+  `search_filters/` is the popout under the header's search box (its
+  Filters, History, people, channels and answers, a date filter's
+  calendar; `area/search.rs` hooks it) and Discord's Filters dialog
+  (From, In, Has, Mentions, up to four dates, Author Type, Pinned; Apply
+  Filters writes them back into the box, a filter past 512 characters asks
+  to go back). The popout's History is kept for the session only.
   `settings/` is User Settings: the frame, the search field and the nav
   by group in `mod.rs`; the iced window's settings table in `catalog/`
   (each setting's name, what it does, the rest behind its info button,
@@ -400,9 +407,9 @@ tray start, `rune::power::system_idle_time()` away detection, and
 Remaining areas before making Rune the default desktop window:
 
 1. Keybinds' mouse buttons (Windows).
-   Also not yet in Rune: the `:emoji` suggestions, the Filters dialog of search,
-   a profile activity's menu (View All Activity, Manage Privacy), the bot
-   command dropdown's empty state and the link dialogs' server picker.
+   Also not yet in Rune: a profile activity's menu (View All Activity, Manage
+   Privacy), the bot command dropdown's empty state and the link dialogs'
+   server picker.
 2. Plugin screens, slots, overlays, notifications, and keybinds (`yapfast-plugin-host`).
 3. Final cutover: make Rune the default window, remove `yapfast-iced`,
    `yapfast-iced-kit`, and the iced patches under `vendor/`, and replace any

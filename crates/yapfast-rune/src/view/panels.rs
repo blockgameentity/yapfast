@@ -180,7 +180,9 @@ pub fn search(w: &Window, search: &Search) -> El {
             "search/sort-rel",
             "Most Relevant",
             SearchSort::Relevant,
-        ));
+        ))
+        .child(el().grow(1.0))
+        .child(super::chrome::search::filters(w, search));
 
     let mut body = col().w_full().padding(12.0).gap(8.0);
     if search.loading || search.indexing {

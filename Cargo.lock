@@ -14010,6 +14010,7 @@ name = "yapfast-rune"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "chrono",
  "qrcode",
  "rune",
  "rune-notify",

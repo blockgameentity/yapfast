@@ -104,3 +104,27 @@ pub(crate) fn clear(w: &Window) -> El {
             w.dispatch(Action::Search(String::new()));
         })
 }
+
+/// Discord's Filters button over the results, with how many the search
+/// has.
+pub(crate) fn filters(w: &Window, search: &Search) -> El {
+    let look = &w.look;
+    let set = crate::view::search_filters::parse(&search.query, w.client.state()).filters();
+    let label = if set == 0 {
+        tr("Filters").to_owned()
+    } else {
+        format!("Filters ({set})")
+    };
+    row()
+        .key("search/filters-open")
+        .role("button")
+        .label(label.as_str())
+        .focusable(true)
+        .px(8.0)
+        .h(26.0)
+        .center()
+        .radius(6.0)
+        .hover(look.hover)
+        .child(text(label).font(type_::SMALL).color(look.secondary))
+        .on_press(crate::view::search_filters::open_dialog)
+}
