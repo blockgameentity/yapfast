@@ -23,8 +23,8 @@ the GPU turns that off from the next start (`software_rendering` in
 setting. With software chosen, only the CPU painter draws (`CpuFirst::Only`).
 `RUNE_CPU_FIRST` still overrides both, for debugging. `scripts/ui-session`
 starts with `--renderer software` unless given `--renderer gpu`.
-`--default-theme` and `--theme-dev FOLDER` are still read, and kept across a
-restart, but the window ignores them for now.
+`--default-theme` and `--theme-dev FOLDER` work as they did (`theme_run.rs`,
+`area/display.rs`): see [the display](window.md#display).
 
 `src/main.rs` makes the `Shell` first, and `src/rune_window.rs` hands it to the
 window (see `desktop.rs` below).
@@ -248,7 +248,7 @@ covers it, and the rest from the root crate's `src/` modules through
 | Blur behind a see-through window | `see_through.rs`: `Tx::set_window_transparent` and `WindowBackdrop` (Wayland `ext-background-effect-v1` with KDE's blur as the older one; Windows 11 Acrylic, Mica, Mica Alt), asked from Appearance's `see_through` in `layout.json`, and at start in `WindowOptions` so the window isn't made again | X11's `_KDE_NET_WM_BLUR_BEHIND_REGION` isn't Rune's, so an X11 window stays solid. The grounds' alpha and the frost are drawn by the themes area, which reads `Prefs::see_through` |
 | Window icon | `rune::set_app_icon` with the PNG the root crate's `src/icon.rs` draws from the SVG, a theme's colours or a picture (`Desktop::window_icon_png`) | Rune carries an icon only on windows opened after the call, so a changed Appearance icon shows from the next window. `src/icon.rs` also draws the tray's frames and the notification's PNG |
 | Restart | `Exit::Restart` and `Exit::Update` end the window; `src/rune_window.rs` then calls `src/relaunch.rs` | The restart starts after the window has released the data folder. It drops `--open-link`, `--renderer` and `--background` (it follows the setting and shows the window), keeps `--default-theme` and `--theme-dev`, and adds `--no-plugins` in safe mode |
-| Window placement | none | Rune restores a window's frame on macOS only (`remember_frame`); on Windows and Linux the window opens at Rune's default placement |
+| Window placement | `placement.rs`, `area/display.rs` | `App::on_placement` hears where the window is (Windows, macOS, X11), kept in `layout.json` under `placement` a moment after it stops changing; `App::window_placement` puts it back, and Rune itself drops a position no connected display shows and keeps the size. Wayland tells no place, so only the size is kept there (from the view's size and scale) |
 | Idle time | `away.rs`: `rune::power::system_idle_time` first; on Linux, where Rune has none, `idle.rs` asks `Desktop::system_idle` on the blocking pool and the window looks again a quarter second later; the reading is the root crate's `src/idle.rs` | Rune's Linux reading is GNOME's Mutter and `org.freedesktop.ScreenSaver` only. sway, Hyprland, COSMIC and X11 get none from it, so the compositor's `ext-idle-notify-v1` and the X11 screensaver extension are Yapfast's (a candidate to give to Rune) |
 
 ## Settings the window applies
@@ -264,7 +264,7 @@ asks Rune for nothing.
 |---|---|
 | Text size in chat (`chat_text_size`, older `text_size`) | `Look::size` (`look.rs`'s `Chat`) scales the message type scale (`body`, `name`, `small`, headings) in one place; the message, markdown and composer views read it, and a row grows with its text. `markdown.rs`'s memo is keyed on it. At 15 px nothing changes. A theme's own colours replace the look, so `sync_prefs` puts the size back each poll (one comparison) |
 | Space between message groups (`message_group_spacing`) | The top padding of a message that starts a group (16 px Default, none Compact until chosen) |
-| Font files (`ui_font_files`) | Read on a thread (`Inbound::Fonts`), registered with `Tx::add_font`, and put in front of Rune's sans slot (`Tx::set_font_families`, ending in Rune's own `Inter` for the glyphs a file lacks), so the whole window changes at once, with no restart. Code stays in the mono slot and emoji in theirs. Reset puts the sans slot back; a file that isn't a font is named in the note on Appearance. Rune keeps registered bytes in memory and has no way to unregister them, so removing a file frees nothing until the next start |
+| Font files (`ui_font_files`) | Read on a thread (`Inbound::Fonts`), registered with `Tx::add_font`, and put in front of Rune's sans slot (`Tx::set_font_families`, ending in DM Sans, the window's own, for the glyphs a file lacks), so the whole window changes at once, with no restart. Code stays in the mono slot and emoji in theirs. Reset puts the sans slot back; a file that isn't a font is named in the note on Appearance. Rune keeps registered bytes in memory and has no way to unregister them, so removing a file frees nothing until the next start |
 | Font smoothing (`font_smoothing`, older `font_antialiasing`) | `App::font_smoothing` at start and `Tx::set_font_smoothing` on change: Grayscale is Rune's `WindfoilChromium`, Subpixel `WindfoilRgb` (per subpixel where the GPU blends that way, grayscale elsewhere). Rune has no text without antialiasing, so None is `Hinted`, the crispest mode (whole-pixel pens, light autohint) |
 | Reduced motion, Sync with the desktop (`reduce_motion`, `sync_reduced_motion`) | `Window::motion_reduced`: the person's choice, or the desktop's while synced. Held on Rune's own transitions (`Cx::reduced_motion`) and on animated pictures |
 | When animated pictures play (`animate`) | Never and On hover (Rune's pictures can't play under the pointer alone yet) and reduced motion hold the first frame (`Tx::set_animated_images_paused`, and `pictures::tick`); While Yapfast is focused holds them as the window loses the focus |
@@ -521,11 +521,7 @@ Not done yet:
    pipeline, switched live), the GPU-failure banner (Rune opens on the CPU painter and
    hands over to the GPU, with no failure to report) and the Debug-only sign-in labels.
 2. What a plugin's manifest changes in the window's colours and sizes, its menus beyond a place's and a person's, its pane tabs, the rail column and its folding of panes (see [rune-parity.md](rune-parity.md)).
-3. Emoji pictures: the window uses the system's emoji font and doesn't draw
-   Twemoji.
-4. `--default-theme` and `--theme-dev FOLDER` are read, and kept across a
-   restart, but the window ignores them.
-5. Rune has no UI zoom.
+
 ## Single instance and links (Rune)
 
 The data folder's one Yapfast is Rune's `single_instance`. `main` asks first

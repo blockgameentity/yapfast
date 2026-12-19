@@ -23,6 +23,7 @@ mod crash_dialog;
 mod custom_sounds;
 mod desktop;
 mod dialogs;
+mod fonts;
 mod idle;
 #[cfg(desktop)]
 mod instance;
@@ -32,6 +33,7 @@ mod lists;
 mod look;
 mod notify;
 mod pictures;
+mod placement;
 mod plugins;
 mod prefs;
 mod pump;
@@ -43,6 +45,7 @@ mod sidebar_rows;
 mod staging;
 mod system_clock;
 pub mod theme_cli;
+mod theme_run;
 mod titlebar;
 #[cfg_attr(desktop, path = "tray.rs")]
 #[cfg_attr(not(desktop), path = "tray_unsupported.rs")]
@@ -51,6 +54,7 @@ mod updates;
 mod view;
 mod voice_prefs;
 mod window;
+mod zoom;
 
 #[cfg(test)]
 mod tests;
@@ -67,6 +71,21 @@ pub use crash_dialog::show as show_crash_dialog;
 #[cfg(desktop)]
 pub use instance::{claim_instance, instance_id, release_instance};
 pub use updates::{Build, Exit};
+
+/// The app's spec: its title and size, its fonts and its hooks, which the tests
+/// run the window with too.
+pub(crate) fn app_spec() -> AppSpec<Window> {
+    let mut spec = AppSpec::without_init("Yapfast", SIZE, area::display::view);
+    // Narrower than the compact layout's breakpoint the window shows one page at a time.
+    spec.min_size = Some((360.0, 480.0));
+    // DM Sans and Twemoji, which Rune is given in place of its Inter.
+    spec.fonts = fonts::STARTUP;
+    spec.families = (fonts::SANS, "ui-monospace");
+    spec.setup = Some(Window::setup);
+    spec.poll = Some(Window::poll);
+    spec.on_key = Some(Window::on_key);
+    spec
+}
 
 /// How the window starts.
 pub struct Options {
@@ -87,6 +106,12 @@ pub struct Options {
     pub open_link: Option<String>,
     /// Which build this is, for About.
     pub build: Build,
+    /// `--default-theme`: this start shows the default look, keeping the
+    /// theme chosen.
+    pub default_theme: bool,
+    /// `--theme-dev FOLDER`: a theme maker's folder, shown over the theme
+    /// chosen and shown again each time a file in it is saved.
+    pub theme_dev: Option<PathBuf>,
 }
 
 /// The window's size at start, as yapfast-iced's.
@@ -113,12 +138,7 @@ pub fn run(
     } else if restore {
         client.dispatch(Action::Restore);
     }
-    let mut spec = AppSpec::without_init("Yapfast", SIZE, view::view);
-    // Narrower than the compact layout's breakpoint the window shows one page at a time.
-    spec.min_size = Some((360.0, 480.0));
-    spec.setup = Some(Window::setup);
-    spec.poll = Some(Window::poll);
-    spec.on_key = Some(Window::on_key);
+    let spec = app_spec();
     // The desktop entry's name, which the desktop finds the icon by.
     let app_id = options.desktop.app_id();
     if !app_id.is_empty() {
@@ -150,11 +170,19 @@ pub fn run(
         .cpu_first(renderer(gpu))
         // Follows the desktop's light or dark, live (see `appearance`).
         .color_scheme(ColorScheme::System)
+        .emoji_family(fonts::TWEMOJI)
         .font_smoothing(prefs.font_smoothing())
         .keep_running()
         .on_focus(Window::on_focus)
         .on_back_gesture(Window::on_back_gesture)
-        .on_close_request(Window::on_close_request);
+        .on_close_request(Window::on_close_request)
+        .on_placement(Window::placed);
+    // Where the window was left, unless a headless run sizes it itself.
+    if options.rune_args.is_empty()
+        && let Some(kept) = area::display::kept(&prefs)
+    {
+        app = app.window_placement(kept.to_rune());
+    }
     if options.background {
         app = app.windowless();
     }
@@ -186,10 +214,12 @@ pub fn run(
     );
     around.backdrop = backdrop;
     let build = options.build;
+    let theme = theme_run::Run::new(options.default_theme, options.theme_dev);
     app.init(move || {
         Window::with_prefs(client, prefs, gpu)
             .with_desktop(around)
             .with_build(build)
+            .with_display(theme)
     })
     .args(options.rune_args)
     .try_run()

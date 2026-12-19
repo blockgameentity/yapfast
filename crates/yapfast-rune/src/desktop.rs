@@ -518,6 +518,7 @@ impl Window {
     /// one shows the icon and the setting allows, dropping what it drew;
     /// otherwise Yapfast quits.
     pub fn on_close_request(&mut self, tx: &mut Tx) -> CloseResponse {
+        self.keep_placement();
         if self.prefs.close_to_tray && self.around.tray_available() {
             tracing::info!("closing into the tray");
             self.around.shown = false;

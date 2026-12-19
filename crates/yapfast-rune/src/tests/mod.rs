@@ -3,7 +3,7 @@
 
 use std::sync::Arc;
 
-use rune::{App, AppSpec, Env, Key, KeyEvent, Mods, Runtime};
+use rune::{App, Env, Key, KeyEvent, Mods, Runtime};
 use yapfast_core::{application::Action, runtime::BackgroundRuntime};
 
 mod apply;
@@ -53,7 +53,7 @@ mod updates;
 mod uploads;
 mod voice;
 
-use crate::{client::Client, view, window::Window};
+use crate::{client::Client, window::Window};
 
 fn preview() -> Runtime<Window> {
     let mut runtime = signed_out();
@@ -72,10 +72,7 @@ fn signed_out() -> Runtime<Window> {
 fn signed_out_in(root: std::path::PathBuf) -> Runtime<Window> {
     let runtime = Arc::new(BackgroundRuntime::new().expect("a Tokio runtime"));
     let client = Client::new(runtime, root);
-    let mut spec = AppSpec::without_init("Yapfast", crate::SIZE, view::view);
-    spec.setup = Some(Window::setup);
-    spec.poll = Some(Window::poll);
-    spec.on_key = Some(Window::on_key);
+    let spec = crate::app_spec();
     let mut runtime = crate::keybinds::hear_keys(App::new(spec))
         .init(move || Window::new(client))
         .headless_runtime(

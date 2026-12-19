@@ -175,7 +175,7 @@ errors make it taller than the minimum window. SSO and OAuth are still pending.
   call, nor with Ctrl, Alt or Super held, nor for a push-to-talk key while
   unmuted in a call. Stepping through the messages, only letters and digits go.
 - Clicking a mention, a link to a Matrix user, opens their profile card.
-- Emoji in message text are drawn in the emoji font slot. A custom emoji is a
+- Emoji in message text are drawn in the emoji font (Twemoji; `fonts.rs`). A custom emoji is a
   picture in the text's line: its run keeps the picture's room, so the text
   wraps and selects round it, and the picture is drawn there. A picture is
   drawn 22px in the message text and 48px in the large text a message of
@@ -256,7 +256,7 @@ errors make it taller than the minimum window. SSO and OAuth are still pending.
   that window and its width: the GIFs' grid fits another column for every
   212px, and the emoji's another of Discord's 56px buttons a row. The buttons
   keep their size and their spacing as it widens, so what the width has over
-  stays at the row's end. Each emoji is drawn in the emoji font slot. A
+  stays at the row's end. Each emoji is drawn in the emoji font (Twemoji). A
   screen of rows either side of those shown is drawn with them, and
   the custom emoji's pictures of three screens either side are asked for,
   nearest first, the ones this account may not use too. A cold cache or a
@@ -504,7 +504,8 @@ errors make it taller than the minimum window. SSO and OAuth are still pending.
 
 The window opens 1120×760, and can be made as small as 360×480, where it
 shows one page at a time (see [the Rune window](client/rune.md)). It always
-has the desktop's title bar, and has no UI zoom. The Inbox and Help are in
+has the desktop's title bar, and zooms from 50% to 200% with Ctrl and +, - or 0 or the
+wheel. The Inbox and Help are in
 the conversation's header, and Alt+Left and Alt+Right walk the places
 visited: a place is a conversation, a screen
 of the direct messages (Friends, or the requests) or a server's Browse
@@ -695,7 +696,7 @@ The window follows Discord's arrangement:
 - A voice stage with participant tiles, a green border while someone speaks,
   and round mute, deafen and leave controls.
 
-Inter, Rune's own sans family, sets all text. The default theme is Bonfire; Yap uses layered graphite with a
+DM Sans, embedded in the window, sets all text. The default theme is Bonfire; Yap uses layered graphite with a
 marigold accent for selection and primary actions. See [themes](themes.md)
 for the built-in palettes and custom themes. Avatars get one of eight
 tints from the person's name.
@@ -733,6 +734,6 @@ To check the window by hand, see [Seeing the app](building.md#seeing-the-app).
 The native file dialogs need an XDG portal, which `scripts/ui-session` doesn't
 run, so Attach and Save are checked only through the integration test.
 
-The window's text is set in Rune's sans family (Inter), with the font files
+The window's text is set in DM Sans, the window's sans family, with the font files
 chosen in Settings → Appearance in front of it; code is set in the mono slot
-and emoji in theirs (`crates/yapfast-rune/src/apply.rs`).
+and emoji in Twemoji (`fonts.rs`) (`crates/yapfast-rune/src/apply.rs`).

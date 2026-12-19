@@ -61,14 +61,12 @@ complete Rust graph. See [dependency sources](#dependency-sources) and
 The Matrix SDK revision follows the pinned MatrixRTC revision. Keep those two
 sources together when upgrading.
 
-`assets/twemoji` holds `assets/72x72` from https://github.com/discord/twemoji at
-the revision `assets/twemoji/REVISION` names, under CC-BY 4.0, the artwork
-Discord's client draws emoji with. The [Twemoji attribution](third-party/twemoji.md)
-lists the source and credits. The Rune window doesn't draw them yet: it draws
-emoji with the system's emoji font, and nothing in the build packs the pictures into a font.
-`scripts/release_package.py` still copies the licences and attribution into each
+Emoji are drawn in Mozilla's Twemoji font (`assets/fonts/twemoji-mozilla`, CC-BY 4.0
+artwork under Apache-2.0 code), which the window carries; the [Twemoji
+attribution](third-party/twemoji.md) lists the source and credits.
+`scripts/release_package.py` copies the licences and attribution into each
 package and lists Twemoji in `THIRD-PARTY.json`. See [how to update the
-artwork](third-party/twemoji.md#updating).
+font](third-party/twemoji.md#updating).
 
 LiveKit's Rust crates must stay on the mutually compatible versions in
 Cargo.lock. The manifests pin the LiveKit API, protocol and WebRTC build

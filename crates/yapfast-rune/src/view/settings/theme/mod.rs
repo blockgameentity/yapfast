@@ -61,7 +61,7 @@ fn custom_of(prefs: &Prefs) -> Vec<Custom> {
 }
 
 /// The colours an installed package resolves to, dark where it has both.
-fn palette_of(
+pub(crate) fn palette_of(
     package: &yapfast_core::themes::package::Package,
     choices: &Choices,
 ) -> Result<(palette::Theme, Option<window::Window>), String> {
@@ -193,7 +193,7 @@ pub(super) fn choose(w: &mut Window, id: &str) {
 
 /// Shows the default theme, keeping none chosen: it stays off at the next
 /// start, and the theme that showed is the one Revert returns to.
-pub(super) fn turn_off(w: &mut Window) {
+pub(crate) fn turn_off(w: &mut Window) {
     if let Some(shown) = w.prefs.theme.take() {
         w.prefs.put("previous_theme", &shown);
     }

@@ -23,7 +23,7 @@ use crate::{
 
 /// Rune's sans family, which the font slot goes back to when no file is
 /// chosen and falls through to for the glyphs a file lacks; and its mono.
-const SANS: &str = "Inter";
+const SANS: &str = crate::fonts::SANS;
 const MONO: &str = "ui-monospace";
 /// The most font files loaded at once, as the iced window's.
 const MOST_FONTS: usize = 64;
@@ -324,10 +324,10 @@ mod tests {
 
     #[test]
     fn the_sans_list_quotes_each_family_and_ends_in_runes_own() {
-        assert_eq!(sans_list(&[]), "Inter");
+        assert_eq!(sans_list(&[]), "DM Sans");
         assert_eq!(
             sans_list(&["Fira Sans".into(), "Fi\"ra".into()]),
-            "\"Fira Sans\", \"Fira\", Inter"
+            "\"Fira Sans\", \"Fira\", DM Sans"
         );
     }
 
