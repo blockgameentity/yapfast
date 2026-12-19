@@ -7,7 +7,10 @@ use crate::window::Window;
 
 /// What this area keeps between frames.
 #[derive(Default)]
-pub struct Ui {}
+pub struct Ui {
+    /// The tab Themes shows.
+    pub tab: crate::view::settings::Tab,
+}
 
 /// True when this area closed something at `layer`.
 pub(super) fn escape(_w: &mut Window, _layer: Layer) -> bool {

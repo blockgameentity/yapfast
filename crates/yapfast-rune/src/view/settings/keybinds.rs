@@ -3,13 +3,15 @@
 //! `keybinds/record.rs` takes), whether it's on, and where keybinds work
 //! as the desktop said.
 
+use std::sync::LazyLock;
+
 use rune::{El, col, row, text};
 use yapfast_core::{
     i18n::tr,
     keybinds::{Action, Binding},
 };
 
-use super::toggle_row;
+use super::{form, toggle_row};
 use crate::{
     keybinds::Target,
     look::type_,
@@ -30,16 +32,19 @@ pub(super) fn keys_row(w: &Window, target: Target, keys: Option<String>) -> El {
         Target::Talk => "settings/keybind/talk".to_owned(),
         Target::Binding(id) => format!("settings/keybind/{id}"),
     };
+    let empty = keys.is_none();
     let shown = match recording {
-        Some(recording) if recording.shown().is_empty() => tr("Press the keys…").to_owned(),
+        Some(recording) if recording.shown().is_empty() => tr("Press a key...").to_owned(),
         Some(recording) => recording.shown(),
-        None => keys.unwrap_or_else(|| tr("No keys").to_owned()),
+        None => keys.unwrap_or_else(|| tr("No Keybind Set").to_owned()),
     };
     let recorded = recording.is_some();
     let label = if recorded {
-        tr("Stop Recording")
+        tr("Stop recording")
+    } else if empty {
+        tr("Record keybind")
     } else {
-        tr("Record Keybind")
+        tr("Edit keybind")
     };
     row()
         .w_full()
@@ -59,38 +64,139 @@ pub(super) fn keys_row(w: &Window, target: Target, keys: Option<String>) -> El {
             look,
             format!("{key}/record"),
             label,
-            if recorded { Kind::Primary } else { Kind::Plain },
+            if recorded { Kind::Danger } else { Kind::Plain },
             move |w: &mut Window| w.record((!recorded).then_some(target)),
         ))
 }
 
+/// The window's own shortcuts as the shared keymap lists them: the list's
+/// own first, then each group's.
+#[derive(serde::Deserialize)]
+struct Keymap {
+    help: (String, String),
+    groups: Vec<Group>,
+}
+
+#[derive(serde::Deserialize)]
+struct Group {
+    heading: String,
+    description: Option<String>,
+    shortcuts: Vec<(String, String)>,
+}
+
+static DEFAULTS: LazyLock<Keymap> = LazyLock::new(|| {
+    serde_json::from_str(include_str!("../../../../../assets/keybinds/default.json"))
+        .expect("assets/keybinds/default.json holds the built-in keymap")
+});
+
 pub(super) fn keybinds_page(w: &Window) -> El {
     let look = &w.look;
-    let mut page = col().w_full().gap(12.0);
-    if let Some(note) = w.keybinds.status.as_ref().map(|status| status.page_note())
-        && !note.is_empty()
-    {
-        page = page.child(
-            text(note)
-                .font(type_::SMALL)
-                .color(look.muted)
-                .w_full()
-                .wrap(),
-        );
-    }
-    page = page.child(small_button(
+    let note = w
+        .keybinds
+        .status
+        .as_ref()
+        .map(|status| status.page_note())
+        .filter(|note| !note.is_empty())
+        .unwrap_or_else(|| {
+            tr("Keybinds mute, deafen or talk from any app. Add one, choose what it does, and record its keys.")
+                .to_owned()
+        });
+    let add = small_button(
         look,
         "settings/keybind/add",
         tr("Add a Keybind"),
-        Kind::Primary,
+        Kind::Plain,
         |w: &mut Window| {
             w.prefs.add_keybind();
         },
+    );
+    let mut custom = col().w_full().gap(8.0).child(
+        row()
+            .w_full()
+            .items_center()
+            .child(
+                text(tr("Custom keybinds"))
+                    .font(type_::HEADING)
+                    .color(look.muted)
+                    .grow(1.0),
+            )
+            .child(add),
+    );
+    custom = custom.child(form::note(w, note));
+    let mut bindings = w
+        .prefs
+        .voice
+        .keybinds
+        .iter()
+        .filter(|b| b.plugin.is_none())
+        .peekable();
+    if bindings.peek().is_none() {
+        custom = custom.child(form::note(
+            w,
+            tr("You haven't added any custom keybinds yet."),
+        ));
+    }
+    for binding in bindings {
+        custom = custom.child(binding_card(w, binding));
+    }
+    let defaults = &*DEFAULTS;
+    let mut page = col().w_full().gap(14.0).child(custom).child(form::titled(
+        w,
+        tr("Default keybinds"),
+        vec![shortcut(w, &defaults.help.0, &defaults.help.1)],
     ));
-    for binding in w.prefs.voice.keybinds.iter().filter(|b| b.plugin.is_none()) {
-        page = page.child(binding_card(w, binding));
+    for group in &defaults.groups {
+        let mut rows = Vec::new();
+        if let Some(description) = &group.description {
+            rows.push(form::note(w, description.as_str()));
+        }
+        rows.extend(
+            group
+                .shortcuts
+                .iter()
+                .map(|(label, keys)| shortcut(w, label, keys)),
+        );
+        page = page.child(form::titled(w, &group.heading, rows));
     }
     page
+}
+
+/// A shortcut's row: its name and its keys as keycaps.
+fn shortcut(w: &Window, label: &str, keys: &str) -> El {
+    let look = &w.look;
+    let mut caps = row().gap(4.0).items_center();
+    for key in keys.split(" + ") {
+        let cap = match key {
+            "Up" => "↑".to_owned(),
+            "Down" => "↓".to_owned(),
+            "Left" => "←".to_owned(),
+            "Right" => "→".to_owned(),
+            _ => key.to_uppercase(),
+        };
+        caps = caps.child(
+            text(cap)
+                .font(type_::SMALL)
+                .color(look.secondary)
+                .px(6.0)
+                .py(3.0)
+                .radius(3.0)
+                .fill(look.chat),
+        );
+    }
+    row()
+        .w_full()
+        .px(12.0)
+        .py(8.0)
+        .gap(10.0)
+        .items_center()
+        .child(
+            text(label)
+                .font(type_::ROW)
+                .color(look.text)
+                .grow(1.0)
+                .wrap(),
+        )
+        .child(caps)
 }
 
 fn binding_card(w: &Window, binding: &Binding) -> El {

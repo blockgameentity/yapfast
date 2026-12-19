@@ -127,6 +127,11 @@ impl Pump {
         self.waker = Some(waker);
     }
 
+    /// The waker, for work of the window's own that ends off its thread.
+    pub fn waker(&self) -> Option<Waker> {
+        self.waker.clone()
+    }
+
     pub fn ready(&self) -> bool {
         self.waker.is_some()
     }
@@ -274,8 +279,8 @@ impl Pump {
         let sender = self.sender.clone();
         self.picking = Some(runtime.spawn(async move {
             let chosen = rfd::AsyncFileDialog::new()
-                .set_title(tr("Choose sound"))
-                .add_filter(tr("Audio"), &["wav", "mp3", "ogg", "flac"])
+                .set_title(tr("Choose a custom sound"))
+                .add_filter(tr("Audio"), &yapfast_core::themes::media::SOUND_EXTENSIONS)
                 .pick_file()
                 .await;
             let Some(file) = chosen else {
@@ -284,8 +289,12 @@ impl Pump {
             let path = file.path().to_owned();
             let result = tokio::task::spawn_blocking(move || {
                 let samples = crate::custom_sounds::decode(slot, &path)?;
-                crate::custom_sounds::save(&root, slot, &samples)
-                    .map_err(|error| format!("Couldn't save sound: {error}"))?;
+                crate::custom_sounds::save(&root, slot, &samples).map_err(|error| {
+                    yapfast_core::i18n::fill(
+                        tr("Couldn't save the sound. {}"),
+                        &[&error.to_string()],
+                    )
+                })?;
                 Ok(samples)
             })
             .await

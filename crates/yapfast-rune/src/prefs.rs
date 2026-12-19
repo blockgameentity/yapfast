@@ -20,6 +20,9 @@ use yapfast_core::keybinds::{Action as KeybindAction, Binding, Shortcut};
 
 use crate::voice_prefs::{InputMode, VoicePrefs};
 
+mod more;
+mod voice_set;
+
 #[derive(Clone, Debug)]
 pub struct Prefs {
     root: PathBuf,
@@ -432,7 +435,7 @@ impl Prefs {
     }
 
     pub fn set_sound_volume(&mut self, volume: u8) {
-        let volume = volume.min(100);
+        let volume = volume.min(200);
         self.sounds.sound_volume = Some(volume);
         self.set_value("sound_volume", &volume);
     }

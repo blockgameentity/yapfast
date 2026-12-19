@@ -148,7 +148,7 @@ impl Around {
     }
 
     /// A tray shows the icon now, so the window can close into it.
-    fn tray_available(&self) -> bool {
+    pub(crate) fn tray_available(&self) -> bool {
         self.tray.as_ref().is_some_and(|tray| tray.available())
     }
 }
@@ -198,6 +198,7 @@ impl Window {
         let desktop = self.around.desktop.clone();
         self.around.reduced_motion = desktop.reduced_motion().unwrap_or(false);
         self.around.custom_sounds = crate::custom_sounds::load(self.client.root());
+        crate::view::settings::apply_rings(self);
         desktop.start(tell.clone());
         let root = self.client.root();
         let (source, choice) = self.prefs.tray_artwork();
@@ -411,6 +412,7 @@ impl Window {
                 self.around.custom_sounds.insert(slot, samples);
                 self.prefs
                     .set_custom_sound_choice(slot, crate::custom_sounds::Choice::File);
+                crate::view::settings::apply_rings(self);
             }
             Err(error) => {
                 self.around.custom_sound_error = Some(error);
@@ -421,13 +423,17 @@ impl Window {
     /// Removes a custom sound file and reverts its slot to the default sound.
     pub(crate) fn remove_custom_sound(&mut self, slot: yapfast_core::themes::media::SoundSlot) {
         if let Err(error) = crate::custom_sounds::remove(self.client.root(), slot) {
-            self.around.custom_sound_error = Some(format!("Couldn't remove sound: {error}"));
+            self.around.custom_sound_error = Some(yapfast_core::i18n::fill(
+                yapfast_core::i18n::tr("Couldn't remove the sound. {}"),
+                &[&error.to_string()],
+            ));
             return;
         }
         self.around.custom_sound_error = None;
         self.around.custom_sounds.remove(&slot);
         self.prefs
             .set_custom_sound_choice(slot, crate::custom_sounds::Choice::Default);
+        crate::view::settings::apply_rings(self);
     }
 
     /// Rune's `on_focus`: the core counts what's read and notifies by it.

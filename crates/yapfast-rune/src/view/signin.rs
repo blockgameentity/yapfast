@@ -94,7 +94,7 @@ pub fn view(w: &Window) -> El {
 }
 
 /// Discord's linking, phase by phase, as yapfast-iced's `link_panel`.
-fn link_panel(w: &Window) -> El {
+pub(crate) fn link_panel(w: &Window) -> El {
     let look = &w.look;
     let state = w.client.state();
     match state.discord_link.as_ref() {

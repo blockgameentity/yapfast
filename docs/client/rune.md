@@ -139,12 +139,21 @@ on the core’s preview
   `new_dm.rs`, `servers.rs`, `server_dialogs.rs`, `discover.rs`,
   `onboarding.rs`, `interactions.rs`, `interaction_modals.rs`, `inbox.rs`,
   `mfa.rs`, `person_dialog.rs` and the shared primitives in `kit.rs`.
-  `settings/` is User Settings: the frame and nav in `mod.rs`, a module
-  per group of pages (`keybinds.rs` the Keybinds page and the keys row
-  Voice shares, `about.rs` About and the notice of a release under the
-  sections); Window's and Advanced's switches for starting at
-  sign-in and Discord's links ask the desktop as Settings opens, not each
-  frame. `server_settings/` is a folder of its own: the frame, nav and bar in
+  `settings/` is User Settings: the frame, the search field and the nav
+  by group in `mod.rs`; the iced window's settings table in `catalog/`
+  (each setting's name, what it does, the rest behind its info button,
+  its card and where a search finds it), the search's results in
+  `search.rs`, each card's Reset in `restore.rs`, the rows, switches,
+  steppers and choices pages are made of in `form.rs`, the file dialogs
+  pages open in `picking.rs`, and a module per group of pages
+  (`keybinds.rs` the Keybinds page and the keys row Voice shares,
+  `voice/` Voice & Video with its mic test, sensitivity meter and camera
+  test, `sounds/` Sounds with the soundboard and Streamer Mode,
+  `about.rs` About and the notice of a release under the sections). Rune
+  has no sliders or dropdowns, so volumes and levels are steppers and a
+  setting's few options sit side by side. Window's and Advanced's
+  switches for starting at sign-in and Discord's links ask the desktop as
+  Settings opens, not each frame. `server_settings/` is a folder of its own: the frame, nav and bar in
   `mod.rs`, the controls its pages share in `form.rs`, and a module per
   group of pages. The sidebar, timeline,
   member list and friends list use `virtual_rows`, which build only the
@@ -220,9 +229,10 @@ of modules, as `view/` is, rather than one long file.
   Discord link it was given; the Linux launcher's unread count; copying a
   picture. Settings has Notifications (on, and whether they say what
   messages say) and Window (starting at sign-in and minimized, Close to
-  tray, Discord's links). Push to talk (Voice: on or off, and its keys)
-  and Keybinds (add one, choose its action, record its keys, turn it off,
-  remove it); toggling keybinds mute, deafen and switch push to talk.
+  tray); Advanced has Discord's links, the log level and the log. Push to
+  talk (Voice: on or off, its keys and release delay) and Keybinds (add
+  one, choose its action, record its keys, turn it off, remove it, and the
+  window's own shortcuts as the shared keymap lists them); toggling keybinds mute, deafen and switch push to talk.
   About: the build (Copy version), what the last look at the releases
   found, an update's progress, the release's notes, Update and restart,
   View release, Skip this version, Check now, Check for updates and

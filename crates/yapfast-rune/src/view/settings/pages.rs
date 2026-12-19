@@ -7,7 +7,13 @@ use yapfast_core::{
     theme::BUILT_IN,
 };
 
-use super::toggle_row;
+use super::{
+    catalog::{Card, Key},
+    desktop::flag_switch,
+    form::{self, Words},
+    toggle_row,
+    voice::linked,
+};
 use crate::{
     look::{Look, type_},
     view::kit::{Kind, avatar, button, small_button},
@@ -187,63 +193,111 @@ pub(super) fn appearance_page(w: &Window) -> El {
         .child(langs)
 }
 
+/// Messages: how messages show, what sending one tells others, and the
+/// shortcuts around them.
 pub(super) fn messages_page(w: &Window) -> El {
-    col()
+    let look = &w.look;
+    let prefs = &w.prefs;
+    let sample = row()
+        .key("settings/messages/sample")
         .w_full()
-        .gap(8.0)
-        .child(toggle_row(
+        .padding(14.0)
+        .gap(12.0)
+        .items_center()
+        .radius(8.0)
+        .fill(look.raised)
+        .child(avatar(w, None, "Yapfast", 36.0, None, look.raised))
+        .child(
+            text(tr("Thinking co-op after nine, if people are up for it."))
+                .font(super::accessibility::chat_font(w))
+                .color(look.text)
+                .grow(1.0)
+                .wrap(),
+        );
+    let compact = prefs.message_display_compact;
+    let avatars_on = prefs.flag("display_compact_avatars", false);
+    let avatars = if compact {
+        flag_switch(w, "settings/compact-avatars", Key::CompactAvatars)
+    } else {
+        form::setting_with(
+            w,
+            "settings/compact-avatars",
+            Key::CompactAvatars,
+            Words {
+                hint: Some(tr(
+                    "To hide avatars, go to Accessibility and select Compact under Chat Message Display.",
+                )),
+                ..Words::default()
+            },
+            Some(form::pill(w, !compact || avatars_on)),
+            None,
+        )
+    };
+    let display = vec![
+        flag_switch(w, "settings/link-previews", Key::LinkPreviews),
+        avatars,
+        flag_switch(w, "settings/collapse-long", Key::CollapseLong),
+        flag_switch(w, "settings/boost-gems", Key::BoostGems),
+    ];
+    let networks = if cfg!(feature = "matrix") && linked(w) {
+        tr("Discord and Matrix show")
+    } else if cfg!(feature = "matrix") {
+        tr("Matrix shows")
+    } else {
+        tr("Discord shows")
+    };
+    let typing_hint = i18n::fill(
+        tr("{} \"typing...\" while you write. Others still show here when they type."),
+        &[&networks],
+    );
+    let sharing = prefs.flag("share_typing", true);
+    let sending = vec![
+        form::switch_with(
+            w,
+            "settings/share-typing",
+            Key::ShareTyping,
+            Words {
+                hint: Some(&typing_hint),
+                ..Words::default()
+            },
+            sharing,
+            |w| {
+                w.prefs.toggle("share_typing", true);
+            },
+        ),
+        form::switch(
             w,
             "settings/reply-ping",
-            "Mention author when replying by default",
-            w.prefs.reply_ping,
+            Key::ReplyPing,
+            prefs.reply_ping,
             |w| {
                 let next = !w.prefs.reply_ping;
                 w.prefs.set_reply_ping(next);
                 w.dispatch(Action::ReplyPing(next));
             },
-        ))
-        .child(toggle_row(
+        ),
+        form::switch(
             w,
             "settings/strip-tracking",
-            "Strip tracking parameters from links",
-            w.prefs.strip_tracking,
+            Key::StripTracking,
+            prefs.strip_tracking,
             |w| {
                 let next = !w.prefs.strip_tracking;
                 w.prefs.set_strip_tracking(next);
                 w.dispatch(Action::StripTracking(next));
             },
-        ))
-        .child(toggle_row(
-            w,
-            "settings/hide-blocked",
-            "Hide blocked messages completely",
-            w.prefs.hide_blocked,
-            |w| {
-                let next = !w.prefs.hide_blocked;
-                w.prefs.set_hide_blocked(next);
-                w.dispatch(Action::HideBlocked(next));
-            },
-        ))
-        .child(toggle_row(
-            w,
-            "settings/hidden-channels",
-            "Show hidden channels",
-            w.prefs.show_hidden_channels,
-            |w| {
-                let next = !w.prefs.show_hidden_channels;
-                w.prefs.set_show_hidden_channels(next);
-                w.dispatch(Action::ShowHiddenChannels(next));
-            },
-        ))
-        .child(toggle_row(
-            w,
-            "settings/sync-reads",
-            "Sync read state with Discord",
-            w.prefs.sync_discord_reads,
-            |w| {
-                let next = !w.prefs.sync_discord_reads;
-                w.prefs.set_sync_discord_reads(next);
-                w.dispatch(Action::SyncDiscordReads(next));
-            },
-        ))
+        ),
+    ];
+    let shortcuts = vec![
+        flag_switch(w, "settings/peek-channels", Key::PeekChannels),
+        flag_switch(w, "settings/reaction-digits", Key::ReactionDigits),
+        flag_switch(w, "settings/dm-search-switcher", Key::DmSearchSwitcher),
+    ];
+    col()
+        .w_full()
+        .gap(16.0)
+        .child(sample)
+        .child(form::card(w, Card::MessageDisplay, display))
+        .child(form::card(w, Card::MessageSending, sending))
+        .child(form::card(w, Card::MessageShortcuts, shortcuts))
 }
