@@ -36,6 +36,7 @@ mod plugins;
 mod prefs;
 mod pump;
 mod see_through;
+mod shell;
 mod sidebar_rows;
 mod staging;
 #[cfg_attr(desktop, path = "tray.rs")]
@@ -116,7 +117,7 @@ pub fn run(
     let app_id = options.desktop.app_id();
     if !app_id.is_empty() {
         rune::set_app_id(app_id);
-        rune::taskbar::set_linux_desktop_id(app_id);
+        crate::shell::set_linux_desktop_id(app_id);
     }
     // Before the window opens, so Windows groups it with its notifications.
     notify::identity(options.desktop.as_ref(), client.root());

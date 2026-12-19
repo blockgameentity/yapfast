@@ -545,7 +545,13 @@ APKs built on two machines don't install over each other.
 
 `yapfast-mobile` builds without plugins, whose helper process can't start on
 Android, and without the desktop: `yapfast_rune::Options::desktop` is
-`Nothing`. FFmpeg isn't in Android's libwebrtc, so `yapfast-core` links `native/no_ffmpeg.c` there
+`Nothing`. Both it and `yapfast-rune` turn off Rune's `desktop-shell` and the
+other desktop-only features on a phone (the list is in `yapfast-rune`'s
+`Cargo.toml`; Cargo unions features, so each names the same one), and
+`yapfast-rune`'s `shell` module stands in for the three desktop-shell calls
+the window makes (idle time, the taskbar badge and desktop id). That is about
+1% of the APK; what weighs it is `libyapfast_mobile.so`, libwebrtc's and Rune's
+code. FFmpeg isn't in Android's libwebrtc, so `yapfast-core` links `native/no_ffmpeg.c` there
 instead of the video reader and the H264 and VP8 decoders, and tells Discord it
 decodes AV1 only. libwebrtc has no screen capture there either, so `yapfast-core`
 lists no screen or window to share and fails to start one; a camera is all it
