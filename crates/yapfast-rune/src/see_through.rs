@@ -47,9 +47,10 @@ impl SeeThrough {
     }
 
     /// Whether the window is transparent, and what the desktop draws behind
-    /// it, with `gpu` drawing the window.
+    /// it, with `gpu` drawing the window. Neither on a phone, whose window
+    /// fills the screen.
     pub fn wanted(self, gpu: bool) -> (bool, WindowBackdrop) {
-        let transparent = self.amount > 0 && gpu;
+        let transparent = self.amount > 0 && gpu && cfg!(desktop);
         let backdrop = match (transparent && self.blur, cfg!(windows)) {
             (false, _) => WindowBackdrop::None,
             (true, true) => self.material,

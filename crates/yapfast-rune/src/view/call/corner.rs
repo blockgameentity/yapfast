@@ -157,7 +157,7 @@ fn layer(w: &Window, tile: &Focus, source: &Source<'_>) -> El {
         .gap(6.0)
         .items_center();
     if source.live {
-        top_row = top_row.child(pill(tr("Live"), look.danger, look.on_danger));
+        top_row = top_row.child(pill(tr("LIVE"), look.danger, look.on_danger));
     }
     if let Some(viewers) = &source.viewers {
         top_row = top_row.child(

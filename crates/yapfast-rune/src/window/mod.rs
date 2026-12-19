@@ -213,6 +213,10 @@ impl Window {
                     self.client
                         .dispatch(Action::PickServerPicture { kind, path });
                 }
+                Inbound::ProfilePicked(kind, path) => {
+                    self.client
+                        .dispatch(Action::PickProfilePicture { kind, path });
+                }
                 Inbound::PickedIcon(target, path) => {
                     self.client.dispatch(match target {
                         crate::pump::DialogIcon::NewServer => Action::CreateServerIcon(Some(path)),
@@ -307,9 +311,8 @@ impl Window {
         }
         self.follow();
         let state = self.client.state();
-        self.account_ui
-            .sync(state.custom_status.as_ref().map(|c| c.text.as_str()));
         if (state.preview || state.account.is_some() || state.discord_linked)
+            && state.manage_accounts.is_none()
             && !self.token.text.is_empty()
         {
             // Drop the editor and its undo history on leaving sign-in.

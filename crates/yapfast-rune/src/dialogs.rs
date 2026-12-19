@@ -32,6 +32,8 @@ pub(crate) enum Ask {
     Picture(ServerPicture),
     /// The icon of a server being made or a group being edited.
     DialogIcon(DialogIcon),
+    /// The avatar or banner of this account's own profile.
+    ProfilePicture(yapfast_core::chat::ProfilePicture),
     /// A soundboard audio file.
     Sound,
     /// A custom app sound, decoded and saved under `root`.
@@ -99,6 +101,16 @@ impl Ask {
                 let options = options(title).filter(tr("Pictures"), PICTURES);
                 tx.pick_file(options, move |w: &mut Window, result, _| {
                     w.picked_one(result, move |path| Inbound::PickedIcon(target, path));
+                });
+            }
+            Ask::ProfilePicture(kind) => {
+                let title = match kind {
+                    yapfast_core::chat::ProfilePicture::Avatar => tr("Change Avatar"),
+                    yapfast_core::chat::ProfilePicture::Banner => tr("Change Banner"),
+                };
+                let options = options(title).filter(tr("Pictures"), PICTURES);
+                tx.pick_file(options, move |w: &mut Window, result, _| {
+                    w.picked_one(result, move |path| Inbound::ProfilePicked(kind, path));
                 });
             }
             Ask::Sound => {

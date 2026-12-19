@@ -4,6 +4,7 @@
 //! virtualized rows), so a view only reads.
 
 pub(crate) mod account;
+pub(crate) mod accounts;
 mod actions;
 mod activity;
 mod aside;
@@ -14,9 +15,11 @@ pub(crate) mod call;
 pub(crate) mod call_video;
 pub(crate) mod channel_settings;
 mod channels;
+pub(crate) mod chrome;
 mod commands;
 pub(crate) mod composer_tools;
 mod conversation;
+pub(crate) mod device_menu;
 pub(crate) mod discover;
 mod embed;
 pub(crate) mod forum;
@@ -40,6 +43,7 @@ mod message_extras;
 pub(crate) mod message_menu;
 pub(crate) mod mfa;
 pub(crate) mod mobile;
+pub(crate) mod name_style;
 mod new_dm;
 mod new_thread;
 pub(crate) mod onboarding;
@@ -49,6 +53,12 @@ pub(crate) mod picker;
 pub(crate) mod playback;
 mod poll;
 mod profile;
+pub(crate) mod profile_actions;
+pub(crate) mod profile_editor;
+pub(crate) mod profile_full;
+pub(crate) mod profile_kit;
+pub(crate) mod profile_look;
+pub(crate) mod profile_tabs;
 pub mod qr;
 mod rail;
 pub(crate) mod reaction_tip;
@@ -62,6 +72,7 @@ mod sheet;
 mod sidebar_top;
 pub(crate) mod signin;
 pub(crate) mod signin_matrix;
+pub(crate) mod status;
 pub(crate) mod switcher;
 pub(crate) mod threads;
 mod timeline;
@@ -100,7 +111,12 @@ pub fn view(w: &Window, cx: &mut Cx<Window>) -> El {
     } else if dm_screen == Some(DmScreen::Discover) {
         discover::discover_view(w, state.discover.as_ref())
     } else if let Some(screen) = dm_screen {
-        friends::view(w, screen)
+        let page = friends::view(w, screen);
+        if screen == DmScreen::Friends {
+            chrome::active_now::beside(w, page, cx.window_size().0)
+        } else {
+            page
+        }
     } else {
         conversation::view(w, members)
     };
@@ -123,7 +139,7 @@ pub fn view(w: &Window, cx: &mut Cx<Window>) -> El {
         // Home shows the lists alone, whatever panel is open.
     } else if w.inbox_ui.open {
         workspace = workspace.child(inbox::panel(w));
-    } else if let Some(profile) = &state.profile {
+    } else if let Some(profile) = state.profile.as_ref().filter(|view| !view.large) {
         workspace = workspace.child(profile::view(w, profile));
     } else if let Some(pins) = &state.pins {
         workspace = workspace.child(panels::pins(w, pins));
@@ -134,7 +150,7 @@ pub fn view(w: &Window, cx: &mut Cx<Window>) -> El {
     } else if state.aside.is_some() {
         workspace = workspace.child(aside::panel(w));
     } else if let Some(list) = state.thread_list() {
-        workspace = workspace.child(threads::list_panel(w, list));
+        workspace = workspace.child(chrome::thread_list::panel(w, list));
     } else if members {
         workspace = workspace.child(members::view(w));
     }

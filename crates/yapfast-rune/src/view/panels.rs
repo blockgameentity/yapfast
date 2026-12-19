@@ -39,6 +39,7 @@ pub fn pins(w: &Window, pins: &Pins) -> El {
                 tr("This channel doesn't have any pinned messages yet.")
             };
             body = body.child(text(empty).font(type_::ROW).color(look.muted).wrap());
+            body = body.child(super::chrome::dialogs::pin_tip(w));
         }
         Some(Ok(list)) => {
             for message in list {
@@ -198,10 +199,16 @@ pub fn search(w: &Window, search: &Search) -> El {
         );
     } else {
         body = body.child(
-            text(format!("{} — {}", tr("Search Results"), search.total))
+            text(super::chrome::search::count(search))
                 .font(type_::HEADING)
                 .color(look.muted),
         );
+        if let Some(indexing) = super::chrome::search::indexing(w, search) {
+            body = body.child(indexing);
+        }
+        if let Some(bots) = super::chrome::search::bots(w, search) {
+            body = body.child(bots);
+        }
         for hit in &search.results {
             let room_name = hit
                 .thread
@@ -324,16 +331,19 @@ pub fn search(w: &Window, search: &Search) -> El {
                         .grow(1.0)
                         .truncate(),
                 )
-                .child(button(
-                    look,
-                    "search/close",
-                    tr("Close"),
-                    Kind::Plain,
-                    Some(|w| {
-                        w.search_input.replace_text(String::new());
-                        w.dispatch(Action::Search(String::new()));
-                    }),
-                )),
+                .child(
+                    button(
+                        look,
+                        "search/close",
+                        tr("Close"),
+                        Kind::Plain,
+                        Some(|w| {
+                            w.search_input.replace_text(String::new());
+                            w.dispatch(Action::Search(String::new()));
+                        }),
+                    )
+                    .help(tr("Close search")),
+                ),
         )
         .child(line(look))
         .child(sorts)

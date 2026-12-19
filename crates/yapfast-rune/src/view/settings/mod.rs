@@ -4,9 +4,10 @@
 
 mod about;
 mod accessibility;
+pub(crate) mod account;
 mod advanced;
 mod catalog;
-mod connected_apps;
+pub(crate) mod connected_apps;
 mod desktop;
 mod discord;
 mod form;
@@ -17,7 +18,7 @@ mod pages;
 mod picking;
 #[cfg(feature = "plugins")]
 mod plugins;
-mod profiles;
+pub(crate) mod profiles;
 mod restore;
 mod search;
 mod sounds;
@@ -245,7 +246,7 @@ pub fn view(w: &Window) -> El {
     let searching = !search::query(w).is_empty();
     let page = match w.settings.section {
         _ if searching => search::page(w),
-        Section::Account => pages::account_page(w),
+        Section::Account => account::page(w),
         Section::Profiles => profiles::page(w),
         Section::LanguageTime => language_time::page(w),
         Section::Accessibility => accessibility::page(w),

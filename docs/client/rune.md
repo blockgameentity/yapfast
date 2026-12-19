@@ -200,6 +200,15 @@ on the core’s preview
   `composer_tools.rs`, `new_dm.rs`, `servers.rs`, `discover.rs`,
   `onboarding.rs`, `interactions.rs`, `interaction_modals.rs`, `inbox.rs`,
   `mfa.rs`, `person_dialog.rs` and the shared primitives in `kit.rs`. Right-click menus are described in [menus](menus.md).
+  `chrome/` holds the pieces around the timeline that `area/chrome.rs` hooks
+  in: the composer (its hint strip, request bar, tooltip buttons and
+  formatting preview), the Unreads tab and its Mark All as Read question
+  and notification settings, the thread list, Select Friends, system
+  notices, Active Now beside the friends list (wide windows only), the
+  server tag chip and its card, search's count, Indexing and bots
+  question, and the delete, pins and embeds protips and questions. The
+  field menu's words (Cut, Copy, Paste, Select All) are set once from
+  `tr` by that area.
   `settings/` is User Settings: the frame, the search field and the nav
   by group in `mod.rs`; the iced window's settings table in `catalog/`
   (each setting's name, what it does, the rest behind its info button,
@@ -343,6 +352,27 @@ uses now:
   found, an update's progress, the release's notes, Update and restart,
   View release, Skip this version, Check now, Check for updates and
   nightlies, and Yapfast's links.
+- Your account: the footer card opens the account popover (status, custom
+  status dialog, Switch Accounts, Copy User ID, User Settings), Manage
+  Accounts, and the mic and headphone carets open a device menu
+  (`view/status/`, `accounts.rs`, `device_menu.rs`). Settings → My Account
+  shows the username dialog and sign-out; Connected Apps links services,
+  turns their profile and status display on, and deauthorizes apps after
+  asking; Profiles (and Edit Profile on the popover) is the profile editor
+  in `view/profile_editor/`: the card with its styles column, the Server Tag
+  picker, unsaved-changes bar, Settings' tabs and per-server profiles, and the
+  Display Name Style window (`view/name_style.rs`). Pictures come from the
+  system file dialog through the pump (`Inbound::ProfilePicked`). The editor
+  takes a hex code for the banner and name colours where iced has a colour
+  pad.
+- The full profile (`view/profile_full.rs`, from View Full Profile or a
+  mutual count on the card): the card down its left, and Board, Activity,
+  Wishlist and the mutual friends and servers as tabs, each asking Discord
+  once when it opens and showing Discord's words while it's empty
+  (`profile_tabs.rs` draws what the tabs and the editor's share,
+  `profile_look.rs` works out the tabs, counts and offers). The card also
+  says Friends Since, Member since for a connection, the call someone is in
+  and its Join, and keeps Copy User ID under More actions.
 
 The fake Discord server with `--extra 100 --images 3` supplies an image
 for every third extra message in the general channel.
@@ -443,6 +473,9 @@ tray start, `rune::power::system_idle_time()` away detection, and
 Remaining areas before making Rune the default desktop window:
 
 1. Keybinds' mouse buttons (Windows).
+   Also not yet in Rune: the `:emoji` suggestions, the Filters dialog of search,
+   a profile activity's menu (View All Activity, Manage Privacy), the bot
+   command dropdown's empty state and the link dialogs' server picker.
 2. Plugin screens, slots, overlays, notifications, and keybinds (`yapfast-plugin-host`).
 3. Final cutover: make Rune the default window, remove `yapfast-iced`,
    `yapfast-iced-kit`, and the iced patches under `vendor/`, and replace any

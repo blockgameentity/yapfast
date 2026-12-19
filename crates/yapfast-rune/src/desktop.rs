@@ -19,7 +19,7 @@ use yapfast_core::{
 
 mod scheme;
 
-use crate::{tray::Token, view::settings::Section, window::Window};
+use crate::{activation::Token, view::settings::Section, window::Window};
 
 pub struct Around {
     desktop: Arc<dyn Desktop>,

@@ -3,21 +3,25 @@
 
 use rune::{El, ScrollSpec, TextEdit, col, el, row, text, text_input};
 use yapfast_core::{
-    application::{Action, MenuChoice, Navigation, ProfileView},
-    chat::{Profile, RelationshipChange},
+    application::{Action, Navigation, ProfileView},
+    chat::Profile,
     i18n::{self, tr},
 };
 
 use super::{
     kit::{Kind, avatar, button, initials, small_button},
-    markdown,
+    profile_actions::{actions, bio, enlarge_button, mutual_line},
+    profile_look::friends_since,
+    profile_tabs::voice_card,
 };
 use crate::{
     look::{rgb, type_},
     window::Window,
 };
 
-pub fn view(w: &Window, view: &ProfileView) -> El {
+/// The card's banner, and what goes under it: the person, their buttons and
+/// what the profile says. The full profile has the same down its left.
+pub(super) fn parts(w: &Window, view: &ProfileView) -> (El, El) {
     let look = &w.look;
     let state = w.client.state();
     let profile = &view.profile;
@@ -47,6 +51,9 @@ pub fn view(w: &Window, view: &ProfileView) -> El {
             details = details.child(text(line).font(type_::SMALL).color(look.secondary).wrap());
         }
     }
+    if let Some(line) = mutual_line(w, view) {
+        details = details.child(line);
+    }
     if !profile.badges.is_empty() {
         let mut badges = row().w_full().gap(4.0).wrap();
         for badge in &profile.badges {
@@ -67,8 +74,18 @@ pub fn view(w: &Window, view: &ProfileView) -> El {
     if let Some(actions) = actions(w, profile) {
         details = details.child(actions);
     }
-    if view.loading {
-        details = details.child(text(tr("Loading...")).font(type_::SMALL).color(look.muted));
+    if !view.large {
+        details = details.child(enlarge_button(w));
+    }
+    if let Some(card) = voice_card(w, &profile.id, true) {
+        details = details.child(card);
+    }
+    if view.loading && !view.kept {
+        details = details.child(
+            text(tr("Loading the profile..."))
+                .font(type_::SMALL)
+                .color(look.muted),
+        );
     }
     if let Some(note) = &view.note {
         details = details.child(text(note).font(type_::SMALL).color(look.muted).wrap());
@@ -80,7 +97,7 @@ pub fn view(w: &Window, view: &ProfileView) -> El {
                 .color(look.muted),
         );
     } else {
-        details = body(w, profile, details);
+        details = body(w, profile, view, details);
     }
     details = relations(w, profile, details);
     if let Some(extra_section) = crate::plugins::plugin_profile_section(w, &profile.id) {
@@ -98,6 +115,13 @@ pub fn view(w: &Window, view: &ProfileView) -> El {
     {
         details = note_editor(w, &profile.id, details);
     }
+    (banner, details)
+}
+
+pub fn view(w: &Window, view: &ProfileView) -> El {
+    let look = &w.look;
+    let profile = &view.profile;
+    let (banner, details) = parts(w, view);
     col()
         .key("profile")
         .w(w.side(268.0))
@@ -143,163 +167,7 @@ pub fn view(w: &Window, view: &ProfileView) -> El {
         )
 }
 
-fn actions(w: &Window, profile: &Profile) -> Option<El> {
-    let look = &w.look;
-    if let Some((target, change)) = &w.profile_confirm
-        && target == &profile.id
-    {
-        let (prompt, label) = match change {
-            RelationshipChange::Unfriend => (
-                i18n::fill(tr("Remove {} as a friend?"), &[&profile.name]),
-                tr("Remove friend"),
-            ),
-            RelationshipChange::Block => {
-                (i18n::fill(tr("Block {}?"), &[&profile.name]), tr("Block"))
-            }
-            _ => return None,
-        };
-        let user = profile.id.clone();
-        let change = *change;
-        return Some(
-            col()
-                .w_full()
-                .gap(6.0)
-                .padding(8.0)
-                .radius(6.0)
-                .fill(look.raised)
-                .child(text(prompt).font(type_::SMALL).color(look.text).wrap())
-                .child(
-                    row()
-                        .gap(6.0)
-                        .child(small_button(
-                            look,
-                            "profile/confirm-cancel",
-                            tr("Cancel"),
-                            Kind::Plain,
-                            |w| w.profile_confirm = None,
-                        ))
-                        .child(
-                            small_button(
-                                look,
-                                "profile/confirm-yes",
-                                label,
-                                Kind::Plain,
-                                move |w| {
-                                    w.profile_confirm = None;
-                                    w.dispatch(Action::ChangeRelationship {
-                                        user: user.clone(),
-                                        change,
-                                        location: "Profile",
-                                    });
-                                },
-                            )
-                            .fill(look.danger),
-                        ),
-                ),
-        );
-    }
-    let choices = w.client.app.person_choices(&profile.id);
-    let mut bar = row().w_full().gap(6.0).wrap();
-    let mut any = false;
-    let id = &profile.id;
-    if choices.contains(&MenuChoice::Message) {
-        let user = id.clone();
-        bar = bar.child(small_button(
-            look,
-            "profile/message",
-            tr("Message"),
-            Kind::Primary,
-            move |w| {
-                w.save_profile_note();
-                w.profile_confirm = None;
-                w.dispatch(Action::CloseProfile);
-                w.dispatch(Action::MessagePerson(user.clone()));
-            },
-        ));
-        any = true;
-    }
-    if choices.contains(&MenuChoice::AddFriend) {
-        let user = id.clone();
-        bar = bar.child(small_button(
-            look,
-            "profile/add-friend",
-            tr("Add Friend"),
-            Kind::Plain,
-            move |w| w.dispatch(Action::Befriend(user.clone())),
-        ));
-        any = true;
-    } else if choices.contains(&MenuChoice::AcceptFriend) {
-        let accept = id.clone();
-        let ignore = id.clone();
-        bar = bar
-            .child(small_button(
-                look,
-                "profile/accept-friend",
-                tr("Accept"),
-                Kind::Primary,
-                move |w| w.dispatch(Action::Befriend(accept.clone())),
-            ))
-            .child(small_button(
-                look,
-                "profile/ignore-friend",
-                tr("Ignore"),
-                Kind::Plain,
-                move |w| w.dispatch(Action::RemoveFriendRequest(ignore.clone())),
-            ));
-        any = true;
-    } else if choices.contains(&MenuChoice::CancelFriendRequest) {
-        let user = id.clone();
-        bar = bar.child(small_button(
-            look,
-            "profile/cancel-friend",
-            tr("Cancel"),
-            Kind::Plain,
-            move |w| w.dispatch(Action::RemoveFriendRequest(user.clone())),
-        ));
-        any = true;
-    }
-    if choices.contains(&MenuChoice::Unfriend) {
-        let user = id.clone();
-        bar = bar.child(small_button(
-            look,
-            "profile/unfriend",
-            tr("Remove friend"),
-            Kind::Plain,
-            move |w| w.profile_confirm = Some((user.clone(), RelationshipChange::Unfriend)),
-        ));
-        any = true;
-    }
-    if choices.contains(&MenuChoice::Block) {
-        let user = id.clone();
-        bar = bar.child(small_button(
-            look,
-            "profile/block",
-            tr("Block"),
-            Kind::Plain,
-            move |w| w.profile_confirm = Some((user.clone(), RelationshipChange::Block)),
-        ));
-        any = true;
-    } else if choices.contains(&MenuChoice::Unblock) {
-        let user = id.clone();
-        bar = bar.child(small_button(
-            look,
-            "profile/unblock",
-            tr("Unblock"),
-            Kind::Plain,
-            move |w| {
-                w.dispatch(Action::ChangeRelationship {
-                    user: user.clone(),
-                    change: RelationshipChange::Unblock,
-                    location: "Profile",
-                });
-            },
-        ));
-        any = true;
-    }
-    any.then_some(bar)
-}
-
-fn body(w: &Window, profile: &Profile, mut details: El) -> El {
+fn body(w: &Window, profile: &Profile, view: &ProfileView, mut details: El) -> El {
     let look = &w.look;
     if let Some(activity) = &profile.activity {
         details = details.child(
@@ -310,11 +178,7 @@ fn body(w: &Window, profile: &Profile, mut details: El) -> El {
         );
     }
     if !profile.bio.is_empty() {
-        details = details.child(markdown::field(
-            w,
-            format!("bio/{}", profile.id),
-            &profile.bio,
-        ));
+        details = details.child(bio(w, profile, view.large));
     }
     if profile.created.is_some() || profile.joined.is_some() {
         details = details.child(
@@ -333,6 +197,16 @@ fn body(w: &Window, profile: &Profile, mut details: El) -> El {
             };
             details = details.child(text(line).font(type_::SMALL).color(look.secondary).wrap());
         }
+    }
+    let since = friends_since(w.client.state(), profile);
+    if view.large && !since.is_empty() {
+        details = details
+            .child(
+                text(tr("Friends Since"))
+                    .font(type_::HEADING)
+                    .color(look.muted),
+            )
+            .child(text(since).font(type_::SMALL).color(look.secondary));
     }
     if !profile.roles.is_empty() {
         details = details.child(text(tr("Roles")).font(type_::HEADING).color(look.muted));
@@ -363,13 +237,24 @@ fn relations(w: &Window, profile: &Profile, mut details: El) -> El {
         );
         for conn in &profile.connections {
             let label = format!("{} — {}", conn.kind, conn.name);
+            let mut words = col()
+                .grow(1.0)
+                .min_w(0.0)
+                .child(text(label).font(type_::SMALL).color(look.text).truncate());
+            if let Some(since) = &conn.since {
+                words = words.child(
+                    text(i18n::fill(tr("Member since {}"), &[since]))
+                        .font(type_::SMALL)
+                        .color(look.muted),
+                );
+            }
             let mut item = row()
                 .w_full()
                 .px(8.0)
                 .py(6.0)
                 .radius(6.0)
                 .fill(look.raised)
-                .child(text(label).font(type_::SMALL).color(look.text).truncate());
+                .child(words);
             if let Some(url) = conn.url.clone() {
                 item = item
                     .role("button")
