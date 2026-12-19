@@ -1463,7 +1463,7 @@ msgstr "Avatar e decorações"
 msgid "Average ping:"
 msgstr "Latência média:"
 
-#: crates/yapfast-rune/src/view/menu/mod.rs crates/yapfast-rune/src/view/mobile/bar.rs crates/yapfast-rune/src/view/onboarding.rs
+#: crates/yapfast-rune/src/view/menu/mod.rs crates/yapfast-rune/src/view/mobile/bar.rs crates/yapfast-rune/src/view/onboarding.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Back"
 msgstr "Voltar"
 
@@ -2767,11 +2767,11 @@ msgstr "Não recebeu um código ou ele expirou? Mande de novo."
 msgid "Direct message"
 msgstr "Mensagem direta"
 
-#: crates/yapfast-rune/src/sidebar_rows.rs crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/server_dialogs/privacy.rs
+#: crates/yapfast-rune/src/sidebar_rows.rs crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/server_dialogs/privacy.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Direct Messages"
 msgstr "Mensagens diretas"
 
-#: crates/yapfast-rune/src/view/rail.rs
+#: crates/yapfast-rune/src/view/rail/tile.rs
 msgid "Direct messages"
 msgstr "Mensagens diretas"
 
@@ -2871,7 +2871,7 @@ msgstr "O app do Discord envia a taxa de bit do canal, 64 kbps a menos que o ser
 msgid "discord:// links from other apps and shortcuts open here instead of Discord."
 msgstr "Os links discord:// de outros apps e atalhos abrem aqui em vez do Discord."
 
-#: crates/yapfast-rune/src/view/discover.rs crates/yapfast-rune/src/view/friends.rs crates/yapfast-rune/src/view/rail.rs
+#: crates/yapfast-rune/src/rail.rs crates/yapfast-rune/src/view/discover.rs crates/yapfast-rune/src/view/friends.rs
 msgid "Discover"
 msgstr "Descubra"
 
@@ -3371,7 +3371,7 @@ msgstr "Exportado para {}."
 msgid "EXPRESSION"
 msgstr "Expressões"
 
-#: crates/yapfast-rune/src/sidebar_rows.rs crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/picker/emoji.rs crates/yapfast-rune/src/view/picker/gifs.rs
+#: crates/yapfast-rune/src/rail.rs crates/yapfast-rune/src/sidebar_rows.rs crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/picker/emoji.rs crates/yapfast-rune/src/view/picker/gifs.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Favorites"
 msgstr "Favoritos"
 
@@ -3567,7 +3567,7 @@ msgstr "há {} min"
 msgid "For {} minutes"
 msgstr "Por {} minutos"
 
-#: crates/yapfast-rune/src/view/actions.rs crates/yapfast-rune/src/view/message_menu.rs
+#: crates/yapfast-rune/src/view/actions.rs crates/yapfast-rune/src/view/message_menu.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Forward"
 msgstr "Encaminhar"
 
@@ -3599,7 +3599,7 @@ msgstr "Pedido de amizade enviado"
 msgid "Friend requests and messages from people you don't know show up here."
 msgstr "Solicitações e mensagens de pessoas que você não conhece aparecem aqui."
 
-#: crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/friends.rs crates/yapfast-rune/src/view/profile_look.rs
+#: crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/friends.rs crates/yapfast-rune/src/view/profile_look.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Friends"
 msgstr "Amigos"
 
@@ -4211,7 +4211,7 @@ msgstr "Jellybean"
 msgid "Join"
 msgstr "Juntar-se"
 
-#: crates/yapfast-rune/src/view/rail.rs crates/yapfast-rune/src/view/server_dialogs/create.rs crates/yapfast-rune/src/view/server_dialogs/join.rs
+#: crates/yapfast-rune/src/rail.rs crates/yapfast-rune/src/view/server_dialogs/create.rs crates/yapfast-rune/src/view/server_dialogs/join.rs
 msgid "Join a Server"
 msgstr "Entrar em um servidor"
 
@@ -4698,6 +4698,10 @@ msgstr "Parece que este perfil ainda está em construção – envie uma mensage
 #: crates/yapfast-rune/src/view/server_settings/moderation.rs
 msgid "Low"
 msgstr "Baixo"
+
+#: src/keybinds/hooks.rs
+msgid "macOS hasn't allowed Yapfast to watch keys in other apps; allow it in System Settings, under Privacy & Security, Accessibility"
+msgstr ""
 
 #: crates/yapfast-rune/src/view/profile_editor/form.rs crates/yapfast-rune/src/view/profile_editor/styles.rs
 msgid "Main Profile"
@@ -7281,7 +7285,7 @@ msgstr "Enviados — {}"
 msgid "SERVER"
 msgstr "SERVIDOR"
 
-#: crates/yapfast-rune/src/view/switcher.rs
+#: crates/yapfast-rune/src/view/switcher.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Server"
 msgstr "Servidor"
 
@@ -9793,7 +9797,7 @@ msgstr "O Yapfast não consegue ler este microfone. Verifique se está conectado
 msgid "Yapfast can't show this part of the message yet."
 msgstr "O Yapfast ainda não consegue exibir esta parte da mensagem."
 
-#: src/keybinds.rs
+#: src/keybinds/watcher.rs
 msgid "Yapfast can't watch keys in other apps on this system yet"
 msgstr "O Yapfast ainda não pode acompanhar teclas em outros aplicativos neste sistema"
 
@@ -9805,7 +9809,7 @@ msgstr "O Yapfast não pode escrever no seu próprio diretório."
 msgid "Yapfast can't write to the AppImage's folder."
 msgstr "O Yapfast não pode escrever no diretório do AppImage."
 
-#: src/keybinds.rs
+#: src/keybinds/hooks.rs
 msgid "Yapfast couldn't watch keys in other apps"
 msgstr "Yapfast não pode monitorar teclas em outros aplicativos"
 
@@ -9849,9 +9853,9 @@ msgstr "O Yapfast mantém seu login no sistema keyring e nenhum está em execuç
 msgid "Yapfast looks for games among the programs running, and on Linux takes the Rich Presence games send."
 msgstr "O Yapfast procura jogos entre os programas em execução, e no Linux pega os jogos da Rich Presence."
 
-#: src/keybinds.rs
-msgid "Yapfast lost the X server's keys"
-msgstr "Yapfast perdeu as chaves do servidor X"
+#: src/keybinds/hooks.rs
+msgid "Yapfast lost the keys of other apps"
+msgstr ""
 
 #: crates/yapfast-rune/src/view/settings/voice/mod.rs
 msgid "Yapfast sends your microphone only while you hold a key."
@@ -10094,10 +10098,6 @@ msgstr "Você foi convidado(a) a entrar em um servidor"
 #: crates/yapfast-rune/src/view/message_cards.rs
 msgid "YOU'VE BEEN INVITED, BUT"
 msgstr "Você recebeu um convite, mas"
-
-#: src/keybinds.rs
-msgid "Your desktop doesn't offer Yapfast global shortcuts"
-msgstr "Seu desktop não oferece atalhos globais para o Yapfast"
 
 #: crates/yapfast-rune/src/view/settings/catalog/table.rs
 msgid "Your desktop draws the window's title bar and buttons. Off, Yapfast draws its own."
@@ -10425,7 +10425,7 @@ msgstr "{} \"digitando...\" enquanto você escreve. Outros ainda aparecem aqui q
 msgid "{} (not connected)"
 msgstr "{} (não conectado)"
 
-#: crates/yapfast-rune/src/view/rail.rs
+#: crates/yapfast-rune/src/view/rail/tile.rs
 msgid "{} (unavailable in a Discord outage)"
 msgstr "{} (indisponível em manutenção do Discord)"
 

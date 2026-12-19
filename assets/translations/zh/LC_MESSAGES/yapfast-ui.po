@@ -1461,7 +1461,7 @@ msgstr "头像和装饰"
 msgid "Average ping:"
 msgstr "平均延迟："
 
-#: crates/yapfast-rune/src/view/menu/mod.rs crates/yapfast-rune/src/view/mobile/bar.rs crates/yapfast-rune/src/view/onboarding.rs
+#: crates/yapfast-rune/src/view/menu/mod.rs crates/yapfast-rune/src/view/mobile/bar.rs crates/yapfast-rune/src/view/onboarding.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Back"
 msgstr "后退"
 
@@ -2765,11 +2765,11 @@ msgstr "没有收到验证码或验证码已过期？重新发送。"
 msgid "Direct message"
 msgstr "私信"
 
-#: crates/yapfast-rune/src/sidebar_rows.rs crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/server_dialogs/privacy.rs
+#: crates/yapfast-rune/src/sidebar_rows.rs crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/server_dialogs/privacy.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Direct Messages"
 msgstr "私信"
 
-#: crates/yapfast-rune/src/view/rail.rs
+#: crates/yapfast-rune/src/view/rail/tile.rs
 msgid "Direct messages"
 msgstr "私信"
 
@@ -2869,7 +2869,7 @@ msgstr "Discord 自身应用发送频道比特率，为 64 kbps，除非服务�
 msgid "discord:// links from other apps and shortcuts open here instead of Discord."
 msgstr "其他应用和快捷方式中的 discord:// 链接将在此打开，而非在 Discord 中打开。"
 
-#: crates/yapfast-rune/src/view/discover.rs crates/yapfast-rune/src/view/friends.rs crates/yapfast-rune/src/view/rail.rs
+#: crates/yapfast-rune/src/rail.rs crates/yapfast-rune/src/view/discover.rs crates/yapfast-rune/src/view/friends.rs
 msgid "Discover"
 msgstr "发现"
 
@@ -3367,7 +3367,7 @@ msgstr "已导出至 {}。"
 msgid "EXPRESSION"
 msgstr "表情和特效"
 
-#: crates/yapfast-rune/src/sidebar_rows.rs crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/picker/emoji.rs crates/yapfast-rune/src/view/picker/gifs.rs
+#: crates/yapfast-rune/src/rail.rs crates/yapfast-rune/src/sidebar_rows.rs crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/picker/emoji.rs crates/yapfast-rune/src/view/picker/gifs.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Favorites"
 msgstr "收藏"
 
@@ -3563,7 +3563,7 @@ msgstr "之前 {} 分钟"
 msgid "For {} minutes"
 msgstr "{} 分钟"
 
-#: crates/yapfast-rune/src/view/actions.rs crates/yapfast-rune/src/view/message_menu.rs
+#: crates/yapfast-rune/src/view/actions.rs crates/yapfast-rune/src/view/message_menu.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Forward"
 msgstr "转发"
 
@@ -3595,7 +3595,7 @@ msgstr "已发送好友请求"
 msgid "Friend requests and messages from people you don't know show up here."
 msgstr "你不认识的人的好友请求和消息会显示在这里。"
 
-#: crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/friends.rs crates/yapfast-rune/src/view/profile_look.rs
+#: crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/friends.rs crates/yapfast-rune/src/view/profile_look.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Friends"
 msgstr "好友"
 
@@ -4207,7 +4207,7 @@ msgstr "草莓味豆"
 msgid "Join"
 msgstr "加入"
 
-#: crates/yapfast-rune/src/view/rail.rs crates/yapfast-rune/src/view/server_dialogs/create.rs crates/yapfast-rune/src/view/server_dialogs/join.rs
+#: crates/yapfast-rune/src/rail.rs crates/yapfast-rune/src/view/server_dialogs/create.rs crates/yapfast-rune/src/view/server_dialogs/join.rs
 msgid "Join a Server"
 msgstr "加入服务器"
 
@@ -4694,6 +4694,10 @@ msgstr "个人资料有待完善 - 给对方发个消息打个招呼吧！"
 #: crates/yapfast-rune/src/view/server_settings/moderation.rs
 msgid "Low"
 msgstr "低"
+
+#: src/keybinds/hooks.rs
+msgid "macOS hasn't allowed Yapfast to watch keys in other apps; allow it in System Settings, under Privacy & Security, Accessibility"
+msgstr ""
 
 #: crates/yapfast-rune/src/view/profile_editor/form.rs crates/yapfast-rune/src/view/profile_editor/styles.rs
 msgid "Main Profile"
@@ -7276,7 +7280,7 @@ msgstr "发送 — {}"
 msgid "SERVER"
 msgstr "服务器"
 
-#: crates/yapfast-rune/src/view/switcher.rs
+#: crates/yapfast-rune/src/view/switcher.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Server"
 msgstr "服务器"
 
@@ -9788,7 +9792,7 @@ msgstr "Yapfast 无法读取此麦克风。请检查连接状态，或选择其�
 msgid "Yapfast can't show this part of the message yet."
 msgstr "Yapfast目前无法显示该消息部分"
 
-#: src/keybinds.rs
+#: src/keybinds/watcher.rs
 msgid "Yapfast can't watch keys in other apps on this system yet"
 msgstr "Yapfast 当前尚无法监控本系统中其他应用的键盘输入"
 
@@ -9800,7 +9804,7 @@ msgstr "Yapfast 无法写入其自身文件夹。"
 msgid "Yapfast can't write to the AppImage's folder."
 msgstr "Yapfast 无法写入 AppImage 文件夹。"
 
-#: src/keybinds.rs
+#: src/keybinds/hooks.rs
 msgid "Yapfast couldn't watch keys in other apps"
 msgstr "Yapfast 无法监控其他应用的键盘输入"
 
@@ -9844,9 +9848,9 @@ msgstr "Yapfast 会将您的登录信息保存在系统密钥环中，且当前�
 msgid "Yapfast looks for games among the programs running, and on Linux takes the Rich Presence games send."
 msgstr "Yapfast 会查找正在运行的程序中的游戏，并在 Linux 系统上获取富状态游戏的发送内容。"
 
-#: src/keybinds.rs
-msgid "Yapfast lost the X server's keys"
-msgstr "Yapfast 丢失了 X 服务器的密钥"
+#: src/keybinds/hooks.rs
+msgid "Yapfast lost the keys of other apps"
+msgstr ""
 
 #: crates/yapfast-rune/src/view/settings/voice/mod.rs
 msgid "Yapfast sends your microphone only while you hold a key."
@@ -10088,10 +10092,6 @@ msgstr "您已被邀请加入一个服务器"
 #: crates/yapfast-rune/src/view/message_cards.rs
 msgid "YOU'VE BEEN INVITED, BUT"
 msgstr "您已被邀请，但"
-
-#: src/keybinds.rs
-msgid "Your desktop doesn't offer Yapfast global shortcuts"
-msgstr "你的桌面不支持 Yapfast 的全局快捷键"
 
 #: crates/yapfast-rune/src/view/settings/catalog/table.rs
 msgid "Your desktop draws the window's title bar and buttons. Off, Yapfast draws its own."
@@ -10392,7 +10392,7 @@ msgstr "{} “正在输入...” 当你输入时。其他人输入时仍会显�
 msgid "{} (not connected)"
 msgstr "{}（未连接）"
 
-#: crates/yapfast-rune/src/view/rail.rs
+#: crates/yapfast-rune/src/view/rail/tile.rs
 msgid "{} (unavailable in a Discord outage)"
 msgstr "{}（在 Discord 服务中断时不可用）"
 

@@ -1465,7 +1465,7 @@ msgstr "Avatar a vzhled"
 msgid "Average ping:"
 msgstr "Průměrná zpoždění:"
 
-#: crates/yapfast-rune/src/view/menu/mod.rs crates/yapfast-rune/src/view/mobile/bar.rs crates/yapfast-rune/src/view/onboarding.rs
+#: crates/yapfast-rune/src/view/menu/mod.rs crates/yapfast-rune/src/view/mobile/bar.rs crates/yapfast-rune/src/view/onboarding.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Back"
 msgstr "Zpět"
 
@@ -2769,11 +2769,11 @@ msgstr "Nedostal/a jsi ověřovací kód nebo jeho platnost vypršela? Pošli si
 msgid "Direct message"
 msgstr "Přímá zpráva"
 
-#: crates/yapfast-rune/src/sidebar_rows.rs crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/server_dialogs/privacy.rs
+#: crates/yapfast-rune/src/sidebar_rows.rs crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/server_dialogs/privacy.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Direct Messages"
 msgstr "Přímé zprávy"
 
-#: crates/yapfast-rune/src/view/rail.rs
+#: crates/yapfast-rune/src/view/rail/tile.rs
 msgid "Direct messages"
 msgstr "Přímé zprávy"
 
@@ -2873,7 +2873,7 @@ msgstr "Aplikace Discord posílá šířku kanálu, 64 kbps, pokud nezmění ser
 msgid "discord:// links from other apps and shortcuts open here instead of Discord."
 msgstr "Odkazy discord:// z jiných aplikací a zkratkových odkazů se otevřou zde namísto v Discordu."
 
-#: crates/yapfast-rune/src/view/discover.rs crates/yapfast-rune/src/view/friends.rs crates/yapfast-rune/src/view/rail.rs
+#: crates/yapfast-rune/src/rail.rs crates/yapfast-rune/src/view/discover.rs crates/yapfast-rune/src/view/friends.rs
 msgid "Discover"
 msgstr "Objevovat"
 
@@ -3375,7 +3375,7 @@ msgstr "Exportováno do {}."
 msgid "EXPRESSION"
 msgstr "Výraz"
 
-#: crates/yapfast-rune/src/sidebar_rows.rs crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/picker/emoji.rs crates/yapfast-rune/src/view/picker/gifs.rs
+#: crates/yapfast-rune/src/rail.rs crates/yapfast-rune/src/sidebar_rows.rs crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/picker/emoji.rs crates/yapfast-rune/src/view/picker/gifs.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Favorites"
 msgstr "Oblíbené"
 
@@ -3571,7 +3571,7 @@ msgstr "za {} min"
 msgid "For {} minutes"
 msgstr "{} minut"
 
-#: crates/yapfast-rune/src/view/actions.rs crates/yapfast-rune/src/view/message_menu.rs
+#: crates/yapfast-rune/src/view/actions.rs crates/yapfast-rune/src/view/message_menu.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Forward"
 msgstr "Přeposlat"
 
@@ -3603,7 +3603,7 @@ msgstr "Žádost o přátelství odeslána"
 msgid "Friend requests and messages from people you don't know show up here."
 msgstr "Požadavky a zprávy od lidí, se kterými nejsete známí, se zobrazují zde."
 
-#: crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/friends.rs crates/yapfast-rune/src/view/profile_look.rs
+#: crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/friends.rs crates/yapfast-rune/src/view/profile_look.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Friends"
 msgstr "Přátelé"
 
@@ -4215,7 +4215,7 @@ msgstr "Jelovka"
 msgid "Join"
 msgstr "Přidat se"
 
-#: crates/yapfast-rune/src/view/rail.rs crates/yapfast-rune/src/view/server_dialogs/create.rs crates/yapfast-rune/src/view/server_dialogs/join.rs
+#: crates/yapfast-rune/src/rail.rs crates/yapfast-rune/src/view/server_dialogs/create.rs crates/yapfast-rune/src/view/server_dialogs/join.rs
 msgid "Join a Server"
 msgstr "Připojit se k serveru"
 
@@ -4702,6 +4702,10 @@ msgstr "Vypadá to, že tento profil je stále ve vývoji – pošli jeho uživa
 #: crates/yapfast-rune/src/view/server_settings/moderation.rs
 msgid "Low"
 msgstr "Nízká"
+
+#: src/keybinds/hooks.rs
+msgid "macOS hasn't allowed Yapfast to watch keys in other apps; allow it in System Settings, under Privacy & Security, Accessibility"
+msgstr ""
 
 #: crates/yapfast-rune/src/view/profile_editor/form.rs crates/yapfast-rune/src/view/profile_editor/styles.rs
 msgid "Main Profile"
@@ -7286,7 +7290,7 @@ msgstr "Odesláno – {}"
 msgid "SERVER"
 msgstr "SERVER"
 
-#: crates/yapfast-rune/src/view/switcher.rs
+#: crates/yapfast-rune/src/view/switcher.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Server"
 msgstr "Server"
 
@@ -9798,7 +9802,7 @@ msgstr "Yapfast nemůže číst tento mikrofon. Ujistěte se, že je připojený
 msgid "Yapfast can't show this part of the message yet."
 msgstr "Yapfast nemůže zobrazení této části zprávy zatím zobrazit."
 
-#: src/keybinds.rs
+#: src/keybinds/watcher.rs
 msgid "Yapfast can't watch keys in other apps on this system yet"
 msgstr "Yapfast ještě nemůže sledovat klávesy v jiných aplikacích na tomto systému"
 
@@ -9810,7 +9814,7 @@ msgstr "Yapfast nemá oprávnění psát do svého vlastního složky."
 msgid "Yapfast can't write to the AppImage's folder."
 msgstr "Yapfast nemá oprávnění psát do složky AppImage."
 
-#: src/keybinds.rs
+#: src/keybinds/hooks.rs
 msgid "Yapfast couldn't watch keys in other apps"
 msgstr "Yapfast nemůže sledovat klávesy v jiných aplikacích"
 
@@ -9854,9 +9858,9 @@ msgstr "Yapfast uchovává přihlášení v systémovém klíčovém záložník
 msgid "Yapfast looks for games among the programs running, and on Linux takes the Rich Presence games send."
 msgstr "Yapfast hledá hry mezi běžícími programy a na Linuxu používá hry Rich Presence."
 
-#: src/keybinds.rs
-msgid "Yapfast lost the X server's keys"
-msgstr "Yapfast ztratil klíče serveru X"
+#: src/keybinds/hooks.rs
+msgid "Yapfast lost the keys of other apps"
+msgstr ""
 
 #: crates/yapfast-rune/src/view/settings/voice/mod.rs
 msgid "Yapfast sends your microphone only while you hold a key."
@@ -10100,10 +10104,6 @@ msgstr "Dostal/a jsi pozvánku na server"
 #: crates/yapfast-rune/src/view/message_cards.rs
 msgid "YOU'VE BEEN INVITED, BUT"
 msgstr "Máš pozvánku, ale"
-
-#: src/keybinds.rs
-msgid "Your desktop doesn't offer Yapfast global shortcuts"
-msgstr "Vaše počítačová deska nepodporuje globální klávesové zkratky pro Yapfast"
 
 #: crates/yapfast-rune/src/view/settings/catalog/table.rs
 msgid "Your desktop draws the window's title bar and buttons. Off, Yapfast draws its own."
@@ -10458,7 +10458,7 @@ msgstr "{} \"psaní...\" během psaní. Ostatní stále zde vidí, když psaní.
 msgid "{} (not connected)"
 msgstr "{} (nebyl připojen)"
 
-#: crates/yapfast-rune/src/view/rail.rs
+#: crates/yapfast-rune/src/view/rail/tile.rs
 msgid "{} (unavailable in a Discord outage)"
 msgstr "{} (neavailable během výpadku Discordu)"
 

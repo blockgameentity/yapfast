@@ -1461,7 +1461,7 @@ msgstr "Ảnh Đại Diện & Trang Trí"
 msgid "Average ping:"
 msgstr "Trễ trung bình:"
 
-#: crates/yapfast-rune/src/view/menu/mod.rs crates/yapfast-rune/src/view/mobile/bar.rs crates/yapfast-rune/src/view/onboarding.rs
+#: crates/yapfast-rune/src/view/menu/mod.rs crates/yapfast-rune/src/view/mobile/bar.rs crates/yapfast-rune/src/view/onboarding.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Back"
 msgstr "Trở lại"
 
@@ -2765,11 +2765,11 @@ msgstr "Không nhận được mã hoặc mã đã hết hạn? Nhấn gửi l�
 msgid "Direct message"
 msgstr "Tin nhắn trực tiếp"
 
-#: crates/yapfast-rune/src/sidebar_rows.rs crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/server_dialogs/privacy.rs
+#: crates/yapfast-rune/src/sidebar_rows.rs crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/server_dialogs/privacy.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Direct Messages"
 msgstr "Tin nhắn trực tiếp"
 
-#: crates/yapfast-rune/src/view/rail.rs
+#: crates/yapfast-rune/src/view/rail/tile.rs
 msgid "Direct messages"
 msgstr "Tin nhắn trực tiếp"
 
@@ -2869,7 +2869,7 @@ msgstr "Ứng dụng Discord gửi tốc độ băng thông kênh, 64 kbps trừ
 msgid "discord:// links from other apps and shortcuts open here instead of Discord."
 msgstr "Các liên kết discord:// từ các ứng dụng và nút tắt sẽ mở ở đây thay vì trong Discord."
 
-#: crates/yapfast-rune/src/view/discover.rs crates/yapfast-rune/src/view/friends.rs crates/yapfast-rune/src/view/rail.rs
+#: crates/yapfast-rune/src/rail.rs crates/yapfast-rune/src/view/discover.rs crates/yapfast-rune/src/view/friends.rs
 msgid "Discover"
 msgstr "Khám phá"
 
@@ -3367,7 +3367,7 @@ msgstr "Đã xuất ra {}."
 msgid "EXPRESSION"
 msgstr "Biểu Cảm"
 
-#: crates/yapfast-rune/src/sidebar_rows.rs crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/picker/emoji.rs crates/yapfast-rune/src/view/picker/gifs.rs
+#: crates/yapfast-rune/src/rail.rs crates/yapfast-rune/src/sidebar_rows.rs crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/picker/emoji.rs crates/yapfast-rune/src/view/picker/gifs.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Favorites"
 msgstr "Ưa thích"
 
@@ -3563,7 +3563,7 @@ msgstr "trong {} phút"
 msgid "For {} minutes"
 msgstr "Trong {} phút"
 
-#: crates/yapfast-rune/src/view/actions.rs crates/yapfast-rune/src/view/message_menu.rs
+#: crates/yapfast-rune/src/view/actions.rs crates/yapfast-rune/src/view/message_menu.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Forward"
 msgstr "Chuyển tiếp"
 
@@ -3595,7 +3595,7 @@ msgstr "Đã Gửi Yêu Cầu Kết Bạn"
 msgid "Friend requests and messages from people you don't know show up here."
 msgstr "Yêu cầu bạn bè và tin nhắn từ những người bạn không biết xuất hiện ở đây."
 
-#: crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/friends.rs crates/yapfast-rune/src/view/profile_look.rs
+#: crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/friends.rs crates/yapfast-rune/src/view/profile_look.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Friends"
 msgstr "Bạn bè"
 
@@ -4207,7 +4207,7 @@ msgstr "Jellybean"
 msgid "Join"
 msgstr "Tham gia"
 
-#: crates/yapfast-rune/src/view/rail.rs crates/yapfast-rune/src/view/server_dialogs/create.rs crates/yapfast-rune/src/view/server_dialogs/join.rs
+#: crates/yapfast-rune/src/rail.rs crates/yapfast-rune/src/view/server_dialogs/create.rs crates/yapfast-rune/src/view/server_dialogs/join.rs
 msgid "Join a Server"
 msgstr "Tham gia máy chủ"
 
@@ -4694,6 +4694,10 @@ msgstr "Có vẻ như hồ sơ này vẫn đang trong thời gian hoàn thiện 
 #: crates/yapfast-rune/src/view/server_settings/moderation.rs
 msgid "Low"
 msgstr "Thấp"
+
+#: src/keybinds/hooks.rs
+msgid "macOS hasn't allowed Yapfast to watch keys in other apps; allow it in System Settings, under Privacy & Security, Accessibility"
+msgstr ""
 
 #: crates/yapfast-rune/src/view/profile_editor/form.rs crates/yapfast-rune/src/view/profile_editor/styles.rs
 msgid "Main Profile"
@@ -7276,7 +7280,7 @@ msgstr "Đã gửi - {}"
 msgid "SERVER"
 msgstr "Máy Chủ"
 
-#: crates/yapfast-rune/src/view/switcher.rs
+#: crates/yapfast-rune/src/view/switcher.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Server"
 msgstr "Máy Chủ"
 
@@ -9788,7 +9792,7 @@ msgstr "Yapfast không thể đọc micro này. Kiểm tra việc kết nối ho
 msgid "Yapfast can't show this part of the message yet."
 msgstr "Yapfast chưa thể hiển thị phần này của tin nhắn."
 
-#: src/keybinds.rs
+#: src/keybinds/watcher.rs
 msgid "Yapfast can't watch keys in other apps on this system yet"
 msgstr "Yapfast hiện chưa thể theo dõi các phím trong các ứng dụng khác trên hệ thống này"
 
@@ -9800,7 +9804,7 @@ msgstr "Yapfast không thể ghi vào thư mục của chính nó."
 msgid "Yapfast can't write to the AppImage's folder."
 msgstr "Yapfast không thể ghi vào thư mục của AppImage."
 
-#: src/keybinds.rs
+#: src/keybinds/hooks.rs
 msgid "Yapfast couldn't watch keys in other apps"
 msgstr "Yapfast không thể theo dõi các phím trong các ứng dụng khác"
 
@@ -9844,9 +9848,9 @@ msgstr "Yapfast lưu đăng nhập vào kho chìa khóa hệ thống, và không
 msgid "Yapfast looks for games among the programs running, and on Linux takes the Rich Presence games send."
 msgstr "Yapfast tìm các trò chơi đang chạy trên hệ thống, và trên Linux sẽ lấy các trò chơi Rich Presence để gửi."
 
-#: src/keybinds.rs
-msgid "Yapfast lost the X server's keys"
-msgstr "Yapfast đã mất các khóa của X server"
+#: src/keybinds/hooks.rs
+msgid "Yapfast lost the keys of other apps"
+msgstr ""
 
 #: crates/yapfast-rune/src/view/settings/voice/mod.rs
 msgid "Yapfast sends your microphone only while you hold a key."
@@ -10088,10 +10092,6 @@ msgstr "Bạn đã được mời tham gia máy chủ"
 #: crates/yapfast-rune/src/view/message_cards.rs
 msgid "YOU'VE BEEN INVITED, BUT"
 msgstr "Bạn đã được mời, nhưng"
-
-#: src/keybinds.rs
-msgid "Your desktop doesn't offer Yapfast global shortcuts"
-msgstr "Máy tính của bạn không hỗ trợ các phím tắt toàn cục cho Yapfast"
 
 #: crates/yapfast-rune/src/view/settings/catalog/table.rs
 msgid "Your desktop draws the window's title bar and buttons. Off, Yapfast draws its own."
@@ -10392,7 +10392,7 @@ msgstr "{} \"đang nhập...\" khi bạn gõ. Những người khác vẫn hiể
 msgid "{} (not connected)"
 msgstr "{} (không kết nối)"
 
-#: crates/yapfast-rune/src/view/rail.rs
+#: crates/yapfast-rune/src/view/rail/tile.rs
 msgid "{} (unavailable in a Discord outage)"
 msgstr "{} (không khả dụng trong sự cố của Discord)"
 

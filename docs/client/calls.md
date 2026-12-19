@@ -203,10 +203,10 @@ The call's views and what they do are in `crates/yapfast-rune/src/view/call/`.
   streaming), and a DM's call rings while it's incoming. Push to talk's
   sounds are the window's own: it hears the key through
   `yapfast_core::push_to_talk::changes` only during a push-to-talk call.
-- Push to talk and the other keybinds (the root `src/keybinds.rs`,
+- Push to talk and the other keybinds (the root `src/keybinds/`,
   started by `crates/yapfast-rune/src/keybinds/`, which runs with Settings closed): the
   keybinds kept in `layout.json` are watched through the
-  desktop portal's global shortcuts, X11 or Windows' hooks, beside the
+  desktop portal's global shortcuts, X11, or `handy-keys` on Windows and macOS, beside the
   window. In a call, unmuted, the last key of a push to talk keybind
   (told by its scan code) types nothing into the composer it would go
   to; every other key types as ever, held or not.

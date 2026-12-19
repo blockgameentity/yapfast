@@ -1465,7 +1465,7 @@ msgstr ""
 msgid "Average ping:"
 msgstr ""
 
-#: crates/yapfast-rune/src/view/menu/mod.rs crates/yapfast-rune/src/view/mobile/bar.rs crates/yapfast-rune/src/view/onboarding.rs
+#: crates/yapfast-rune/src/view/menu/mod.rs crates/yapfast-rune/src/view/mobile/bar.rs crates/yapfast-rune/src/view/onboarding.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Back"
 msgstr "Назад"
 
@@ -2769,11 +2769,11 @@ msgstr "Не атрымалі код або ён скончыў тэрмін?"
 msgid "Direct message"
 msgstr ""
 
-#: crates/yapfast-rune/src/sidebar_rows.rs crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/server_dialogs/privacy.rs
+#: crates/yapfast-rune/src/sidebar_rows.rs crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/server_dialogs/privacy.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Direct Messages"
 msgstr "Асабістыя паведамленні"
 
-#: crates/yapfast-rune/src/view/rail.rs
+#: crates/yapfast-rune/src/view/rail/tile.rs
 msgid "Direct messages"
 msgstr ""
 
@@ -2873,7 +2873,7 @@ msgstr ""
 msgid "discord:// links from other apps and shortcuts open here instead of Discord."
 msgstr ""
 
-#: crates/yapfast-rune/src/view/discover.rs crates/yapfast-rune/src/view/friends.rs crates/yapfast-rune/src/view/rail.rs
+#: crates/yapfast-rune/src/rail.rs crates/yapfast-rune/src/view/discover.rs crates/yapfast-rune/src/view/friends.rs
 msgid "Discover"
 msgstr ""
 
@@ -3375,7 +3375,7 @@ msgstr "Вывозілі ў {}."
 msgid "EXPRESSION"
 msgstr "ЭМОДЗІ, СТЫКЕРЫ І ГУКІ"
 
-#: crates/yapfast-rune/src/sidebar_rows.rs crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/picker/emoji.rs crates/yapfast-rune/src/view/picker/gifs.rs
+#: crates/yapfast-rune/src/rail.rs crates/yapfast-rune/src/sidebar_rows.rs crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/picker/emoji.rs crates/yapfast-rune/src/view/picker/gifs.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Favorites"
 msgstr ""
 
@@ -3571,7 +3571,7 @@ msgstr ""
 msgid "For {} minutes"
 msgstr ""
 
-#: crates/yapfast-rune/src/view/actions.rs crates/yapfast-rune/src/view/message_menu.rs
+#: crates/yapfast-rune/src/view/actions.rs crates/yapfast-rune/src/view/message_menu.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Forward"
 msgstr "Пераслаць"
 
@@ -3603,7 +3603,7 @@ msgstr "Запрашэнне сяброўкі адпраўлена"
 msgid "Friend requests and messages from people you don't know show up here."
 msgstr "Запыты сяброў і паведамленні ад людзей, якіх вы не ведаеце, з'яўляюцца тут."
 
-#: crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/friends.rs crates/yapfast-rune/src/view/profile_look.rs
+#: crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/friends.rs crates/yapfast-rune/src/view/profile_look.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Friends"
 msgstr "Сябры"
 
@@ -4215,7 +4215,7 @@ msgstr ""
 msgid "Join"
 msgstr ""
 
-#: crates/yapfast-rune/src/view/rail.rs crates/yapfast-rune/src/view/server_dialogs/create.rs crates/yapfast-rune/src/view/server_dialogs/join.rs
+#: crates/yapfast-rune/src/rail.rs crates/yapfast-rune/src/view/server_dialogs/create.rs crates/yapfast-rune/src/view/server_dialogs/join.rs
 msgid "Join a Server"
 msgstr "Далучайцеся да сервера"
 
@@ -4702,6 +4702,10 @@ msgstr ""
 #: crates/yapfast-rune/src/view/server_settings/moderation.rs
 msgid "Low"
 msgstr "Нізкая"
+
+#: src/keybinds/hooks.rs
+msgid "macOS hasn't allowed Yapfast to watch keys in other apps; allow it in System Settings, under Privacy & Security, Accessibility"
+msgstr ""
 
 #: crates/yapfast-rune/src/view/profile_editor/form.rs crates/yapfast-rune/src/view/profile_editor/styles.rs
 msgid "Main Profile"
@@ -7286,7 +7290,7 @@ msgstr ""
 msgid "SERVER"
 msgstr ""
 
-#: crates/yapfast-rune/src/view/switcher.rs
+#: crates/yapfast-rune/src/view/switcher.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Server"
 msgstr ""
 
@@ -9798,7 +9802,7 @@ msgstr "Yapfast не магу прачытаць гэты мікрафон. Пр
 msgid "Yapfast can't show this part of the message yet."
 msgstr "Yapfast не можа паказаць гэтую частку паведамлення яшчэ."
 
-#: src/keybinds.rs
+#: src/keybinds/watcher.rs
 msgid "Yapfast can't watch keys in other apps on this system yet"
 msgstr ""
 
@@ -9810,7 +9814,7 @@ msgstr ""
 msgid "Yapfast can't write to the AppImage's folder."
 msgstr ""
 
-#: src/keybinds.rs
+#: src/keybinds/hooks.rs
 msgid "Yapfast couldn't watch keys in other apps"
 msgstr ""
 
@@ -9854,8 +9858,8 @@ msgstr ""
 msgid "Yapfast looks for games among the programs running, and on Linux takes the Rich Presence games send."
 msgstr ""
 
-#: src/keybinds.rs
-msgid "Yapfast lost the X server's keys"
+#: src/keybinds/hooks.rs
+msgid "Yapfast lost the keys of other apps"
 msgstr ""
 
 #: crates/yapfast-rune/src/view/settings/voice/mod.rs
@@ -10099,10 +10103,6 @@ msgstr "Вас запрасілі далучыцца да сервера"
 
 #: crates/yapfast-rune/src/view/message_cards.rs
 msgid "YOU'VE BEEN INVITED, BUT"
-msgstr ""
-
-#: src/keybinds.rs
-msgid "Your desktop doesn't offer Yapfast global shortcuts"
 msgstr ""
 
 #: crates/yapfast-rune/src/view/settings/catalog/table.rs
@@ -10458,7 +10458,7 @@ msgstr ""
 msgid "{} (not connected)"
 msgstr ""
 
-#: crates/yapfast-rune/src/view/rail.rs
+#: crates/yapfast-rune/src/view/rail/tile.rs
 msgid "{} (unavailable in a Discord outage)"
 msgstr ""
 

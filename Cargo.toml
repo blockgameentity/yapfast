@@ -64,7 +64,7 @@ discord = ["yapfast-core/discord", "yapfast-core/default"]
 # what the desktop gives it that Rune doesn't: links, starting at sign-in,
 # updates, the icons' artwork, idle time on Linux and keybinds. Without it
 # the program has only the commands that need no window.
-desktop = ["discord", "dep:yapfast-rune", "dep:resvg", "dep:zbus", "dep:windows-sys", "dep:reqwest", "dep:rustls", "dep:sha2", "dep:minisign-verify", "dep:wayland-client", "dep:wayland-protocols", "dep:image", "dep:tempfile", "dep:x11rb", "dep:futures-util", "dep:winit"]
+desktop = ["discord", "dep:yapfast-rune", "dep:resvg", "dep:zbus", "dep:windows-sys", "dep:reqwest", "dep:rustls", "dep:sha2", "dep:minisign-verify", "dep:wayland-client", "dep:wayland-protocols", "dep:image", "dep:tempfile", "dep:x11rb", "dep:ashpd", "dep:futures-util", "dep:handy-keys", "dep:rune-window"]
 # The plugin system, on by default: the registry, the permissions and the
 # network gate, the bridge to the `yapfast-plugins` helper, and the window's
 # plugins and plugin-settings screens. `--no-plugins` turns it off for one run,
@@ -77,6 +77,9 @@ serde.workspace = true
 serde_json.workspace = true
 yapfast-core = { path = "crates/yapfast-core", default-features = false }
 yapfast-rune = { path = "crates/yapfast-rune", optional = true }
+# Its scan code tables, which keybinds heard in other apps are named by, as
+# the window records them: the same crate and rev the window's own is.
+rune-window = { git = "https://github.com/anomalyco/rune", rev = "158edb00bcd15de5f28a074ae723ea326960504d", optional = true }
 # Reads the icons a person picks, and writes them as PNG files.
 image = { version = "0.25", default-features = false, features = ["png", "jpeg", "gif", "webp", "bmp", "ico"], optional = true }
 tempfile = { workspace = true, optional = true }
@@ -93,31 +96,44 @@ minisign-verify = { version = "0.3", optional = true }
 # yapfast-core already builds, without text.
 resvg = { version = "0.51", default-features = false, optional = true }
 
-# The session bus the keyring already uses: the keybinds' portal and GNOME's
-# idle monitor.
+# The session bus the keyring already uses: GNOME's idle monitor, and what the
+# keybinds' portal crate talks over.
 [target.'cfg(target_os = "linux")'.dependencies]
 zbus = { version = "5.19", default-features = false, features = ["async-io", "blocking-api"], optional = true }
 # How long since anyone used the computer, from the compositor's
 # `ext-idle-notify-v1` (the staging protocols).
 wayland-client = { version = "0.31.15", optional = true }
 wayland-protocols = { version = "0.32.13", features = ["client", "staging"], optional = true }
-# Keybinds in any app: the GlobalShortcuts portal's signals as a stream and
-# XInput 2's raw key events on X11. x11rb also asks, with its screensaver
-# extension, how long since anyone used the computer.
+# Keybinds in any app on Wayland: the GlobalShortcuts portal, through the
+# crate that wraps the XDG portals (0.13 shares zbus 5 with the keyring; 0.14
+# would add a second zbus). Its async-io runtime is the one zbus has here.
+ashpd = { version = "0.13.13", default-features = false, features = ["async-io", "global_shortcuts"], optional = true }
+# The portal's signals as streams to wait on.
 futures-util = { workspace = true, optional = true }
+# XInput 2's raw key and button events on X11. x11rb also asks, with its
+# screensaver extension, how long since anyone used the computer.
 x11rb = { version = "0.14.0", default-features = false, features = ["screensaver", "xinput"], optional = true }
 
 # Starting at sign-in and Discord's links in the registry, giving memory back
-# while the window is closed, the console, and keybinds' hooks.
+# while the window is closed, the console, and letting go of the raw input
+# that keeps the keybind hooks quiet while Yapfast has the focus.
 [target.'cfg(windows)'.dependencies]
-windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Graphics_Gdi", "Win32_System_Console", "Win32_System_LibraryLoader", "Win32_System_Memory", "Win32_Security", "Win32_System_Registry", "Win32_System_Threading", "Win32_UI_Input", "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_WindowsAndMessaging"], optional = true }
-# Keybinds' hook names keys as the settings recorded them, through winit's
-# scan code tables.
-winit = { version = "0.30.13", default-features = false, optional = true }
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_System_Console", "Win32_System_Memory", "Win32_System_Registry", "Win32_System_Threading", "Win32_UI_Input"], optional = true }
+
+# Keybinds in any app on Windows (low-level keyboard and mouse hooks) and macOS
+# (an event tap): hotkey hooks that report presses and releases, for push to
+# talk. Linux uses the portal and X11 above, not its evdev readers.
+[target.'cfg(any(windows, target_os = "macos"))'.dependencies]
+handy-keys = { version = "0.3.6", optional = true }
 
 [dev-dependencies]
 yapfast-core = { path = "crates/yapfast-core", default-features = false, features = ["test-fixtures"] }
 tempfile.workspace = true
+
+# The key mapping the Windows and macOS hooks use is tested here too, on the
+# crate's own types, which build on every platform.
+[target.'cfg(target_os = "linux")'.dev-dependencies]
+handy-keys = "0.3.6"
 
 [workspace.dependencies]
 anyhow = "1"

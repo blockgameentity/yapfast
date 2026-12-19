@@ -1463,7 +1463,7 @@ msgstr "Avatar en versiering"
 msgid "Average ping:"
 msgstr "Gemiddelde ping:"
 
-#: crates/yapfast-rune/src/view/menu/mod.rs crates/yapfast-rune/src/view/mobile/bar.rs crates/yapfast-rune/src/view/onboarding.rs
+#: crates/yapfast-rune/src/view/menu/mod.rs crates/yapfast-rune/src/view/mobile/bar.rs crates/yapfast-rune/src/view/onboarding.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Back"
 msgstr "Terug"
 
@@ -2767,11 +2767,11 @@ msgstr "Heb je geen code of is de code niet meer geldig? Vraag om een nieuwe."
 msgid "Direct message"
 msgstr "Privébericht"
 
-#: crates/yapfast-rune/src/sidebar_rows.rs crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/server_dialogs/privacy.rs
+#: crates/yapfast-rune/src/sidebar_rows.rs crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/server_dialogs/privacy.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Direct Messages"
 msgstr "Privéberichten"
 
-#: crates/yapfast-rune/src/view/rail.rs
+#: crates/yapfast-rune/src/view/rail/tile.rs
 msgid "Direct messages"
 msgstr "Privéberichten"
 
@@ -2871,7 +2871,7 @@ msgstr "De Discord-app stuurt de bitrate van de channel, 64 kbps tenzij de serve
 msgid "discord:// links from other apps and shortcuts open here instead of Discord."
 msgstr "discord:// links uit andere apps en snelkoppels openen hier in plaats van in Discord."
 
-#: crates/yapfast-rune/src/view/discover.rs crates/yapfast-rune/src/view/friends.rs crates/yapfast-rune/src/view/rail.rs
+#: crates/yapfast-rune/src/rail.rs crates/yapfast-rune/src/view/discover.rs crates/yapfast-rune/src/view/friends.rs
 msgid "Discover"
 msgstr "Ontdekken"
 
@@ -3371,7 +3371,7 @@ msgstr "Geëxporteerd naar {}."
 msgid "EXPRESSION"
 msgstr "Expressie"
 
-#: crates/yapfast-rune/src/sidebar_rows.rs crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/picker/emoji.rs crates/yapfast-rune/src/view/picker/gifs.rs
+#: crates/yapfast-rune/src/rail.rs crates/yapfast-rune/src/sidebar_rows.rs crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/picker/emoji.rs crates/yapfast-rune/src/view/picker/gifs.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Favorites"
 msgstr "Favorieten"
 
@@ -3567,7 +3567,7 @@ msgstr "voor {} min"
 msgid "For {} minutes"
 msgstr "{} minuten"
 
-#: crates/yapfast-rune/src/view/actions.rs crates/yapfast-rune/src/view/message_menu.rs
+#: crates/yapfast-rune/src/view/actions.rs crates/yapfast-rune/src/view/message_menu.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Forward"
 msgstr "Doorsturen"
 
@@ -3599,7 +3599,7 @@ msgstr "Vriendschapsverzoek verzonden"
 msgid "Friend requests and messages from people you don't know show up here."
 msgstr "Vriendaanvragen en berichten van mensen die je niet kent verschijnen hier."
 
-#: crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/friends.rs crates/yapfast-rune/src/view/profile_look.rs
+#: crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/friends.rs crates/yapfast-rune/src/view/profile_look.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Friends"
 msgstr "Vrienden"
 
@@ -4211,7 +4211,7 @@ msgstr "Aardbeien"
 msgid "Join"
 msgstr "Deelnemen"
 
-#: crates/yapfast-rune/src/view/rail.rs crates/yapfast-rune/src/view/server_dialogs/create.rs crates/yapfast-rune/src/view/server_dialogs/join.rs
+#: crates/yapfast-rune/src/rail.rs crates/yapfast-rune/src/view/server_dialogs/create.rs crates/yapfast-rune/src/view/server_dialogs/join.rs
 msgid "Join a Server"
 msgstr "Aan server deelnemen"
 
@@ -4698,6 +4698,10 @@ msgstr "Zo te zien is dit profiel nog steeds in ontwikkeling. Stuur een bericht 
 #: crates/yapfast-rune/src/view/server_settings/moderation.rs
 msgid "Low"
 msgstr "Laag"
+
+#: src/keybinds/hooks.rs
+msgid "macOS hasn't allowed Yapfast to watch keys in other apps; allow it in System Settings, under Privacy & Security, Accessibility"
+msgstr ""
 
 #: crates/yapfast-rune/src/view/profile_editor/form.rs crates/yapfast-rune/src/view/profile_editor/styles.rs
 msgid "Main Profile"
@@ -7281,7 +7285,7 @@ msgstr "Verstuurd — {}"
 msgid "SERVER"
 msgstr "SERVER"
 
-#: crates/yapfast-rune/src/view/switcher.rs
+#: crates/yapfast-rune/src/view/switcher.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Server"
 msgstr "Server"
 
@@ -9793,7 +9797,7 @@ msgstr "Yapfast kan deze microfoon niet lezen. Controleer of hij verbonden is, o
 msgid "Yapfast can't show this part of the message yet."
 msgstr "Yapfast kan deze deel van het bericht nog niet weergeven."
 
-#: src/keybinds.rs
+#: src/keybinds/watcher.rs
 msgid "Yapfast can't watch keys in other apps on this system yet"
 msgstr "Yapfast kan nog niet toegang geven tot toetsen in andere apps op dit systeem"
 
@@ -9805,7 +9809,7 @@ msgstr "Yapfast kan niet schrijven naar zijn eigen map."
 msgid "Yapfast can't write to the AppImage's folder."
 msgstr "Yapfast kan niet schrijven naar de map van de AppImage."
 
-#: src/keybinds.rs
+#: src/keybinds/hooks.rs
 msgid "Yapfast couldn't watch keys in other apps"
 msgstr "Yapfast kon toetsen niet in andere apps bekijken"
 
@@ -9849,9 +9853,9 @@ msgstr "Yapfast houdt je inloggegevens opgeslagen in het systeemkeyring, en er l
 msgid "Yapfast looks for games among the programs running, and on Linux takes the Rich Presence games send."
 msgstr "Yapfast zoekt games binnen de actieve programma's, en op Linux neemt het de Rich Presence-games op."
 
-#: src/keybinds.rs
-msgid "Yapfast lost the X server's keys"
-msgstr "Yapfast heeft de sleutels van de X-server verloren"
+#: src/keybinds/hooks.rs
+msgid "Yapfast lost the keys of other apps"
+msgstr ""
 
 #: crates/yapfast-rune/src/view/settings/voice/mod.rs
 msgid "Yapfast sends your microphone only while you hold a key."
@@ -10094,10 +10098,6 @@ msgstr "Je bent uitgenodigd om mee te doen aan een server"
 #: crates/yapfast-rune/src/view/message_cards.rs
 msgid "YOU'VE BEEN INVITED, BUT"
 msgstr "Je bent uitgenodigd, maar"
-
-#: src/keybinds.rs
-msgid "Your desktop doesn't offer Yapfast global shortcuts"
-msgstr "Je desktop biedt geen globale sneltoetsen voor Yapfast"
 
 #: crates/yapfast-rune/src/view/settings/catalog/table.rs
 msgid "Your desktop draws the window's title bar and buttons. Off, Yapfast draws its own."
@@ -10425,7 +10425,7 @@ msgstr "{} \"typen...\" terwijl je schrijft. Andere gebruikers tonen hier nog op
 msgid "{} (not connected)"
 msgstr "{} (niet verbonden)"
 
-#: crates/yapfast-rune/src/view/rail.rs
+#: crates/yapfast-rune/src/view/rail/tile.rs
 msgid "{} (unavailable in a Discord outage)"
 msgstr "{} (niet beschikbaar tijdens een Discord-outage)"
 

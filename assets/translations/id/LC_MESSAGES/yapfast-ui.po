@@ -1461,7 +1461,7 @@ msgstr "Avatar & Hiasan"
 msgid "Average ping:"
 msgstr "Latensi rata-rata:"
 
-#: crates/yapfast-rune/src/view/menu/mod.rs crates/yapfast-rune/src/view/mobile/bar.rs crates/yapfast-rune/src/view/onboarding.rs
+#: crates/yapfast-rune/src/view/menu/mod.rs crates/yapfast-rune/src/view/mobile/bar.rs crates/yapfast-rune/src/view/onboarding.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Back"
 msgstr "Kembali"
 
@@ -2765,11 +2765,11 @@ msgstr "Tidak menerima kode atau kode sudah kedaluwarsa? Kirim ulang."
 msgid "Direct message"
 msgstr "Pesan pribadi"
 
-#: crates/yapfast-rune/src/sidebar_rows.rs crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/server_dialogs/privacy.rs
+#: crates/yapfast-rune/src/sidebar_rows.rs crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/server_dialogs/privacy.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Direct Messages"
 msgstr "Pesan langsung"
 
-#: crates/yapfast-rune/src/view/rail.rs
+#: crates/yapfast-rune/src/view/rail/tile.rs
 msgid "Direct messages"
 msgstr "Pesan langsung"
 
@@ -2869,7 +2869,7 @@ msgstr "Aplikasi Discord sendiri mengirimkan bitrate saluran, 64 kbps kecuali se
 msgid "discord:// links from other apps and shortcuts open here instead of Discord."
 msgstr "Tautan discord:// dari aplikasi dan pintasan lainnya membuka di sini alih-alih di Discord."
 
-#: crates/yapfast-rune/src/view/discover.rs crates/yapfast-rune/src/view/friends.rs crates/yapfast-rune/src/view/rail.rs
+#: crates/yapfast-rune/src/rail.rs crates/yapfast-rune/src/view/discover.rs crates/yapfast-rune/src/view/friends.rs
 msgid "Discover"
 msgstr "Temukan"
 
@@ -3367,7 +3367,7 @@ msgstr "Dikirim ke {}."
 msgid "EXPRESSION"
 msgstr "EKSPRESI"
 
-#: crates/yapfast-rune/src/sidebar_rows.rs crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/picker/emoji.rs crates/yapfast-rune/src/view/picker/gifs.rs
+#: crates/yapfast-rune/src/rail.rs crates/yapfast-rune/src/sidebar_rows.rs crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/picker/emoji.rs crates/yapfast-rune/src/view/picker/gifs.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Favorites"
 msgstr "Favorit"
 
@@ -3563,7 +3563,7 @@ msgstr "untuk {} min"
 msgid "For {} minutes"
 msgstr "Selama {} menit"
 
-#: crates/yapfast-rune/src/view/actions.rs crates/yapfast-rune/src/view/message_menu.rs
+#: crates/yapfast-rune/src/view/actions.rs crates/yapfast-rune/src/view/message_menu.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Forward"
 msgstr "Kirim ke depan"
 
@@ -3595,7 +3595,7 @@ msgstr "Permintaan teman telah dikirim"
 msgid "Friend requests and messages from people you don't know show up here."
 msgstr "Permintaan teman dan pesan dari orang yang tidak dikenal muncul di sini."
 
-#: crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/friends.rs crates/yapfast-rune/src/view/profile_look.rs
+#: crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/friends.rs crates/yapfast-rune/src/view/profile_look.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Friends"
 msgstr "Teman"
 
@@ -4207,7 +4207,7 @@ msgstr "Jellybean"
 msgid "Join"
 msgstr "Bergabung"
 
-#: crates/yapfast-rune/src/view/rail.rs crates/yapfast-rune/src/view/server_dialogs/create.rs crates/yapfast-rune/src/view/server_dialogs/join.rs
+#: crates/yapfast-rune/src/rail.rs crates/yapfast-rune/src/view/server_dialogs/create.rs crates/yapfast-rune/src/view/server_dialogs/join.rs
 msgid "Join a Server"
 msgstr "Bergabung dengan Server"
 
@@ -4694,6 +4694,10 @@ msgstr "Tampaknya profil ini masih dalam proses pembuatan - kirim pesan untuk me
 #: crates/yapfast-rune/src/view/server_settings/moderation.rs
 msgid "Low"
 msgstr "Rendah"
+
+#: src/keybinds/hooks.rs
+msgid "macOS hasn't allowed Yapfast to watch keys in other apps; allow it in System Settings, under Privacy & Security, Accessibility"
+msgstr ""
 
 #: crates/yapfast-rune/src/view/profile_editor/form.rs crates/yapfast-rune/src/view/profile_editor/styles.rs
 msgid "Main Profile"
@@ -7276,7 +7280,7 @@ msgstr "DIKIRIM — {}"
 msgid "SERVER"
 msgstr "SERVER"
 
-#: crates/yapfast-rune/src/view/switcher.rs
+#: crates/yapfast-rune/src/view/switcher.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Server"
 msgstr "Server"
 
@@ -9788,7 +9792,7 @@ msgstr "Yapfast tidak dapat membaca mikrofon ini. Periksa koneksi atau pilih yan
 msgid "Yapfast can't show this part of the message yet."
 msgstr "Yapfast belum bisa menampilkan bagian pesan ini."
 
-#: src/keybinds.rs
+#: src/keybinds/watcher.rs
 msgid "Yapfast can't watch keys in other apps on this system yet"
 msgstr "Yapfast belum bisa menonton tombol di aplikasi lain di sistem ini belum"
 
@@ -9800,7 +9804,7 @@ msgstr "Yapfast tidak dapat menulis ke folder sendiri."
 msgid "Yapfast can't write to the AppImage's folder."
 msgstr "Yapfast tidak dapat menulis ke folder AppImage."
 
-#: src/keybinds.rs
+#: src/keybinds/hooks.rs
 msgid "Yapfast couldn't watch keys in other apps"
 msgstr "Yapfast tidak bisa memantau tombol di aplikasi lain"
 
@@ -9844,9 +9848,9 @@ msgstr "Yapfast mempertahankan login Anda di sistem keyring, dan tidak ada yang 
 msgid "Yapfast looks for games among the programs running, and on Linux takes the Rich Presence games send."
 msgstr "Yapfast mencari game di program yang berjalan, dan di Linux mengambil game Rich Presence yang dikirim."
 
-#: src/keybinds.rs
-msgid "Yapfast lost the X server's keys"
-msgstr "Yapfast kehilangan kunci server X"
+#: src/keybinds/hooks.rs
+msgid "Yapfast lost the keys of other apps"
+msgstr ""
 
 #: crates/yapfast-rune/src/view/settings/voice/mod.rs
 msgid "Yapfast sends your microphone only while you hold a key."
@@ -10088,10 +10092,6 @@ msgstr "Anda telah diundang untuk bergabung dengan server"
 #: crates/yapfast-rune/src/view/message_cards.rs
 msgid "YOU'VE BEEN INVITED, BUT"
 msgstr "ANDA DIUNDANG, TAPI"
-
-#: src/keybinds.rs
-msgid "Your desktop doesn't offer Yapfast global shortcuts"
-msgstr "Komputer Anda tidak mendukung singkatan global Yapfast"
 
 #: crates/yapfast-rune/src/view/settings/catalog/table.rs
 msgid "Your desktop draws the window's title bar and buttons. Off, Yapfast draws its own."
@@ -10392,7 +10392,7 @@ msgstr "{} \"mengetik...\" saat Anda menulis. Orang lain tetap ditampilkan saat 
 msgid "{} (not connected)"
 msgstr "{} (tidak terhubung)"
 
-#: crates/yapfast-rune/src/view/rail.rs
+#: crates/yapfast-rune/src/view/rail/tile.rs
 msgid "{} (unavailable in a Discord outage)"
 msgstr "{} (tidak tersedia saat gangguan Discord)"
 
