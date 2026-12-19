@@ -494,6 +494,26 @@ Before accepting the Windows build, check text entry, selection, copy/paste,
 keyboard focus, navigation, both renderers, resizing, normal close, and reopen
 on the tester's actual GPU.
 
+## macOS
+
+Yapfast builds for `x86_64-apple-darwin` and `aarch64-apple-darwin` with plain
+Cargo on a Mac that has Xcode (or its command line tools), rustup, `nasm` and
+`protoc` (set `NASM` and `PROTOC` if they aren't on the PATH): `cargo build
+--release --no-default-features --features desktop,discord,plugins`. The
+`webrtc-sys` build downloads libwebrtc for the target and links the system
+frameworks. `packaging/macos/package.sh` does this for both architectures and
+makes the app; see [macOS app](packaging.md#macos-app). Where each desktop
+integration (tray, notifications, keybinds, pasting, starting at login) has no
+macOS code, its module has a stand-in that does nothing, in the same file as the
+Linux and Windows ones, and `.cargo/config.toml` allows the dead code that leaves
+there on macOS.
+
+Only a Mac proves a macOS change: the Nix shells have no Apple SDK, so on Linux
+`cargo check --target x86_64-apple-darwin` stops at the C dependencies' build
+scripts. (Pointing the `cc` crate at a stand-in compiler that writes empty
+objects, and `xcrun` at a made-up path, gets it as far as type-checking the Rust
+code, which finds a `cfg` that leaves out macOS; it links and runs nothing.)
+
 ## Logs
 
 Yapfast logs its own operational events at info level and above, including Matrix

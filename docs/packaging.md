@@ -1,6 +1,6 @@
 # Packaging and releases
 
-How the Linux and Windows releases are made and published. Building and
+How the Linux, Windows and macOS releases are made and published. Building and
 checking Yapfast for development is in [building](building.md).
 
 ## The plugin helper
@@ -93,6 +93,62 @@ the Matrix preview, pass `full`, and the files land in `target/dist/full`. The
 on Windows from the x64 ZIP, with Inno Setup's own installer, pinned by
 SHA-256, unpacked into a temporary folder. The nightly uses it, since Wine
 doesn't start on GitHub's Linux runners.
+
+## macOS app
+
+`packaging/macos/package.sh` makes `Yapfast-VERSION-macos-universal.zip` in
+`target/dist/macos`, on a Mac with Xcode, Rust, [nasm](https://www.nasm.us/)
+(`$NASM`, for x264's x86-64 assembly) and `protoc` (`$PROTOC`). It builds the
+release for `x86_64-apple-darwin` and `aarch64-apple-darwin` (either Mac builds
+both, since Apple's SDK is universal), joins each program with `lipo` and puts
+them in `Yapfast.app`:
+
+- `Contents/MacOS/yapfast` and `yapfast-plugins`, the [plugin
+  helper](#the-plugin-helper) the app looks for beside itself.
+- `Info.plist`: the bundle id `io.github.yapfast.Yapfast`, the version (the
+  short one without the nightly part, as macOS wants numbers), the
+  `yapfast:` link scheme, macOS 13 as the oldest system, and the microphone
+  and camera descriptions macOS shows when a call first asks.
+- `Resources/Yapfast.icns`, drawn from `assets/icons/app/icon.svg` by
+  `scripts/make-macos-icon`; run it after changing the icon.
+- `Resources/` also holds what the Windows ZIP holds beside the program: the
+  license, the dependencies' licenses and notices, `THIRD-PARTY.json`,
+  `SOURCE.txt` and `BUILD.json`, written by `scripts/package-macos.py` through
+  the helpers the other packages use (`scripts/release_package.py`, which also
+  runs under the Python 3.9 of Xcode's tools).
+
+libwebrtc comes from the same prebuilt archives as on the other systems, the
+release tagged `webrtc-51ef663` of LiveKit's rust-sdks (`webrtc-mac-x64-release`
+and `webrtc-mac-arm64-release`), checked against the hashes in `package.sh`
+before the build links them. `scripts/release-env` keeps the home folder out of
+the binaries, as it does on Windows.
+
+The app is signed ad hoc, with `codesign --sign -`: Apple silicon won't run
+arm64 code without any signature, but there is no Developer ID, so the app isn't
+notarized. A browser marks a downloaded ZIP as quarantined, and macOS then
+says the app is damaged or from an unidentified developer. To open it, unzip it,
+move `Yapfast.app` to Applications and run
+
+```sh
+xattr -dr com.apple.quarantine /Applications/Yapfast.app
+```
+
+once, or try to open it and allow it in System Settings, Privacy & Security,
+Open Anyway. A copy built on the same Mac isn't quarantined.
+
+`package.sh` ends by starting the x86_64 slice with `--smoke-test`. The arm64
+slice has never run: the CI Mac is an Intel VM without a GPU, and nobody has
+run either slice on a real Mac with a screen, so what the window draws on Metal,
+voice and screen sharing are untested.
+
+The code for the desktop integrations is Linux's and Windows's, and macOS
+has stand-ins that do nothing: no tray icon, notifications, starting at login,
+global keybinds (they work while the window has focus), pasted pictures,
+following files dragged over the window or handling of `discord:` links, and
+the `yapfast:` scheme starts the app without passing the link to it. The
+window's move to Rune will give macOS its own shell for these, so they are not
+built separately. The Discord token goes in the macOS Keychain, through
+`keyring`.
 
 ## Arch Linux packages
 
