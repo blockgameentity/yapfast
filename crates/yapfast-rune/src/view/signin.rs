@@ -15,44 +15,17 @@ use crate::{
     window::Window,
 };
 
+/// Whether this build signs in with Matrix; one without links Discord.
+pub const MATRIX: bool = cfg!(feature = "matrix");
+
 pub fn view(w: &Window) -> El {
     let look = &w.look;
     let state = w.client.state();
-    let mut form = col()
-        .grow(1.0)
-        .shrink()
-        .gap(12.0)
-        .child(
-            text(tr("Sign in to Yapfast"))
-                .font(type_::HERO)
-                .color(look.text),
-        )
-        .child(
-            text(tr("Link your Discord account with your phone."))
-                .font(type_::BODY)
-                .color(look.secondary)
-                .wrap()
-                .w_full(),
-        );
-    if !state.busy {
-        form = form.child(link_panel(w));
-    }
-    if let Some(notice) = &state.notice
-        && (state.busy || state.discord_link.is_none())
-    {
-        let ink = if state.busy {
-            look.secondary
-        } else {
-            look.danger
-        };
-        form = form.child(
-            text(notice.clone())
-                .font(type_::BODY)
-                .color(ink)
-                .wrap()
-                .w_full(),
-        );
-    }
+    let form = if MATRIX {
+        super::signin_matrix::form(w)
+    } else {
+        discord_form(w)
+    };
     let preview = col()
         .w(220.0)
         .gap(12.0)
@@ -91,6 +64,48 @@ pub fn view(w: &Window) -> El {
         .child(el().w(1.0).self_stretch().fill(look.line))
         .child(preview);
     col().w_full().h_full().center().fill(look.rail).child(card)
+}
+
+/// Discord's linking: the QR code or a pasted token.
+fn discord_form(w: &Window) -> El {
+    let look = &w.look;
+    let state = w.client.state();
+    let mut form = col()
+        .grow(1.0)
+        .shrink()
+        .gap(12.0)
+        .child(
+            text(tr("Sign in to Yapfast"))
+                .font(type_::HERO)
+                .color(look.text),
+        )
+        .child(
+            text(tr("Link your Discord account with your phone."))
+                .font(type_::BODY)
+                .color(look.secondary)
+                .wrap()
+                .w_full(),
+        );
+    if !state.busy {
+        form = form.child(link_panel(w));
+    }
+    if let Some(notice) = &state.notice
+        && (state.busy || state.discord_link.is_none())
+    {
+        let ink = if state.busy {
+            look.secondary
+        } else {
+            look.danger
+        };
+        form = form.child(
+            text(notice.clone())
+                .font(type_::BODY)
+                .color(ink)
+                .wrap()
+                .w_full(),
+        );
+    }
+    form
 }
 
 /// Discord's linking, phase by phase, as yapfast-iced's `link_panel`.
@@ -176,8 +191,9 @@ fn start_panel(w: &Window) -> El {
                 .w_full(),
         );
     }
-    let again = state.discord_link.is_some();
-    panel = panel.child(button(
+    let token_open = w.areas.servers.token_open;
+    let again = state.discord_link.is_some() && !token_open;
+    let mut buttons = row().gap(8.0).child(button(
         look,
         "signin/code",
         if again {
@@ -185,9 +201,29 @@ fn start_panel(w: &Window) -> El {
         } else {
             tr("Show the code")
         },
-        Kind::Primary,
+        if token_open {
+            Kind::Plain
+        } else {
+            Kind::Primary
+        },
         Some(|w: &mut Window| w.dispatch(Action::LinkDiscord)),
     ));
+    if !token_open {
+        buttons = buttons.child(button(
+            look,
+            "signin/use-token",
+            tr("Use a token"),
+            Kind::Plain,
+            Some(|w: &mut Window| w.areas.servers.token_open = true),
+        ));
+    }
+    panel = panel.child(buttons).child(words(
+        look,
+        "Pasting a token from another app can make Discord sign that app out. The QR code is the safe way to link.",
+    ));
+    if !token_open {
+        return panel;
+    }
     let token = text_input(&w.token, type_::BODY)
         .key("signin/token")
         .label(tr("Discord token"))
@@ -209,7 +245,7 @@ fn start_panel(w: &Window) -> El {
                 look,
                 "signin/link",
                 tr("Link"),
-                Kind::Plain,
+                Kind::Primary,
                 (!w.token.text.is_empty()).then_some(link_token),
             )),
         )
@@ -283,6 +319,7 @@ fn words(look: &Look, words: &str) -> El {
 
 /// Linking goes on as it was started: with the token, if one was pasted.
 fn keep_in_file(w: &mut Window) {
-    let token = (!w.token.text.is_empty()).then(|| w.token.text.clone());
+    let token =
+        (w.areas.servers.token_open && !w.token.text.is_empty()).then(|| w.token.text.clone());
     w.dispatch(Action::KeepDiscordLoginInFile(token));
 }

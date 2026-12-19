@@ -13,6 +13,11 @@ pub struct Ui {
     pub invite_age: usize,
     pub invite_uses: usize,
     pub invite_copied: Option<String>,
+    /// The message the picker is choosing a reaction for (a forum post's).
+    pub react_item: Option<String>,
+    /// Sign-in: Matrix's fields, and whether Discord's token field is open.
+    pub matrix: crate::view::signin_matrix::Fields,
+    pub token_open: bool,
     invite_open: bool,
     /// The tags picked in the thread-tags dialog, while it's open.
     pub tags: Vec<String>,
@@ -29,6 +34,9 @@ impl Default for Ui {
             invite_age: 0,
             invite_uses: 0,
             invite_copied: None,
+            react_item: None,
+            matrix: Default::default(),
+            token_open: false,
             invite_open: false,
             tags: Vec::new(),
             tags_open: false,
@@ -41,6 +49,14 @@ impl Default for Ui {
 
 /// True when this area closed something at `layer`.
 pub(super) fn escape(w: &mut Window, layer: Layer) -> bool {
+    if layer == Layer::Menu && w.forum_ui.sort_menu {
+        w.forum_ui.sort_menu = false;
+        return true;
+    }
+    if layer == Layer::Overlay && w.forum_ui.tags_menu {
+        w.forum_ui.tags_menu = false;
+        return true;
+    }
     if layer != Layer::Dialog {
         return false;
     }
@@ -105,10 +121,32 @@ pub(super) fn sync(w: &mut Window, _tx: &mut Tx) -> bool {
         }
         Some(_) => {}
     }
+    changed |= w.sync_sign_in();
     changed | w.sync_group_edit()
 }
 
 impl Window {
+    /// The sign-in screen: whether a saved Matrix session can be tried
+    /// again, and Discord's token field closing once linked.
+    fn sync_sign_in(&mut self) -> bool {
+        let state = self.client.state();
+        let signed = state.preview || state.account.is_some();
+        let ui = &mut self.areas.servers;
+        if signed {
+            let was = ui.token_open;
+            ui.token_open = false;
+            return was;
+        }
+        if crate::view::signin::MATRIX {
+            let available = yapfast_core::chat::can_restore(self.client.root());
+            let ui = &mut self.areas.servers;
+            let changed = ui.matrix.restore_available != available;
+            ui.matrix.restore_available = available;
+            return changed;
+        }
+        false
+    }
+
     /// Edit Group's name field: it starts as the dialog opens, and what's
     /// typed goes to the core. True when the field was set.
     pub(crate) fn sync_group_edit(&mut self) -> bool {

@@ -115,6 +115,7 @@ impl Window {
 
     /// Close the expression picker and let go of fetched picker pictures.
     pub fn close_picker(&mut self) {
+        self.areas.servers.react_item = None;
         if !self.picker.open {
             return;
         }
@@ -135,6 +136,16 @@ impl Window {
 
     /// Insert `text` (a Unicode emoji or `:custom:` shortcode) into the composer.
     pub fn insert_emoji_text(&mut self, value: &str) {
+        if let Some(item) = self.areas.servers.react_item.take()
+            && !value.starts_with(':')
+        {
+            self.dispatch(Action::React {
+                item,
+                key: value.to_owned(),
+            });
+            self.close_picker();
+            return;
+        }
         let cursor = self.composer.focus.min(self.composer.text.len());
         let mut next = String::with_capacity(self.composer.text.len() + value.len() + 1);
         next.push_str(&self.composer.text[..cursor]);
