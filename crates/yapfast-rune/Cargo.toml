@@ -29,6 +29,8 @@ anyhow.workspace = true
 # Every Rune line names the same URL and rev (Rune's README, "Depending on
 # Rune"); bump them together.
 rune = { git = "https://github.com/anomalyco/rune", rev = "158edb00bcd15de5f28a074ae723ea326960504d" }
+# Notifications, as Rune posts them on each platform; the same rev as above.
+rune-notify = { git = "https://github.com/anomalyco/rune", rev = "158edb00bcd15de5f28a074ae723ea326960504d" }
 # Its scan code tables, for the keys keybinds hold in the window: the same
 # crate Rune's own windowing is, at the same rev.
 rune-window = { git = "https://github.com/anomalyco/rune", rev = "158edb00bcd15de5f28a074ae723ea326960504d" }

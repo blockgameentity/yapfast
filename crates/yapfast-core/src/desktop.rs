@@ -198,6 +198,23 @@ pub trait Desktop: Send + Sync {
     ) -> Option<Box<dyn Tray>> {
         None
     }
+    /// Yapfast's tray icon at each of `sizes` pixels across, with the unread
+    /// dot or without, as RGBA with its width and height: for a window that
+    /// shows the tray itself.
+    fn tray_icons(
+        &self,
+        _root: &Path,
+        _source: IconTarget,
+        _choice: &IconChoice,
+        _unread: bool,
+        _sizes: &[u32],
+    ) -> Vec<(Vec<u8>, u32, u32)> {
+        Vec::new()
+    }
+    /// Yapfast's icon as a PNG, which Windows shows on its notifications.
+    fn notification_icon(&self) -> Option<&'static [u8]> {
+        None
+    }
     /// The activation token of the tray click that's opening the window.
     fn tray_token(&self) -> Option<String> {
         None

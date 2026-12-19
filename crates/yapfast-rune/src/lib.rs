@@ -24,6 +24,7 @@ mod keybinds;
 mod links;
 mod lists;
 mod look;
+mod notify;
 mod pictures;
 mod plugins;
 mod prefs;
@@ -31,6 +32,7 @@ mod pump;
 mod see_through;
 mod sidebar_rows;
 mod staging;
+mod tray;
 mod updates;
 mod view;
 mod voice_prefs;
@@ -104,6 +106,8 @@ pub fn run(
         rune::set_app_id(app_id);
         rune::taskbar::set_linux_desktop_id(app_id);
     }
+    // Before the window opens, so Windows groups it with its notifications.
+    notify::identity(options.desktop.as_ref(), client.root());
     if let Some(png) = options
         .desktop
         .window_icon_png(client.root(), &prefs.application_icon)

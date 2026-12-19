@@ -17,7 +17,7 @@ use yapfast_core::{
     voice,
 };
 
-use crate::{view::settings::Section, window::Window};
+use crate::{tray::Token, view::settings::Section, window::Window};
 
 pub struct Around {
     desktop: Arc<dyn Desktop>,
@@ -26,6 +26,9 @@ pub struct Around {
     handle: Option<AppHandle<Window>>,
     tray: Option<Box<dyn Tray>>,
     notifier: Option<Box<dyn Notifier>>,
+    /// The activation token of the tray or notification click that opens the
+    /// window, for Wayland to bring it forward.
+    token: Arc<Token>,
     started: bool,
     /// This start goes to the tray (`--background`), where there is one.
     background: bool,
@@ -60,6 +63,7 @@ impl Default for Around {
             handle: None,
             tray: None,
             notifier: None,
+            token: Arc::default(),
             started: false,
             background: false,
             shown: true,
@@ -170,13 +174,14 @@ impl Around {
 /// What the desktop heard that must happen even while the window is
 /// closed, on the thread that heard it: opening, bringing forward or
 /// quitting. The rest reaches [`Window::heard`] once the window wakes.
-fn first(handle: &AppHandle<Window>, desktop: &dyn Desktop, heard: &Heard) {
+fn first(handle: &AppHandle<Window>, desktop: &dyn Desktop, token: &Token, heard: &Heard) {
+    // The click that asked for the window may have brought a token for it.
+    let activate = || match token.take().or_else(|| desktop.tray_token()) {
+        Some(token) => handle.activate(token),
+        None => handle.open(),
+    };
     match heard {
-        Heard::Tray(TrayChoice::Open) => match desktop.tray_token() {
-            Some(token) => handle.activate(token),
-            None => handle.open(),
-        },
-        Heard::Opened(_) => handle.open(),
+        Heard::Tray(TrayChoice::Open) | Heard::Opened(_) => activate(),
         Heard::Launched { token, .. } => match token {
             Some(token) => handle.activate(token.clone()),
             None => handle.open(),
@@ -201,9 +206,10 @@ impl Window {
         }
         let handle = self.around.handle.clone();
         let desktop = self.around.desktop.clone();
+        let token = self.around.token.clone();
         let Some(tell) = self.pump.tell(move |heard| {
             if let Some(handle) = &handle {
-                first(handle, desktop.as_ref(), heard);
+                first(handle, desktop.as_ref(), &token, heard);
             }
         }) else {
             return;
@@ -214,8 +220,23 @@ impl Window {
         desktop.start(tell.clone());
         let root = self.client.root();
         let (source, choice) = self.prefs.tray_artwork();
-        self.around.tray = desktop.tray(tell.clone(), root, source, choice);
-        self.around.notifier = desktop.notifier(root, tell);
+        // A real window shows the tray and notifications through Rune; the
+        // tests' fake desktop through its own.
+        if self.around.has_window() {
+            let token = self.around.token.clone();
+            self.around.tray = crate::tray::start(
+                desktop.clone(),
+                tell.clone(),
+                root,
+                source,
+                choice,
+                token.clone(),
+            );
+            self.around.notifier = Some(crate::notify::start(tell, token));
+        } else {
+            self.around.tray = desktop.tray(tell.clone(), root, source, choice);
+            self.around.notifier = desktop.notifier(root, tell);
+        }
         // With `App::windowless()`, `--background` launches without opening a
         // native window at all. Open the window now if no tray is available to
         // reopen it from (on Windows `tray.available()` is immediate; on Linux
