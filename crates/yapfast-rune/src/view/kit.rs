@@ -2,7 +2,7 @@
 //! initials, a count pill. yapfast-iced-kit's equivalents, as far as the
 //! ported views need them; the rest come as the views that use them do.
 
-use rune::{Color, El, el, row, text};
+use rune::{Color, El, col, el, row, text};
 use yapfast_core::chat::Presence;
 
 use crate::{
@@ -183,4 +183,25 @@ pub fn group_avatar(
             .padding(1.0)
             .child(second.size(sub - 2.0, sub - 2.0).radius((sub - 2.0) / 2.0)),
     )
+}
+
+/// The card of a dialog, for its content to be added to: a centred box of
+/// `width` by `height` on the desktop, and in the compact layout a page, the
+/// whole window under the safe area (docs/client/rune.md, "Compact layout").
+/// The caller adds its `gap` and children, and puts the card over its own
+/// backdrop as before.
+pub fn modal_card(w: &Window, key: &str, width: f32, height: f32) -> El {
+    let card = col().key(key.to_owned()).fill(w.look.sidebar);
+    let layout = w.mobile.layout();
+    if layout.compact {
+        let [top, right, bottom, left] = layout.inset;
+        card.w_full()
+            .h_full()
+            .pt(top + 16.0)
+            .pr(right + 16.0)
+            .pb(bottom + 16.0)
+            .pl(left + 16.0)
+    } else {
+        card.w(width).h(height).padding(16.0).radius(12.0)
+    }
 }

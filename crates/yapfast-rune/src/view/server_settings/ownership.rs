@@ -65,7 +65,7 @@ pub fn dialog(w: &Window, core: &ServerSettings, ownership: &Ownership) -> El {
         look,
         col()
             .key("server-settings/ownership")
-            .w(460.0)
+            .w(w.card_width(460.0))
             .max_w_full()
             .padding(20.0)
             .gap(14.0)

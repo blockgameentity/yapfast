@@ -26,6 +26,9 @@ that closes it, and closes it on Escape.
   clipboard, and View Server Icon opens the large icon in the browser, on
   the next frame (`Ui::copy`, `Ui::open`).
 
+In the compact layout the same rows draw as a bottom sheet (docs/client/rune.md,
+"Compact layout").
+
 Not ported: icons in the rows, plugin rows, Close all folders (the Rune rail
 has no folders yet), the boosts dialog behind Server Boost, and a menu
 staying open to tick several switches (a chosen row closes the menu).

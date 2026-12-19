@@ -13,7 +13,7 @@ mod place;
 
 use std::borrow::Cow;
 
-use rune::{Align, El, Side, col, el, row, text};
+use rune::{Align, El, ScrollSpec, Side, col, el, row, text};
 use yapfast_core::{
     application::MenuChoice,
     chat::{Muting, NotificationChange},
@@ -135,6 +135,9 @@ impl Menu {
 /// The menu over the window: a backdrop that closes it, the rows at the
 /// pointer, and the open submenu beside its row.
 pub fn view(w: &Window, menu: &Menu) -> El {
+    if w.compact() {
+        return sheet(w, menu);
+    }
     let (x, y) = menu.at;
     let mut layer = el()
         .key("menu")
@@ -167,6 +170,84 @@ pub fn view(w: &Window, menu: &Menu) -> El {
         );
     }
     layer
+}
+
+/// The menu as the compact layout draws it: a sheet from the bottom, the rows
+/// across the window, and a row's submenu in its place under a Back row.
+fn sheet(w: &Window, menu: &Menu) -> El {
+    let look = &w.look;
+    let open = menu
+        .sub
+        .and_then(|sub| menu.rows.get(sub).map(|row| (sub, row)))
+        .filter(|(_, row)| !row.submenu.is_empty());
+    let (key, rows, parent) = match open {
+        Some((sub, row)) => ("menu/sub", row.submenu.as_slice(), Some(sub)),
+        None => ("menu/list", menu.rows.as_slice(), None),
+    };
+    let list = panel(w, key, rows, None, move |index| match parent {
+        Some(sub) => format!("menu/sub/{sub}/{index}"),
+        None => format!("menu/row/{index}"),
+    })
+    .w_full()
+    .radius(0.0)
+    .border(0.0, look.line);
+    let rows_high = rows.len() as f32 * 46.0 + 12.0;
+    let room = w.card_height(rows_high);
+    let mut card = col()
+        .key("menu/sheet")
+        .w_full()
+        .pb(w.mobile.layout().inset[2])
+        .fill(look.raised);
+    if let Some(sub) = parent {
+        let title = menu
+            .rows
+            .get(sub)
+            .map_or_else(String::new, |row| row.label.to_string());
+        card = card.child(
+            row()
+                .key("menu/sub-back")
+                .role("button")
+                .label(yapfast_core::i18n::tr("Back"))
+                .focusable(true)
+                .w_full()
+                .h(48.0)
+                .px(16.0)
+                .gap(8.0)
+                .items_center()
+                .hover(look.hover)
+                .on_press(|w: &mut Window| {
+                    if let Some(menu) = w.areas.menus.menu.as_mut() {
+                        menu.sub = None;
+                    }
+                })
+                .child(text("‹").font(type_::HERO).color(look.secondary))
+                .child(text(title).font(type_::TITLE).color(look.text).truncate()),
+        );
+    }
+    card = card.child(
+        col()
+            .w_full()
+            .h(room)
+            .min_h(0.0)
+            .scroll(ScrollSpec {
+                stick_bottom: false,
+            })
+            .child(list),
+    );
+    col()
+        .key("menu")
+        .w_full()
+        .h_full()
+        .absolute(0.0, 0.0)
+        .justify_end()
+        .child(
+            el().key("menu/backdrop")
+                .w_full()
+                .grow(1.0)
+                .fill(crate::look::rgb(0x000000).alpha(0.55))
+                .on_press(|w: &mut Window| w.areas.menus.menu = None),
+        )
+        .child(card)
 }
 
 fn panel(
@@ -228,7 +309,7 @@ fn item(w: &Window, entry: &Row, index: usize, open: bool, key: String) -> El {
         .label(entry.label.as_ref())
         .focusable(!entry.disabled)
         .w_full()
-        .min_h(32.0)
+        .min_h(w.tap(32.0))
         .px(8.0)
         .py(4.0)
         .gap(8.0)
@@ -262,10 +343,12 @@ fn item(w: &Window, entry: &Row, index: usize, open: bool, key: String) -> El {
             choose::choose(w, &clicked);
         }
     });
+    let compact = w.compact();
     line.on_hover(move |w: &mut Window| {
         if let Some(menu) = w.areas.menus.menu.as_mut() {
             // Moving over a row of the open submenu has no `sub` of its own.
-            if sub && menu.sub != Some(index) {
+            // A sheet opens a submenu only on a press, not under a hovering pointer.
+            if sub && menu.sub != Some(index) && !compact {
                 menu.sub = Some(index);
             }
         }

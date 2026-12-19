@@ -204,7 +204,7 @@ pub fn view(w: &Window) -> El {
     });
     let modal = col()
         .key("switcher")
-        .w(520.0)
+        .w(w.card_width(520.0))
         .max_h(520.0)
         .padding(16.0)
         .gap(10.0)

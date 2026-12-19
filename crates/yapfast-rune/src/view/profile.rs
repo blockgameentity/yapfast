@@ -124,7 +124,7 @@ pub fn view(w: &Window, view: &ProfileView) -> El {
     let (banner, details) = parts(w, view);
     col()
         .key("profile")
-        .w(268.0)
+        .w(w.side(268.0))
         .h_full()
         .min_h(0.0)
         .fill(look.sidebar)
@@ -134,6 +134,7 @@ pub fn view(w: &Window, view: &ProfileView) -> El {
                 .h(48.0)
                 .px(12.0)
                 .items_center()
+                .children(w.back_lead())
                 .child(
                     text(tr("Profile"))
                         .font(type_::TITLE)

@@ -21,6 +21,9 @@ mod media;
 mod menus_place;
 mod message_lines;
 mod messages;
+mod mobile_nav;
+mod mobile_pages;
+mod mobile_settings;
 mod people;
 mod picker;
 #[cfg(feature = "plugins")]

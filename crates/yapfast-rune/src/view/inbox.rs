@@ -97,6 +97,7 @@ pub fn panel(w: &Window) -> El {
         .h(48.0)
         .px(12.0)
         .items_center()
+        .children(w.back_lead())
         .gap(6.0)
         .child(text(tr("Inbox")).font(type_::TITLE).color(look.text))
         .child(el().grow(1.0))
@@ -134,7 +135,7 @@ pub fn panel(w: &Window) -> El {
 
     col()
         .key("inbox/panel")
-        .w(360.0)
+        .w(w.side(360.0))
         .h_full()
         .min_h(0.0)
         .fill(look.sidebar)

@@ -284,15 +284,22 @@ pub fn bar(w: &Window, room: &ChatRoom, members: bool) -> El {
             },
         ));
     }
-    let mut header = row()
-        .key("conversation/header")
-        .w_full()
-        .h(48.0)
-        .px(16.0)
-        .gap(8.0)
-        .items_center()
-        .child(name)
-        .child(el().grow(1.0));
+    // The compact layout shows the name beside Back, and the buttons in the
+    // sheet that More opens.
+    let title = w.compact().then(|| name.clone());
+    let mut header = if title.is_some() {
+        super::mobile::tools(w)
+    } else {
+        row()
+            .key("conversation/header")
+            .w_full()
+            .h(48.0)
+            .px(16.0)
+            .gap(8.0)
+            .items_center()
+            .child(name)
+            .child(el().grow(1.0))
+    };
     for button in tools {
         header = header.child(button);
     }
@@ -329,7 +336,7 @@ pub fn bar(w: &Window, room: &ChatRoom, members: bool) -> El {
         }
     }
     let inbox_open = w.inbox_ui.open;
-    header
+    let header = header
         .child(tool(
             w,
             "inbox/toggle",
@@ -340,5 +347,9 @@ pub fn bar(w: &Window, room: &ChatRoom, members: bool) -> El {
         ))
         .child(tool(w, "help/open", "?", tr("Help"), false, |_, tx| {
             let _ = tx.open_url(SUPPORT);
-        }))
+        }));
+    match title {
+        Some(title) => super::mobile::header(w, title, header),
+        None => header,
+    }
 }

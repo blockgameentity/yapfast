@@ -69,7 +69,7 @@ pub fn confirm_dialog(w: &Window, page: &RolesPage) -> El {
     };
     let card = col()
         .key("server-settings/role-confirm-dialog")
-        .w(420.0)
+        .w(w.card_width(420.0))
         .padding(20.0)
         .gap(14.0)
         .radius(10.0)

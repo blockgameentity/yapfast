@@ -207,7 +207,7 @@ pub fn security_dialog(w: &Window, page: &InvitesPage) -> El {
     );
     let mut body = col()
         .key("server-settings/security")
-        .w(460.0)
+        .w(w.card_width(460.0))
         .max_w_full()
         .padding(20.0)
         .gap(14.0)

@@ -95,7 +95,7 @@ impl Window {
 
     /// Escape closes the topmost layer: a dialog over everything first, then
     /// the overlays, the menus, the composer's states and the side panels.
-    fn escape(&mut self) -> bool {
+    pub(crate) fn escape(&mut self) -> bool {
         if self.plugin_escape() || self.escape_video_fullscreen() {
             return true;
         }
@@ -121,6 +121,9 @@ impl Window {
             return true;
         }
         if self.areas_escape(Layer::Overlay) {
+            return true;
+        }
+        if self.settings.open && self.mobile_detail_back() {
             return true;
         }
         if self.settings.open {
@@ -169,7 +172,7 @@ impl Window {
             self.dispatch(Action::Search(String::new()));
             return true;
         }
-        false
+        self.mobile_escape()
     }
 
     /// The dialogs Escape cancels before anything under them.

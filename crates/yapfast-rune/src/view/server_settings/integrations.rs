@@ -234,7 +234,7 @@ pub fn confirm_delete_dialog(w: &Window, page: &IntegrationsPage) -> El {
         .unwrap_or_default();
     let card = col()
         .key("server-settings/webhook-delete-dialog")
-        .w(420.0)
+        .w(w.card_width(420.0))
         .padding(20.0)
         .gap(14.0)
         .radius(10.0)

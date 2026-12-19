@@ -384,6 +384,79 @@ the status bot’s card with a thumbnail, code and inline fields.
 
 ![The status bot’s card in Rune](../images/rune-embeds.webp)
 
+## Compact layout
+
+In a window narrower than 700 points (`window::mobile::BREAKPOINT`), and on
+Android and iOS at any width, the window draws one page at a time instead of
+the rail, the sidebar, the conversation and a panel side by side. One
+function, `window::mobile::is_compact`, decides; `view::mobile::note` records
+the window's width and safe area (and the keyboard's inset) once per view for
+the handlers that run between views, so `Window::compact()` and
+`Window::side(wide)` agree with what was drawn. The window's smallest size is
+360×480, so a desktop window can be dragged narrow enough to see it.
+
+The pages, from the bottom:
+
+- **Home** (`Pane::Home`, where a phone starts): the rail and the channel
+  list side by side, the list taking the width the rail leaves
+  (`Window::sidebar_width`).
+- **Conversation** (`Pane::Conversation`): the open room, or the Friends,
+  Browse Channels, Discover or onboarding screen that takes its place. Its
+  header is `view::mobile::header`: Back, the name and a More button. More
+  opens a bottom sheet holding the desktop header's own buttons (Threads,
+  Pins, Members, Search, Inbox, Call), so each keeps its own conditions and
+  press; the sheet closes once what it opened shows, on its scrim and on
+  Back.
+- **A panel** (Inbox, a profile, Pins, Search, a thread, the thread list, a
+  new thread, the members) is a layer over the conversation that the core and
+  `roster.open` already keep. In the compact layout it takes the whole page,
+  in place of the conversation (`mobile::panel_open`, `Window::side` for its
+  width). A panel added to the workspace in `view::view` is added to
+  `panel_open` too. Each panel's own titled header
+  starts with Back (`.children(w.back_lead())`, nothing on the desktop); a new
+  panel header does the same.
+- **A dialog** shows as a card over the page on the desktop and as a page
+  when its card comes from `kit::modal_card`: the window under the safe area.
+  Dialogs with a fixed size use `kit::modal_card` (the new-DM, poll, select,
+  bot-form and add-people dialogs); the others are cards narrowed to the window
+  (`Window::card_width` and `card_height`): the picker, reactions, the
+  switcher, Forward, MFA, the person dialog, and the server and channel
+  settings' dialogs. A new dialog uses one or the other.
+- **Settings, Server Settings and Channel Settings** are two pages under a Back
+  bar (`view::mobile::sections`): the list of sections, then the chosen
+  section's page. A section row sets `mobile.detail` (`show_section` for
+  Settings), and Back returns to the list through each screen's own Escape
+  (`mobile_detail_back`), then closes the screen. Keybinds and Window are not
+  listed on a phone. A server's unsaved changes stay in its draft while its
+  list shows, and leaving still nudges the bar once the list is left.
+- **A menu** (`view/menu`) is a sheet from the bottom with the rows across the
+  window, 44 points high; a row's submenu replaces the rows under a Back row,
+  opened by a press and not by hovering, and Back (Escape) leaves it before it
+  closes the menu. The other popovers (the account card, the server menu, the
+  header's bell, the call popups, the info cards) still open beside what they
+  are anchored to.
+
+`view::view` builds the same workspace in both layouts and asks
+`view::mobile` at each piece (`home`, `skip_main`, `frame`), so a feature
+ported to the desktop layout is on the phone. The page stack is the window's,
+not the core's: `AppState.selected` stays, so drafts, history and unread
+marks keep working. Actions that open a conversation or a screen beside it
+push Conversation (`Window::mobile_enter`, in `dispatch`); a wide window keeps
+Conversation, so narrowing it keeps what is open.
+
+**Back is Escape.** The Back button, the Back key and Android's Back (which
+Rune sends as `Key::Escape`, through `App::on_key`) all run
+`Window::escape`, which closes the topmost of the dialogs, menus, panels and
+composer states and, last, steps the stack out of the members page, the
+sheet and Conversation (`mobile_escape`). On Home it closes nothing, and
+Android leaves the app. `App::on_back_gesture` is set to a handler that
+declines: Android hands the system's Back to Rune only when the window has a
+handler, and a declined gesture falls back to Escape.
+
+Tests are in `src/tests/mobile_*.rs`, at 390×844. Screenshots at that size:
+`YAPFAST_UI=rune YAPFAST_RUNE_ARGS="--snap shot.png --settle --size 390x844"
+./target/fast/yapfast --preview`.
+
 ## Still to port
 
 Most of the desktop client is now ported to `yapfast-rune` (animated GIF/APNG/WebP/Lottie

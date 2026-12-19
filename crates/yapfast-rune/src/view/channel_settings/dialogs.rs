@@ -126,7 +126,7 @@ pub fn confirm_dialog(w: &Window, core: &ChannelSettingsScreen) -> El {
         look,
         col()
             .key("channel-settings/confirm-dialog")
-            .w(440.0)
+            .w(w.card_width(440.0))
             .padding(20.0)
             .gap(14.0)
             .radius(10.0)
@@ -240,7 +240,7 @@ pub fn add_dialog(w: &Window, core: &ChannelSettingsScreen) -> El {
         look,
         col()
             .key("channel-settings/add-dialog")
-            .w(400.0)
+            .w(w.card_width(400.0))
             .max_h(480.0)
             .padding(16.0)
             .gap(12.0)

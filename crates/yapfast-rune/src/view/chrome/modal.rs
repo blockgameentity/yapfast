@@ -29,7 +29,7 @@ pub(crate) fn panel(w: &Window, key: &str, title: &str, body: Vec<El>, buttons: 
     let look = &w.look;
     let mut card = col()
         .key(key.to_owned())
-        .w(440.0)
+        .w(w.card_width(440.0))
         .padding(16.0)
         .gap(12.0)
         .radius(12.0)

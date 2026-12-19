@@ -146,7 +146,7 @@ pub fn view(w: &Window) -> El {
     };
     let mut panel = col()
         .key("members")
-        .w(WIDTH)
+        .w(w.side(WIDTH))
         .h_full()
         .min_h(0.0)
         .fill(look.sidebar)
@@ -156,6 +156,7 @@ pub fn view(w: &Window) -> El {
                 .h(48.0)
                 .px(16.0)
                 .items_center()
+                .children(w.back_lead())
                 .child(text(tr("Members")).font(type_::TITLE).color(look.text)),
         )
         .child(super::kit::line(look));

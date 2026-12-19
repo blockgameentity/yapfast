@@ -29,6 +29,7 @@ pub fn new_thread_panel(w: &Window, form: &NewThread) -> El {
         .px(12.0)
         .gap(8.0)
         .items_center()
+        .children(w.back_lead())
         .child(
             text(tr("New Thread"))
                 .font(type_::TITLE)
@@ -161,7 +162,7 @@ pub fn new_thread_panel(w: &Window, form: &NewThread) -> El {
 
     let mut panel = col()
         .key("new-thread/panel")
-        .w(PANEL_WIDTH)
+        .w(w.side(PANEL_WIDTH))
         .h_full()
         .min_h(0.0)
         .fill(look.sidebar)

@@ -328,7 +328,7 @@ pub fn ban_dialog(w: &Window, core: &ServerSettings, page: &BansPage) -> El {
     let name = user.username.as_deref().unwrap_or(&user.name);
     let mut body = col()
         .key("server-settings/ban-dialog")
-        .w(440.0)
+        .w(w.card_width(440.0))
         .max_w_full()
         .padding(20.0)
         .gap(12.0)

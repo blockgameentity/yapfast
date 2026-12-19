@@ -134,7 +134,7 @@ pub fn modal(w: &Window, dialog: &PersonDialog) -> El {
     let prompt = prompt(w.client.state(), dialog);
     let mut body = col()
         .key("person-dialog")
-        .w(440.0)
+        .w(w.card_width(440.0))
         .max_w_full()
         .padding(20.0)
         .gap(12.0)

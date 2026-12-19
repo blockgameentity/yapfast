@@ -143,15 +143,19 @@ pub fn view(w: &Window, core: &ServerSettings) -> El {
     if (core.changed() || core.saving) && !core.immediate() {
         right = right.child(bar(w, core));
     }
-    let card = row()
-        .key("server-settings")
-        .w(900.0)
-        .h(640.0)
-        .max_w_full()
-        .radius(12.0)
-        .fill(look.chat)
-        .child(nav(w, core))
-        .child(right);
+    let card = if w.compact() {
+        super::mobile::sections(w, "server-settings", nav(w, core), right, w.mobile.detail)
+    } else {
+        row()
+            .key("server-settings")
+            .w(900.0)
+            .h(640.0)
+            .max_w_full()
+            .radius(12.0)
+            .fill(look.chat)
+            .child(nav(w, core))
+            .child(right)
+    };
     let mut layers = rune::el()
         .key("server-settings/layers")
         .absolute(0.0, 0.0)
@@ -216,7 +220,7 @@ fn nav(w: &Window, core: &ServerSettings) -> El {
         .unwrap_or_default();
     let mut column = col()
         .key("server-settings/nav")
-        .w(220.0)
+        .w(w.side(220.0))
         .h_full()
         .padding(12.0)
         .gap(2.0)
@@ -245,6 +249,7 @@ fn nav(w: &Window, core: &ServerSettings) -> El {
             false,
             move |w| {
                 w.server_settings_ui.open = None;
+                w.mobile.detail = true;
                 w.dispatch(Action::ServerSettingsSection(section));
             },
         ));

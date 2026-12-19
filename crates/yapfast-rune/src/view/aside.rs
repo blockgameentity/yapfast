@@ -33,6 +33,7 @@ pub fn panel(w: &Window) -> El {
         .px(12.0)
         .gap(6.0)
         .items_center()
+        .children(w.back_lead())
         .child(text("🧵").font(type_::ROW).color(look.faint))
         .child(
             text(title.to_owned())
@@ -148,7 +149,7 @@ pub fn panel(w: &Window) -> El {
 
     col()
         .key("aside/panel")
-        .w(PANEL_WIDTH)
+        .w(w.side(PANEL_WIDTH))
         .h_full()
         .min_h(0.0)
         .fill(look.sidebar)

@@ -49,7 +49,7 @@ pub fn pins(w: &Window, pins: &Pins) -> El {
     }
     col()
         .key("pins")
-        .w(WIDTH)
+        .w(w.side(WIDTH))
         .h_full()
         .min_h(0.0)
         .fill(look.sidebar)
@@ -59,6 +59,7 @@ pub fn pins(w: &Window, pins: &Pins) -> El {
                 .h(48.0)
                 .px(12.0)
                 .items_center()
+                .children(w.back_lead())
                 .child(
                     text(tr("Pinned Messages"))
                         .font(type_::TITLE)
@@ -312,7 +313,7 @@ pub fn search(w: &Window, search: &Search) -> El {
 
     col()
         .key("search")
-        .w(WIDTH)
+        .w(w.side(WIDTH))
         .h_full()
         .min_h(0.0)
         .fill(look.sidebar)
@@ -322,6 +323,7 @@ pub fn search(w: &Window, search: &Search) -> El {
                 .h(48.0)
                 .px(12.0)
                 .items_center()
+                .children(w.back_lead())
                 .child(
                     text(tr("Search Results"))
                         .font(type_::TITLE)

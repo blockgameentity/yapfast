@@ -221,7 +221,7 @@ pub fn modal(w: &Window, prompt: &MfaPrompt) -> El {
     };
     let mut card = col()
         .key("mfa/modal")
-        .w(420.0)
+        .w(w.card_width(420.0))
         .padding(20.0)
         .gap(12.0)
         .radius(12.0)
