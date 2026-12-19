@@ -43,6 +43,7 @@ mod servers;
 mod servers_a;
 mod settings;
 mod settings_catalog;
+mod shortcuts;
 mod themes;
 mod threads;
 mod updates;

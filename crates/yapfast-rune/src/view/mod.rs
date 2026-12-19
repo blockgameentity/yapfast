@@ -27,7 +27,7 @@ pub(crate) mod forum;
 mod forward;
 pub(crate) mod friends;
 pub(crate) mod friends_extra;
-mod header;
+pub(crate) mod header;
 pub(crate) mod header_popovers;
 pub(crate) mod inbox;
 pub(crate) mod info_cards;

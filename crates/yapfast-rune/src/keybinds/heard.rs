@@ -54,7 +54,8 @@ impl Window {
             _ => None,
         };
         let base = tx.key_base().map(String::from);
-        self.keybind_key(tx.physical_key(), base.as_deref().or(text), true)
+        let taken = self.keybind_key(tx.physical_key(), base.as_deref().or(text), true);
+        taken || self.shortcut_key(event)
     }
 
     /// A key coming up; a modifier alone comes up by `modifier_key` as well,

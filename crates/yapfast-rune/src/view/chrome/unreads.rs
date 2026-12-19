@@ -515,3 +515,20 @@ pub(crate) fn more_with_mentions(w: &Window) -> Vec<El> {
         })
         .collect()
 }
+
+impl Window {
+    /// Ctrl+Shift+E, as Discord's: the Unreads tab's top room that isn't
+    /// folded is marked read, while the tab shows.
+    pub(crate) fn mark_top_unread(&mut self) {
+        if !self.inbox_ui.open || self.inbox_ui.tab != crate::view::inbox::InboxTab::Unreads {
+            return;
+        }
+        let top = blocks(self)
+            .iter()
+            .find(|block| !self.areas.chrome.folded.contains(&block.room.id))
+            .map(|block| block.room.id.clone());
+        if let Some(room) = top {
+            mark_read(self, &room);
+        }
+    }
+}

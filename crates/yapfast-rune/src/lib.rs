@@ -39,6 +39,7 @@ mod pump;
 mod rail;
 mod see_through;
 mod shell;
+mod shortcuts;
 mod sidebar_rows;
 mod staging;
 #[cfg_attr(desktop, path = "tray.rs")]

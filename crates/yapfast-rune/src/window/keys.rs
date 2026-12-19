@@ -176,7 +176,7 @@ impl Window {
     }
 
     /// The dialogs Escape cancels before anything under them.
-    fn escape_dialog_action(&self) -> Option<Action> {
+    pub(crate) fn escape_dialog_action(&self) -> Option<Action> {
         let state = self.client.state();
         if !state.mfa.is_empty() {
             Some(Action::CancelMfa)
@@ -188,7 +188,7 @@ impl Window {
     }
 
     /// The core's modals, topmost first.
-    fn escape_modal_action(&self) -> Option<Action> {
+    pub(crate) fn escape_modal_action(&self) -> Option<Action> {
         let state = self.client.state();
         let action = if state.select_menu.is_some() {
             Action::CloseSelect

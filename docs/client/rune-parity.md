@@ -59,8 +59,8 @@ windows (`Tx::open_shared_window`, `AppHandle::open_shared_window`).
 
 | Feature | iced | Rune | Notes |
 |---|---|---|---|
-| The keymap file's shortcuts: Help, Mute, Deafen, Pins, Inbox, Mark top inbox, Members, Emoji, Stickers, Upload, Copy link, Join server, Current call, Answer, Start call, Previous and Next server | `shortcuts.rs` | missing | Rune has Ctrl+K, Ctrl+, and Alt+Left/Right only; the Keybinds page lists the rest |
-| Page Up and Down scroll the list opened last by 0.9 of its height, Shift+Page Up to the first unread, Shift+Page Down | `paging.rs` | missing | |
+| The keymap file's shortcuts: Help, Mute, Deafen, Pins, Inbox, Mark top inbox, Members, Emoji, Stickers, Upload, Copy link, Join server, Current call, Answer, Start call, Previous and Next server | `shortcuts.rs` | done | `shortcuts.rs`, heard before the focus does; a custom keybind on the same chord doesn't yet take priority |
+| Page Up and Down scroll the list opened last by 0.9 of its height, Shift+Page Up to the first unread, Shift+Page Down | `paging.rs` | partial | Rune's own Page Up and Down scroll the nearest list; Shift+Page Up jumps to the first unread; Escape's last step isn't ported |
 | The keyboard through the messages (Alt+Up from the composer, arrows, Home/End, letter keys) | `timeline/keys.rs` | missing | |
 | A configured keybind has priority over the built-in with the same chord | `shortcuts.rs` (`custom_owns`) | partial | follows when the shortcuts exist |
 | An unidentified key in a keybind, mouse buttons in a keybind | `keybinds.rs` | impossible | Rune hears identified keys, and no mouse button, in its key hooks |

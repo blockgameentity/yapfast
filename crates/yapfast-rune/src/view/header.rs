@@ -109,6 +109,31 @@ pub(crate) fn close_side_panels(w: &mut Window) {
     }
 }
 
+/// The pins panel opens or closes.
+pub(crate) fn toggle_pins(w: &mut Window) {
+    let open = w.client.state().pins.is_some();
+    if !open {
+        close_side_panels(w);
+    }
+    w.dispatch(Action::ShowPins(!open));
+}
+
+/// The member list opens, or closes while it `showing`; a panel that covers
+/// it closes first.
+pub(crate) fn toggle_members(w: &mut Window, showing: bool) {
+    let covered = w.client.state().profile.is_some()
+        || w.client.state().pins.is_some()
+        || w.client.state().search_shown().is_some();
+    close_side_panels(w);
+    if w.client.state().pins.is_some() {
+        w.dispatch(Action::ShowPins(false));
+    }
+    if w.client.state().search_shown().is_some() {
+        w.dispatch(Action::Search(String::new()));
+    }
+    w.roster.open = Some(covered || !showing);
+}
+
 /// The header of `room`, with the member list `members` showing or not.
 pub fn bar(w: &Window, room: &ChatRoom, members: bool) -> El {
     let look = &w.look;
@@ -201,12 +226,7 @@ pub fn bar(w: &Window, room: &ChatRoom, members: bool) -> El {
             "📌",
             tr("Pinned messages"),
             open,
-            move |w, _| {
-                if !open {
-                    close_side_panels(w);
-                }
-                w.dispatch(Action::ShowPins(!open));
-            },
+            |w, _| toggle_pins(w),
         ));
     }
     if state.discord_online && state.dm_that(|can| can.group_dms).is_some() && room.direct {
@@ -246,19 +266,7 @@ pub fn bar(w: &Window, room: &ChatRoom, members: bool) -> El {
             face,
             label,
             active,
-            move |w, _| {
-                let covered = w.client.state().profile.is_some()
-                    || w.client.state().pins.is_some()
-                    || w.client.state().search_shown().is_some();
-                close_side_panels(w);
-                if w.client.state().pins.is_some() {
-                    w.dispatch(Action::ShowPins(false));
-                }
-                if w.client.state().search_shown().is_some() {
-                    w.dispatch(Action::Search(String::new()));
-                }
-                w.roster.open = Some(covered || !members);
-            },
+            move |w, _| toggle_members(w, members),
         ));
     } else if room.direct && room.person.is_some() {
         let open = state.profile.is_some();
