@@ -481,7 +481,6 @@ fn file_upload(w: &Window, idx: usize, field: &ModalField) -> El {
 impl Window {
     /// The system's file dialog for a bot form's file upload.
     fn pick_modal_files(&mut self, index: usize) {
-        let runtime = self.client.runtime().clone();
-        self.pump.pick_modal_files(&runtime, index);
+        self.ask(crate::dialogs::Ask::ModalFiles(index));
     }
 }

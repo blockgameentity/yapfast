@@ -9,34 +9,29 @@ use std::sync::Arc;
 use rune::{El, GrowthSpec, ScrollSpec, col, el, row, text};
 use yapfast_core::{application::Action, chat::ChatMessage, i18n::tr};
 
-use super::kit::{Kind, button, initials};
+use super::{kit::initials, message_cards, message_extras, timeline_edges};
 use crate::{
     look::{rgb, type_},
     window::Window,
 };
 
 const AVATAR: f32 = 40.0;
-const GUTTER: f32 = 16.0;
+pub(super) const GUTTER: f32 = 16.0;
 
 pub fn view(w: &Window) -> El {
-    let look = &w.look;
     let state = w.client.state();
     let messages = &state.messages;
-    let mut stack = col().key("timeline/top").w_full().pt(16.0);
-    if !state.history_start && !messages.is_empty() {
-        let label = if state.loading_history {
-            tr("Loading...")
-        } else {
-            "Load earlier messages"
-        };
-        stack = stack.child(row().w_full().justify_center().py(8.0).child(button(
-            look,
-            "timeline/earlier",
-            label,
-            Kind::Plain,
-            (!state.loading_history).then_some(|w: &mut Window| w.dispatch(Action::Earlier)),
-        )));
+    let mut stack = col().key("timeline/top").w_full();
+    if let Some(bar) = timeline_edges::unread_bar(w) {
+        stack = stack.child(bar);
     }
+    stack = if messages.is_empty() {
+        stack.child(timeline_edges::conversation_start(w))
+    } else {
+        stack
+            .child(el().h(16.0))
+            .child(timeline_edges::history_edge(w))
+    };
     let rows = col()
         .key("timeline/rows")
         .w_full()
@@ -66,15 +61,18 @@ pub fn view(w: &Window) -> El {
             },
         )
         .on_visible_rows(Window::timeline_visible);
-    col()
+    let mut timeline = col()
         .key("timeline")
         .w_full()
         .grow(1.0)
         .min_h(0.0)
         .scroll(ScrollSpec { stick_bottom: true })
         .child(stack)
-        .child(rows)
-        .child(el().h(16.0))
+        .child(rows);
+    if let Some(newer) = timeline_edges::newer_edge(w) {
+        timeline = timeline.child(newer);
+    }
+    timeline.child(el().h(16.0))
 }
 
 /// Whether `message` sits under `before` without its sender's name again.
@@ -90,29 +88,7 @@ fn message_row(w: &Window, message: &Arc<ChatMessage>, joined: bool) -> El {
     if message.blocked || message.ignored {
         let key = format!("hidden/{}", message.item);
         if !w.revealed.contains(&key) {
-            let reason = if message.blocked {
-                "Blocked message"
-            } else {
-                "Ignored message"
-            };
-            return row()
-                .w_full()
-                .px(GUTTER)
-                .py(8.0)
-                .gap(8.0)
-                .items_center()
-                .child(text(reason).font(type_::SMALL).color(look.muted))
-                .child(
-                    text("Show Message")
-                        .key(&key)
-                        .role("button")
-                        .focusable(true)
-                        .font(type_::ROW)
-                        .color(look.secondary)
-                        .on_press(move |w: &mut Window| {
-                            w.revealed.insert(key.clone());
-                        }),
-                );
+            return message_extras::hidden(w, message, key, joined);
         }
     }
     let body_ink = if message.deleted {
@@ -129,6 +105,15 @@ fn message_row(w: &Window, message: &Arc<ChatMessage>, joined: bool) -> El {
                 .color(name_ink)
                 .truncate(),
         );
+        // OP gives way to the APP tag, as in Discord's client.
+        if !message.bot && message_extras::post_author(w).is_some_and(|op| op == message.sender) {
+            head = head.child(
+                el().px(4.0)
+                    .radius(4.0)
+                    .fill(look.accent)
+                    .child(text(tr("OP")).font(type_::SMALL).color(look.on_accent)),
+            );
+        }
         if message.bot || message.webhook {
             head = head.child(
                 el().px(4.0)
@@ -145,6 +130,12 @@ fn message_row(w: &Window, message: &Arc<ChatMessage>, joined: bool) -> El {
             ),
         );
     }
+    if let Some(used) = &message.used {
+        body = body.child(message_extras::used(w, used));
+    }
+    if message.forwarded {
+        body = body.child(message_extras::forwarded(w));
+    }
     if let Some(reply) = &message.reply {
         body = body.child(
             text(format!("↪ {}: {}", reply.author, reply.body))
@@ -158,7 +149,14 @@ fn message_row(w: &Window, message: &Arc<ChatMessage>, joined: bool) -> El {
     } else if !message.body.is_empty() {
         body = body.child(super::markdown::view(w, message, body_ink));
     }
+    if message.flags & message_extras::LOADING != 0 {
+        body = body.child(message_extras::thinking(w, message));
+    }
+    let previews = w.prefs.link_previews;
     if !message.deleted {
+        for card in message_cards::invites(w, message.own, &message.body) {
+            body = body.child(card);
+        }
         for (index, file) in message.attachments.iter().enumerate() {
             if matches!(
                 file.placement,
@@ -167,8 +165,12 @@ fn message_row(w: &Window, message: &Arc<ChatMessage>, joined: bool) -> El {
                 body = body.child(super::attachment::view(w, &message.item, index, file));
             }
         }
-        for (index, embed) in message.embeds.iter().enumerate() {
-            body = body.child(super::embed::view(w, message, index, embed));
+        if previews {
+            for (index, embed) in message.embeds.iter().enumerate() {
+                body = body.child(super::embed::view(w, message, index, embed));
+            }
+        } else if let Some(hidden) = super::embed::hidden_card(message) {
+            body = body.child(text(hidden).font(type_::BODY).color(look.muted));
         }
     }
     if message.edited {
@@ -182,9 +184,6 @@ fn message_row(w: &Window, message: &Arc<ChatMessage>, joined: bool) -> El {
     }
     if let Some(cards) = super::interactions::message_cards(w, message) {
         body = body.child(cards);
-    }
-    if let Some(thread) = &message.thread {
-        body = body.child(super::threads::message_link(w, thread));
     }
     if let Some(extra) = crate::plugins::plugin_message(w, &message.item) {
         body = body.child(extra);
@@ -236,9 +235,23 @@ fn message_row(w: &Window, message: &Arc<ChatMessage>, joined: bool) -> El {
                         });
                     });
             }
-            chips = chips.child(chip);
+            chips = chips.child(super::reaction_tip::on_chip(
+                w,
+                chip,
+                &message.item,
+                &reaction.key,
+            ));
         }
         body = body.child(chips);
+    }
+    if let Some(delivery) = message_extras::delivery(w, message) {
+        body = body.child(delivery);
+    }
+    if message.flags & message_extras::EPHEMERAL != 0 {
+        body = body.child(message_extras::ephemeral(w, message));
+    }
+    if let Some(thread) = &message.thread {
+        body = body.child(message_cards::thread(w, thread, message.notice.is_some()));
     }
     let compact = w.prefs.message_display_compact;
     let lead = if compact {
@@ -275,7 +288,15 @@ fn message_row(w: &Window, message: &Arc<ChatMessage>, joined: bool) -> El {
         .gap(if compact { 0.0 } else { GUTTER })
         .hover(look.hover.alpha(0.5))
         .child(lead);
-    super::actions::message(w, message, body, container)
+    let row = super::actions::message(w, message, body, container);
+    let state = w.client.state();
+    if !state.caught_up && state.first_unread.as_deref() == Some(message.item.as_str()) {
+        return col()
+            .w_full()
+            .child(timeline_edges::new_marker(w))
+            .child(row);
+    }
+    row
 }
 
 /// A reaction's emoji, or a custom emoji's name until its picture is

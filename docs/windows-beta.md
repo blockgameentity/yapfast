@@ -213,6 +213,13 @@ data folder; uninstalling removes the key. Each toast's author picture goes in
 `notifications\0.png` to `19.png`, in turn. Toasts are silent, since Yapfast
 plays its own sounds.
 
+The Rune window (`docs/client/rune.md`) posts the same toasts through
+`rune-notify` under the same ID and icon file; it keeps no picture files of
+its own: `rune-notify` writes each author picture to a private folder under
+the temp directory, and runs the toast calls on its own thread. Real
+Windows has not run it yet: check a toast shows with Yapfast's name and
+icon, and that a click opens its conversation.
+
 Clicking a toast while Yapfast runs opens its conversation, through the toast's
 `Activated` event, for the last 20 shown: as many as the notification center
 keeps of an app's. Yapfast registers no COM activator, so a toast clicked after

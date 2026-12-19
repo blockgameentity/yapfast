@@ -3,11 +3,13 @@
 //! and Permissions (per-role/member overwrites, private channel toggle, sync
 //! with category), plus Delete Channel for authorized accounts.
 
+mod dialogs;
+mod overview;
 mod permissions;
 
 use rune::{El, ScrollSpec, TextEdit, col, el, row, text};
 use yapfast_core::{
-    application::{Action, ChannelInput, ChannelSection, ChannelSettingsScreen, SLOWMODES},
+    application::{Action, ChannelInput, ChannelSection, ChannelSettingsScreen},
     chat::ChannelKind,
     i18n::tr,
 };
@@ -31,7 +33,6 @@ pub struct ChannelSettingsUi {
     told_topic: String,
     pub add_query: TextEdit,
     told_add_query: String,
-    region_open: bool,
 }
 
 fn sync_field(edit: &mut TextEdit, told: &mut String, core: &str) -> Option<String> {
@@ -85,6 +86,16 @@ impl Window {
                 }
             }
         }
+        if let Some(adding) = &self
+            .client
+            .state()
+            .channel_settings
+            .as_ref()
+            .and_then(|c| c.permissions.adding.as_ref())
+        {
+            let urls = self.missing(adding.found.iter().map(|m| m.avatar.as_str()));
+            self.load(urls);
+        }
         for action in actions {
             self.client.dispatch(action);
         }
@@ -94,10 +105,6 @@ impl Window {
         let Some(core) = self.client.state().channel_settings.as_ref() else {
             return false;
         };
-        if self.channel_settings_ui.region_open {
-            self.channel_settings_ui.region_open = false;
-            return true;
-        }
         if core.permissions.adding.is_some() {
             self.dispatch(Action::ChannelSettings(ChannelInput::Adding(false)));
             return true;
@@ -114,7 +121,7 @@ impl Window {
 pub fn view(w: &Window, core: &ChannelSettingsScreen) -> El {
     let look = &w.look;
     let body_content = match core.section {
-        ChannelSection::Overview => overview(w, core),
+        ChannelSection::Overview => overview::overview(w, core),
         ChannelSection::Permissions => permissions::view(w, core),
     };
     let mut page = col().w_full().padding(24.0).gap(20.0).child(body_content);
@@ -162,6 +169,8 @@ pub fn view(w: &Window, core: &ChannelSettingsScreen) -> El {
 
     let card = row()
         .key("channel-settings")
+        .role("dialog")
+        .label(tr("Channel settings"))
         .w(900.0)
         .h(640.0)
         .max_w_full()
@@ -176,9 +185,9 @@ pub fn view(w: &Window, core: &ChannelSettingsScreen) -> El {
         .h_full()
         .child(over(look, card).key("channel-settings/backdrop"));
     if core.permissions.confirm.is_some() {
-        layers = layers.child(permissions::confirm_dialog(w, core));
+        layers = layers.child(dialogs::confirm_dialog(w, core));
     } else if core.permissions.adding.is_some() {
-        layers = layers.child(permissions::add_dialog(w, core));
+        layers = layers.child(dialogs::add_dialog(w, core));
     }
     layers
 }
@@ -218,7 +227,11 @@ fn nav(w: &Window, core: &ChannelSettingsScreen) -> El {
         column = column.child(line(look)).child(nav_row(
             look,
             "delete",
-            tr("Delete Channel"),
+            if core.kind == ChannelKind::Category {
+                tr("Delete Category")
+            } else {
+                tr("Delete Channel")
+            },
             false,
             true,
             |w| w.dispatch(Action::ChannelSettings(ChannelInput::Delete)),
@@ -260,170 +273,6 @@ fn nav_row(
                 })
                 .truncate(),
         )
-}
-
-fn slowmode_label(secs: u32) -> String {
-    match secs {
-        0 => tr("Off").to_owned(),
-        s if s < 60 => format!("{s}s"),
-        s if s < 3600 => format!("{}m", s / 60),
-        s => format!("{}h", s / 3600),
-    }
-}
-
-fn overview(w: &Window, core: &ChannelSettingsScreen) -> El {
-    let look = &w.look;
-    let Some((_, draft)) = &core.overview else {
-        return col()
-            .w_full()
-            .gap(12.0)
-            .child(form::title(look, tr("Overview")))
-            .child(form::note(look, tr("Loading...")));
-    };
-
-    let mut body = col()
-        .w_full()
-        .gap(20.0)
-        .child(form::title(look, tr("Overview")))
-        .child(form::group([
-            form::heading(look, tr("Channel Name")),
-            form::field(
-                look,
-                &w.channel_settings_ui.name,
-                "channel-settings/name",
-                tr("Channel Name"),
-                tr("channel-name"),
-                |w| &mut w.channel_settings_ui.name,
-            ),
-        ]));
-
-    if core.kind == ChannelKind::Text {
-        let step = SLOWMODES
-            .iter()
-            .position(|&s| s == draft.slowmode)
-            .unwrap_or(0);
-        let prev = SLOWMODES[step.saturating_sub(1)];
-        let next = SLOWMODES[(step + 1).min(SLOWMODES.len() - 1)];
-        body = body
-            .child(form::group([
-                form::heading(look, tr("Channel Topic")),
-                form::field(
-                    look,
-                    &w.channel_settings_ui.topic,
-                    "channel-settings/topic",
-                    tr("Channel Topic"),
-                    tr("Let everyone know how to use this channel!"),
-                    |w| &mut w.channel_settings_ui.topic,
-                ),
-            ]))
-            .child(form::group([
-                form::heading(look, tr("Slowmode")),
-                row()
-                    .w_full()
-                    .gap(8.0)
-                    .items_center()
-                    .child(small_button(
-                        look,
-                        "channel-settings/slowmode-prev",
-                        "-",
-                        Kind::Plain,
-                        move |w| w.dispatch(Action::ChannelSettings(ChannelInput::Slowmode(prev))),
-                    ))
-                    .child(
-                        text(slowmode_label(draft.slowmode))
-                            .font(type_::NAME)
-                            .color(look.text)
-                            .w(64.0)
-                            .align(rune::Align::Center),
-                    )
-                    .child(small_button(
-                        look,
-                        "channel-settings/slowmode-next",
-                        "+",
-                        Kind::Plain,
-                        move |w| w.dispatch(Action::ChannelSettings(ChannelInput::Slowmode(next))),
-                    )),
-            ]))
-            .child(form::switch(
-                look,
-                "channel-settings/nsfw",
-                tr("Age-Restricted Channel"),
-                Some(tr(
-                    "Users will need to confirm they are of over legal age to view in the content in this channel.",
-                )),
-                draft.nsfw,
-                (!core.saving)
-                    .then(|| form::act(ChannelInput::Nsfw(!draft.nsfw), Action::ChannelSettings)),
-            ));
-    }
-
-    if core.region_override {
-        let current_name = draft
-            .rtc_region
-            .as_deref()
-            .and_then(|id| draft.voice_regions.iter().find(|r| r.id == id))
-            .map(|r| r.name.as_str())
-            .unwrap_or_else(|| tr("Automatic"));
-        let mut region_col = col().w_full().gap(6.0).child(small_button(
-            look,
-            "channel-settings/region-toggle",
-            current_name,
-            Kind::Plain,
-            |w| {
-                w.channel_settings_ui.region_open = !w.channel_settings_ui.region_open;
-            },
-        ));
-        if w.channel_settings_ui.region_open {
-            region_col = region_col.child(
-                row()
-                    .key("channel-settings/region/auto")
-                    .role("button")
-                    .label(tr("Automatic"))
-                    .focusable(true)
-                    .w_full()
-                    .h(30.0)
-                    .px(10.0)
-                    .items_center()
-                    .radius(4.0)
-                    .fill(look.raised)
-                    .hover(look.hover)
-                    .on_press(|w: &mut Window| {
-                        w.channel_settings_ui.region_open = false;
-                        w.dispatch(Action::ChannelSettings(ChannelInput::Region(None)));
-                    })
-                    .child(text(tr("Automatic")).font(type_::ROW).color(look.text)),
-            );
-            for region in draft.voice_regions.iter() {
-                let id = region.id.clone();
-                region_col = region_col.child(
-                    row()
-                        .key(format!("channel-settings/region/{}", region.id))
-                        .role("button")
-                        .label(region.name.as_str())
-                        .focusable(true)
-                        .w_full()
-                        .h(30.0)
-                        .px(10.0)
-                        .items_center()
-                        .radius(4.0)
-                        .fill(look.raised)
-                        .hover(look.hover)
-                        .on_press(move |w: &mut Window| {
-                            w.channel_settings_ui.region_open = false;
-                            w.dispatch(Action::ChannelSettings(ChannelInput::Region(Some(
-                                id.clone(),
-                            ))));
-                        })
-                        .child(text(region.name.clone()).font(type_::ROW).color(look.text)),
-                );
-            }
-        }
-        body = body.child(form::group([
-            form::heading(look, tr("Region Override")),
-            region_col,
-        ]));
-    }
-    body
 }
 
 fn bar(w: &Window, core: &ChannelSettingsScreen) -> El {

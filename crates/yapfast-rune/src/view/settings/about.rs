@@ -9,7 +9,7 @@ use yapfast_core::{
     i18n::{self, tr},
 };
 
-use super::{Section, toggle_row};
+use super::{Section, form, toggle_row};
 use crate::{
     look::{Look, type_},
     view::kit::{Kind, presence_color, small_button},
@@ -77,6 +77,7 @@ pub(super) fn about_page(w: &Window) -> El {
         .key("settings/copy-version")
         .role("button")
         .label(tr("Copy version"))
+        .description(tr("Click to copy"))
         .focusable(true)
         .h(30.0)
         .px(10.0)
@@ -143,6 +144,13 @@ pub(super) fn about_page(w: &Window) -> El {
                 },
             ));
         }
+        page = page.child(form::line_row(
+            w,
+            "settings/auto-update",
+            tr("Install updates automatically"),
+            tr("Not available yet."),
+            Some(form::pill(w, false)),
+        ));
     }
     let link = |key: &str, label: &str, page: &'static str| {
         small_button(

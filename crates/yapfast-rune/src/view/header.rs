@@ -1,0 +1,352 @@
+//! The open conversation's header: its name, then the buttons for its call,
+//! threads, notifications, pins, the people it holds, search, the inbox and
+//! help. Each button's name is its label and its tooltip, as Discord's
+//! toolbar words them.
+
+use rune::{Align, El, Tx, el, row, text, text_input};
+use yapfast_core::{
+    application::{Action, MenuChoice},
+    chat::ChatRoom,
+    i18n::{self, tr},
+};
+
+use crate::{look::type_, window::Window};
+
+const SUPPORT: &str = "https://support.discord.com";
+
+/// A header button: `face` on its key, named `label`, lit while its panel is
+/// open, and what it does.
+fn tool(
+    w: &Window,
+    key: &'static str,
+    face: &str,
+    label: &str,
+    lit: bool,
+    press: impl Fn(&mut Window, &mut Tx) + 'static,
+) -> El {
+    let look = &w.look;
+    row()
+        .key(key)
+        .role("button")
+        .label(label)
+        .help(label)
+        .focusable(true)
+        .px(10.0)
+        .h(30.0)
+        .center()
+        .radius(6.0)
+        .fill(if lit { look.active } else { look.chat })
+        .hover(look.hover)
+        .child(
+            text(face.to_owned())
+                .font(type_::SMALL)
+                .color(look.secondary),
+        )
+        .on_press(press)
+}
+
+/// What the search field says: where it looks, the server or the room.
+fn search_label(w: &Window, room: &ChatRoom) -> String {
+    let state = w.client.state();
+    let place = state.search_place();
+    let name = place
+        .as_deref()
+        .and_then(|place| state.servers.iter().find(|server| server.id == place))
+        .map_or(room.name.as_str(), |server| server.name.as_str());
+    i18n::fill(tr("Search {}"), &[&name])
+}
+
+/// The call buttons of a DM or group: join or start the voice call, and
+/// start one with video.
+fn calls(w: &Window, room: &ChatRoom, out: &mut Vec<El>) {
+    let state = w.client.state();
+    let here = state.voice.room.as_deref() == Some(room.id.as_str());
+    if !room.direct || !room.capabilities.dm_calls || room.request || here {
+        return;
+    }
+    let going = !room.people.is_empty();
+    let can = state.can_join_voice(&room.id);
+    let id = room.id.clone();
+    let label = if going {
+        tr("Join Voice Call")
+    } else {
+        tr("Start Voice Call")
+    };
+    out.push(tool(
+        w,
+        "conversation/call",
+        "📞",
+        label,
+        false,
+        move |w, _| {
+            if can {
+                w.dispatch(Action::RequestJoinVoice(id.clone()));
+            }
+        },
+    ));
+    if !going {
+        let id = room.id.clone();
+        out.push(tool(
+            w,
+            "conversation/video",
+            "🎥",
+            tr("Start Video Call"),
+            false,
+            move |w, _| {
+                if can {
+                    w.dispatch(Action::StartVideoCall(id.clone()));
+                }
+            },
+        ));
+    }
+}
+
+/// A panel opens over the right column, so the ones it replaces close first.
+fn close_side_panels(w: &mut Window) {
+    if w.client.state().profile.is_some() {
+        w.save_profile_note();
+        w.dispatch(Action::CloseProfile);
+    }
+}
+
+/// The header of `room`, with the member list `members` showing or not.
+pub fn bar(w: &Window, room: &ChatRoom, members: bool) -> El {
+    let look = &w.look;
+    let state = w.client.state();
+    let glyph = if room.direct {
+        "@"
+    } else if room.voice {
+        "🔊"
+    } else if room.forum {
+        "💬"
+    } else {
+        "#"
+    };
+    let mut name = row()
+        .key("conversation/name")
+        .gap(8.0)
+        .items_center()
+        .min_w(0.0)
+        .child(text(glyph).font(type_::TITLE).color(look.faint))
+        .child(
+            text(room.name.clone())
+                .font(type_::TITLE)
+                .color(look.text)
+                .truncate(),
+        );
+    // A group's name edits in place, as Discord's does.
+    if state.discord_online && room.direct && room.person.is_none() {
+        let id = room.id.clone();
+        name = name
+            .role("button")
+            .label(tr("Edit Group"))
+            .help(tr("Edit Group"))
+            .focusable(true)
+            .hover(look.hover)
+            .on_press(move |w: &mut Window| w.dispatch(Action::OpenGroupEdit(id.clone())));
+    }
+    let mut tools: Vec<El> = Vec::new();
+    if room.voice_chat() {
+        let chat_open = state.voice_chat;
+        let label = if chat_open {
+            tr("Show voice channel")
+        } else {
+            tr("Open chat")
+        };
+        tools.push(tool(
+            w,
+            "voice/chat-toggle",
+            if chat_open { "🔊" } else { "💬" },
+            label,
+            chat_open,
+            move |w, _| w.dispatch(Action::ShowVoiceChat(!chat_open)),
+        ));
+    }
+    calls(w, room, &mut tools);
+    if state.threads_channel().is_some() {
+        let open = state.thread_list().is_some();
+        tools.push(tool(
+            w,
+            "threads/toggle",
+            tr("Threads"),
+            tr("Threads"),
+            open,
+            move |w, _| w.dispatch(Action::ShowThreads(!open)),
+        ));
+    }
+    if state
+        .menu_choices(&room.id)
+        .contains(&MenuChoice::ChannelNotifications)
+    {
+        let bell_open = w.areas.messages.bell;
+        let label = if room.muted {
+            tr("Notification settings, muted")
+        } else {
+            tr("Notification settings")
+        };
+        tools.push(tool(
+            w,
+            "notify/toggle",
+            if room.muted { "🔕" } else { "🔔" },
+            label,
+            bell_open,
+            |w, _| w.areas.messages.bell = !w.areas.messages.bell,
+        ));
+    }
+    if room.capabilities.pins && !room.forum {
+        let open = state.pins.is_some();
+        tools.push(tool(
+            w,
+            "pins/toggle",
+            "📌",
+            tr("Pinned messages"),
+            open,
+            move |w, _| {
+                if !open {
+                    close_side_panels(w);
+                }
+                w.dispatch(Action::ShowPins(!open));
+            },
+        ));
+    }
+    if state.discord_online && state.dm_that(|can| can.group_dms).is_some() && room.direct {
+        let label = if room.person.is_some() {
+            tr("Add friends to DM")
+        } else {
+            tr("Add friends to the group")
+        };
+        let open = state.add_people.is_some();
+        tools.push(tool(w, "people/add", "👤+", label, open, move |w, _| {
+            w.dispatch(if open {
+                Action::CloseAddPeople
+            } else {
+                Action::OpenAddPeople
+            });
+        }));
+    }
+    if state.lists_members() {
+        let active = members
+            && state.profile.is_none()
+            && state.pins.is_none()
+            && state.search_shown().is_none();
+        let label = if active {
+            tr("Hide member list")
+        } else {
+            tr("Show member list")
+        };
+        let count = match room.members {
+            _ if room.forum => String::new(),
+            0 => String::new(),
+            n => i18n::trn("{n} member", "{n} members", n as usize),
+        };
+        let face = if count.is_empty() { "👥" } else { &count };
+        tools.push(tool(
+            w,
+            "members/toggle",
+            face,
+            label,
+            active,
+            move |w, _| {
+                let covered = w.client.state().profile.is_some()
+                    || w.client.state().pins.is_some()
+                    || w.client.state().search_shown().is_some();
+                close_side_panels(w);
+                if w.client.state().pins.is_some() {
+                    w.dispatch(Action::ShowPins(false));
+                }
+                if w.client.state().search_shown().is_some() {
+                    w.dispatch(Action::Search(String::new()));
+                }
+                w.roster.open = Some(covered || !members);
+            },
+        ));
+    } else if room.direct && room.person.is_some() {
+        let open = state.profile.is_some();
+        let dm = room.id.clone();
+        let label = if open {
+            tr("Hide profile")
+        } else {
+            tr("Show profile")
+        };
+        tools.push(tool(
+            w,
+            "profile/toggle",
+            "👤",
+            label,
+            open,
+            move |w, _| {
+                if w.client.state().profile.is_some() {
+                    w.save_profile_note();
+                    w.dispatch(Action::CloseProfile);
+                } else {
+                    w.dispatch(Action::ShowDmProfile(dm.clone()));
+                }
+            },
+        ));
+    }
+    // The compact layout shows the name beside Back, and the buttons in the
+    // sheet that More opens.
+    let title = w.compact().then(|| name.clone());
+    let mut header = if title.is_some() {
+        super::mobile::tools(w)
+    } else {
+        row()
+            .key("conversation/header")
+            .w_full()
+            .h(48.0)
+            .px(16.0)
+            .gap(8.0)
+            .items_center()
+            .child(name)
+            .child(el().grow(1.0))
+    };
+    for button in tools {
+        header = header.child(button);
+    }
+    if state.search_place().is_some() {
+        let words = search_label(w, room);
+        header = header.child(
+            text_input(&w.search_input, type_::SMALL)
+                .key("search/input")
+                .label(&words)
+                .placeholder(words, look.faint)
+                .align_y(Align::Center)
+                .color(look.text)
+                .w(180.0)
+                .h(30.0)
+                .px(10.0)
+                .radius(6.0)
+                .fill(look.field)
+                .on_edit(|w: &mut Window| &mut w.search_input)
+                .on_submit(|w: &mut Window, _| {
+                    let query = w.search_input.text.trim().to_owned();
+                    if query.is_empty() {
+                        w.dispatch(Action::Search(String::new()));
+                    } else {
+                        close_side_panels(w);
+                        if w.client.state().pins.is_some() {
+                            w.dispatch(Action::ShowPins(false));
+                        }
+                        w.dispatch(Action::Search(query));
+                    }
+                }),
+        );
+    }
+    let inbox_open = w.inbox_ui.open;
+    let header = header
+        .child(tool(
+            w,
+            "inbox/toggle",
+            tr("Inbox"),
+            tr("Inbox"),
+            inbox_open,
+            |w, _| w.toggle_inbox(),
+        ))
+        .child(tool(w, "help/open", "?", tr("Help"), false, |_, tx| {
+            let _ = tx.open_url(SUPPORT);
+        }));
+    match title {
+        Some(title) => super::mobile::header(w, title, header),
+        None => header,
+    }
+}

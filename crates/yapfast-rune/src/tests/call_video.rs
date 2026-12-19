@@ -92,7 +92,8 @@ fn voice_stage_renders_video_tiles_watch_button_and_share_controls() {
     // u1 is already being watched, so Watch only appears on u2.
     assert!(rt.find("voice/watch/u1").is_none());
     assert!(rt.find("voice/watch/u2").is_some());
-    assert!(rt.find("stage/share").is_some());
+    assert!(rt.find("stage/more").is_some());
+    assert!(rt.find("stage/leave").is_some());
 }
 
 #[test]

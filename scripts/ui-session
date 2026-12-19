@@ -56,6 +56,9 @@ do commands, run in order; the first error stops the rest:
   keydown NAME|CODE | keyup NAME|CODE   holds a key down until keyup, as
       push to talk's key is held
   type TEXT (US layout letters, digits and common punctuation)
+  again [ARGS...]   starts Yapfast a second time on the same data folder (with
+      the first one running, as a link or the menu does) and says how that
+      start ended; with --discord, the first one takes it and it exits 0
   sleep SECONDS | pid
   shot NAME [X Y W H]   saves .local/ui-session/shots/NAME.png, cropped if asked
   pick avatar|banner|icon|server-banner|splash|role-icon|emoji|sticker PATH

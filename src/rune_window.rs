@@ -16,6 +16,14 @@ pub fn chosen() -> bool {
     std::env::var("YAPFAST_UI").is_ok_and(|ui| ui == "rune")
 }
 
+/// Makes this start the data folder's only Yapfast before anything opens
+/// (`claim::claim`), through Rune's single instance: false when another runs
+/// there and took this start, so `main` ends. `alone` is false where Settings
+/// allows more windows.
+pub fn claim(root: &std::path::Path, alone: bool) -> bool {
+    yapfast_rune::claim_instance(crate::APP_ID, root, alone)
+}
+
 /// Runs the window until Yapfast quits. `--renderer`, if given, chooses
 /// how it draws this once; otherwise its setting does, the GPU by default.
 pub fn run(
@@ -52,6 +60,8 @@ pub fn run(
         },
     );
     shell.closed();
+    // So the next start claims the folder at once, not once this process is gone.
+    yapfast_rune::release_instance();
     let restart = start.restart_arguments();
     match ran? {
         yapfast_rune::Exit::Closed => Ok(()),

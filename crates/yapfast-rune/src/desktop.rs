@@ -17,7 +17,9 @@ use yapfast_core::{
     voice,
 };
 
-use crate::{view::settings::Section, window::Window};
+mod scheme;
+
+use crate::{tray::Token, view::settings::Section, window::Window};
 
 pub struct Around {
     desktop: Arc<dyn Desktop>,
@@ -26,6 +28,9 @@ pub struct Around {
     handle: Option<AppHandle<Window>>,
     tray: Option<Box<dyn Tray>>,
     notifier: Option<Box<dyn Notifier>>,
+    /// The activation token of the tray or notification click that opens the
+    /// window, for Wayland to bring it forward.
+    token: Arc<Token>,
     started: bool,
     /// This start goes to the tray (`--background`), where there is one.
     background: bool,
@@ -40,14 +45,19 @@ pub struct Around {
     /// changing neither tells neither.
     tray_shown: Option<(bool, bool)>,
     taskbar: Option<(u64, u32)>,
-    /// Cached desktop reduced-motion preference (avoids querying D-Bus every frame).
-    reduced_motion: bool,
+    /// What the desktop asks of the look, as the view last read it.
+    system: crate::appearance::System,
+    /// Whether the window is transparent and what the desktop draws behind
+    /// it, as last asked (`see_through`).
+    pub(crate) backdrop: (bool, rune::WindowBackdrop),
     /// Decoded custom sound files loaded from `<root>/custom-sounds/`.
     pub(crate) custom_sounds: crate::custom_sounds::CustomSounds,
     /// Last error when decoding or saving a custom sound file.
     pub(crate) custom_sound_error: Option<String>,
     /// A Discord link handed over, until Discord is online to open it.
     pending_link: Option<String>,
+    /// Whether Discord's links open here, as the system last said.
+    discord_links: scheme::DiscordLinks,
 }
 
 impl Default for Around {
@@ -57,6 +67,7 @@ impl Default for Around {
             handle: None,
             tray: None,
             notifier: None,
+            token: Arc::default(),
             started: false,
             background: false,
             shown: true,
@@ -64,10 +75,12 @@ impl Default for Around {
             sounds: false,
             tray_shown: None,
             taskbar: None,
-            reduced_motion: false,
+            system: Default::default(),
+            backdrop: (false, rune::WindowBackdrop::None),
             custom_sounds: Default::default(),
             custom_sound_error: None,
             pending_link: None,
+            discord_links: Default::default(),
         }
     }
 }
@@ -105,14 +118,24 @@ impl Around {
         self.desktop.as_ref()
     }
 
+    /// The desktop, to hand to a thread.
+    pub(crate) fn shared(&self) -> &Arc<dyn Desktop> {
+        &self.desktop
+    }
+
     /// True when running with a real OS window (false in headless unit tests).
     pub fn has_window(&self) -> bool {
         self.handle.is_some()
     }
 
-    /// Cached reduced-motion setting from the desktop environment.
+    /// Whether the desktop asks for less motion.
     pub fn reduced_motion(&self) -> bool {
-        self.reduced_motion
+        self.system.reduced_motion()
+    }
+
+    /// Notes what the desktop asks of the look, as the view runs.
+    pub fn observe<State>(&self, cx: &rune::Cx<State>) {
+        self.system.observe(cx);
     }
 
     /// A notification of Yapfast's own, as an update's: no sound, and
@@ -132,6 +155,19 @@ impl Around {
         }
     }
 
+    /// A later start of Yapfast, or the system, handing over a link and
+    /// asking for the window: the link opens once Discord is online. Not
+    /// before the desktop started, which the first start's own link and
+    /// window are.
+    pub(crate) fn hand_over(&mut self, link: Option<String>, show: bool) {
+        if let Some(link) = link {
+            self.pending_link = Some(link);
+        }
+        if show && self.started {
+            self.open_window();
+        }
+    }
+
     pub(crate) fn open_window(&mut self) {
         self.shown = true;
         if let Some(handle) = &self.handle {
@@ -148,7 +184,7 @@ impl Around {
     }
 
     /// A tray shows the icon now, so the window can close into it.
-    fn tray_available(&self) -> bool {
+    pub(crate) fn tray_available(&self) -> bool {
         self.tray.as_ref().is_some_and(|tray| tray.available())
     }
 }
@@ -156,13 +192,14 @@ impl Around {
 /// What the desktop heard that must happen even while the window is
 /// closed, on the thread that heard it: opening, bringing forward or
 /// quitting. The rest reaches [`Window::heard`] once the window wakes.
-fn first(handle: &AppHandle<Window>, desktop: &dyn Desktop, heard: &Heard) {
+fn first(handle: &AppHandle<Window>, desktop: &dyn Desktop, token: &Token, heard: &Heard) {
+    // The click that asked for the window may have brought a token for it.
+    let activate = || match token.take().or_else(|| desktop.tray_token()) {
+        Some(token) => handle.activate(token),
+        None => handle.open(),
+    };
     match heard {
-        Heard::Tray(TrayChoice::Open) => match desktop.tray_token() {
-            Some(token) => handle.activate(token),
-            None => handle.open(),
-        },
-        Heard::Opened(_) => handle.open(),
+        Heard::Tray(TrayChoice::Open) | Heard::Opened(_) => activate(),
         Heard::Launched { token, .. } => match token {
             Some(token) => handle.activate(token.clone()),
             None => handle.open(),
@@ -187,22 +224,39 @@ impl Window {
         }
         let handle = self.around.handle.clone();
         let desktop = self.around.desktop.clone();
+        let token = self.around.token.clone();
         let Some(tell) = self.pump.tell(move |heard| {
             if let Some(handle) = &handle {
-                first(handle, desktop.as_ref(), heard);
+                first(handle, desktop.as_ref(), &token, heard);
             }
         }) else {
             return;
         };
         self.around.started = true;
         let desktop = self.around.desktop.clone();
-        self.around.reduced_motion = desktop.reduced_motion().unwrap_or(false);
         self.around.custom_sounds = crate::custom_sounds::load(self.client.root());
+        crate::view::settings::apply_rings(self);
         desktop.start(tell.clone());
+        self.read_discord_links();
         let root = self.client.root();
         let (source, choice) = self.prefs.tray_artwork();
-        self.around.tray = desktop.tray(tell.clone(), root, source, choice);
-        self.around.notifier = desktop.notifier(root, tell);
+        // A real window shows the tray and notifications through Rune; the
+        // tests' fake desktop through its own.
+        if self.around.has_window() {
+            let token = self.around.token.clone();
+            self.around.tray = crate::tray::start(
+                desktop.clone(),
+                tell.clone(),
+                root,
+                source,
+                choice,
+                token.clone(),
+            );
+            self.around.notifier = Some(crate::notify::start(tell, token));
+        } else {
+            self.around.tray = desktop.tray(tell.clone(), root, source, choice);
+            self.around.notifier = desktop.notifier(root, tell);
+        }
         // With `App::windowless()`, `--background` launches without opening a
         // native window at all. Open the window now if no tray is available to
         // reopen it from (on Windows `tray.available()` is immediate; on Linux
@@ -273,7 +327,7 @@ impl Window {
                 self.alert(alert);
             }
             if let Some(bytes) = asked.picture {
-                self.around.desktop.copy_picture(bytes);
+                self.copy_picture(bytes);
             }
         }
         if let Some(tray) = &self.around.tray {
@@ -411,6 +465,7 @@ impl Window {
                 self.around.custom_sounds.insert(slot, samples);
                 self.prefs
                     .set_custom_sound_choice(slot, crate::custom_sounds::Choice::File);
+                crate::view::settings::apply_rings(self);
             }
             Err(error) => {
                 self.around.custom_sound_error = Some(error);
@@ -421,13 +476,17 @@ impl Window {
     /// Removes a custom sound file and reverts its slot to the default sound.
     pub(crate) fn remove_custom_sound(&mut self, slot: yapfast_core::themes::media::SoundSlot) {
         if let Err(error) = crate::custom_sounds::remove(self.client.root(), slot) {
-            self.around.custom_sound_error = Some(format!("Couldn't remove sound: {error}"));
+            self.around.custom_sound_error = Some(yapfast_core::i18n::fill(
+                yapfast_core::i18n::tr("Couldn't remove the sound. {}"),
+                &[&error.to_string()],
+            ));
             return;
         }
         self.around.custom_sound_error = None;
         self.around.custom_sounds.remove(&slot);
         self.prefs
             .set_custom_sound_choice(slot, crate::custom_sounds::Choice::Default);
+        crate::view::settings::apply_rings(self);
     }
 
     /// Rune's `on_focus`: the core counts what's read and notifies by it.

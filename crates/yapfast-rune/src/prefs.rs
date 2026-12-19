@@ -20,6 +20,9 @@ use yapfast_core::keybinds::{Action as KeybindAction, Binding, Shortcut};
 
 use crate::voice_prefs::{InputMode, VoicePrefs};
 
+mod more;
+mod voice_set;
+
 #[derive(Clone, Debug)]
 pub struct Prefs {
     root: PathBuf,
@@ -29,6 +32,8 @@ pub struct Prefs {
     pub message_display_compact: bool,
     pub developer_mode: bool,
     pub hide_blocked: bool,
+    /// Messages' link previews and invite cards, on unless turned off.
+    pub link_previews: bool,
     pub reply_ping: bool,
     pub strip_tracking: bool,
     pub show_hidden_channels: bool,
@@ -45,6 +50,11 @@ pub struct Prefs {
     pub notification_text: bool,
     /// Closing the window leaves Yapfast in the tray, where there is one.
     pub close_to_tray: bool,
+    /// Appearance's See-through choices, which decide what the desktop is
+    /// asked to draw behind the window (`see_through`).
+    pub see_through: crate::see_through::SeeThrough,
+    /// Whether the sign-in entry starts Yapfast in the tray (`autostart`).
+    pub autostart_tray: Option<bool>,
     /// Tell Discord when the user is idle/away.
     pub show_idle: bool,
     /// The desktop icons' artwork, as iced's Appearance keeps it.
@@ -193,6 +203,7 @@ impl Prefs {
             message_display_compact: flag("message_display_compact", false),
             developer_mode: flag("developer_mode", false),
             hide_blocked: flag("hide_blocked", false),
+            link_previews: flag("link_previews", true),
             reply_ping: flag("reply_ping", true),
             strip_tracking: flag("strip_tracking", true),
             show_hidden_channels: flag("show_hidden_channels", false),
@@ -203,6 +214,8 @@ impl Prefs {
             notifications: flag("notifications", true),
             notification_text: flag("notification_text", true),
             close_to_tray: flag("close_to_tray", true),
+            see_through: crate::see_through::SeeThrough::read(&raw),
+            autostart_tray: raw.get("autostart_tray").and_then(Value::as_bool),
             show_idle: flag("show_idle", true),
             application_icon: icon("application_icon").unwrap_or_default(),
             tray_icon: icon("tray_icon"),
@@ -344,6 +357,11 @@ impl Prefs {
         self.set_bool("notifications", on);
     }
 
+    pub fn set_autostart_tray(&mut self, on: bool) {
+        self.autostart_tray = Some(on);
+        self.set_bool("autostart_tray", on);
+    }
+
     pub fn set_notification_text(&mut self, on: bool) {
         self.notification_text = on;
         self.set_bool("notification_text", on);
@@ -409,7 +427,12 @@ impl Prefs {
         self.voice.keybinds = keybinds;
     }
 
-    fn set_value(&mut self, key: &str, value: &impl serde::Serialize) {
+    /// A `layout.json` key's value, as iced's layout wrote it, if it reads.
+    pub(crate) fn value<T: serde::de::DeserializeOwned>(&self, key: &str) -> Option<T> {
+        parsed(&self.raw, key)
+    }
+
+    pub(crate) fn set_value(&mut self, key: &str, value: &impl serde::Serialize) {
         match serde_json::to_value(value) {
             Ok(value) => {
                 self.raw.insert(key.into(), value);
@@ -465,7 +488,7 @@ impl Prefs {
     }
 
     pub fn set_sound_volume(&mut self, volume: u8) {
-        let volume = volume.min(100);
+        let volume = volume.min(200);
         self.sounds.sound_volume = Some(volume);
         self.set_value("sound_volume", &volume);
     }

@@ -4,11 +4,19 @@
 //! at sign-in and of the links is read as Settings opens, not each frame,
 //! as it reads files.
 
-use rune::{El, col, text};
-use yapfast_core::{desktop::Autostart, i18n::tr};
+use rune::{El, col};
+use yapfast_core::{
+    desktop::Autostart,
+    i18n::{self, tr},
+};
 
-use super::toggle_row;
-use crate::{look::type_, window::Window};
+use super::{
+    catalog::{Card, Key},
+    form::{self, Words},
+    restore::plain_flag,
+    voice::linked,
+};
+use crate::window::Window;
 
 /// What the desktop said of itself as Settings opened; none where it
 /// can't do it (the preview, a build without the root crate).
@@ -19,58 +27,30 @@ pub struct Platform {
 }
 
 impl Window {
-    fn login_item_options(&self) -> rune::login_item::LoginItemOptions {
-        let mut opts = rune::login_item::LoginItemOptions::new().display_name("Yapfast");
-        let app_id = self.around.desktop().app_id();
-        if !app_id.is_empty() {
-            opts = opts.app_id(app_id);
-        }
-        opts
-    }
-
     /// Reads what the desktop says of starting at sign-in and the links.
-    pub(super) fn read_platform(&mut self) {
-        let desktop = self.around.desktop();
+    pub(crate) fn read_platform(&mut self) {
+        let autostart = self.read_autostart();
         let root = self.client.root();
-        let autostart = desktop.autostart().or_else(|| {
-            if !self.around.has_window() {
-                return None;
-            }
-            let opts = self.login_item_options();
-            match rune::login_item::status_with(&opts) {
-                rune::login_item::LoginItemStatus::Enabled => Some(Autostart::Window),
-                rune::login_item::LoginItemStatus::Disabled => Some(Autostart::Off),
-                _ => None,
-            }
-        });
         self.settings.platform = Platform {
             autostart,
-            discord_links: desktop.discord_links(root),
+            discord_links: if self.around.has_window() {
+                self.around.discord_links()
+            } else {
+                self.around.desktop().discord_links(root)
+            },
         };
     }
 
     fn set_autostart(&mut self, mode: Autostart) {
-        if self.around.desktop().autostart().is_some() {
-            if let Err(error) = self.around.desktop().set_autostart(mode) {
-                tracing::warn!(%error, "could not change starting at sign-in");
-            }
-        } else if self.around.has_window() {
-            let mut opts = self.login_item_options();
-            if mode == Autostart::Tray {
-                opts = opts.arg("--background");
-            }
-            let res = match mode {
-                Autostart::Off => rune::login_item::disable_with(&opts),
-                Autostart::Window | Autostart::Tray => rune::login_item::enable_with(&opts),
-            };
-            if let Err(error) = res {
-                tracing::warn!(%error, "could not change login item");
-            }
-        }
+        self.change_autostart(mode);
         self.read_platform();
     }
 
-    fn set_discord_links(&mut self, on: bool) {
+    pub(super) fn set_discord_links(&mut self, on: bool) {
+        if self.around.has_window() {
+            self.change_discord_links(on);
+            return;
+        }
         let root = self.client.root();
         if let Err(error) = self.around.desktop().set_discord_links(root, on) {
             tracing::warn!(%error, "could not change Discord's links");
@@ -79,42 +59,93 @@ impl Window {
     }
 }
 
+/// Notifications: desktop notifications, what they show, and on Windows
+/// the taskbar's flash.
 pub(super) fn notifications_page(w: &Window) -> El {
-    let mut page = col().w_full().gap(12.0).child(toggle_row(
+    let prefs = &w.prefs;
+    let on = prefs.notifications;
+    let rules = if cfg!(feature = "matrix") && linked(w) {
+        tr("Each Discord server's notification settings and your Matrix notification rules decide")
+    } else if cfg!(feature = "matrix") {
+        tr("Your Matrix notification rules decide")
+    } else {
+        tr("Each Discord server's notification settings decide")
+    };
+    let more = i18n::fill(
+        tr("{} which messages notify: usually DMs and mentions."),
+        &[&rules],
+    );
+    let mut rows = vec![form::switch_with(
         w,
         "settings/notifications",
-        tr("Show desktop notifications"),
-        w.prefs.notifications,
+        Key::Notifications,
+        Words {
+            more: Some(&more),
+            ..Words::default()
+        },
+        on,
         |w| {
             let on = !w.prefs.notifications;
             w.prefs.set_notifications(on);
         },
-    ));
-    if w.prefs.notifications {
-        page = page.child(toggle_row(
+    )];
+    if on {
+        rows.push(form::switch(
             w,
             "settings/notification-text",
-            tr("Show what messages say"),
-            w.prefs.notification_text,
+            Key::NotificationText,
+            prefs.notification_text,
             |w| {
                 let on = !w.prefs.notification_text;
                 w.prefs.set_notification_text(on);
             },
         ));
+    } else {
+        rows.push(form::setting(
+            w,
+            "settings/notification-text",
+            Key::NotificationText,
+            Some(form::pill(w, prefs.notification_text)),
+        ));
+        rows.push(form::note(w, tr("Desktop notifications are off.")));
     }
-    page
+    if cfg!(windows) {
+        rows.push(flag_switch(w, "settings/flash-taskbar", Key::FlashTaskbar));
+    }
+    form::card(w, Card::Notifications, rows)
 }
 
+/// A switch kept under its `layout.json` key alone.
+pub(super) fn flag_switch(w: &Window, id: &str, key: Key) -> El {
+    let (name, default) = plain_flag(key).unwrap_or(("", false));
+    form::switch(w, id, key, w.prefs.flag(name, default), move |w| {
+        w.prefs.toggle(name, default);
+    })
+}
+
+/// Window: the desktop's icons, the see-through window, and how Yapfast
+/// starts and closes.
 pub(super) fn window_page(w: &Window) -> El {
+    col()
+        .w_full()
+        .gap(16.0)
+        .child(super::theme::window_cards(w))
+        .child(startup_card(w))
+}
+
+/// Starting with the computer (Discord's two startup switches, where the
+/// desktop has a startup entry), closing to the tray, and a second
+/// Yapfast.
+fn startup_card(w: &Window) -> El {
     let platform = w.settings.platform;
-    let mut page = col().w_full().gap(12.0);
-    // Discord's two startup switches: the second only while the first is on.
+    let mut rows = Vec::new();
     if let Some(start) = platform.autostart {
         let open = start != Autostart::Off;
-        page = page.child(toggle_row(
+        let minimized = start == Autostart::Tray;
+        rows.push(form::switch(
             w,
             "settings/open-on-startup",
-            tr("Automatically open Yapfast when your computer starts up"),
+            Key::OpenOnStartup,
             open,
             move |w| {
                 let open = w.settings.platform.autostart != Some(Autostart::Off);
@@ -126,11 +157,11 @@ pub(super) fn window_page(w: &Window) -> El {
             },
         ));
         if open {
-            page = page.child(toggle_row(
+            rows.push(form::switch(
                 w,
                 "settings/start-minimized",
-                tr("Start Yapfast minimized"),
-                start == Autostart::Tray,
+                Key::StartMinimized,
+                minimized,
                 |w| {
                     let minimized = w.settings.platform.autostart == Some(Autostart::Tray);
                     w.set_autostart(if minimized {
@@ -140,37 +171,40 @@ pub(super) fn window_page(w: &Window) -> El {
                     });
                 },
             ));
+        } else {
+            rows.push(form::setting(
+                w,
+                "settings/start-minimized",
+                Key::StartMinimized,
+                Some(form::pill(w, false)),
+            ));
+            rows.push(form::note(
+                w,
+                tr("Yapfast doesn't open when your computer starts."),
+            ));
         }
     }
-    page = page.child(toggle_row(
+    let tray_hint = (!w.around.tray_available() && w.around.has_window()).then_some(tr(
+        "No system tray is running, so closing the window quits Yapfast.",
+    ));
+    rows.push(form::switch_with(
         w,
         "settings/close-to-tray",
-        tr("Close to tray"),
+        Key::CloseToTray,
+        Words {
+            hint: tray_hint,
+            ..Words::default()
+        },
         w.prefs.close_to_tray,
         |w| {
             let on = !w.prefs.close_to_tray;
             w.prefs.set_close_to_tray(on);
         },
     ));
-    if let Some(on) = platform.discord_links {
-        page = page.child(toggle_row(
-            w,
-            "settings/discord-links",
-            tr("Open Discord links in Yapfast"),
-            on,
-            move |w| {
-                let on = w.settings.platform.discord_links == Some(true);
-                w.set_discord_links(!on);
-            },
-        ));
-    }
-    page.child(
-        text(tr(
-            "Without a system tray, closing the window quits Yapfast.",
-        ))
-        .font(type_::SMALL)
-        .color(w.look.muted)
-        .w_full()
-        .wrap(),
-    )
+    rows.push(flag_switch(
+        w,
+        "settings/multiple-windows",
+        Key::MultipleWindows,
+    ));
+    form::card(w, Card::Startup, rows)
 }

@@ -1,5 +1,6 @@
-//! Away detection backed by `rune::power::system_idle_time()` and window
-//! input timestamps, matching Discord's idle threshold and telling the core
+//! Away detection backed by `rune::power::system_idle_time()` (with the
+//! desktop's own reading where Rune has none, `idle`) and window input
+//! timestamps, matching Discord's idle threshold and telling the core
 //! via `Action::Inactive`.
 
 use std::{
@@ -31,6 +32,8 @@ pub(crate) struct Away {
     pub inactive: bool,
     since: u64,
     next_check: Option<f64>,
+    /// The desktop's own reading, where Rune has none.
+    fallback: crate::idle::Fallback,
 }
 
 fn unix_ms() -> u64 {
@@ -101,7 +104,17 @@ impl Window {
         if now < due {
             return;
         }
-        let system = rune::power::system_idle_time();
+        let mut system = rune::power::system_idle_time();
+        if system.is_none() && crate::idle::APPLIES {
+            let desktop = self.around.shared();
+            match self.away.fallback.read(desktop, self.client.runtime()) {
+                crate::idle::Reading::Pending => {
+                    tx.wake_at_key(AWAY_WAKE, now + crate::idle::AGAIN);
+                    return;
+                }
+                crate::idle::Reading::Idle(idle) => system = idle,
+            }
+        }
         let last = last_input(last_win, system, now_ms);
         let quiet_since = self.away.inactive.then_some(self.away.since);
         match judge(quiet_since, last, now_ms) {

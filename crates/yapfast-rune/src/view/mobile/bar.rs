@@ -44,8 +44,7 @@ pub fn back(w: &Window, key: &str) -> El {
 
 /// The compact header: Back, the name, and More, which opens `tools` in a
 /// sheet. The sheet's actions are the desktop header's own buttons.
-pub fn header(w: &Window, glyph: &str, name: &str, tools: El) -> El {
-    let look = &w.look;
+pub fn header(w: &Window, title: El, tools: El) -> El {
     *w.mobile.tools.borrow_mut() = Some(tools);
     row()
         .key("conversation/header")
@@ -55,14 +54,7 @@ pub fn header(w: &Window, glyph: &str, name: &str, tools: El) -> El {
         .gap(4.0)
         .items_center()
         .child(back(w, "mobile/back"))
-        .child(text(glyph.to_owned()).font(type_::TITLE).color(look.faint))
-        .child(
-            text(name.to_owned())
-                .font(type_::TITLE)
-                .color(look.text)
-                .grow(1.0)
-                .truncate(),
-        )
+        .child(title.grow(1.0))
         .child(
             button(w, "mobile/more", tr("More"), "…")
                 .on_press(|w: &mut Window| w.mobile.more_open = !w.mobile.more_open),

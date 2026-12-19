@@ -87,6 +87,9 @@ impl Window {
                 _ => {}
             }
         }
+        if self.message_menu_key(event, tx) {
+            return true;
+        }
         event.key == Key::Escape && self.escape()
     }
 

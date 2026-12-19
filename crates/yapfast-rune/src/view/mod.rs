@@ -10,6 +10,7 @@ mod aside;
 mod attachment;
 pub(crate) mod boosts;
 mod browse;
+pub(crate) mod call;
 pub(crate) mod call_video;
 pub(crate) mod channel_settings;
 mod channels;
@@ -22,17 +23,25 @@ pub(crate) mod forum;
 mod forward;
 pub(crate) mod friends;
 mod friends_extra;
+mod header;
+pub(crate) mod header_popovers;
 pub(crate) mod inbox;
 pub(crate) mod info_cards;
 mod interaction_modals;
 pub(crate) mod interactions;
 pub(crate) mod kit;
+mod leave_ask;
 mod markdown;
+pub(crate) mod media_menu;
 pub(crate) mod members;
 pub(crate) mod menu;
+mod message_cards;
+mod message_extras;
+pub(crate) mod message_menu;
 pub(crate) mod mfa;
 pub(crate) mod mobile;
 mod new_dm;
+mod new_thread;
 pub(crate) mod onboarding;
 mod panels;
 pub(crate) mod person_dialog;
@@ -42,6 +51,8 @@ mod poll;
 mod profile;
 pub mod qr;
 mod rail;
+pub(crate) mod reaction_tip;
+pub(crate) mod reactions;
 mod requests;
 pub(crate) mod server_dialogs;
 pub(crate) mod server_settings;
@@ -49,10 +60,12 @@ pub(crate) mod servers;
 pub(crate) mod settings;
 mod sheet;
 mod sidebar_top;
-mod signin;
+pub(crate) mod signin;
+pub(crate) mod signin_matrix;
 pub(crate) mod switcher;
 pub(crate) mod threads;
 mod timeline;
+mod timeline_edges;
 pub(crate) mod uploads;
 mod viewer;
 mod voice;
@@ -64,6 +77,7 @@ use yapfast_core::application::{DmScreen, Navigation};
 use crate::window::Window;
 
 pub fn view(w: &Window, cx: &mut Cx<Window>) -> El {
+    w.around.observe(cx);
     let state = w.client.state();
     if !(state.preview || state.account.is_some()) {
         return signin::view(w);
@@ -83,10 +97,8 @@ pub fn view(w: &Window, cx: &mut Cx<Window>) -> El {
         onboarding::view(w, screen)
     } else if let Some(browse) = &state.browse {
         browse::view(w, browse)
-    } else if dm_screen == Some(DmScreen::Discover)
-        && let Some(disc) = &state.discover
-    {
-        discover::discover_view(w, disc)
+    } else if dm_screen == Some(DmScreen::Discover) {
+        discover::discover_view(w, state.discover.as_ref())
     } else if let Some(screen) = dm_screen {
         friends::view(w, screen)
     } else {
@@ -118,7 +130,7 @@ pub fn view(w: &Window, cx: &mut Cx<Window>) -> El {
     } else if let Some(search) = search {
         workspace = workspace.child(panels::search(w, search));
     } else if let Some(form) = state.new_thread() {
-        workspace = workspace.child(threads::new_thread_panel(w, form));
+        workspace = workspace.child(new_thread::new_thread_panel(w, form));
     } else if state.aside.is_some() {
         workspace = workspace.child(aside::panel(w));
     } else if let Some(list) = state.thread_list() {

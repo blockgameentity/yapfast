@@ -63,10 +63,12 @@ pub fn panel(w: &Window) -> El {
         ));
     }
     if aside.messages.is_empty() {
-        let empty = if aside.ready {
-            "No messages in this thread yet."
+        let empty = if !aside.ready {
+            "Loading thread…".to_owned()
+        } else if aside.split {
+            i18n::fill(tr("This is the start of {}."), &[&title])
         } else {
-            "Loading thread…"
+            i18n::fill(tr("This is the start of the {} thread."), &[&title])
         };
         list = list.child(text(empty).font(type_::SMALL).color(look.muted));
     } else {
