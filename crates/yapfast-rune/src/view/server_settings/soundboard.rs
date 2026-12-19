@@ -4,7 +4,7 @@
 use rune::{El, col, el, row, text};
 use yapfast_core::{
     application::{Action, ServerSettings, SoundInput, SoundboardPage},
-    i18n::{fill, tr},
+    i18n::{fill, tr, trn},
 };
 
 use super::{form, over};
@@ -13,6 +13,28 @@ use crate::{
     view::kit::{Kind, button, small_button},
     window::Window,
 };
+
+/// How many slots are left, in Discord's words: "Level 2 - 3 Slots of 36
+/// available", without the level before the first.
+fn slots_left(level: u8, free: usize, slots: usize) -> String {
+    let free = trn("{n} Slot", "{n} Slots", free);
+    match level {
+        0 => fill(tr("{0} of {1} available"), &[&free, &slots]),
+        level => fill(
+            tr("Level {0} - {1} of {2} available"),
+            &[&level, &free, &slots],
+        ),
+    }
+}
+
+/// A headed field of the sound form.
+fn labelled(look: &crate::look::Look, heading: &str, field: El) -> El {
+    col()
+        .w_full()
+        .gap(6.0)
+        .child(form::heading(look, heading))
+        .child(field)
+}
 
 pub fn soundboard(w: &Window, core: &ServerSettings, page: &SoundboardPage) -> El {
     let look = &w.look;
@@ -37,15 +59,32 @@ pub fn soundboard(w: &Window, core: &ServerSettings, page: &SoundboardPage) -> E
 
     let mut body = col().w_full().gap(20.0).child(header).child(form::note(
         look,
-        &fill(
-            tr("{0} / {1} soundboard slots used ({2} available)"),
-            &[&page.sounds.len(), &page.slots(), &page.free()],
-        ),
+        "Upload custom sound reactions that anyone in this server can use. Nitro members will be able to access these sounds in any server on Discord.",
     ));
 
     if page.sounds.is_empty() {
-        body = body.child(form::note(look, tr("No sounds yet.")));
+        body = body.child(
+            col()
+                .w_full()
+                .gap(4.0)
+                .padding(12.0)
+                .child(text(tr("No Sounds")).font(type_::NAME).color(look.text))
+                .child(
+                    text(tr("Get the party started by uploading a sound"))
+                        .font(type_::ROW)
+                        .color(look.muted),
+                ),
+        );
     } else {
+        body = body.child(
+            text(slots_left(
+                page.settings.premium_tier.min(3),
+                page.free(),
+                page.slots(),
+            ))
+            .font(type_::NAME)
+            .color(look.text),
+        );
         for sound in &page.sounds {
             let editable = rules.may_change(sound.user_id.as_deref());
             let emoji_el = sound
@@ -126,18 +165,21 @@ pub fn sound_dialog(w: &Window, page: &SoundboardPage) -> El {
             if editing {
                 tr("Edit Sound")
             } else {
-                tr("Upload Sound")
+                tr("Upload a Sound")
             },
         ));
     if !editing {
+        let has_file = draft.file.is_some();
         let picked = if draft.reading.is_some() {
-            tr("Reading file...")
-        } else if draft.file_name.is_empty() {
-            tr("No file chosen (MP3 or OGG)")
-        } else {
+            tr("Reading audio file...")
+        } else if has_file {
             draft.file_name.as_str()
+        } else {
+            tr("Choose a file")
         };
-        card = card.child(
+        card = card.child(labelled(
+            look,
+            tr("FILE"),
             row()
                 .w_full()
                 .gap(10.0)
@@ -152,39 +194,48 @@ pub fn sound_dialog(w: &Window, page: &SoundboardPage) -> El {
                 .child(
                     text(picked.to_owned())
                         .font(type_::SMALL)
-                        .color(look.muted)
+                        .color(if has_file { look.text } else { look.secondary })
                         .grow(1.0)
                         .truncate(),
                 ),
-        );
+        ));
     }
     let vol = draft.form.volume_pct;
     let dec = vol.saturating_sub(10);
     let inc = vol.saturating_add(10).min(100);
     card = card
-        .child(form::field(
+        .child(labelled(
             look,
-            &w.server_settings_ui.sound_name.edit,
-            "server-settings/sound-dialog/name",
-            tr("Sound Name"),
-            tr("Sound name"),
-            |w| &mut w.server_settings_ui.sound_name.edit,
+            tr("SOUND NAME"),
+            form::field(
+                look,
+                &w.server_settings_ui.sound_name.edit,
+                "server-settings/sound-dialog/name",
+                tr("Sound Name"),
+                tr("e.g.: Airhorn"),
+                |w| &mut w.server_settings_ui.sound_name.edit,
+            ),
         ))
-        .child(form::field(
+        .child(labelled(
             look,
-            &w.server_settings_ui.sound_emoji.edit,
-            "server-settings/sound-dialog/emoji",
-            tr("Related Emoji"),
-            tr("Emoji (optional)"),
-            |w| &mut w.server_settings_ui.sound_emoji.edit,
+            tr("RELATED EMOJI"),
+            form::field(
+                look,
+                &w.server_settings_ui.sound_emoji.edit,
+                "server-settings/sound-dialog/emoji",
+                tr("Related Emoji"),
+                tr("Optional emoji"),
+                |w| &mut w.server_settings_ui.sound_emoji.edit,
+            ),
         ))
+        .child(form::heading(look, tr("SOUND VOLUME")))
         .child(
             row()
                 .w_full()
                 .gap(8.0)
                 .items_center()
                 .child(
-                    text(fill(tr("Volume: {0}%"), &[&vol]))
+                    text(format!("{vol}%"))
                         .font(type_::ROW)
                         .color(look.text)
                         .grow(1.0),

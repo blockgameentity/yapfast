@@ -5,8 +5,10 @@
 
 pub(crate) mod account;
 mod actions;
+mod activity;
 mod aside;
 mod attachment;
+pub(crate) mod boosts;
 pub(crate) mod call_video;
 pub(crate) mod channel_settings;
 mod channels;
@@ -26,7 +28,7 @@ mod markdown;
 pub(crate) mod members;
 pub(crate) mod mfa;
 mod new_dm;
-mod onboarding;
+pub(crate) mod onboarding;
 mod panels;
 pub(crate) mod person_dialog;
 pub(crate) mod picker;
@@ -40,6 +42,7 @@ mod server_dialogs;
 pub(crate) mod server_settings;
 pub(crate) mod servers;
 pub(crate) mod settings;
+mod sidebar_top;
 mod signin;
 pub(crate) mod switcher;
 pub(crate) mod threads;
