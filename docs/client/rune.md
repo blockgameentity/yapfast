@@ -672,6 +672,16 @@ off (`plugin_looks_off`) or that is off where they are keeps only what it adds.
   room. A pin at the head of the unrolled pane (`pin_button`, or `ui.pin_pane`)
   keeps it open in its room; the plugin hears `pane_fold` when a pane unrolls,
   folds, is pinned or unpinned. Not folded: a pane in a compact window.
+- Row drags (`plugins/row_drag.rs`, `row_drags: ["beside"]`): while a plugin takes
+  them, a channel, thread or DM row of the sidebar that can show beside the open
+  room (or the open room itself) is dragged by Rune's payload drag
+  (`Window::plugin_row_drag`, which `view/channels.rs` calls on each row). The
+  conversation's right half lights as a drop zone (`plugin_row_zone`, a layer in
+  the conversation) while a row is dragged, and a row let go there tells the
+  plugin `row_drop { room, zone: "beside" }`; the plugin answers with
+  `ui.open_beside`, which shows in the right panel (`view/aside.rs`). A row
+  carries one payload, so the sidebar's own channel drag has to carry the room
+  too for this zone to take it.
 
 Times: message times are worked out in the view (`view/times.rs`) on the
 clock Settings chose, 12-hour, 24-hour or Auto (the system's, read once by

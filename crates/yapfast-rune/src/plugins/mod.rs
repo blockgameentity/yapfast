@@ -18,6 +18,8 @@ pub(crate) mod look;
 #[cfg(feature = "plugins")]
 pub(crate) mod overlay;
 #[cfg(feature = "plugins")]
+pub(crate) mod row_drag;
+#[cfg(feature = "plugins")]
 pub(crate) mod safe_mode;
 #[cfg(feature = "plugins")]
 mod sliver;
@@ -71,6 +73,8 @@ pub(crate) struct PluginsUi {
     pub column: column::Column,
     #[cfg(feature = "plugins")]
     pub folds: fold::Folds,
+    #[cfg(feature = "plugins")]
+    pub rows: row_drag::Rows,
     #[cfg(feature = "plugins")]
     pub tabs: BTreeMap<String, usize>,
     #[cfg(feature = "plugins")]

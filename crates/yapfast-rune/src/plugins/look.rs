@@ -110,6 +110,12 @@ mod off {
         pub(crate) fn plugin_strip(&self, _: bool) -> Option<rune::El> {
             None
         }
+        pub(crate) fn plugin_row_drag(&self, item: rune::El, _: &str) -> rune::El {
+            item
+        }
+        pub(crate) fn plugin_row_zone(&self) -> Option<rune::El> {
+            None
+        }
         pub(crate) fn plugin_sidebar(&self) -> rune::El {
             crate::view::channels::view(self)
         }

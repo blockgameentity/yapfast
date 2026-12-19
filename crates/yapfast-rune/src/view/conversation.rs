@@ -99,7 +99,9 @@ pub fn view(w: &Window, members: bool) -> El {
             super::chrome::composer::view(w, room),
         ))
     };
-    conversation.children(w.plugin_strip(true))
+    conversation
+        .children(w.plugin_strip(true))
+        .children(w.plugin_row_zone())
 }
 
 fn detached_bar(w: &Window) -> El {

@@ -441,7 +441,9 @@ fn room_row(w: &Window, room: &ChatRoom) -> El {
     if room.mentions > 0 {
         item = item.child(count_pill(look, room.mentions));
     }
-    el().w_full().h(row_h).child(item)
+    el().w_full()
+        .h(row_h)
+        .child(w.plugin_row_drag(item, &room.id))
 }
 
 /// What the list says when it has no rows.

@@ -38,6 +38,8 @@ mod plugin_fold;
 #[cfg(feature = "plugins")]
 mod plugin_menus;
 #[cfg(feature = "plugins")]
+mod plugin_rows;
+#[cfg(feature = "plugins")]
 mod plugin_tabs;
 mod plugin_look;
 #[cfg(feature = "plugins")]
