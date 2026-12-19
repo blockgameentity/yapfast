@@ -38,6 +38,8 @@ pub enum Inbound {
     Link(Progress),
     /// A picture chosen in the system's file dialog for a server's settings (by local path).
     Picked(ServerPicture, PathBuf),
+    /// A picture chosen for the account's own profile.
+    ProfilePicked(yapfast_core::chat::ProfilePicture, PathBuf),
     /// An icon chosen for a server being made or a group being edited.
     PickedIcon(DialogIcon, PathBuf),
     /// An audio file chosen in the system's file dialog for the server soundboard.
@@ -297,6 +299,7 @@ impl Pump {
             let current = match inbound {
                 Inbound::Link(_) => self.link_generation,
                 Inbound::Picked(..)
+                | Inbound::ProfilePicked(..)
                 | Inbound::PickedIcon(..)
                 | Inbound::PickedSound(_)
                 | Inbound::CustomSound(..)
