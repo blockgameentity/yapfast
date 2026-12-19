@@ -157,6 +157,23 @@ def launch(extra=()):
         raise RuntimeError(f'Yapfast exited with {yapfast.returncode}; see {state / "yapfast.log"}')
 
 
+def again(extra):
+    """Starts Yapfast a second time on the same data folder, as the desktop
+    does for a link or the menu, and says how it ended: with the single
+    instance, the first Yapfast takes it and this one exits at once."""
+    started = time.monotonic()
+    second = subprocess.Popen([str(args.bin), '--renderer', args.renderer, *yapfast_args, *extra,
+                               '--data-dir', str(data)],
+                              env=environment, stdout=(state / 'yapfast.log').open('ab'),
+                              stderr=subprocess.STDOUT, start_new_session=True)
+    try:
+        code = second.wait(20)
+    except subprocess.TimeoutExpired:
+        stop(second)
+        raise RuntimeError('the second Yapfast kept running; it should have handed over and ended')
+    return f'exit {code} after {time.monotonic() - started:.1f} s'
+
+
 def stop(process):
     if process is None or process.poll() is not None:
         return
@@ -411,6 +428,8 @@ def perform(command):
         stop(yapfast)
         launch(values)
         return f'pid {yapfast.pid}'
+    if verb == 'again':
+        return again(values)
     if verb == 'pid':
         return str(yapfast.pid)
     if verb == 'sleep':

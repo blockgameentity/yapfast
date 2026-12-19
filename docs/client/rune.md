@@ -258,3 +258,56 @@ Remaining areas before making Rune the default desktop window:
 3. Final cutover: make Rune the default window, remove `yapfast-iced`,
    `yapfast-iced-kit`, and the iced patches under `vendor/`, and replace any
    remaining bespoke `src/` desktop glue beyond `rune-shell` with crates.io packages.
+   Delete at the cutover, with their iced-only users: `src/instance.rs` and
+   `src/protocol.rs` (see [Single instance and links](#single-instance-and-links-rune)).
+
+## Single instance and links (Rune)
+
+With `YAPFAST_UI=rune` the data folder's one Yapfast is Rune's
+`single_instance`, not `src/instance.rs`. `main` asks first
+(`claim::claim`, which calls `yapfast_rune::claim_instance`), before the
+background runtime or any window, and ends when another Yapfast already
+runs there:
+
+- The name is the app id for the usual data folder (so a `DBusActivatable`
+  desktop entry reaches it) and the id plus `.d` and a hash of the folder
+  for another, so each folder is its own and `--data-dir` always starts.
+  Settings → Window → "Allow multiple windows" skips the claim; the preview
+  never makes one.
+- Linux: the first process binds `$XDG_RUNTIME_DIR/rune-instance-<id>.sock`
+  and serves `org.freedesktop.Application` on the session bus; a later
+  start sends its arguments and activation token (`XDG_ACTIVATION_TOKEN`,
+  `DESKTOP_STARTUP_ID`) and ends. The token goes to the window that opens
+  or comes forward (`AppHandle::open`), as `src/instance.rs` passed it to
+  `xdg_activation_v1`. Windows: a named pipe, and the first process lets
+  the later one take the foreground.
+- `rune::url_schemes(["yapfast", "discord"])` names what counts as a link,
+  so a flag's URL isn't one. Rune delivers those to `on_open_url`
+  (`links.rs`), which sets the link to open once Discord is online and
+  brings the window forward. A start's other arguments reach
+  `on_open_args`, which finds the web links the schemes leave out
+  (`https://discord.com/channels/…`) and keeps `--background` from
+  raising anything: a later `--background` without a link does nothing,
+  as before. `on_reopen` opens a window closed into the tray when the
+  system asks to reopen (D-Bus `Activate`, the Dock). `on_open_files` is
+  unset: the system opening a file isn't something Yapfast does.
+- Before Yapfast starts itself again (Restart, an update) it calls
+  `rune::release_instance()`, so the next start claims the folder at once;
+  on Windows the replacement starts before this process exits.
+
+Settings → Window → "Open Discord links in Yapfast" claims `discord:` and
+`yapfast:` through `AppHandle::claim_url_scheme`, and gives each previous
+handler back with `restore_url_scheme` when turned off. The tokens Rune
+returns wait in `url-scheme-previous` in the data folder. A claim the iced
+window made kept nothing of Rune's, so turning that off from the Rune window
+goes through the root crate's `protocol` module.
+
+Still the root crate's, to delete at the cutover with `src/instance.rs`
+and `src/protocol.rs`: the iced window's single instance, `--open-link` and
+its Windows quoting (`main.rs`, which both windows share), and
+`protocol::refresh` at start (Windows only).
+
+To try it under `scripts/ui-session`: start it with `--discord` (the preview
+never claims the folder) and `YAPFAST_UI=rune`, then `do 'again LINK'` starts a
+second Yapfast on the same folder and says how it ended: exit 0, the link open
+in the first, which keeps its window closed for `again --background`.

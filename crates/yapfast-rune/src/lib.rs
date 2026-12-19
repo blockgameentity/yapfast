@@ -14,6 +14,7 @@ mod client;
 mod control_file;
 mod custom_sounds;
 mod desktop;
+mod instance;
 mod keybinds;
 mod links;
 mod lists;
@@ -37,6 +38,7 @@ use yapfast_core::{application::Action, desktop::Desktop, runtime::BackgroundRun
 
 use crate::{client::Client, prefs::Prefs, window::Window};
 
+pub use instance::{claim_instance, instance_id, release_instance};
 pub use updates::{Build, Exit};
 
 /// How the window starts.
@@ -107,9 +109,13 @@ pub fn run(
         background = options.background,
         "starting the Rune window"
     );
+    // Rune ends the process the moment the app quits unless told to return
+    // from `try_run`; `main` starts Yapfast again, finishes an update and lets
+    // go of the data folder (`release_instance`) only after it.
+    rune::orderly_exit();
     // Closing the window leaves Yapfast running in the tray where there
     // is one; `Window::on_close_request` quits otherwise.
-    let mut app = keybinds::hear_keys(App::new(spec))
+    let mut app = links::hear_links(keybinds::hear_keys(App::new(spec)))
         .cpu_first(renderer(gpu))
         .keep_running()
         .on_focus(Window::on_focus)

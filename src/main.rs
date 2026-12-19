@@ -9,6 +9,8 @@ mod autostart;
 #[cfg(feature = "desktop")]
 mod blur;
 mod build_info;
+#[cfg(feature = "desktop")]
+mod claim;
 #[cfg(all(feature = "desktop", target_os = "linux"))]
 mod color_scheme;
 #[cfg(feature = "desktop")]
@@ -417,18 +419,8 @@ fn launch(
     // Before the single-instance check, so what it says is kept.
     logging::init_desktop(&root, start.console, log_level);
     log_link_notice(link_notice);
-    let instance = if preview {
-        instance::Instance::default()
-    } else {
-        match instance::claim(
-            &root,
-            !multiple_windows,
-            start.background,
-            start.open_link.clone(),
-        ) {
-            instance::Start::Run(instance) => instance,
-            instance::Start::Handed => return Ok(()),
-        }
+    let Some(instance) = claim::claim(&root, preview, !multiple_windows, &start) else {
+        return Ok(());
     };
     let result = crash::run(&root, || {
         run_desktop(root.clone(), preview, start, instance)
