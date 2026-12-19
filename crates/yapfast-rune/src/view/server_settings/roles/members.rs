@@ -26,8 +26,8 @@ pub fn tab(w: &Window, page: &RolesPage, draft: &RoleDraft, editable: bool) -> E
                 look,
                 &w.server_settings_ui.role_member_search.edit,
                 "server-settings/role-members/search",
-                tr("Search members"),
-                tr("Search members"),
+                tr("Search Members"),
+                tr("Search Members"),
                 |w| &mut w.server_settings_ui.role_member_search.edit,
             )));
     if can_assign {
@@ -41,13 +41,21 @@ pub fn tab(w: &Window, page: &RolesPage, draft: &RoleDraft, editable: bool) -> E
     }
 
     let mut body = col().w_full().gap(10.0).child(header);
+    let not_all = draft.member_search.is_empty()
+        && matches!(&draft.members, Some(Ok(members)) if (members.len() as u64) < page.role(&draft.id).map_or(0, |r| r.members));
+    if not_all {
+        body = body.child(form::note(
+            look,
+            tr("Not all members are shown, use Search to find specific members"),
+        ));
+    }
     match &draft.members {
-        None => body = body.child(form::note(look, tr("Loading members..."))),
+        None => body = body.child(form::note(look, tr("Loading..."))),
         Some(Err(why)) => body = body.child(form::error(look, why)),
         Some(Ok(_)) => {
             let shown = page.shown_members();
             if shown.is_empty() {
-                body = body.child(form::note(look, tr("No members found.")));
+                body = body.child(form::note(look, tr("No members were found.")));
             } else {
                 for member in shown {
                     body = body.child(member_row(w, look, member, can_assign));
@@ -59,6 +67,11 @@ pub fn tab(w: &Window, page: &RolesPage, draft: &RoleDraft, editable: bool) -> E
 }
 
 fn member_row(w: &Window, look: &Look, member: &RoleMember, can_remove: bool) -> El {
+    let remove_tip = if can_remove {
+        tr("Remove member")
+    } else {
+        tr("Members cannot be manually added or removed from this role")
+    };
     let avatar = w
         .icon(Some(&member.avatar), 28.0, 14.0)
         .unwrap_or_else(|| el().size(28.0, 28.0).radius(14.0).fill(look.field));
@@ -89,16 +102,18 @@ fn member_row(w: &Window, look: &Look, member: &RoleMember, can_remove: bool) ->
                         .truncate(),
                 ),
         );
-    if can_remove {
-        let id = member.id.clone();
-        r = r.child(small_button(
+    let id = member.id.clone();
+    r = r.child(
+        form::gated(
+            can_remove,
             look,
             format!("server-settings/role-member/{}/remove", member.id),
-            tr("Remove"),
+            "✕",
             Kind::Danger,
             move |w| w.dispatch(Action::Roles(RoleInput::RemoveMember(id.clone()))),
-        ));
-    }
+        )
+        .help(remove_tip),
+    );
     r
 }
 
@@ -160,13 +175,20 @@ pub fn add_members_dialog(w: &Window, page: &RolesPage) -> El {
         .gap(12.0)
         .radius(10.0)
         .fill(look.raised)
-        .child(form::heading(look, tr("Add Members")))
+        .child(form::heading(look, tr("Add members")))
+        .child(form::note(
+            look,
+            &fill(
+                tr("Select up to 30 members to add to role {}"),
+                &[&page.open.as_ref().map_or("", |draft| draft.name.as_str())],
+            ),
+        ))
         .child(form::field(
             look,
             &w.server_settings_ui.role_add_search.edit,
             "server-settings/role-add/search",
             tr("Search members"),
-            tr("Type a username"),
+            tr("Search members"),
             |w| &mut w.server_settings_ui.role_add_search.edit,
         ))
         .child(list)

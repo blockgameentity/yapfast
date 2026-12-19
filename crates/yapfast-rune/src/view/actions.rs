@@ -218,22 +218,28 @@ pub fn editor(w: &Window) -> El {
         )
         .child(
             row()
-                .gap(6.0)
-                .child(button(
-                    look,
-                    "edit/cancel",
-                    tr("Cancel"),
-                    Kind::Plain,
-                    Some(|w| w.dispatch(Action::CancelEdit)),
-                ))
-                .child(button(
-                    look,
-                    "edit/save",
-                    tr("Save"),
-                    Kind::Primary,
-                    Some(save),
-                )),
+                .gap(4.0)
+                .child(hint(look, tr("escape to")))
+                .child(hint_link(look, "edit/cancel", tr("cancel"), |w| {
+                    w.dispatch(Action::CancelEdit);
+                }))
+                .child(hint(look, tr("\u{2022} enter to")))
+                .child(hint_link(look, "edit/save", tr("save"), save)),
         )
+}
+
+fn hint(look: &crate::look::Look, words: &str) -> El {
+    text(words).font(type_::SMALL).color(look.muted)
+}
+
+fn hint_link(look: &crate::look::Look, key: &str, words: &str, press: fn(&mut Window)) -> El {
+    row()
+        .key(key)
+        .role("button")
+        .label(words)
+        .focusable(true)
+        .child(text(words).font(type_::SMALL).color(look.accent))
+        .on_press(press)
 }
 
 fn save(w: &mut Window) {

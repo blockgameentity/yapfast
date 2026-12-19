@@ -25,6 +25,8 @@ use crate::{
 #[derive(Default)]
 pub struct PersonText {
     pub edit: TextEdit,
+    /// Don't ask again, ticked in a call's question.
+    pub skip_ask: bool,
     made_for: Option<(String, PersonAsk, bool)>,
 }
 
@@ -42,12 +44,23 @@ impl Window {
         if self.person_text.made_for.as_ref() != Some(&made_for) {
             self.person_text = PersonText {
                 edit: TextEdit::new(dialog.text.as_deref().unwrap_or_default()),
+                skip_ask: false,
                 made_for: Some(made_for),
             };
         }
     }
 
     fn answer_person(&mut self) {
+        let call = self
+            .client
+            .state()
+            .person_dialog
+            .as_ref()
+            .is_some_and(|dialog| dialog.ask == PersonAsk::Call);
+        if call && self.person_text.skip_ask {
+            self.dispatch(Action::SkipCallPrompt(true));
+            self.prefs.set_skip_call_prompt(true);
+        }
         let text = self.person_text.edit.text.clone();
         self.dispatch(Action::AnswerPerson(text));
     }
@@ -204,6 +217,35 @@ pub fn modal(w: &Window, dialog: &PersonDialog) -> El {
                 .on_submit(|w: &mut Window, _| w.answer_person())
         });
     }
+    if dialog.ask == PersonAsk::Call {
+        let ticked = w.person_text.skip_ask;
+        body = body.child(
+            row()
+                .key("person-dialog/skip")
+                .role("checkbox")
+                .label(tr("Don't ask again"))
+                .focusable(true)
+                .w_full()
+                .h(32.0)
+                .px(10.0)
+                .gap(8.0)
+                .items_center()
+                .radius(6.0)
+                .hover(look.hover)
+                .on_press(|w: &mut Window| w.person_text.skip_ask = !w.person_text.skip_ask)
+                .child(
+                    text(if ticked { "☑" } else { "☐" })
+                        .font(type_::ROW)
+                        .color(look.accent)
+                        .w(14.0),
+                )
+                .child(
+                    text(tr("Don't ask again"))
+                        .font(type_::ROW)
+                        .color(look.text),
+                ),
+        );
+    }
     if let Some(error) = &dialog.error {
         body = body.child(
             text(error.clone())
@@ -271,7 +313,6 @@ struct Prompt {
 fn prompt(state: &AppState, dialog: &PersonDialog) -> Prompt {
     let name = &dialog.name;
     let me = state.relation(&dialog.user) == Relation::Me;
-    let named = |words: &'static str| i18n::fill(tr(words), &[&name]);
     let (title, text, field, confirm, danger) = match dialog.ask {
         PersonAsk::Note => (
             i18n::fill(tr("Note on {}"), &[&name]),
@@ -297,15 +338,21 @@ fn prompt(state: &AppState, dialog: &PersonDialog) -> Prompt {
         ),
         PersonAsk::Unfriend => (
             i18n::fill(tr("Remove {} as a friend?"), &[&name]),
-            named("You'll need to send {} a friend request to be friends again."),
+            i18n::fill(
+                tr("You'll need to send {} a friend request to be friends again."),
+                &[&name],
+            ),
             "",
             tr("Remove friend"),
             true,
         ),
         PersonAsk::Block => (
             i18n::fill(tr("Block {}?"), &[&name]),
-            named(
-                "Blocking {} also removes them as a friend. Their messages show collapsed, and they can't message you.",
+            i18n::fill(
+                tr(
+                    "Blocking {} also removes them as a friend. Their messages show collapsed, and they can't message you.",
+                ),
+                &[&name],
             ),
             "",
             tr("Block"),
@@ -313,7 +360,7 @@ fn prompt(state: &AppState, dialog: &PersonDialog) -> Prompt {
         ),
         PersonAsk::TransferGroupOwnership => (
             tr("Transfer Group Ownership").to_owned(),
-            named("Transfer ownership of this group to {}?"),
+            i18n::fill(tr("Transfer ownership of this group to {}?"), &[&name]),
             "",
             tr("Confirm"),
             true,
@@ -335,8 +382,11 @@ fn prompt(state: &AppState, dialog: &PersonDialog) -> Prompt {
         ),
         PersonAsk::Timeout => (
             i18n::fill(tr("Time out {}"), &[&name]),
-            named(
-                "Until it ends, {} can read the server but can't send messages, react, or join voice. The reason goes in the server's audit log.",
+            i18n::fill(
+                tr(
+                    "Until it ends, {} can read the server but can't send messages, react, or join voice. The reason goes in the server's audit log.",
+                ),
+                &[&name],
             ),
             tr("Reason (optional)"),
             tr("Time out"),
@@ -344,8 +394,11 @@ fn prompt(state: &AppState, dialog: &PersonDialog) -> Prompt {
         ),
         PersonAsk::Kick => (
             i18n::fill(tr("Kick {}?"), &[&name]),
-            named(
-                "{} can join again with a new invite. The reason goes in the server's audit log.",
+            i18n::fill(
+                tr(
+                    "{} can join again with a new invite. The reason goes in the server's audit log.",
+                ),
+                &[&name],
             ),
             tr("Reason (optional)"),
             tr("Kick"),
@@ -353,7 +406,12 @@ fn prompt(state: &AppState, dialog: &PersonDialog) -> Prompt {
         ),
         PersonAsk::Ban => (
             i18n::fill(tr("Ban {}?"), &[&name]),
-            named("{} can't join again until unbanned. The reason goes in the server's audit log."),
+            i18n::fill(
+                tr(
+                    "{} can't join again until unbanned. The reason goes in the server's audit log.",
+                ),
+                &[&name],
+            ),
             tr("Reason (optional)"),
             tr("Ban"),
             true,

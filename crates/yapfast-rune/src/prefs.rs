@@ -48,6 +48,11 @@ pub struct Prefs {
     pub notification_text: bool,
     /// Closing the window leaves Yapfast in the tray, where there is one.
     pub close_to_tray: bool,
+    /// Appearance's See-through choices, which decide what the desktop is
+    /// asked to draw behind the window (`see_through`).
+    pub see_through: crate::see_through::SeeThrough,
+    /// Whether the sign-in entry starts Yapfast in the tray (`autostart`).
+    pub autostart_tray: Option<bool>,
     /// Tell Discord when the user is idle/away.
     pub show_idle: bool,
     /// The desktop icons' artwork, as iced's Appearance keeps it.
@@ -206,6 +211,8 @@ impl Prefs {
             notifications: flag("notifications", true),
             notification_text: flag("notification_text", true),
             close_to_tray: flag("close_to_tray", true),
+            see_through: crate::see_through::SeeThrough::read(&raw),
+            autostart_tray: raw.get("autostart_tray").and_then(Value::as_bool),
             show_idle: flag("show_idle", true),
             application_icon: icon("application_icon").unwrap_or_default(),
             tray_icon: icon("tray_icon"),
@@ -269,6 +276,39 @@ impl Prefs {
         self.set_bool("developer_mode", on);
     }
 
+    /// Whether Start call goes ahead without asking (the person dialog's Don't ask again).
+    /// Whether the friends list's note about blocked accounts was closed for `user`.
+    pub fn blocked_notice_closed(&self, user: &str) -> bool {
+        self.raw
+            .get("blocked_notice_closed")
+            .and_then(Value::as_array)
+            .is_some_and(|users| users.iter().any(|closed| closed.as_str() == Some(user)))
+    }
+
+    pub fn close_blocked_notice(&mut self, user: &str) {
+        let mut users = self
+            .raw
+            .get("blocked_notice_closed")
+            .and_then(Value::as_array)
+            .cloned()
+            .unwrap_or_default();
+        users.push(Value::String(user.to_owned()));
+        self.raw
+            .insert("blocked_notice_closed".into(), Value::Array(users));
+        self.save();
+    }
+
+    pub fn skip_call_prompt(&self) -> bool {
+        self.raw
+            .get("skip_call_prompt")
+            .and_then(Value::as_bool)
+            .unwrap_or(false)
+    }
+
+    pub fn set_skip_call_prompt(&mut self, on: bool) {
+        self.set_bool("skip_call_prompt", on);
+    }
+
     pub fn set_hide_blocked(&mut self, on: bool) {
         self.hide_blocked = on;
         self.set_bool("hide_blocked", on);
@@ -312,6 +352,11 @@ impl Prefs {
     pub fn set_notifications(&mut self, on: bool) {
         self.notifications = on;
         self.set_bool("notifications", on);
+    }
+
+    pub fn set_autostart_tray(&mut self, on: bool) {
+        self.autostart_tray = Some(on);
+        self.set_bool("autostart_tray", on);
     }
 
     pub fn set_notification_text(&mut self, on: bool) {

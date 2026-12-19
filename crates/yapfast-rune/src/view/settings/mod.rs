@@ -29,7 +29,7 @@ use yapfast_core::{application::Action, i18n::tr};
 
 pub use catalog::{Card, Key, Tab};
 pub use games::GamesUi;
-pub use picking::Picking;
+pub(crate) use picking::{Purpose as PickPurpose, SettingsAsk, show as show_dialog};
 pub use sounds::SoundsUi;
 pub(crate) use sounds::apply_rings;
 pub(crate) use theme::look as theme_look;
@@ -186,18 +186,13 @@ pub(crate) fn apply(prefs: &crate::prefs::Prefs) {
     language_time::apply_clock(prefs);
 }
 
-/// Settings' work each frame: a file a page's dialog chose, and Voice's
-/// meter and camera while it shows, gone once it doesn't.
+/// Settings' work each frame: Voice's meter and camera while it shows,
+/// gone once it doesn't.
 pub(crate) fn sync(w: &mut Window, tx: &mut Tx) -> bool {
-    let mut changed = false;
-    if let Some((purpose, paths)) = w.areas.settings.picking.take() {
-        picked(w, purpose, &paths);
-        changed = true;
-    }
-    changed | voice::sync(w, tx)
+    voice::sync(w, tx)
 }
 
-fn picked(w: &mut Window, purpose: picking::Purpose, paths: &[std::path::PathBuf]) {
+pub(crate) fn picked(w: &mut Window, purpose: picking::Purpose, paths: &[std::path::PathBuf]) {
     use picking::Purpose;
     match purpose {
         Purpose::Game | Purpose::NeverGame => {

@@ -1,16 +1,18 @@
-//! The system's file dialog for Settings' pages: Game Activity's Browse,
-//! Appearance's font files and theme import, a desktop icon. The dialog
-//! runs on the core's runtime; what it chose waits in a slot the page takes
-//! from as the window next polls, woken by the window's waker.
+//! The system's file dialogs for Settings' pages: Game Activity's Browse,
+//! Appearance's font files and theme import, the theme editor's export, a
+//! desktop icon. A page asks through [`crate::dialogs`]: what is opened
+//! comes back as [`Inbound::SettingsFiles`] once each file has a local
+//! path; where to save goes straight to the page, which writes to a path.
 
-use std::{
-    path::PathBuf,
-    sync::{Arc, Mutex},
+use std::path::PathBuf;
+
+use rune::Tx;
+
+use crate::{
+    dialogs::{Ask, options},
+    pump::Inbound,
+    window::Window,
 };
-
-use yapfast_core::runtime::BackgroundTask;
-
-use crate::window::Window;
 
 /// What a page asked a file for.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -29,25 +31,18 @@ pub enum Purpose {
     Icon(bool),
 }
 
-/// What a dialog chose, and for what, until the window takes it.
-type Chosen = Arc<Mutex<Option<(Purpose, Vec<PathBuf>)>>>;
+/// A name and the extensions it takes, for a dialog's filter.
+pub(crate) type Filters = Vec<(&'static str, &'static [&'static str])>;
 
-/// The dialog's slot and its task, kept while it's open.
-#[derive(Default)]
-pub struct Picking {
-    chosen: Chosen,
-    task: Option<BackgroundTask<()>>,
-}
-
-impl Picking {
-    /// What the dialog chose, once.
-    pub fn take(&mut self) -> Option<(Purpose, Vec<PathBuf>)> {
-        let chosen = self.chosen.lock().ok()?.take();
-        if chosen.is_some() {
-            self.task = None;
-        }
-        chosen
-    }
+/// A dialog a Settings page asked for.
+pub(crate) struct SettingsAsk {
+    purpose: Purpose,
+    title: &'static str,
+    filters: Filters,
+    /// Open more than one file.
+    many: bool,
+    /// Ask where to save, suggesting this name.
+    save: Option<String>,
 }
 
 /// Opens the dialog for `purpose`, titled `title`, with `filters` (a name
@@ -56,42 +51,16 @@ pub(super) fn pick(
     w: &mut Window,
     purpose: Purpose,
     title: &'static str,
-    filters: Vec<(&'static str, &'static [&'static str])>,
+    filters: Filters,
     many: bool,
 ) {
-    let waker = w.pump.waker();
-    let slot = w.areas.settings.picking.chosen.clone();
-    let task = w.client.runtime().spawn(async move {
-        let mut dialog = rfd::AsyncFileDialog::new().set_title(title);
-        for (name, extensions) in filters {
-            dialog = dialog.add_filter(name, extensions);
-        }
-        let paths: Vec<PathBuf> = if many {
-            dialog
-                .pick_files()
-                .await
-                .unwrap_or_default()
-                .iter()
-                .map(|file| file.path().to_owned())
-                .collect()
-        } else {
-            dialog
-                .pick_file()
-                .await
-                .map(|file| vec![file.path().to_owned()])
-                .unwrap_or_default()
-        };
-        if paths.is_empty() {
-            return;
-        }
-        if let Ok(mut slot) = slot.lock() {
-            *slot = Some((purpose, paths));
-        }
-        if let Some(waker) = waker {
-            waker();
-        }
-    });
-    w.areas.settings.picking.task = Some(task);
+    w.ask(Ask::Settings(SettingsAsk {
+        purpose,
+        title,
+        filters,
+        many,
+        save: None,
+    }));
 }
 
 /// Opens the dialog that asks where to save a file for `purpose`,
@@ -100,27 +69,54 @@ pub(super) fn save(
     w: &mut Window,
     purpose: Purpose,
     title: &'static str,
-    filters: Vec<(&'static str, &'static [&'static str])>,
+    filters: Filters,
     file_name: String,
 ) {
-    let waker = w.pump.waker();
-    let slot = w.areas.settings.picking.chosen.clone();
-    let task = w.client.runtime().spawn(async move {
-        let mut dialog = rfd::AsyncFileDialog::new()
-            .set_title(title)
-            .set_file_name(file_name);
-        for (name, extensions) in filters {
-            dialog = dialog.add_filter(name, extensions);
-        }
-        let Some(file) = dialog.save_file().await else {
-            return;
-        };
-        if let Ok(mut slot) = slot.lock() {
-            *slot = Some((purpose, vec![file.path().to_owned()]));
-        }
-        if let Some(waker) = waker {
-            waker();
-        }
-    });
-    w.areas.settings.picking.task = Some(task);
+    w.ask(Ask::Settings(SettingsAsk {
+        purpose,
+        title,
+        filters,
+        many: false,
+        save: Some(file_name),
+    }));
+}
+
+/// Shows the dialog asked for, with the `Tx` the window's `poll` has.
+pub(crate) fn show(ask: SettingsAsk, tx: &mut Tx) {
+    let SettingsAsk {
+        purpose,
+        title,
+        filters,
+        many,
+        save,
+    } = ask;
+    let mut options = options(title);
+    for (name, extensions) in filters {
+        options = options.filter(name, extensions);
+    }
+    let found = move |paths: Vec<PathBuf>| Inbound::SettingsFiles(purpose, paths);
+    if let Some(name) = save {
+        options.file_name = Some(name);
+        tx.pick_save_file(options, move |w: &mut Window, result, _| {
+            w.answered();
+            match result {
+                Ok(Some(handle)) => match handle.path() {
+                    Some(path) => super::picked(w, purpose, &[path.to_owned()]),
+                    None => {
+                        tracing::warn!(name = handle.name(), "saving needs a place with a path");
+                    }
+                },
+                Ok(None) => {}
+                Err(error) => tracing::warn!(%error, "could not show the save dialog"),
+            }
+        });
+    } else if many {
+        tx.pick_files(options, move |w: &mut Window, result, _| {
+            w.picked_many(result, found);
+        });
+    } else {
+        tx.pick_file(options, move |w: &mut Window, result, _| {
+            w.picked_one(result, move |path| found(vec![path]));
+        });
+    }
 }

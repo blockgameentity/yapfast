@@ -8,19 +8,23 @@ use yapfast_core::{application::Action, runtime::BackgroundRuntime};
 
 mod call_video;
 mod channel_settings;
+mod clipboard;
 mod commands;
 mod desktop;
 mod interactions;
 mod keybinds;
 mod media;
+mod menus_place;
 mod messages;
 mod people;
 mod picker;
 #[cfg(feature = "plugins")]
 mod plugins;
+mod server_admin;
 mod server_settings;
 mod server_settings_extra;
 mod servers;
+mod servers_a;
 mod settings;
 mod settings_catalog;
 mod themes;
@@ -145,6 +149,7 @@ fn another_room_shows_its_own_draft() {
 #[test]
 fn entering_preview_discards_the_pasted_token() {
     let mut runtime = signed_out();
+    press(&mut runtime, "signin/use-token");
     press(&mut runtime, "signin/token");
     runtime.paste("test-only");
     runtime.frame(1.0 / 60.0);

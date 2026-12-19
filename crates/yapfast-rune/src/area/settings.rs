@@ -33,8 +33,6 @@ pub struct Ui {
     pub camera_note: String,
     /// Advanced: the log as last read, or why it couldn't be.
     pub logs: Option<Result<String, String>>,
-    /// The file dialog a page opened, while it's open.
-    pub picking: crate::view::settings::Picking,
     /// Game Activity's editors and what they last said.
     pub games: crate::view::settings::GamesUi,
     /// The Sounds page's call tone preview and entrance sound chooser.

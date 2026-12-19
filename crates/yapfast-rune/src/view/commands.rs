@@ -38,8 +38,7 @@ impl Window {
 
     /// Open the file picker for a slash command's attachment option.
     pub fn pick_command_file(&mut self, index: usize) {
-        let runtime = self.client.runtime().clone();
-        self.pump.pick_command_file(&runtime, index);
+        self.ask(crate::dialogs::Ask::CommandFile(index));
     }
 }
 

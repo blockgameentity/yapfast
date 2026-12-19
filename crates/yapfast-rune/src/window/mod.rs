@@ -30,6 +30,8 @@ pub struct Window {
     pub gpu: bool,
     pub look: Look,
     pub(crate) pump: Pump,
+    /// File dialogs asked for, and the clipboard read a paste asks for.
+    pub(crate) dialogs: crate::dialogs::Dialogs,
     /// The tray, notifications and the rest of the desktop around the window.
     pub(crate) around: crate::desktop::Around,
     /// Push to talk's key and the Keybinds page's, as the desktop watches them.
@@ -120,6 +122,7 @@ impl Window {
             gpu,
             look,
             pump: Pump::default(),
+            dialogs: Default::default(),
             around: Default::default(),
             keybinds: Default::default(),
             updates: Default::default(),
@@ -206,6 +209,12 @@ impl Window {
                     self.client
                         .dispatch(Action::PickServerPicture { kind, path });
                 }
+                Inbound::PickedIcon(target, path) => {
+                    self.client.dispatch(match target {
+                        crate::pump::DialogIcon::NewServer => Action::CreateServerIcon(Some(path)),
+                        crate::pump::DialogIcon::Group => Action::GroupEditIcon(Some(path)),
+                    });
+                }
                 Inbound::PickedSound(path) => {
                     self.client.dispatch(Action::Soundboard(
                         yapfast_core::application::SoundInput::PickFile(path),
@@ -215,9 +224,14 @@ impl Window {
                     self.custom_sound_ready(slot, result);
                 }
                 Inbound::Attached(place, paths) => self.stage_picked(place, paths),
-                Inbound::SaveAttachment { item, index, path } => {
-                    self.client
-                        .dispatch(Action::SaveAttachment { item, index, path });
+                Inbound::ModalFiles(index, files) => {
+                    self.dispatch(Action::AddModalFiles { index, files });
+                }
+                Inbound::SettingsFiles(purpose, paths) => {
+                    crate::view::settings::picked(self, purpose, &paths);
+                }
+                Inbound::CopyPicture(image) => {
+                    tx.copy_rich(rune::ClipboardContent::default().with_image(image));
                 }
                 Inbound::UploadPreview(path, picture) => {
                     self.pump.finish_preview(&path);
@@ -272,6 +286,7 @@ impl Window {
         self.profile_pictures();
         self.sync_desktop();
         self.sync_plugins(tx);
+        self.run_dialogs(tx);
         changed |= self.areas_sync(tx);
         for url in self.client.take_open_urls() {
             if let Err(error) = tx.open_url(&url) {
@@ -280,6 +295,7 @@ impl Window {
         }
         changed |= self.sync_updates(now, tx);
         self.poll_away(now, tx);
+        self.sync_backdrop(tx);
         if crate::pictures::has_active() {
             let reduced = self.around.reduced_motion();
             changed |= crate::pictures::tick(now, reduced, tx);

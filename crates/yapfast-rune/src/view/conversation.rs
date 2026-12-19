@@ -258,8 +258,17 @@ pub fn view(w: &Window, members: bool) -> El {
         .fill(look.chat)
         .child(header)
         .child(line(look));
+    if let Some(bar) = super::signin_matrix::verify_banner(w) {
+        conversation = conversation.child(bar);
+    }
+    if let Some(bar) = super::forum::post_bar(w) {
+        conversation = conversation.child(bar);
+    }
     if let Some(banners) = super::mfa::global_banners(w) {
         conversation = conversation.child(banners);
+    }
+    if let Some(banner) = super::onboarding::banner(w) {
+        conversation = conversation.child(banner);
     }
     if let Some(banner) = super::voice::incoming_banner(w) {
         conversation = conversation.child(banner);

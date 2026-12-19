@@ -140,10 +140,9 @@ fn enable(w: &mut Window, on: bool) {
 }
 
 fn choose(w: &mut Window, slot: SoundSlot) {
-    let runtime = w.client.runtime().clone();
     let root = w.client.root().to_path_buf();
     w.around.custom_sound_error = None;
-    w.pump.pick_custom_sound(&runtime, root, slot);
+    w.ask(crate::dialogs::Ask::CustomSound { root, slot });
 }
 
 pub(super) fn sounds_page(w: &Window) -> El {

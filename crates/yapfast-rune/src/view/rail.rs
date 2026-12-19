@@ -5,7 +5,7 @@
 use rune::{El, ScrollSpec, col, el, row, text};
 use yapfast_core::{
     application::{Action, Navigation},
-    i18n::tr,
+    i18n::{self, tr},
 };
 
 use super::kit::{count_pill, line};
@@ -30,7 +30,7 @@ pub fn view(w: &Window) -> El {
         .child(item(
             look,
             "rail/dms",
-            tr("Direct Messages"),
+            tr("Direct messages"),
             label(look, "DM", home),
             home,
             w.lists.dm_mentions,
@@ -40,24 +40,35 @@ pub fn view(w: &Window) -> El {
     for server in &state.servers {
         let open = matches!(&state.navigation, Navigation::Server(id) if *id == server.id);
         let id = server.id.clone();
-        list = list.child(item(
-            look,
-            &format!("rail/{}", server.id),
-            &server.name,
-            w.icon(
-                server.icon.as_deref(),
-                ICON,
-                if open { 16.0 } else { ICON / 2.0 },
+        let menu_id = server.id.clone();
+        let name = if server.unavailable {
+            i18n::fill(tr("{} (unavailable in a Discord outage)"), &[&server.name])
+        } else {
+            server.name.clone()
+        };
+        list = list.child(
+            item(
+                look,
+                &format!("rail/{}", server.id),
+                &name,
+                w.icon(
+                    server.icon.as_deref(),
+                    ICON,
+                    if open { 16.0 } else { ICON / 2.0 },
+                )
+                .unwrap_or_else(|| label(look, &short_name(&server.name), open)),
+                open,
+                w.lists
+                    .server_mentions
+                    .get(&server.id)
+                    .copied()
+                    .unwrap_or(0),
+                move |w: &mut Window| w.dispatch(Action::Navigate(Navigation::Server(id.clone()))),
             )
-            .unwrap_or_else(|| label(look, &short_name(&server.name), open)),
-            open,
-            w.lists
-                .server_mentions
-                .get(&server.id)
-                .copied()
-                .unwrap_or(0),
-            move |w: &mut Window| w.dispatch(Action::Navigate(Navigation::Server(id.clone()))),
-        ));
+            .on_secondary_press(move |w: &mut Window, at, _| {
+                w.open_place_menu(&menu_id, (at.x, at.y), false);
+            }),
+        );
     }
     let discover_open = matches!(state.navigation, Navigation::DirectMessages)
         && state.selected.is_none()

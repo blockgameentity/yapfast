@@ -3,7 +3,7 @@
 use rune::{El, col, row, text};
 use yapfast_core::{
     chat::{self, Attachment, Placement},
-    i18n::tr,
+    i18n::{self, tr},
 };
 
 use super::kit::{Kind, small_button};
@@ -57,6 +57,12 @@ pub fn view(w: &Window, item: &str, index: usize, file: &Attachment) -> El {
                 });
         }
         return el;
+    }
+    if file.placement == Placement::Sticker {
+        return text(i18n::fill(tr("Sticker: {}"), &[&file.name]))
+            .font(type_::SMALL)
+            .color(look.secondary)
+            .truncate();
     }
     file_card(look, item, index, file)
 }

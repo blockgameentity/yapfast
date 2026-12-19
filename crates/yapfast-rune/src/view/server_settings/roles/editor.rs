@@ -6,14 +6,14 @@ use rune::{El, col, el, row, text};
 use yapfast_core::{
     application::{
         Action, DEFAULT_ROLE_COLOR, PermissionLock, ROLE_COLORS, ROLE_PERMISSIONS, RoleDraft,
-        RoleInput, RoleRules, RoleTab, RolesPage,
+        RoleInput, RoleLock, RoleRules, RoleTab, RolesPage,
     },
-    chat::ServerPicture,
-    i18n::tr,
+    chat::{RoleManager, ServerPicture},
+    i18n::{fill, tr},
 };
 
 use super::super::form;
-use super::members;
+use super::{lock_text, members};
 use crate::{
     look::{Look, rgb, type_},
     view::kit::{Kind, line, small_button},
@@ -37,7 +37,23 @@ pub fn view(w: &Window, page: &RolesPage, draft: &RoleDraft, rules: &RoleRules) 
             Kind::Plain,
             |w| w.dispatch(Action::Roles(RoleInput::Open(None))),
         ))
-        .child(form::title(look, &draft.name));
+        .child(form::title(
+            look,
+            &if everyone {
+                tr("Default Permissions").to_owned()
+            } else {
+                fill(tr("Edit Role — {}"), &[&draft.name])
+            },
+        ));
+    let lock = role.and_then(|r| rules.lock(&r.id, r.position));
+    let notice = match (lock, role.and_then(|r| r.managed)) {
+        (Some(_), _) => lock_text(lock),
+        (None, Some(RoleManager::Booster)) => tr(
+            "This role is automatically managed by Discord for Server Boosting. It cannot be manually assigned to members or deleted.",
+        ),
+        (None, Some(_)) => tr("This role is automatically managed by an integration."),
+        (None, None) => "",
+    };
 
     let mut tabs = row().w_full().gap(8.0);
     if !everyone {
@@ -60,7 +76,7 @@ pub fn view(w: &Window, page: &RolesPage, draft: &RoleDraft, rules: &RoleRules) 
         tabs = tabs.child(tab_btn(
             look,
             "members",
-            tr("Members"),
+            &fill(tr("Manage Members ({})"), &[&role.map_or(0, |r| r.members)]),
             draft.tab == RoleTab::Members,
             RoleTab::Members,
         ));
@@ -68,18 +84,29 @@ pub fn view(w: &Window, page: &RolesPage, draft: &RoleDraft, rules: &RoleRules) 
 
     let content = match draft.tab {
         RoleTab::Display => display_tab(w, page, draft, rules, editable),
-        RoleTab::Permissions => permissions_tab(w, draft, rules, editable),
+        RoleTab::Permissions => permissions_tab(w, page, draft, rules, editable, lock, notice),
         RoleTab::Members => members::tab(w, page, draft, editable),
     };
 
-    col()
+    let mut editor = col()
         .key("server-settings/role-editor")
         .w_full()
         .gap(16.0)
-        .child(header)
-        .child(tabs)
-        .child(line(look))
-        .child(content)
+        .child(header);
+    if !notice.is_empty() {
+        editor = editor.child(
+            text(notice)
+                .font(type_::ROW)
+                .color(look.secondary)
+                .w_full()
+                .wrap()
+                .px(12.0)
+                .py(10.0)
+                .radius(6.0)
+                .fill(look.raised),
+        );
+    }
+    editor.child(tabs).child(line(look)).child(content)
 }
 
 fn tab_btn(look: &Look, key: &str, label: &str, active: bool, tab: RoleTab) -> El {
@@ -113,7 +140,7 @@ fn display_tab(
     let mut body = col().w_full().gap(16.0);
 
     body = body.child(form::group([
-        form::heading(look, tr("Role Name")),
+        form::heading(look, tr("ROLE NAME")),
         if editable {
             form::field(
                 look,
@@ -151,11 +178,17 @@ fn display_tab(
         }
     }
     body = body.child(form::group([
-        form::heading(look, tr("Role Color")),
+        form::heading(look, tr("ROLE COLOR")),
+        form::note(
+            look,
+            tr("Members use the color of the highest role they have on the roles list."),
+        ),
         col().w_full().gap(6.0).child(row1).child(row2),
     ]));
 
-    if page.icon_editable(rules) {
+    {
+        let usable = editable && page.icon_editable(rules);
+        let unlocked = page.original.role_icons;
         let icon_preview = page
             .open_role()
             .and_then(|r| r.icon.as_deref())
@@ -172,35 +205,70 @@ fn display_tab(
                             .color(look.text),
                     )
             });
-        body = body.child(form::group([
-            form::heading(look, tr("Role Icon")),
+        let has_icon = page.open_role().is_some_and(|r| r.icon.is_some()) || draft.emoji.is_some();
+        let mut side = col().grow(1.0).min_w(0.0).gap(8.0);
+        if !unlocked {
+            side = side.child(form::note(look, tr("Unlocks at Level 2")));
+        }
+        let mut buttons = row().w_full().gap(8.0).child(form::gated(
+            usable,
+            look,
+            "server-settings/role-editor/upload-icon",
+            tr("Choose Image"),
+            Kind::Plain,
+            |w| w.pick_server_picture(ServerPicture::RoleIcon),
+        ));
+        if has_icon {
+            buttons = buttons.child(form::gated(
+                usable,
+                look,
+                "server-settings/role-editor/remove-icon",
+                tr("Remove Icon"),
+                Kind::Plain,
+                |w| w.dispatch(Action::RemoveServerPicture(ServerPicture::RoleIcon)),
+            ));
+        }
+        side = side.child(buttons).child(
             row()
                 .w_full()
-                .gap(10.0)
+                .gap(8.0)
+                .items_center()
+                .child(el().grow(1.0).child(form::field(
+                    look,
+                    &w.server_settings_ui.role_emoji.edit,
+                    "server-settings/role-editor/emoji",
+                    tr("Emoji"),
+                    tr("Emoji"),
+                    |w| &mut w.server_settings_ui.role_emoji.edit,
+                )))
+                .child(form::gated(
+                    usable,
+                    look,
+                    "server-settings/role-editor/use-emoji",
+                    tr("Use Emoji"),
+                    Kind::Plain,
+                    |w| {
+                        let typed = w.server_settings_ui.role_emoji.edit.text.trim().to_owned();
+                        if !typed.is_empty() {
+                            w.dispatch(Action::Roles(RoleInput::Emoji(typed)));
+                        }
+                    },
+                )),
+        );
+        body = body.child(form::group([
+            form::heading(look, tr("ROLE ICON")),
+            form::note(
+                look,
+                tr(
+                    "Upload an image under 256 KB or use an emoji. We recommend at least 64x64 pixels. Members will see the icon for their highest role if they have multiple roles.",
+                ),
+            ),
+            row()
+                .w_full()
+                .gap(12.0)
                 .items_center()
                 .child(icon_preview)
-                .child(small_button(
-                    look,
-                    "server-settings/role-editor/upload-icon",
-                    tr("Choose Image"),
-                    Kind::Plain,
-                    |w| w.pick_server_picture(ServerPicture::RoleIcon),
-                ))
-                .child(small_button(
-                    look,
-                    "server-settings/role-editor/remove-icon",
-                    tr("Remove"),
-                    Kind::Plain,
-                    |w| w.dispatch(Action::RemoveServerPicture(ServerPicture::RoleIcon)),
-                )),
-            form::field(
-                look,
-                &w.server_settings_ui.role_emoji.edit,
-                "server-settings/role-editor/emoji",
-                tr("Emoji"),
-                tr("Or type a Unicode emoji"),
-                |w| &mut w.server_settings_ui.role_emoji.edit,
-            ),
+                .child(side),
         ]));
     }
 
@@ -218,7 +286,7 @@ fn display_tab(
             "server-settings/role-editor/mentionable",
             tr("Allow anyone to @mention this role"),
             Some(tr(
-                "Members with Manage Messages permission can always mention this role.",
+                "Note: Members with the \"Mention @everyone, @here, and All Roles\" permission will always be able to ping this role.",
             )),
             draft.mentionable,
             editable.then(|| form::act(RoleInput::Mentionable, Action::Roles)),
@@ -252,7 +320,15 @@ fn swatch(look: &Look, key: &str, color: u32, selected: bool, editable: bool) ->
     cell
 }
 
-fn permissions_tab(w: &Window, draft: &RoleDraft, rules: &RoleRules, editable: bool) -> El {
+fn permissions_tab(
+    w: &Window,
+    page: &RolesPage,
+    draft: &RoleDraft,
+    rules: &RoleRules,
+    editable: bool,
+    lock: Option<RoleLock>,
+    notice: &'static str,
+) -> El {
     let look = &w.look;
     let query = w
         .server_settings_ui
@@ -260,6 +336,24 @@ fn permissions_tab(w: &Window, draft: &RoleDraft, rules: &RoleRules, editable: b
         .edit
         .text
         .to_lowercase();
+    let clearable = (0..64)
+        .map(|bit| 1u64 << bit)
+        .filter(|bit| draft.permissions & bit != 0)
+        .all(|bit| rules.permission_lock(&draft.id, bit, true).is_none());
+    let may_clear = editable && draft.permissions != 0 && clearable;
+    let mut clear = col().gap(4.0).child(form::gated(
+        may_clear,
+        look,
+        "server-settings/role-editor/clear-perms",
+        tr("Clear permissions"),
+        Kind::Plain,
+        |w| w.dispatch(Action::Roles(RoleInput::ClearPermissions)),
+    ));
+    if !clearable {
+        clear = clear.help(tr(
+            "You cannot clear permissions because it would remove one or more permissions from you.",
+        ));
+    }
     let mut body = col().w_full().gap(14.0).child(
         row()
             .w_full()
@@ -273,23 +367,15 @@ fn permissions_tab(w: &Window, draft: &RoleDraft, rules: &RoleRules, editable: b
                 tr("Search permissions"),
                 |w| &mut w.server_settings_ui.role_perm_search.edit,
             )))
-            .child(if editable {
-                small_button(
-                    look,
-                    "server-settings/role-editor/clear-perms",
-                    tr("Clear Permissions"),
-                    Kind::Plain,
-                    |w| w.dispatch(Action::Roles(RoleInput::ClearPermissions)),
-                )
-            } else {
-                el()
-            }),
+            .child(clear),
     );
 
+    let mut any = false;
     for group in &ROLE_PERMISSIONS {
         let matches: Vec<_> = group
             .permissions
             .iter()
+            .filter(|perm| page.original.community || !perm.community)
             .filter(|perm| {
                 query.is_empty()
                     || tr(perm.title).to_lowercase().contains(&query)
@@ -299,31 +385,32 @@ fn permissions_tab(w: &Window, draft: &RoleDraft, rules: &RoleRules, editable: b
         if matches.is_empty() {
             continue;
         }
+        any = true;
         let mut section = col()
             .w_full()
             .gap(6.0)
-            .child(form::heading(look, tr(group.heading)));
+            .child(form::heading(look, &tr(group.heading).to_uppercase()));
         for perm in matches {
             let bit = 1u64 << perm.bit;
             let on = draft.permissions & bit != 0;
-            let lock = if editable {
-                rules.permission_lock(&draft.id, bit, on)
-            } else {
-                Some(PermissionLock::NotHeld)
+            let why = match rules.permission_lock(&draft.id, bit, on) {
+                Some(PermissionLock::NotHeld) => {
+                    tr("You cannot modify this permission because none of your roles have it.")
+                }
+                Some(PermissionLock::WouldLose) => tr(
+                    "You cannot modify this permission because removing it would remove it from you.",
+                ),
+                None => "",
             };
             let mut desc = tr(perm.description).to_owned();
             if let Some(warning) = perm.warning {
                 desc.push(' ');
                 desc.push_str(tr(warning));
             }
-            if editable && let Some(reason) = lock {
+            let locked = if lock.is_some() { notice } else { why };
+            if !locked.is_empty() {
                 desc.push_str(" — ");
-                desc.push_str(match reason {
-                    PermissionLock::NotHeld => tr("You do not hold this permission."),
-                    PermissionLock::WouldLose => {
-                        tr("Removing this would lock you out of this permission.")
-                    }
-                });
+                desc.push_str(locked);
             }
             section = section.child(form::switch(
                 look,
@@ -331,11 +418,14 @@ fn permissions_tab(w: &Window, draft: &RoleDraft, rules: &RoleRules, editable: b
                 tr(perm.title),
                 Some(&desc),
                 on,
-                (editable && lock.is_none())
+                (editable && why.is_empty())
                     .then(|| form::act(RoleInput::Permission(bit), Action::Roles)),
             ));
         }
         body = body.child(section);
+    }
+    if !any {
+        body = body.child(form::note(look, tr("No permissions found")));
     }
     body
 }

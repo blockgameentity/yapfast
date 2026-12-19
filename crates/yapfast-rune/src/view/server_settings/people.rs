@@ -2,7 +2,7 @@
 //! found by name or id on Enter, each row opening its member's profile and
 //! its More Options their moderation.
 
-use rune::{Align, El, col, row, text, text_input};
+use rune::{Align, El, col, el, row, text, text_input};
 use yapfast_core::{
     application::{
         Action, MEMBER_PAGE_SIZES, MEMBER_SORTS, MemberInput, MembersPage, ServerSettings,
@@ -105,6 +105,7 @@ pub fn members(w: &Window, core: &ServerSettings, page: &MembersPage) -> El {
     } else {
         let roles = app.server_roles(&core.server);
         let now = clock::now_ms();
+        parts = parts.child(member_headings(look, join_method));
         let mut list = col().key("server-settings/members").w_full().gap(2.0);
         for listed in shown {
             list = list.child(member_row(w, listed, &roles, join_method, now));
@@ -112,6 +113,53 @@ pub fn members(w: &Window, core: &ServerSettings, page: &MembersPage) -> El {
         parts = parts.child(list);
     }
     parts.child(members_footer(w, page))
+}
+
+/// The signals column's width, and the room of the row's More Options.
+const SIGNALS_WIDTH: f32 = 64.0;
+const MORE_WIDTH: f32 = 36.0;
+
+/// Members' column headings, in the shares of the rows under them.
+fn member_headings(look: &crate::look::Look, join_method: bool) -> El {
+    let name = |words: &str, share: f32| {
+        text(words.to_owned())
+            .font(type_::SMALL)
+            .color(look.secondary)
+            .grow(share)
+            .w(0.0)
+            .truncate()
+    };
+    let mut cells = row()
+        .grow(1.0)
+        .min_w(0.0)
+        .gap(10.0)
+        .items_center()
+        .child(
+            row()
+                .grow(3.0)
+                .w(0.0)
+                .gap(10.0)
+                .child(el().w(32.0))
+                .child(text(tr("NAME")).font(type_::SMALL).color(look.secondary)),
+        )
+        .child(name(tr("MEMBER SINCE"), 1.5))
+        .child(name(tr("JOINED DISCORD"), 1.5));
+    if join_method {
+        cells = cells.child(name(tr("JOIN METHOD"), 1.5));
+    }
+    cells = cells.child(name(tr("ROLES"), 1.5)).child(
+        text(tr("SIGNALS"))
+            .font(type_::SMALL)
+            .color(look.secondary)
+            .w(SIGNALS_WIDTH)
+            .truncate(),
+    );
+    row()
+        .w_full()
+        .px(8.0)
+        .gap(8.0)
+        .child(cells)
+        .child(el().w(MORE_WIDTH))
 }
 
 /// A member: their avatar, name in their highest coloured role's colour
@@ -222,7 +270,7 @@ fn member_row(
         text(signal_mark)
             .font(type_::ROW)
             .color(look.danger)
-            .w(20.0)
+            .w(SIGNALS_WIDTH)
             .help(signals.join("\n")),
     );
     let user = person.id.clone();
