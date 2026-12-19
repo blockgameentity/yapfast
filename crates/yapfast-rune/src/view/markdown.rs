@@ -131,7 +131,7 @@ fn render_with_emoji(w: &Window, message: &ChatMessage, ink: Color) -> Option<El
                     .state()
                     .pictures
                     .get(emoji.picture.as_str())
-                    .and_then(|p| pictures::image(p))
+                    .and_then(|p| pictures::image_as(p, pictures::Kind::Emoji))
                     .map(|img| img.size(side, side));
                 let node = match pic {
                     Some(img) => el()

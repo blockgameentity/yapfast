@@ -75,7 +75,7 @@ windows (`Tx::open_shared_window`, `AppHandle::open_shared_window`).
 | Reaction counts as digits (`reaction_digits`) | `menus.rs` | missing | |
 | Seconds on the clock (`clock_seconds`), the 12 or 24 hour clock (Auto reads the system's), and the times moving on as they turn | `timeline/clocks.rs`, `system_clock.rs` | partial | message times follow the clock and seconds (`view/times.rs`, `system_clock.rs` ported as it was); a time doesn't move on as the day or minute turns until the view is built again |
 | Picture viewer's Zoom In and Out, drag, wheel, click to zoom about a point | `media_zoom.rs`, `image_viewer.rs` | missing | |
-| Which pictures animate: GIFs, stickers, emoji, other (`animate_*`) | `pictures.rs`, `playback.rs` | missing | `pictures.rs` doesn't know a picture's kind |
+| Which pictures animate: GIFs, stickers, emoji, other (`animate_*`) | `pictures.rs`, `playback.rs` | done | `pictures::Kind`: attachments are GIFs (stickers when placed as one), custom emoji and the emoji picker are emoji, the sticker picker stickers, the GIF picker GIFs, the rest other; `set_playing` reads the four flags once per prefs change, and a held kind keeps its first frame and starts no decoder |
 | Boost gems on members (`boost_gems`) | `members.rs` | missing | |
 | Cosmetics of others: decorations, nameplates, profile effects, frames, backgrounds, name styles, server tags, connections (`profile_effects`, …) | `looks.rs`, `profile/cosmetic.rs`, `members.rs` | partial | Rune draws badges and name colours |
 | Streamer mode's cover (names, tags, links hidden), the pill on the account card, the toast | `privacy.rs`, `privacy_notice.rs` | partial | Rune silences sounds and notifications only |

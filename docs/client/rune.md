@@ -268,6 +268,7 @@ asks Rune for nothing.
 | Font smoothing (`font_smoothing`, older `font_antialiasing`) | `App::font_smoothing` at start and `Tx::set_font_smoothing` on change: Grayscale is Rune's `WindfoilChromium`, Subpixel `WindfoilRgb` (per subpixel where the GPU blends that way, grayscale elsewhere). Rune has no text without antialiasing, so None is `Hinted`, the crispest mode (whole-pixel pens, light autohint) |
 | Reduced motion, Sync with the desktop (`reduce_motion`, `sync_reduced_motion`) | `Window::motion_reduced`: the person's choice, or the desktop's while synced. Held on Rune's own transitions (`Cx::reduced_motion`) and on animated pictures |
 | When animated pictures play (`animate`) | Never and On hover (Rune's pictures can't play under the pointer alone yet) and reduced motion hold the first frame (`Tx::set_animated_images_paused`, and `pictures::tick`); While Yapfast is focused holds them as the window loses the focus |
+| Which kinds of picture animate (`animate_gifs`, `animate_stickers`, `animate_emoji`, `animate_other_images`) | `pictures::set_playing` reads the four flags once per prefs change; `pictures::image_as` and `image_kind` take the picture's `Kind` (an attachment is a GIF, or a sticker where placed as one; custom emoji in text and in the picker are emoji; the sticker and GIF pickers their own; avatars, banners and icons other), and a kind that is off keeps its first frame and starts no decoder |
 | Let others see when you're typing (`share_typing`) | `Client::share_typing`: the core's typing command isn't sent to the backend while off |
 | Transparency (`see_through`) | `Prefs::refresh` reads it again on a change, so the window turns transparent, and the desktop blurs behind it, at once (`Tx::set_window_transparent`, `set_window_backdrop`), and at start in `WindowOptions`. It stays solid where the CPU draws or the desktop has no protocol |
 | App icon (`application_icon`) | `rune::set_app_icon` on change, which Rune puts on windows opened after it (a window closed into the tray comes back with it) |
@@ -277,9 +278,6 @@ asks Rune for nothing.
 
 Saved by Settings and not read by the Rune window yet, with why:
 
-- Which pictures animate (`animate_gifs`, `animate_stickers`,
-  `animate_emoji`, `animate_other_images`): `pictures.rs` doesn't know a
-  picture's kind.
 - Compact display's avatars (`display_compact_avatars`), long messages
   folded (`collapse_long`), reaction counts as digits (`reaction_digits`),
   Discord's boost gems (`boost_gems`), peeking at channels
