@@ -206,6 +206,12 @@ impl Window {
                     self.client
                         .dispatch(Action::PickServerPicture { kind, path });
                 }
+                Inbound::PickedIcon(target, path) => {
+                    self.client.dispatch(match target {
+                        crate::pump::DialogIcon::NewServer => Action::CreateServerIcon(Some(path)),
+                        crate::pump::DialogIcon::Group => Action::GroupEditIcon(Some(path)),
+                    });
+                }
                 Inbound::PickedSound(path) => {
                     self.client.dispatch(Action::Soundboard(
                         yapfast_core::application::SoundInput::PickFile(path),
