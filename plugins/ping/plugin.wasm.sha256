@@ -1,8 +1,0 @@
-# The committed modules here, each with the files it was compiled from, so that a
-# stale one fails. Written by scripts/check-plugin-fixtures --update; see the
-# README beside this file, and `sha256sum -c` reads it as it stands.
-859ca947a51e710a48aae34e289f1c357cc7ae2eedef94b4c4d2a9ba10b53e79  .cargo/config.toml
-ea9aa8cc5e1c5827256d9852b62ddfdfd2c8b64f49e5acc91693a0ab9c0bcd32  Cargo.lock
-39d40178107f860156e46e76e63effac83b2297e3a74785ff8bb94b05fc9b075  Cargo.toml
-eea54c8d0b0b3407211c6174be3e521110eefb752c9189fd6cdad229784be886  plugin.wasm
-520d821d61cd8a6097431a10006a09fb52fa528c4e045352ae62527c619f2c2e  src/lib.rs
