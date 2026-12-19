@@ -148,7 +148,7 @@ slash command, where one may write, is written in the composer
   message's pictures, Zoom In, Save and Close above, round buttons
   and the arrow keys stepping through them, and a note while the full one
   loads or why it can't. Escape, Close or a click outside closes it, and
-  the core lets go of it. Zoom is Discord's one toggle (`media_zoom`): Zoom In, or a click on the
+  the core lets go of it. Zoom is Discord's one toggle (`view/viewer_zoom.rs`: `El::scale` and `El::offset` inside a clipped room): Zoom In, or a click on the
   picture, grows it to 2.5 times its fitted size (about the point clicked),
   over as much of the room as it then covers; a drag or the wheel moves it
   there, and a click without a drag or Zoom Out fits it back. Stepping to

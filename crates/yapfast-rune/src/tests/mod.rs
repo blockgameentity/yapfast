@@ -53,6 +53,7 @@ mod times;
 mod title_bar;
 mod updates;
 mod uploads;
+mod viewer_zoom;
 mod voice;
 
 use crate::{client::Client, view, window::Window};

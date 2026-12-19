@@ -85,6 +85,7 @@ mod times;
 mod title_bar;
 pub(crate) mod uploads;
 mod viewer;
+pub(crate) mod viewer_zoom;
 mod voice;
 mod voice_message;
 
