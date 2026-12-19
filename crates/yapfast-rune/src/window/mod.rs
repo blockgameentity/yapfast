@@ -4,7 +4,7 @@
 //! and after every handler, which is where the backend's events and the
 //! composer's text meet the core.
 
-mod keys;
+pub(crate) mod keys;
 pub mod mobile;
 
 use std::sync::Weak;

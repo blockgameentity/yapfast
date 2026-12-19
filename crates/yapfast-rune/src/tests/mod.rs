@@ -11,6 +11,7 @@ mod apply;
 mod arrange;
 mod call_video;
 mod calls_pop;
+mod ctrl_chords;
 mod calls_popups;
 mod channel_settings;
 mod chrome_composer;

@@ -45,7 +45,7 @@ impl Window {
         if self.keybinds.recording.is_none()
             && event.mods.primary()
             && !event.mods.alt
-            && matches!(&event.key, Key::Text(t) if t.eq_ignore_ascii_case("v"))
+            && crate::window::keys::chord(event, "v")
         {
             self.try_paste_attachments();
         }
