@@ -1463,7 +1463,7 @@ msgstr "Avatar ve Dekorasyonu"
 msgid "Average ping:"
 msgstr "Ortalama ping:"
 
-#: crates/yapfast-rune/src/view/menu/mod.rs crates/yapfast-rune/src/view/mobile/bar.rs crates/yapfast-rune/src/view/onboarding.rs
+#: crates/yapfast-rune/src/view/menu/mod.rs crates/yapfast-rune/src/view/mobile/bar.rs crates/yapfast-rune/src/view/onboarding.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Back"
 msgstr "Geri"
 
@@ -2767,11 +2767,11 @@ msgstr "Kod almadın veya kodun süresi mi geçti? Yeniden gönder."
 msgid "Direct message"
 msgstr "Direkt Mesaj"
 
-#: crates/yapfast-rune/src/sidebar_rows.rs crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/server_dialogs/privacy.rs
+#: crates/yapfast-rune/src/sidebar_rows.rs crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/server_dialogs/privacy.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Direct Messages"
 msgstr "Direkt Mesajlar"
 
-#: crates/yapfast-rune/src/view/rail.rs
+#: crates/yapfast-rune/src/view/rail/tile.rs
 msgid "Direct messages"
 msgstr "Direkt Mesajlar"
 
@@ -2871,7 +2871,7 @@ msgstr "Discord'ın kendi uygulaması, kanalın bit hızını gönderir, 64 kbps
 msgid "discord:// links from other apps and shortcuts open here instead of Discord."
 msgstr "Diğer uygulamalar ve kısayolların discord:// bağlantıları buraya açılır, Discord'a değil."
 
-#: crates/yapfast-rune/src/view/discover.rs crates/yapfast-rune/src/view/friends.rs crates/yapfast-rune/src/view/rail.rs
+#: crates/yapfast-rune/src/rail.rs crates/yapfast-rune/src/view/discover.rs crates/yapfast-rune/src/view/friends.rs
 msgid "Discover"
 msgstr "Keşfet"
 
@@ -3371,7 +3371,7 @@ msgstr "{}'a aktarıldı."
 msgid "EXPRESSION"
 msgstr "İfade"
 
-#: crates/yapfast-rune/src/sidebar_rows.rs crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/picker/emoji.rs crates/yapfast-rune/src/view/picker/gifs.rs
+#: crates/yapfast-rune/src/rail.rs crates/yapfast-rune/src/sidebar_rows.rs crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/picker/emoji.rs crates/yapfast-rune/src/view/picker/gifs.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Favorites"
 msgstr "Favoriler"
 
@@ -3567,7 +3567,7 @@ msgstr "{} min için"
 msgid "For {} minutes"
 msgstr "{} dakika için"
 
-#: crates/yapfast-rune/src/view/actions.rs crates/yapfast-rune/src/view/message_menu.rs
+#: crates/yapfast-rune/src/view/actions.rs crates/yapfast-rune/src/view/message_menu.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Forward"
 msgstr "İlet"
 
@@ -3599,7 +3599,7 @@ msgstr "Arkadaşlık İsteği Gönderildi"
 msgid "Friend requests and messages from people you don't know show up here."
 msgstr "Bilmediğiniz kişilerden arkadaş istekleri ve mesajlar burada görünür."
 
-#: crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/friends.rs crates/yapfast-rune/src/view/profile_look.rs
+#: crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/friends.rs crates/yapfast-rune/src/view/profile_look.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Friends"
 msgstr "Arkadaşlar"
 
@@ -4211,7 +4211,7 @@ msgstr "Fındık"
 msgid "Join"
 msgstr "Katıl"
 
-#: crates/yapfast-rune/src/view/rail.rs crates/yapfast-rune/src/view/server_dialogs/create.rs crates/yapfast-rune/src/view/server_dialogs/join.rs
+#: crates/yapfast-rune/src/rail.rs crates/yapfast-rune/src/view/server_dialogs/create.rs crates/yapfast-rune/src/view/server_dialogs/join.rs
 msgid "Join a Server"
 msgstr "Bir Sunucuya Katıl"
 
@@ -7281,7 +7281,7 @@ msgstr "Gönderildi — {}"
 msgid "SERVER"
 msgstr "SUNUCU"
 
-#: crates/yapfast-rune/src/view/switcher.rs
+#: crates/yapfast-rune/src/view/switcher.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Server"
 msgstr "Sunucu"
 
@@ -10425,7 +10425,7 @@ msgstr "{} \"yazıyor...\" yazarken. Başka kullanıcılar yazarken burada hâl�
 msgid "{} (not connected)"
 msgstr "{} (bağlanmamış)"
 
-#: crates/yapfast-rune/src/view/rail.rs
+#: crates/yapfast-rune/src/view/rail/tile.rs
 msgid "{} (unavailable in a Discord outage)"
 msgstr "{} (Discord arızasında kullanılamaz)"
 

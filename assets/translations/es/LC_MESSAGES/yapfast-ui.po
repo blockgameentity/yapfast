@@ -1463,7 +1463,7 @@ msgstr "Avatar y decoración"
 msgid "Average ping:"
 msgstr "Latencia promedio:"
 
-#: crates/yapfast-rune/src/view/menu/mod.rs crates/yapfast-rune/src/view/mobile/bar.rs crates/yapfast-rune/src/view/onboarding.rs
+#: crates/yapfast-rune/src/view/menu/mod.rs crates/yapfast-rune/src/view/mobile/bar.rs crates/yapfast-rune/src/view/onboarding.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Back"
 msgstr "Atrás"
 
@@ -2767,11 +2767,11 @@ msgstr "¿No has recibido ningún código o ha caducado? Vuelve a enviarlo."
 msgid "Direct message"
 msgstr "Mensaje directo"
 
-#: crates/yapfast-rune/src/sidebar_rows.rs crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/server_dialogs/privacy.rs
+#: crates/yapfast-rune/src/sidebar_rows.rs crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/server_dialogs/privacy.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Direct Messages"
 msgstr "Mensajes directos"
 
-#: crates/yapfast-rune/src/view/rail.rs
+#: crates/yapfast-rune/src/view/rail/tile.rs
 msgid "Direct messages"
 msgstr "Mensajes directos"
 
@@ -2871,7 +2871,7 @@ msgstr "La app de Discord envía el bitrate del canal, 64 kbps a menos que el se
 msgid "discord:// links from other apps and shortcuts open here instead of Discord."
 msgstr "Los enlaces discord:// de otras apps y atajos se abren aquí en lugar de en Discord."
 
-#: crates/yapfast-rune/src/view/discover.rs crates/yapfast-rune/src/view/friends.rs crates/yapfast-rune/src/view/rail.rs
+#: crates/yapfast-rune/src/rail.rs crates/yapfast-rune/src/view/discover.rs crates/yapfast-rune/src/view/friends.rs
 msgid "Discover"
 msgstr "Descubrir"
 
@@ -3371,7 +3371,7 @@ msgstr "Exportado a {}."
 msgid "EXPRESSION"
 msgstr "Expresión"
 
-#: crates/yapfast-rune/src/sidebar_rows.rs crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/picker/emoji.rs crates/yapfast-rune/src/view/picker/gifs.rs
+#: crates/yapfast-rune/src/rail.rs crates/yapfast-rune/src/sidebar_rows.rs crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/picker/emoji.rs crates/yapfast-rune/src/view/picker/gifs.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Favorites"
 msgstr "Favoritos"
 
@@ -3567,7 +3567,7 @@ msgstr "hace {} min"
 msgid "For {} minutes"
 msgstr "Durante {} minutos"
 
-#: crates/yapfast-rune/src/view/actions.rs crates/yapfast-rune/src/view/message_menu.rs
+#: crates/yapfast-rune/src/view/actions.rs crates/yapfast-rune/src/view/message_menu.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Forward"
 msgstr "Reenviar"
 
@@ -3599,7 +3599,7 @@ msgstr "Solicitud de amistad enviada"
 msgid "Friend requests and messages from people you don't know show up here."
 msgstr "Las solicitudes de amigos y los mensajes de personas que no conoces aparecen aquí."
 
-#: crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/friends.rs crates/yapfast-rune/src/view/profile_look.rs
+#: crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/friends.rs crates/yapfast-rune/src/view/profile_look.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Friends"
 msgstr "Amigos"
 
@@ -4211,7 +4211,7 @@ msgstr "Jellybean"
 msgid "Join"
 msgstr "Unirse"
 
-#: crates/yapfast-rune/src/view/rail.rs crates/yapfast-rune/src/view/server_dialogs/create.rs crates/yapfast-rune/src/view/server_dialogs/join.rs
+#: crates/yapfast-rune/src/rail.rs crates/yapfast-rune/src/view/server_dialogs/create.rs crates/yapfast-rune/src/view/server_dialogs/join.rs
 msgid "Join a Server"
 msgstr "Únete a un servidor"
 
@@ -7281,7 +7281,7 @@ msgstr "Enviada(s): {}"
 msgid "SERVER"
 msgstr "SERVIDOR"
 
-#: crates/yapfast-rune/src/view/switcher.rs
+#: crates/yapfast-rune/src/view/switcher.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Server"
 msgstr "Servidor"
 
@@ -10425,7 +10425,7 @@ msgstr "{} \"escribiendo...\" mientras escribes. Otros siguen mostrándose aquí
 msgid "{} (not connected)"
 msgstr "{} (no conexión)"
 
-#: crates/yapfast-rune/src/view/rail.rs
+#: crates/yapfast-rune/src/view/rail/tile.rs
 msgid "{} (unavailable in a Discord outage)"
 msgstr "{} (no disponible durante un outaje de Discord)"
 

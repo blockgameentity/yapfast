@@ -1461,7 +1461,7 @@ msgstr "アバターとデコレーション"
 msgid "Average ping:"
 msgstr "ピンク："
 
-#: crates/yapfast-rune/src/view/menu/mod.rs crates/yapfast-rune/src/view/mobile/bar.rs crates/yapfast-rune/src/view/onboarding.rs
+#: crates/yapfast-rune/src/view/menu/mod.rs crates/yapfast-rune/src/view/mobile/bar.rs crates/yapfast-rune/src/view/onboarding.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Back"
 msgstr "戻る"
 
@@ -2765,11 +2765,11 @@ msgstr "コードが届かなかったり、失効したりした場合は、再
 msgid "Direct message"
 msgstr "ダイレクトメッセージ"
 
-#: crates/yapfast-rune/src/sidebar_rows.rs crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/server_dialogs/privacy.rs
+#: crates/yapfast-rune/src/sidebar_rows.rs crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/server_dialogs/privacy.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Direct Messages"
 msgstr "ダイレクトメッセージ"
 
-#: crates/yapfast-rune/src/view/rail.rs
+#: crates/yapfast-rune/src/view/rail/tile.rs
 msgid "Direct messages"
 msgstr "ダイレクトメッセージ"
 
@@ -2869,7 +2869,7 @@ msgstr "Discord のアプリがチャンネルのビットレートを送信し�
 msgid "discord:// links from other apps and shortcuts open here instead of Discord."
 msgstr "他のアプリやショートカットからの discord:// リンクは、Discord ではなくこちらで開きます。"
 
-#: crates/yapfast-rune/src/view/discover.rs crates/yapfast-rune/src/view/friends.rs crates/yapfast-rune/src/view/rail.rs
+#: crates/yapfast-rune/src/rail.rs crates/yapfast-rune/src/view/discover.rs crates/yapfast-rune/src/view/friends.rs
 msgid "Discover"
 msgstr "発見"
 
@@ -3367,7 +3367,7 @@ msgstr "{} に保存されました。"
 msgid "EXPRESSION"
 msgstr "エクスプレッション"
 
-#: crates/yapfast-rune/src/sidebar_rows.rs crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/picker/emoji.rs crates/yapfast-rune/src/view/picker/gifs.rs
+#: crates/yapfast-rune/src/rail.rs crates/yapfast-rune/src/sidebar_rows.rs crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/picker/emoji.rs crates/yapfast-rune/src/view/picker/gifs.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Favorites"
 msgstr "お気に入り"
 
@@ -3563,7 +3563,7 @@ msgstr "{} 分で"
 msgid "For {} minutes"
 msgstr "{}分"
 
-#: crates/yapfast-rune/src/view/actions.rs crates/yapfast-rune/src/view/message_menu.rs
+#: crates/yapfast-rune/src/view/actions.rs crates/yapfast-rune/src/view/message_menu.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Forward"
 msgstr "転送"
 
@@ -3595,7 +3595,7 @@ msgstr "フレンド申請を送信しました"
 msgid "Friend requests and messages from people you don't know show up here."
 msgstr "誰も知らぬ人の友達申請やメッセージはここに表示されます。"
 
-#: crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/friends.rs crates/yapfast-rune/src/view/profile_look.rs
+#: crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/friends.rs crates/yapfast-rune/src/view/profile_look.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Friends"
 msgstr "フレンド"
 
@@ -4207,7 +4207,7 @@ msgstr "ジェリーベーン"
 msgid "Join"
 msgstr "参加"
 
-#: crates/yapfast-rune/src/view/rail.rs crates/yapfast-rune/src/view/server_dialogs/create.rs crates/yapfast-rune/src/view/server_dialogs/join.rs
+#: crates/yapfast-rune/src/rail.rs crates/yapfast-rune/src/view/server_dialogs/create.rs crates/yapfast-rune/src/view/server_dialogs/join.rs
 msgid "Join a Server"
 msgstr "サーバーに参加"
 
@@ -7276,7 +7276,7 @@ msgstr "送信済み — {}"
 msgid "SERVER"
 msgstr "サーバー"
 
-#: crates/yapfast-rune/src/view/switcher.rs
+#: crates/yapfast-rune/src/view/switcher.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Server"
 msgstr "サーバー"
 
@@ -10392,7 +10392,7 @@ msgstr "入力中は{}「入力中…」と表示します。ほかの人が入�
 msgid "{} (not connected)"
 msgstr "{} (接続されていません)"
 
-#: crates/yapfast-rune/src/view/rail.rs
+#: crates/yapfast-rune/src/view/rail/tile.rs
 msgid "{} (unavailable in a Discord outage)"
 msgstr "{}（Discordの障害中は利用できません）"
 

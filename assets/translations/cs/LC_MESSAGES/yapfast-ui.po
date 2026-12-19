@@ -1465,7 +1465,7 @@ msgstr "Avatar a vzhled"
 msgid "Average ping:"
 msgstr "Průměrná zpoždění:"
 
-#: crates/yapfast-rune/src/view/menu/mod.rs crates/yapfast-rune/src/view/mobile/bar.rs crates/yapfast-rune/src/view/onboarding.rs
+#: crates/yapfast-rune/src/view/menu/mod.rs crates/yapfast-rune/src/view/mobile/bar.rs crates/yapfast-rune/src/view/onboarding.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Back"
 msgstr "Zpět"
 
@@ -2769,11 +2769,11 @@ msgstr "Nedostal/a jsi ověřovací kód nebo jeho platnost vypršela? Pošli si
 msgid "Direct message"
 msgstr "Přímá zpráva"
 
-#: crates/yapfast-rune/src/sidebar_rows.rs crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/server_dialogs/privacy.rs
+#: crates/yapfast-rune/src/sidebar_rows.rs crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/server_dialogs/privacy.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Direct Messages"
 msgstr "Přímé zprávy"
 
-#: crates/yapfast-rune/src/view/rail.rs
+#: crates/yapfast-rune/src/view/rail/tile.rs
 msgid "Direct messages"
 msgstr "Přímé zprávy"
 
@@ -2873,7 +2873,7 @@ msgstr "Aplikace Discord posílá šířku kanálu, 64 kbps, pokud nezmění ser
 msgid "discord:// links from other apps and shortcuts open here instead of Discord."
 msgstr "Odkazy discord:// z jiných aplikací a zkratkových odkazů se otevřou zde namísto v Discordu."
 
-#: crates/yapfast-rune/src/view/discover.rs crates/yapfast-rune/src/view/friends.rs crates/yapfast-rune/src/view/rail.rs
+#: crates/yapfast-rune/src/rail.rs crates/yapfast-rune/src/view/discover.rs crates/yapfast-rune/src/view/friends.rs
 msgid "Discover"
 msgstr "Objevovat"
 
@@ -3375,7 +3375,7 @@ msgstr "Exportováno do {}."
 msgid "EXPRESSION"
 msgstr "Výraz"
 
-#: crates/yapfast-rune/src/sidebar_rows.rs crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/picker/emoji.rs crates/yapfast-rune/src/view/picker/gifs.rs
+#: crates/yapfast-rune/src/rail.rs crates/yapfast-rune/src/sidebar_rows.rs crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/picker/emoji.rs crates/yapfast-rune/src/view/picker/gifs.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Favorites"
 msgstr "Oblíbené"
 
@@ -3571,7 +3571,7 @@ msgstr "za {} min"
 msgid "For {} minutes"
 msgstr "{} minut"
 
-#: crates/yapfast-rune/src/view/actions.rs crates/yapfast-rune/src/view/message_menu.rs
+#: crates/yapfast-rune/src/view/actions.rs crates/yapfast-rune/src/view/message_menu.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Forward"
 msgstr "Přeposlat"
 
@@ -3603,7 +3603,7 @@ msgstr "Žádost o přátelství odeslána"
 msgid "Friend requests and messages from people you don't know show up here."
 msgstr "Požadavky a zprávy od lidí, se kterými nejsete známí, se zobrazují zde."
 
-#: crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/friends.rs crates/yapfast-rune/src/view/profile_look.rs
+#: crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/friends.rs crates/yapfast-rune/src/view/profile_look.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Friends"
 msgstr "Přátelé"
 
@@ -4215,7 +4215,7 @@ msgstr "Jelovka"
 msgid "Join"
 msgstr "Přidat se"
 
-#: crates/yapfast-rune/src/view/rail.rs crates/yapfast-rune/src/view/server_dialogs/create.rs crates/yapfast-rune/src/view/server_dialogs/join.rs
+#: crates/yapfast-rune/src/rail.rs crates/yapfast-rune/src/view/server_dialogs/create.rs crates/yapfast-rune/src/view/server_dialogs/join.rs
 msgid "Join a Server"
 msgstr "Připojit se k serveru"
 
@@ -7286,7 +7286,7 @@ msgstr "Odesláno – {}"
 msgid "SERVER"
 msgstr "SERVER"
 
-#: crates/yapfast-rune/src/view/switcher.rs
+#: crates/yapfast-rune/src/view/switcher.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Server"
 msgstr "Server"
 
@@ -10458,7 +10458,7 @@ msgstr "{} \"psaní...\" během psaní. Ostatní stále zde vidí, když psaní.
 msgid "{} (not connected)"
 msgstr "{} (nebyl připojen)"
 
-#: crates/yapfast-rune/src/view/rail.rs
+#: crates/yapfast-rune/src/view/rail/tile.rs
 msgid "{} (unavailable in a Discord outage)"
 msgstr "{} (neavailable během výpadku Discordu)"
 

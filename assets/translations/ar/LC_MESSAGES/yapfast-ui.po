@@ -1471,7 +1471,7 @@ msgstr "الصورة وديكور الخادم"
 msgid "Average ping:"
 msgstr "التأخير المتوسط:"
 
-#: crates/yapfast-rune/src/view/menu/mod.rs crates/yapfast-rune/src/view/mobile/bar.rs crates/yapfast-rune/src/view/onboarding.rs
+#: crates/yapfast-rune/src/view/menu/mod.rs crates/yapfast-rune/src/view/mobile/bar.rs crates/yapfast-rune/src/view/onboarding.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Back"
 msgstr "العودة"
 
@@ -2775,11 +2775,11 @@ msgstr "لم تلُم رمز أو انتهت صلاحيته؟ أرسله مجد�
 msgid "Direct message"
 msgstr "رسالة مباشرة"
 
-#: crates/yapfast-rune/src/sidebar_rows.rs crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/server_dialogs/privacy.rs
+#: crates/yapfast-rune/src/sidebar_rows.rs crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/server_dialogs/privacy.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Direct Messages"
 msgstr "الرسائل الخاصة"
 
-#: crates/yapfast-rune/src/view/rail.rs
+#: crates/yapfast-rune/src/view/rail/tile.rs
 msgid "Direct messages"
 msgstr "الرسائل الخاصة"
 
@@ -2879,7 +2879,7 @@ msgstr "ترسل تطبيق ديسكورد الخاص بسعة القناة، 64
 msgid "discord:// links from other apps and shortcuts open here instead of Discord."
 msgstr "تفتح روابط discord:// من تطبيقات أخرى وروابط سريعة هنا بدلًا من ديسكورد."
 
-#: crates/yapfast-rune/src/view/discover.rs crates/yapfast-rune/src/view/friends.rs crates/yapfast-rune/src/view/rail.rs
+#: crates/yapfast-rune/src/rail.rs crates/yapfast-rune/src/view/discover.rs crates/yapfast-rune/src/view/friends.rs
 msgid "Discover"
 msgstr "اكتشف"
 
@@ -3387,7 +3387,7 @@ msgstr "تم الاستيراد إلى {}"
 msgid "EXPRESSION"
 msgstr "التعبير"
 
-#: crates/yapfast-rune/src/sidebar_rows.rs crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/picker/emoji.rs crates/yapfast-rune/src/view/picker/gifs.rs
+#: crates/yapfast-rune/src/rail.rs crates/yapfast-rune/src/sidebar_rows.rs crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/picker/emoji.rs crates/yapfast-rune/src/view/picker/gifs.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Favorites"
 msgstr "المفضلة"
 
@@ -3583,7 +3583,7 @@ msgstr "لـ {} دقيقة"
 msgid "For {} minutes"
 msgstr "لمدة {} دقائق"
 
-#: crates/yapfast-rune/src/view/actions.rs crates/yapfast-rune/src/view/message_menu.rs
+#: crates/yapfast-rune/src/view/actions.rs crates/yapfast-rune/src/view/message_menu.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Forward"
 msgstr "تَحَوُّل"
 
@@ -3615,7 +3615,7 @@ msgstr "أرسل طلب صداقة"
 msgid "Friend requests and messages from people you don't know show up here."
 msgstr "طلبات الأصدقاء والرسائل من أشخاص لا تعرفهم تظهر هنا."
 
-#: crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/friends.rs crates/yapfast-rune/src/view/profile_look.rs
+#: crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/friends.rs crates/yapfast-rune/src/view/profile_look.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Friends"
 msgstr "الأصدقاء"
 
@@ -4227,7 +4227,7 @@ msgstr "جيلي بانان"
 msgid "Join"
 msgstr "الانضمام"
 
-#: crates/yapfast-rune/src/view/rail.rs crates/yapfast-rune/src/view/server_dialogs/create.rs crates/yapfast-rune/src/view/server_dialogs/join.rs
+#: crates/yapfast-rune/src/rail.rs crates/yapfast-rune/src/view/server_dialogs/create.rs crates/yapfast-rune/src/view/server_dialogs/join.rs
 msgid "Join a Server"
 msgstr "الانضمام إلى خادم"
 
@@ -7301,7 +7301,7 @@ msgstr "أرسلت — {}"
 msgid "SERVER"
 msgstr "الخادم"
 
-#: crates/yapfast-rune/src/view/switcher.rs
+#: crates/yapfast-rune/src/view/switcher.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Server"
 msgstr "خادم"
 
@@ -10557,7 +10557,7 @@ msgstr "{} \"يكتب...\" أثناء كتابتك. يظل يظهر للآخري
 msgid "{} (not connected)"
 msgstr "{} (غير متصل)"
 
-#: crates/yapfast-rune/src/view/rail.rs
+#: crates/yapfast-rune/src/view/rail/tile.rs
 msgid "{} (unavailable in a Discord outage)"
 msgstr "{} (غير متاحة خلال توقف Discord)"
 

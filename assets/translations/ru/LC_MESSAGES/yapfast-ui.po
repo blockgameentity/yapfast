@@ -1465,7 +1465,7 @@ msgstr "Аватар и украшение"
 msgid "Average ping:"
 msgstr "Средняя задержка:"
 
-#: crates/yapfast-rune/src/view/menu/mod.rs crates/yapfast-rune/src/view/mobile/bar.rs crates/yapfast-rune/src/view/onboarding.rs
+#: crates/yapfast-rune/src/view/menu/mod.rs crates/yapfast-rune/src/view/mobile/bar.rs crates/yapfast-rune/src/view/onboarding.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Back"
 msgstr "Назад"
 
@@ -2769,11 +2769,11 @@ msgstr "Не получили код или у него истёк срок де
 msgid "Direct message"
 msgstr "Личное сообщение"
 
-#: crates/yapfast-rune/src/sidebar_rows.rs crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/server_dialogs/privacy.rs
+#: crates/yapfast-rune/src/sidebar_rows.rs crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/server_dialogs/privacy.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Direct Messages"
 msgstr "Личные сообщения"
 
-#: crates/yapfast-rune/src/view/rail.rs
+#: crates/yapfast-rune/src/view/rail/tile.rs
 msgid "Direct messages"
 msgstr "Личные сообщения"
 
@@ -2873,7 +2873,7 @@ msgstr "Приложение Discord отправляет битрейт кан�
 msgid "discord:// links from other apps and shortcuts open here instead of Discord."
 msgstr "Ссылки discord:// из других приложений и ярлыков открываются здесь, а не в Discord."
 
-#: crates/yapfast-rune/src/view/discover.rs crates/yapfast-rune/src/view/friends.rs crates/yapfast-rune/src/view/rail.rs
+#: crates/yapfast-rune/src/rail.rs crates/yapfast-rune/src/view/discover.rs crates/yapfast-rune/src/view/friends.rs
 msgid "Discover"
 msgstr "Путешествие"
 
@@ -3375,7 +3375,7 @@ msgstr "Экспорт в {}"
 msgid "EXPRESSION"
 msgstr "Реакции"
 
-#: crates/yapfast-rune/src/sidebar_rows.rs crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/picker/emoji.rs crates/yapfast-rune/src/view/picker/gifs.rs
+#: crates/yapfast-rune/src/rail.rs crates/yapfast-rune/src/sidebar_rows.rs crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/picker/emoji.rs crates/yapfast-rune/src/view/picker/gifs.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Favorites"
 msgstr "Избранное"
 
@@ -3571,7 +3571,7 @@ msgstr "{} минут"
 msgid "For {} minutes"
 msgstr "{} минут"
 
-#: crates/yapfast-rune/src/view/actions.rs crates/yapfast-rune/src/view/message_menu.rs
+#: crates/yapfast-rune/src/view/actions.rs crates/yapfast-rune/src/view/message_menu.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Forward"
 msgstr "Переслать"
 
@@ -3603,7 +3603,7 @@ msgstr "Запрос дружбы отправлен"
 msgid "Friend requests and messages from people you don't know show up here."
 msgstr "Дружеские запросы и сообщения от людей, которых вы не знаете, появляются здесь."
 
-#: crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/friends.rs crates/yapfast-rune/src/view/profile_look.rs
+#: crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/friends.rs crates/yapfast-rune/src/view/profile_look.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Friends"
 msgstr "Друзья"
 
@@ -4215,7 +4215,7 @@ msgstr "Яблоко"
 msgid "Join"
 msgstr "Присоединиться"
 
-#: crates/yapfast-rune/src/view/rail.rs crates/yapfast-rune/src/view/server_dialogs/create.rs crates/yapfast-rune/src/view/server_dialogs/join.rs
+#: crates/yapfast-rune/src/rail.rs crates/yapfast-rune/src/view/server_dialogs/create.rs crates/yapfast-rune/src/view/server_dialogs/join.rs
 msgid "Join a Server"
 msgstr "Присоединиться к серверу"
 
@@ -7286,7 +7286,7 @@ msgstr "Отправлено ({})"
 msgid "SERVER"
 msgstr "СЕРВЕР"
 
-#: crates/yapfast-rune/src/view/switcher.rs
+#: crates/yapfast-rune/src/view/switcher.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Server"
 msgstr "Сервер"
 
@@ -10458,7 +10458,7 @@ msgstr "{} \"пишет...\" во время ввода. Другие участ
 msgid "{} (not connected)"
 msgstr "{} (не подключено)"
 
-#: crates/yapfast-rune/src/view/rail.rs
+#: crates/yapfast-rune/src/view/rail/tile.rs
 msgid "{} (unavailable in a Discord outage)"
 msgstr "{} (недоступно в случае отключения Discord)"
 

@@ -1463,7 +1463,7 @@ msgstr "Avatar en versiering"
 msgid "Average ping:"
 msgstr "Gemiddelde ping:"
 
-#: crates/yapfast-rune/src/view/menu/mod.rs crates/yapfast-rune/src/view/mobile/bar.rs crates/yapfast-rune/src/view/onboarding.rs
+#: crates/yapfast-rune/src/view/menu/mod.rs crates/yapfast-rune/src/view/mobile/bar.rs crates/yapfast-rune/src/view/onboarding.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Back"
 msgstr "Terug"
 
@@ -2767,11 +2767,11 @@ msgstr "Heb je geen code of is de code niet meer geldig? Vraag om een nieuwe."
 msgid "Direct message"
 msgstr "Privébericht"
 
-#: crates/yapfast-rune/src/sidebar_rows.rs crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/server_dialogs/privacy.rs
+#: crates/yapfast-rune/src/sidebar_rows.rs crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/server_dialogs/privacy.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Direct Messages"
 msgstr "Privéberichten"
 
-#: crates/yapfast-rune/src/view/rail.rs
+#: crates/yapfast-rune/src/view/rail/tile.rs
 msgid "Direct messages"
 msgstr "Privéberichten"
 
@@ -2871,7 +2871,7 @@ msgstr "De Discord-app stuurt de bitrate van de channel, 64 kbps tenzij de serve
 msgid "discord:// links from other apps and shortcuts open here instead of Discord."
 msgstr "discord:// links uit andere apps en snelkoppels openen hier in plaats van in Discord."
 
-#: crates/yapfast-rune/src/view/discover.rs crates/yapfast-rune/src/view/friends.rs crates/yapfast-rune/src/view/rail.rs
+#: crates/yapfast-rune/src/rail.rs crates/yapfast-rune/src/view/discover.rs crates/yapfast-rune/src/view/friends.rs
 msgid "Discover"
 msgstr "Ontdekken"
 
@@ -3371,7 +3371,7 @@ msgstr "Geëxporteerd naar {}."
 msgid "EXPRESSION"
 msgstr "Expressie"
 
-#: crates/yapfast-rune/src/sidebar_rows.rs crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/picker/emoji.rs crates/yapfast-rune/src/view/picker/gifs.rs
+#: crates/yapfast-rune/src/rail.rs crates/yapfast-rune/src/sidebar_rows.rs crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/picker/emoji.rs crates/yapfast-rune/src/view/picker/gifs.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Favorites"
 msgstr "Favorieten"
 
@@ -3567,7 +3567,7 @@ msgstr "voor {} min"
 msgid "For {} minutes"
 msgstr "{} minuten"
 
-#: crates/yapfast-rune/src/view/actions.rs crates/yapfast-rune/src/view/message_menu.rs
+#: crates/yapfast-rune/src/view/actions.rs crates/yapfast-rune/src/view/message_menu.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Forward"
 msgstr "Doorsturen"
 
@@ -3599,7 +3599,7 @@ msgstr "Vriendschapsverzoek verzonden"
 msgid "Friend requests and messages from people you don't know show up here."
 msgstr "Vriendaanvragen en berichten van mensen die je niet kent verschijnen hier."
 
-#: crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/friends.rs crates/yapfast-rune/src/view/profile_look.rs
+#: crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/friends.rs crates/yapfast-rune/src/view/profile_look.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Friends"
 msgstr "Vrienden"
 
@@ -4211,7 +4211,7 @@ msgstr "Aardbeien"
 msgid "Join"
 msgstr "Deelnemen"
 
-#: crates/yapfast-rune/src/view/rail.rs crates/yapfast-rune/src/view/server_dialogs/create.rs crates/yapfast-rune/src/view/server_dialogs/join.rs
+#: crates/yapfast-rune/src/rail.rs crates/yapfast-rune/src/view/server_dialogs/create.rs crates/yapfast-rune/src/view/server_dialogs/join.rs
 msgid "Join a Server"
 msgstr "Aan server deelnemen"
 
@@ -7281,7 +7281,7 @@ msgstr "Verstuurd — {}"
 msgid "SERVER"
 msgstr "SERVER"
 
-#: crates/yapfast-rune/src/view/switcher.rs
+#: crates/yapfast-rune/src/view/switcher.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Server"
 msgstr "Server"
 
@@ -10425,7 +10425,7 @@ msgstr "{} \"typen...\" terwijl je schrijft. Andere gebruikers tonen hier nog op
 msgid "{} (not connected)"
 msgstr "{} (niet verbonden)"
 
-#: crates/yapfast-rune/src/view/rail.rs
+#: crates/yapfast-rune/src/view/rail/tile.rs
 msgid "{} (unavailable in a Discord outage)"
 msgstr "{} (niet beschikbaar tijdens een Discord-outage)"
 

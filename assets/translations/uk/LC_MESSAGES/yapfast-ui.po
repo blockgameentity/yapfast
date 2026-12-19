@@ -1465,7 +1465,7 @@ msgstr "Аватар та прикраси"
 msgid "Average ping:"
 msgstr "Середній ping:"
 
-#: crates/yapfast-rune/src/view/menu/mod.rs crates/yapfast-rune/src/view/mobile/bar.rs crates/yapfast-rune/src/view/onboarding.rs
+#: crates/yapfast-rune/src/view/menu/mod.rs crates/yapfast-rune/src/view/mobile/bar.rs crates/yapfast-rune/src/view/onboarding.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Back"
 msgstr "Назад"
 
@@ -2769,11 +2769,11 @@ msgstr "Не отримали код чи в нього вийшов термі�
 msgid "Direct message"
 msgstr "Приватне повідомлення"
 
-#: crates/yapfast-rune/src/sidebar_rows.rs crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/server_dialogs/privacy.rs
+#: crates/yapfast-rune/src/sidebar_rows.rs crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/server_dialogs/privacy.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Direct Messages"
 msgstr "Приватні повідомлення"
 
-#: crates/yapfast-rune/src/view/rail.rs
+#: crates/yapfast-rune/src/view/rail/tile.rs
 msgid "Direct messages"
 msgstr "Приватні повідомлення"
 
@@ -2873,7 +2873,7 @@ msgstr "Додаток Discord відправляє бітрейт канала,
 msgid "discord:// links from other apps and shortcuts open here instead of Discord."
 msgstr "Посилання discord:// з інших додатків та швидких зв'язків відкриваються тут замість Discord."
 
-#: crates/yapfast-rune/src/view/discover.rs crates/yapfast-rune/src/view/friends.rs crates/yapfast-rune/src/view/rail.rs
+#: crates/yapfast-rune/src/rail.rs crates/yapfast-rune/src/view/discover.rs crates/yapfast-rune/src/view/friends.rs
 msgid "Discover"
 msgstr "Знайомство"
 
@@ -3375,7 +3375,7 @@ msgstr "Експортовано до {}."
 msgid "EXPRESSION"
 msgstr "Вирази"
 
-#: crates/yapfast-rune/src/sidebar_rows.rs crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/picker/emoji.rs crates/yapfast-rune/src/view/picker/gifs.rs
+#: crates/yapfast-rune/src/rail.rs crates/yapfast-rune/src/sidebar_rows.rs crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/picker/emoji.rs crates/yapfast-rune/src/view/picker/gifs.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Favorites"
 msgstr "Обране"
 
@@ -3571,7 +3571,7 @@ msgstr "для {} хв"
 msgid "For {} minutes"
 msgstr "Для {} хвилин"
 
-#: crates/yapfast-rune/src/view/actions.rs crates/yapfast-rune/src/view/message_menu.rs
+#: crates/yapfast-rune/src/view/actions.rs crates/yapfast-rune/src/view/message_menu.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Forward"
 msgstr "Переслати"
 
@@ -3603,7 +3603,7 @@ msgstr "Запит на дружбу надіслано"
 msgid "Friend requests and messages from people you don't know show up here."
 msgstr "Друзі та повідомлення від людей, з якими ви не знаєте, відображаються тут."
 
-#: crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/friends.rs crates/yapfast-rune/src/view/profile_look.rs
+#: crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/friends.rs crates/yapfast-rune/src/view/profile_look.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Friends"
 msgstr "Друзі"
 
@@ -4215,7 +4215,7 @@ msgstr "Яблуко"
 msgid "Join"
 msgstr "Приєднатися"
 
-#: crates/yapfast-rune/src/view/rail.rs crates/yapfast-rune/src/view/server_dialogs/create.rs crates/yapfast-rune/src/view/server_dialogs/join.rs
+#: crates/yapfast-rune/src/rail.rs crates/yapfast-rune/src/view/server_dialogs/create.rs crates/yapfast-rune/src/view/server_dialogs/join.rs
 msgid "Join a Server"
 msgstr "Приєднатися до сервера"
 
@@ -7286,7 +7286,7 @@ msgstr "Надіслано — {}"
 msgid "SERVER"
 msgstr "СЕРВЕР"
 
-#: crates/yapfast-rune/src/view/switcher.rs
+#: crates/yapfast-rune/src/view/switcher.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Server"
 msgstr "Сервер"
 
@@ -10458,7 +10458,7 @@ msgstr "{} \"вводить...\" під час вводу. Інші корист
 msgid "{} (not connected)"
 msgstr "{} (не підключено)"
 
-#: crates/yapfast-rune/src/view/rail.rs
+#: crates/yapfast-rune/src/view/rail/tile.rs
 msgid "{} (unavailable in a Discord outage)"
 msgstr "{} (недоступно під час випадкового виключення Discord)"
 

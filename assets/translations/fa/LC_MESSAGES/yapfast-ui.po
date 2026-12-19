@@ -1463,7 +1463,7 @@ msgstr "آواتار و دکوراسیون"
 msgid "Average ping:"
 msgstr "پیگیری متوسط:"
 
-#: crates/yapfast-rune/src/view/menu/mod.rs crates/yapfast-rune/src/view/mobile/bar.rs crates/yapfast-rune/src/view/onboarding.rs
+#: crates/yapfast-rune/src/view/menu/mod.rs crates/yapfast-rune/src/view/mobile/bar.rs crates/yapfast-rune/src/view/onboarding.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Back"
 msgstr "بازگشت"
 
@@ -2767,11 +2767,11 @@ msgstr "کد دریافت نشد یا منقضی شد؟ مجدد ارسال کن
 msgid "Direct message"
 msgstr "پیام مستقیم"
 
-#: crates/yapfast-rune/src/sidebar_rows.rs crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/server_dialogs/privacy.rs
+#: crates/yapfast-rune/src/sidebar_rows.rs crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/server_dialogs/privacy.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Direct Messages"
 msgstr "پیام‌های مستقیم"
 
-#: crates/yapfast-rune/src/view/rail.rs
+#: crates/yapfast-rune/src/view/rail/tile.rs
 msgid "Direct messages"
 msgstr "پیام‌های مستقیم"
 
@@ -2871,7 +2871,7 @@ msgstr "اپلیکیشن خود دیسکورد، بازدهی کانال را ا
 msgid "discord:// links from other apps and shortcuts open here instead of Discord."
 msgstr "لینک‌های discord:// از برنامه‌های دیگر و سرعت‌های سریع در اینجا باز می‌شوند نه در دیسکورد."
 
-#: crates/yapfast-rune/src/view/discover.rs crates/yapfast-rune/src/view/friends.rs crates/yapfast-rune/src/view/rail.rs
+#: crates/yapfast-rune/src/rail.rs crates/yapfast-rune/src/view/discover.rs crates/yapfast-rune/src/view/friends.rs
 msgid "Discover"
 msgstr "کشف"
 
@@ -3371,7 +3371,7 @@ msgstr "به {} صادر شد."
 msgid "EXPRESSION"
 msgstr "عبارت"
 
-#: crates/yapfast-rune/src/sidebar_rows.rs crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/picker/emoji.rs crates/yapfast-rune/src/view/picker/gifs.rs
+#: crates/yapfast-rune/src/rail.rs crates/yapfast-rune/src/sidebar_rows.rs crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/picker/emoji.rs crates/yapfast-rune/src/view/picker/gifs.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Favorites"
 msgstr "علاقه‌مندی‌ها"
 
@@ -3567,7 +3567,7 @@ msgstr "برای {} دقیقه"
 msgid "For {} minutes"
 msgstr "برای {} دقیقه"
 
-#: crates/yapfast-rune/src/view/actions.rs crates/yapfast-rune/src/view/message_menu.rs
+#: crates/yapfast-rune/src/view/actions.rs crates/yapfast-rune/src/view/message_menu.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Forward"
 msgstr "ارسال مجدد"
 
@@ -3599,7 +3599,7 @@ msgstr "درخواست دوستی ارسال شد"
 msgid "Friend requests and messages from people you don't know show up here."
 msgstr "درخواست‌های دوست و پیام‌های از افرادی که شما آنها را نمی‌شناسید، در اینجا نمایش داده می‌شوند."
 
-#: crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/friends.rs crates/yapfast-rune/src/view/profile_look.rs
+#: crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/friends.rs crates/yapfast-rune/src/view/profile_look.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Friends"
 msgstr "دوستان"
 
@@ -4211,7 +4211,7 @@ msgstr "جلیبیان"
 msgid "Join"
 msgstr "ورود"
 
-#: crates/yapfast-rune/src/view/rail.rs crates/yapfast-rune/src/view/server_dialogs/create.rs crates/yapfast-rune/src/view/server_dialogs/join.rs
+#: crates/yapfast-rune/src/rail.rs crates/yapfast-rune/src/view/server_dialogs/create.rs crates/yapfast-rune/src/view/server_dialogs/join.rs
 msgid "Join a Server"
 msgstr "پیوستن به سرور"
 
@@ -7281,7 +7281,7 @@ msgstr "ارسال شده — {}"
 msgid "SERVER"
 msgstr "سرور"
 
-#: crates/yapfast-rune/src/view/switcher.rs
+#: crates/yapfast-rune/src/view/switcher.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Server"
 msgstr "سرور"
 
@@ -10425,7 +10425,7 @@ msgstr "{} \"می‌نویسم...\" در زمان نوشتن شما. دیگرا�
 msgid "{} (not connected)"
 msgstr "{} (متصل نیست)"
 
-#: crates/yapfast-rune/src/view/rail.rs
+#: crates/yapfast-rune/src/view/rail/tile.rs
 msgid "{} (unavailable in a Discord outage)"
 msgstr "{} (در دسترس نیست در حالت خرابی دیسکورد)"
 
