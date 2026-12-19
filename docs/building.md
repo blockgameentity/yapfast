@@ -533,6 +533,9 @@ Only type checking is covered: nothing links, packages or runs on Android yet,
 and the window crate and the root crate don't build for it. libwebrtc has no
 screen capture there, so `yapfast-core` lists no screen or window to share and
 fails to start one; a camera is all it can share.
+`directories` gives no data folder on Android, so an Android entry point calls
+`yapfast_core::set_default_directory` with the app's own before anything asks
+for `default_directory`; `pictures_directory` is `None` there.
 
 ## Logs
 
