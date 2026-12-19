@@ -49,9 +49,6 @@ use linux as platform;
 use none as platform;
 #[cfg(windows)]
 use windows as platform;
-// src/notify.rs registers Yapfast's toasts with it.
-#[cfg(windows)]
-pub(crate) use windows::set_string;
 
 #[cfg(not(any(windows, target_os = "linux")))]
 mod none {
@@ -209,7 +206,7 @@ mod windows {
         command.contains("yapfast.exe") && command.contains("%1")
     }
 
-    pub(crate) fn set_string(key: &str, name: Option<&str>, value: &str) -> io::Result<()> {
+    fn set_string(key: &str, name: Option<&str>, value: &str) -> io::Result<()> {
         set_value(key, name, value, REG_SZ)
     }
 
@@ -377,7 +374,7 @@ mod linux {
     const PREVIOUS: &str = "discord-protocol-previous";
 
     fn desktop() -> String {
-        format!("{}.desktop", crate::icon::APP_ID)
+        format!("{}.desktop", crate::APP_ID)
     }
 
     pub fn enabled(_: &Path) -> bool {

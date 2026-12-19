@@ -14,7 +14,7 @@ use std::{
     path::{Path, PathBuf},
 };
 
-use crate::icon::APP_ID;
+use crate::APP_ID;
 
 /// The entry a package installs, whose Exec line names the AppImage instead.
 const ENTRY: &str = include_str!("../packaging/linux/io.github.yapfast.Yapfast.desktop");

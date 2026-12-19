@@ -176,7 +176,7 @@ mod linux {
     fn entry(config: &Path) -> PathBuf {
         config
             .join("autostart")
-            .join(format!("{}.desktop", crate::icon::APP_ID))
+            .join(format!("{}.desktop", crate::APP_ID))
     }
 
     /// The entry is there and not turned off, as desktops turn one off
@@ -212,7 +212,7 @@ mod linux {
              Comment=Starts Yapfast when you sign in\n\
              Exec={}\nIcon={}\nTerminal=false\nX-GNOME-Autostart-enabled=true\n",
             exec.join(" "),
-            crate::icon::APP_ID,
+            crate::APP_ID,
         );
         desktop_entry::write(&entry(config), text.as_bytes())
     }
