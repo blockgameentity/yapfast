@@ -67,7 +67,7 @@ pub(super) fn frame(
                     format!("{prefix}close"),
                     "×",
                     Kind::Plain,
-                    move |w| close(w),
+                    close,
                 )),
         );
     for part in body {
