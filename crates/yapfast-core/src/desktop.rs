@@ -1,19 +1,11 @@
-//! What a window asks of the desktop beyond its toolkit: the tray icon,
-//! notifications, a later start of Yapfast handing over, starting at sign-in,
-//! Discord's links, copied pictures, updates, the window's icon, keybinds in
-//! other apps and files dragged over it on Wayland. The root crate's desktop
-//! modules do each (`src/desktop.rs`), and tell the window what they hear
-//! through a [`Tell`], from threads of their own. Without them, as in the
-//! tests, each does nothing ([`Nothing`]).
-//!
-//! Nothing here names a toolkit, so both windows take the same desktop;
-//! what needs the window itself (its handle, where it is) the window's own
-//! crate asks for.
+//! What the window asks of the desktop beyond Rune: the tray icon's
+//! artwork, a later start of Yapfast handing over, starting at sign-in,
+//! Discord's links, updates, the window's icon and keybinds in other apps.
+//! The root crate's desktop modules do each (`src/desktop.rs`), and tell the
+//! window what they hear through a [`Tell`], from threads of their own.
+//! Without them, as in the tests, each does nothing ([`Nothing`]).
 
-use std::{
-    path::{Path, PathBuf},
-    sync::Arc,
-};
+use std::{path::Path, sync::Arc};
 
 use crate::{
     chat::Alert,
@@ -63,18 +55,6 @@ pub enum Heard {
     },
     /// The look at the releases, or the update, went a step further.
     Updates,
-    /// Files dragged over the window, where the toolkit doesn't follow them.
-    Drag(Drag),
-}
-
-/// A drag of files over the window, as the root crate's `drop.rs` follows it.
-#[derive(Clone, Debug)]
-pub enum Drag {
-    Entered,
-    /// Where in the window it is, in the desktop's logical pixels.
-    Moved(f64, f64),
-    Left,
-    Dropped(Vec<std::path::PathBuf>),
 }
 
 /// Hands what the desktop heard to the window's event loop.
@@ -185,10 +165,11 @@ pub trait Desktop: Send + Sync {
     fn app_id(&self) -> &'static str {
         ""
     }
-    /// Starts what talks back to the window: later starts of Yapfast on this
-    /// folder handing over, and updates' results.
+    /// Hands the desktop what it tells the window with: updates' results.
     fn start(&self, _tell: Tell) {}
-    /// Puts Yapfast's icon in the tray; none where there's no tray.
+    /// A tray of this desktop's own, for the tests' fake desktops: the
+    /// window shows the tray through Rune's `Tray`, which the root crate
+    /// gives only the artwork for ([`Desktop::tray_icons`]), and so none here.
     fn tray(
         &self,
         _tell: Tell,
@@ -215,16 +196,11 @@ pub trait Desktop: Send + Sync {
     fn notification_icon(&self) -> Option<&'static [u8]> {
         None
     }
-    /// The activation token of the tray click that's opening the window.
-    fn tray_token(&self) -> Option<String> {
-        None
-    }
+    /// Notifications of this desktop's own, as `tray`: the window shows
+    /// them through `rune-notify`.
     fn notifier(&self, _root: &Path, _tell: Tell) -> Option<Box<dyn Notifier>> {
         None
     }
-    /// Updates the app's notification count on a Linux panel or dock.
-    #[cfg(target_os = "linux")]
-    fn launcher_unread(&self, _unread: i64) {}
     /// The window's icon where the window carries one (X11), as RGBA.
     fn window_icon(&self, _root: &Path, _choice: &IconChoice) -> Option<(Vec<u8>, u32, u32)> {
         None
@@ -241,15 +217,6 @@ pub trait Desktop: Send + Sync {
     fn supports_desktop_icons(&self) -> bool {
         false
     }
-    /// The icon's Appearance thumbnail, as RGBA.
-    fn icon_preview(
-        &self,
-        _root: &Path,
-        _target: IconTarget,
-        _choice: &IconChoice,
-    ) -> Option<(Vec<u8>, u32, u32)> {
-        None
-    }
     /// Decodes and normalizes a chosen image off the window's thread.
     fn prepare_icon(&self, _path: &Path) -> Result<Vec<u8>, String> {
         Err("Custom icons are unavailable.".into())
@@ -262,23 +229,12 @@ pub trait Desktop: Send + Sync {
     fn autostart(&self) -> Option<Autostart> {
         None
     }
-    fn set_autostart(&self, _mode: Autostart) -> Result<(), String> {
-        Err("this build can't start at sign-in".into())
-    }
     /// Whether `discord:` links open here; none where they can't.
     fn discord_links(&self, _root: &Path) -> Option<bool> {
         None
     }
     fn set_discord_links(&self, _root: &Path, _on: bool) -> Result<(), String> {
         Err("this build can't open Discord links".into())
-    }
-    /// Puts a picture, as it was downloaded, on the clipboard.
-    fn copy_picture(&self, _bytes: Vec<u8>) {}
-    /// Whether the desktop asks apps for less motion, as browsers read
-    /// `prefers-reduced-motion`; none where it doesn't say. It may wait on
-    /// D-Bus, so the window asks off its thread.
-    fn reduced_motion(&self) -> Option<bool> {
-        None
     }
     /// How long since anyone last pressed a key, moved the pointer or clicked
     /// anywhere on the computer, as Discord's client reads
@@ -288,22 +244,9 @@ pub trait Desktop: Send + Sync {
     fn system_idle(&self) -> Option<std::time::Duration> {
         None
     }
-    /// Whether the desktop asks for light or dark, as it is and then each
-    /// time it changes, where the toolkit can't tell: on Linux. None leaves the
-    /// mode at dark there.
-    fn color_schemes(&self) -> Option<ColorSchemes> {
-        None
-    }
     /// Gives back memory freed with the window.
     fn release_memory(&self) {}
     fn updates(&self) -> Option<&dyn Updates> {
-        None
-    }
-    /// What reads the files a paste attaches: files copied in a file
-    /// manager, or a picture saved to a file; it gives none for text. It
-    /// blocks while the copying app sends its data, so it runs off the
-    /// window's thread. None where nothing reads them.
-    fn paste_reader(&self) -> Option<PasteReader> {
         None
     }
     /// Watches keybinds (push to talk's key and the Keybinds page's) in
@@ -326,12 +269,6 @@ pub trait Desktop: Send + Sync {
     /// keybinds while nothing else hears the key, in other apps or here.
     fn window_key(&self, _scancode: Option<u32>, _pressed: bool) {}
 }
-
-/// See [`Desktop::paste_reader`].
-pub type PasteReader = Box<dyn FnOnce() -> Option<Vec<PathBuf>> + Send>;
-
-/// See [`Desktop::color_schemes`].
-pub type ColorSchemes = futures_util::stream::BoxStream<'static, crate::themes::Mode>;
 
 /// Hears a toggling keybind's press, from any thread.
 pub type Toggled = Arc<dyn Fn(Action) + Send + Sync>;

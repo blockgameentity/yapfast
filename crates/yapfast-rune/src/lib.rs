@@ -1,8 +1,7 @@
-//! Yapfast's window in Rune, replacing `yapfast-iced` area by area
-//! (docs/client/rune.md). The root crate's `rune` feature builds it in, and
-//! `YAPFAST_UI=rune` chooses it over the iced window for a start.
+//! Yapfast's window, in Rune (docs/client/rune.md). The root crate's
+//! `desktop` feature builds it in.
 //!
-//! It drives `yapfast-core` as the iced window does, through `Action`s,
+//! It drives `yapfast-core` through `Action`s,
 //! `AppState` and the backend's events ([`client`]); the backend's events
 //! reach the window's thread through [`pump`], which wakes Rune only when
 //! something arrived. [`window`] holds the window's state, [`lists`] what the
@@ -42,6 +41,7 @@ mod shell;
 mod shortcuts;
 mod sidebar_rows;
 mod staging;
+pub mod theme_cli;
 #[cfg_attr(desktop, path = "tray.rs")]
 #[cfg_attr(not(desktop), path = "tray_unsupported.rs")]
 mod tray;

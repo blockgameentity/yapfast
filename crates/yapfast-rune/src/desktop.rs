@@ -209,9 +209,9 @@ impl Around {
 /// What the desktop heard that must happen even while the window is
 /// closed, on the thread that heard it: opening, bringing forward or
 /// quitting. The rest reaches [`Window::heard`] once the window wakes.
-fn first(handle: &AppHandle<Window>, desktop: &dyn Desktop, token: &Token, heard: &Heard) {
+fn first(handle: &AppHandle<Window>, token: &Token, heard: &Heard) {
     // The click that asked for the window may have brought a token for it.
-    let activate = || match token.take().or_else(|| desktop.tray_token()) {
+    let activate = || match token.take() {
         Some(token) => handle.activate(token),
         None => handle.open(),
     };
@@ -221,7 +221,7 @@ fn first(handle: &AppHandle<Window>, desktop: &dyn Desktop, token: &Token, heard
             Some(token) => handle.activate(token.clone()),
             None => handle.open(),
         },
-        // `main` starts Yapfast again, as the iced window's Restart does.
+        // `main` starts Yapfast again once the window ends.
         Heard::Tray(TrayChoice::Restart) => {
             crate::updates::exit_for(crate::updates::Exit::Restart);
             handle.quit();
@@ -240,11 +240,10 @@ impl Window {
             return;
         }
         let handle = self.around.handle.clone();
-        let desktop = self.around.desktop.clone();
         let token = self.around.token.clone();
         let Some(tell) = self.pump.tell(move |heard| {
             if let Some(handle) = &handle {
-                first(handle, desktop.as_ref(), &token, heard);
+                first(handle, &token, heard);
             }
         }) else {
             return;
@@ -328,7 +327,6 @@ impl Window {
                 }
             }
             Heard::Updates => self.updates_heard(),
-            Heard::Drag(_) => {}
         }
     }
 

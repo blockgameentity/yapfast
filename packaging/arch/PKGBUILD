@@ -80,7 +80,7 @@ build() {
     RUSTFLAGS=$(sed -E 's/(^| )-C ?debuginfo=[^ ]*//g' <<<"$RUSTFLAGS")
     export CARGO_PROFILE_RELEASE_DEBUG=line-tables-only CARGO_PROFILE_RELEASE_STRIP=false
     local _crate
-    for _crate in yapfast yapfast-core yapfast-discord yapfast-iced yapfast-iced-kit; do
+    for _crate in yapfast yapfast-core yapfast-discord yapfast-rune; do
       _debug+=(--config "profile.release.package.$_crate.debug=\"full\"")
     done
   fi

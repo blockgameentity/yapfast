@@ -69,16 +69,14 @@ does: it's watched beside the page's (see
 sends).
 
 Recording takes the keys pressed together, up to four, and ends once they're
-all up again; Escape, pressed first, stops without changing anything. On
-Windows, Mouse 4 (Back) and Mouse 5 (Forward) record too. While anything
-records, keybinds don't fire, so pressing a toggle's keys to record them
-doesn't toggle it; ones held already go on until their keys come up.
-`crates/yapfast-iced/src/settings/keybinds.rs` has the page and records the
-keys with the core's `Recorder` (`yapfast_core::keybinds`); the client's
-`keybinds.rs` starts the watcher, which is the root crate's
-(`src/keybinds.rs`). The Rune window has its own page and recording
-(`crates/yapfast-rune/src/keybinds/`, [rune.md](client/rune.md)), the same
-watcher, and keys only: its recording takes no mouse buttons yet.
+all up again; Escape, pressed first, stops without changing anything.
+While anything records, keybinds don't fire, so pressing a toggle's keys to
+record them doesn't toggle it; ones held already go on until their keys come
+up. `crates/yapfast-rune/src/view/settings/keybinds.rs` has the page, and
+`crates/yapfast-rune/src/keybinds/` records the keys with the core's
+`Recorder` (`yapfast_core::keybinds`) and starts the watcher, which is the
+root crate's (`src/keybinds.rs`; [rune.md](client/rune.md)). Recording takes
+keys only: no mouse buttons yet.
 
 A plugin with the `keybinds` capability adds its own actions to the list,
 each as *Plugin name: label* after Discord's ([its manifest](plugins/manifest.md#keybinds-and-sounds)).

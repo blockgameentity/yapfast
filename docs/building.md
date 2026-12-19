@@ -53,27 +53,22 @@ it as the screenshot. It can go once those releases are out of use.
 
 ## Dependencies
 
-Yapfast pins Rust 1.100.1 and iced 0.14.0. Cargo.lock pins the complete Rust
-graph. iced's two renderers, its text shaper and its GPU glyph atlas are
-patched in `vendor/`. See [dependency sources](#dependency-sources) and [the vendored
-toolkit](client/toolkit.md).
+Yapfast pins Rust 1.100.1 and builds its window on Rune, a git dependency at
+the revision `crates/yapfast-rune/Cargo.toml` names. Cargo.lock pins the
+complete Rust graph. See [dependency sources](#dependency-sources) and
+[how the window is built](client/rune.md#how-its-built).
 
 The Matrix SDK revision follows the pinned MatrixRTC revision. Keep those two
 sources together when upgrading.
 
-Every emoji Yapfast draws, in the picker, reactions, suggestions, names and
-message text, is drawn from Twemoji's pictures, the artwork Discord's client
-uses. `assets/twemoji` contains
-`assets/72x72` from https://github.com/discord/twemoji at the revision
-`assets/twemoji/REVISION` names, under CC-BY 4.0. The [Twemoji attribution](third-party/twemoji.md)
-lists the source and credits. `crates/yapfast-iced/build.rs` makes them
-one font the window loads (`emoji_font_tables.rs` beside it writes the font's
-tables). The font maps each single emoji's own code point and joins each sequence
-of several, such as a flag or a skin tone, into its picture with GSUB ligatures, so
-text draws Twemoji's picture for an emoji as typed; no system emoji font is used,
-and the picker lists only the emoji Twemoji has a picture for. `scripts/release_package.py` copies the
-licences and attribution into each package and lists Twemoji in `THIRD-PARTY.json`.
-See [how to update the artwork](third-party/twemoji.md#updating).
+`assets/twemoji` holds `assets/72x72` from https://github.com/discord/twemoji at
+the revision `assets/twemoji/REVISION` names, under CC-BY 4.0, the artwork
+Discord's client draws emoji with. The [Twemoji attribution](third-party/twemoji.md)
+lists the source and credits. The Rune window doesn't draw them yet: it draws
+emoji with the system's emoji font, and nothing in the build packs the pictures into a font.
+`scripts/release_package.py` still copies the licences and attribution into each
+package and lists Twemoji in `THIRD-PARTY.json`. See [how to update the
+artwork](third-party/twemoji.md#updating).
 
 LiveKit's Rust crates must stay on the mutually compatible versions in
 Cargo.lock. The manifests pin the LiveKit API, protocol and WebRTC build
@@ -88,10 +83,10 @@ Updating the upstream helper requires updating the archive URL and checksum in `
 The Linux environment includes ALSA, PulseAudio, fontconfig, FreeType, GLib,
 Wayland, X11, Vulkan, OpenGL, OpenSSL, Clang 23, CMake, pkg-config, Protobuf
 and NASM. It uses the host's graphics driver under `/run/opengl-driver/lib`. A
-real display session is required to open the window. It draws on the CPU, with
-tiny-skia, by default; `--renderer gpu` or the GPU setting draws with wgpu, and
-a GPU that can't start falls back to the CPU. See [the
-window](client/window.md#building-and-running).
+real display session is required to open the window. It draws on the GPU by
+default; `--renderer software` or turning off Settings' Render with the GPU
+draws on the CPU, and a GPU that can't start falls back to the CPU by itself.
+See [the window](client/window.md#building-and-running).
 
 The first build downloads dependencies and compiles native C++. Cargo uses every
 core. On a machine with 8 GB of memory, set `CARGO_BUILD_JOBS=2` so the Matrix
@@ -137,32 +132,6 @@ dependency in Cargo.toml:
   id changes, and reading a frame's overlong nonce without panicking.
 - `tungstenite`: tungstenite 0.26.2, giving back the read buffer a large frame
   such as Discord's READY grew.
-- `iced_tiny_skia`: iced 0.14's CPU renderer, 0.14.1: pictures drawn from the
-  app's own pixels and copied
-  onto the frame with their round corners, glyphs copied the same way, clips
-  by rectangle instead of a window-sized mask, quads, gradients and shadows
-  filled only inside the clip, shadows with no blur drawn as hard edges
-  (stock, they came out clear) and only outside their quad, as CSS's
-  box-shadow, turned and stretched pictures placed at their own position,
-  damaged regions merged, a layer that comes or goes damaging only what it
-  drew, a layer inside another cut to it, pictures and SVGs cut to their own
-  box, pictures told apart by their handles' ids, what lies under a changing
-  layer kept from one frame to the next, and a hook through
-  which the client draws video frames itself with libyuv, which the libwebrtc
-  archive already links in.
-- `iced_wgpu`: iced 0.14's GPU renderer, 0.14.0: round image corners where
-  the quad shader puts them, each corner's own radius, pictures up to 4K
-  uploaded in the frame that draws them, so a stream's frames show, and a
-  layer inside another cut to it.
-- `cryoglyph`: cryoglyph 0.1.0, iced's GPU glyph atlas, with an RGB mask
-  texture and dual-source blending for subpixel text.
-- `smithay-clipboard`: smithay-clipboard 0.7.3, Iced's Wayland clipboard,
-  taking files dropped on the window through its own data device, so a seat
-  has one device for both.
-- `cosmic-text`: cosmic-text 0.15.0, the text shaper, telling
-  the client which characters no loaded font has, so it can load a system
-  font that covers them, and scaling each glyph from its font's default
-  axes rather than the last variable font's.
 - `deep_filter`: libDF, DeepFilterNet's Rust implementation, from its
   repository at `d375b2d` (crates.io has only its 0.2.5), with the model it
   builds in, ported from tract 0.21 to tract 0.23.
@@ -312,7 +281,7 @@ the session's bus; see [the tray](tray.md#testing).
 For demo footage, the session records its display at 60 frames a second:
 
 ```sh
-scripts/ui-session start --discord --size 1920x1080 --zoom 1.2 --cursor 32
+scripts/ui-session start --discord --size 1920x1080 --cursor 32
 scripts/ui-session do 'record start tour' 'glide 400 600' 'click 170 264 glide' \
   'glide 1000 500' 'scroll -1200 1.5' 'sleep 1' 'record stop'
 ```

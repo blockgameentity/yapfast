@@ -4,7 +4,8 @@
 //! someone playing a game or browsing beside it, and Discord counts them as
 //! there.
 //!
-//! On Windows, `GetLastInputInfo`. On Linux, the first of these that works,
+//! Only Linux asks here, as Rune reads Windows and macOS itself
+//! (`rune::power::system_idle_time`). The first of these that works,
 //! chosen once: on Wayland the compositor's `ext-idle-notify-v1` (with the
 //! version that ignores idle inhibitors, so a playing video doesn't hold it
 //! back), else GNOME's `org.gnome.Mutter.IdleMonitor`; on X11 the
@@ -18,43 +19,10 @@ use std::time::Duration;
 /// tell. It may wait on D-Bus or the display, so it is read off the
 /// window's thread.
 pub fn time() -> Option<Duration> {
-    #[cfg(windows)]
-    return windows::time();
     #[cfg(target_os = "linux")]
     return linux::time();
-    #[cfg(not(any(windows, target_os = "linux")))]
+    #[cfg(not(target_os = "linux"))]
     None
-}
-
-/// The time between two readings of Windows' millisecond tick count, which
-/// wraps every 49 days.
-#[cfg(any(windows, test))]
-fn since_tick(now: u32, then: u32) -> Duration {
-    Duration::from_millis(u64::from(now.wrapping_sub(then)))
-}
-
-#[cfg(windows)]
-mod windows {
-    use std::time::Duration;
-
-    use windows_sys::Win32::{
-        System::SystemInformation::GetTickCount,
-        UI::Input::KeyboardAndMouse::{GetLastInputInfo, LASTINPUTINFO},
-    };
-
-    pub fn time() -> Option<Duration> {
-        let mut last = LASTINPUTINFO {
-            cbSize: size_of::<LASTINPUTINFO>() as u32,
-            dwTime: 0,
-        };
-        // SAFETY: cbSize is set, and the pointer is to `last` for the call.
-        if unsafe { GetLastInputInfo(&raw mut last) } == 0 {
-            return None;
-        }
-        // SAFETY: no arguments.
-        let now = unsafe { GetTickCount() };
-        Some(super::since_tick(now, last.dwTime))
-    }
 }
 
 #[cfg(target_os = "linux")]
@@ -352,13 +320,6 @@ mod linux {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn the_tick_count_wraps_without_a_huge_idle_time() {
-        assert_eq!(since_tick(5_000, 2_000), Duration::from_secs(3));
-        // 3 s across the 49-day wrap.
-        assert_eq!(since_tick(1_000, u32::MAX - 1_999), Duration::from_secs(3));
-    }
 
     /// By hand, on a desktop: `cargo test -p yapfast idle -- --ignored
     /// --nocapture`, and leave the keyboard and mouse alone, then touch them.

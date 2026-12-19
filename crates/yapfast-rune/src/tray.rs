@@ -2,9 +2,8 @@
 //! StatusNotifierItem with its menu on Linux, a notification-area icon on
 //! Windows, a status item on macOS. It keeps Yapfast running with the window
 //! closed; clicking it opens the window, and its menu opens Yapfast, leaves
-//! a call, checks for updates, restarts and quits. The root crate's
-//! `src/tray.rs` is the iced window's and goes at the cutover; the icon's
-//! pictures are still drawn there (`Desktop::tray_icons`).
+//! a call, checks for updates, restarts and quits. The icon's pictures are
+//! drawn by the root crate (`Desktop::tray_icons`).
 
 use std::{
     cell::{Cell, RefCell},

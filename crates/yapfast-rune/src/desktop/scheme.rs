@@ -108,8 +108,8 @@ async fn claim(handle: &AppHandle<Window>, root: &Path) {
 }
 
 /// Puts each previous handler back where this app still has the scheme. A
-/// switch the iced window turned on kept nothing of Rune's: the root
-/// crate's own claim gives it back.
+/// claim an older build made kept nothing of Rune's: the root crate's
+/// own claim gives it back.
 async fn give_back(
     handle: &AppHandle<Window>,
     root: &Path,

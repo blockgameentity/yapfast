@@ -1,23 +1,18 @@
 # Application core and client UI
 
-Yapfast's Cargo workspace has ten packages: the executable and the crates that
+Yapfast's Cargo workspace has nine packages: the executable and the crates that
 build into its process, the three that make up the plugin system, one of which
 is a binary of its own, and the stand-ins the test display runs beside the
 window. The root `yapfast` package is the executable: the command-line entry
-point and what the desktop gives the window (the tray, notifications, links,
-keybinds, updates).
+point and what the desktop gives the window that Rune doesn't (links, starting
+at sign-in, keybinds, updates, the icons' artwork).
 [`crates/yapfast-core`](../crates/yapfast-core) holds application behavior and the
 native Matrix, Discord and voice backend.
 [`crates/yapfast-discord`](../crates/yapfast-discord) holds the Discord protocol:
 login, the gateway, the HTTP API and voice.
-[`crates/yapfast-iced`](../crates/yapfast-iced) is the window, written in
-[iced](https://iced.rs); see [the client](client/README.md).
-[`crates/yapfast-iced-kit`](../crates/yapfast-iced-kit) is what its screens are
-built from (the theme, controls, forms, dialog frames and its own widgets),
-knowing nothing of the core.
-[`crates/yapfast-rune`](../crates/yapfast-rune) is the window again, in
-[Rune](https://github.com/anomalyco/rune), replacing the iced one area by
-(../crates/yapfast-mobile) is that window on a phone: the
+[`crates/yapfast-rune`](../crates/yapfast-rune) is the window, written in
+[Rune](https://github.com/anomalyco/rune); see [the client](client/README.md).
+[`crates/yapfast-mobile`](../crates/yapfast-mobile) is that window on a phone: the
 entry point Android loads, with Discord and no desktop around it, and the
 Kotlin activity that hands it the app's folder; see
 [Android](building.md#android).
@@ -26,7 +21,7 @@ Yapfast and the plugin helper both build,
 [`crates/yapfast-plugins`](../crates/yapfast-plugins) holds the plugin system's
 own knowledge — manifests, the store and marketplace, permissions, the network
 gate and what the Plugins page shows — and
-[`crates/yapfast-plugin-host`](../crates/yapfast-plugin-host) is the ninth: it
+[`crates/yapfast-plugin-host`](../crates/yapfast-plugin-host) is the last: it
 builds `yapfast-plugins`, a process that runs plugins and nothing else, as
 [plugins](plugins/README.md) describes.
 [`testing/hosts`](../testing/hosts) builds the stand-ins `scripts/ui-session`
@@ -35,7 +30,7 @@ runs beside Yapfast: a tray and a recorder of its test display.
 
 ```mermaid
 flowchart LR
-    UI[iced window] -->|Actions| App[Application model]
+    UI[Rune window] -->|Actions| App[Application model]
     App -->|State| UI
     App -->|Effects| Adapter[Client event loop]
     Adapter -->|Commands| Backend[Discord, Matrix and voice backends]
@@ -45,16 +40,15 @@ flowchart LR
 
 ## Where things live
 
-The window is `crates/yapfast-iced/src`, one module or folder per area
-(`timeline/`, `message/`, `composer.rs`, `sidebar/`, `call/`, `settings/`
-and so on; [how the client is built](client/structure.md) lists them), with
-its tests in `tests/`. The menus a right click opens are in `menus.rs`,
-`place_menus.rs` and `person_menu.rs`. The widgets, fonts and icons are
-`crates/yapfast-iced-kit`. The root crate's `src/` holds `main.rs` and one
-module per part of the desktop, which `desktop.rs` hands the window as its
-desktop: `yapfast_core::desktop::Desktop`, the parts that don't need the
-window, which the Rune window (`crates/yapfast-rune`) takes too, and
-yapfast-iced's `Desktop` on top of it, the parts that act on iced's window.
+The window is `crates/yapfast-rune/src`: `view/` has a module or folder per
+screen (`timeline.rs`, `conversation.rs`, `channels.rs`, `call/`,
+`settings/` and so on), `area/` the areas that keep state of their own, and
+`tests/` the window run headless; [how the client is built](client/structure.md)
+lists them. The menus a right click opens are in `view/menu/`. The primitives
+screens are built from are `view/kit.rs`. The root crate's `src/` holds
+`main.rs` and one module per part of the desktop that Rune doesn't give,
+which `desktop.rs` hands the window as its desktop:
+`yapfast_core::desktop::Desktop`.
 
 The Discord connection is `crates/yapfast-discord/src/service.rs`, with its
 parts in `service/`: `tracker.rs` keeps the account's servers, voice, DMs,
@@ -74,15 +68,15 @@ reads video files, `encode.rs` encodes Go Live and the camera, and
 `decode.rs` decodes a watched stream, each through C in `native/*.c`.
 `audio_io.rs` and `audio_io/` are Yapfast's own sound devices.
 
-`vendor/` holds iced's two renderers and cosmic-text, patched, webrtc-sys,
-matrix-rtc-livekit, davey and tungstenite, plus x264's and FFmpeg's C source; see
+`vendor/` holds patched copies of webrtc-sys, matrix-rtc-livekit, davey and
+tungstenite, plus x264's and FFmpeg's C source; see
 [dependency sources](building.md#dependency-sources). LiveKit itself comes
 from crates.io, not `vendor/`.
 
 Plugins, behind the `plugins` feature, are the plugin system's own half in
 `crates/yapfast-plugins/` and the application's in
-`crates/yapfast-core/src/plugins.rs` and `plugins/`, with `src/ui/plugins.rs`
-and `ui/plugins.slint` drawing them; see [plugins](plugins/README.md).
+`crates/yapfast-core/src/plugins.rs` and `plugins/`, with `crates/yapfast-rune/src/plugins/`
+drawing them; see [plugins](plugins/README.md).
 
 Two experiments stay in the tree: `experiment.rs` behind `--call-experiment`
 and `voice_demo.rs` behind `--voice-demo`, both in yapfast-core and
@@ -110,11 +104,12 @@ the top of `application.rs` list them. For example, `compose` holds the
 composer, `aside` shows a Discord thread beside the open channel, and
 `places` builds the menus of Discord servers, categories and channels.
 
-The window ([`crates/yapfast-iced`](../crates/yapfast-iced)) owns input widgets,
+The window ([`crates/yapfast-rune`](../crates/yapfast-rune)) owns input fields,
 password masking, focus, filtering, scroll position, list virtualization,
 device selectors, window state, theme and icons. It holds the application in
 its `Client` (`client.rs`), and after each batch of the backend's events
-`sync.rs` takes in only what changed. A programmatic composer update uses the
+`Window::poll` takes in only what changed (`lists.rs` works out the rail's and
+the sidebar's lists, `pictures.rs` the pictures). A programmatic composer update uses the
 new room's draft, so it cannot overwrite that draft with the previous room's
 text.
 
@@ -153,19 +148,18 @@ need checking.
 
 A visible change usually touches each of these steps:
 
-1. **View.** Each area of the window is a module of `crates/yapfast-iced/src`
-   with a free `view` function that draws it from the state (`AppState`,
-   through `Ctx`) with the kit's widgets. iced builds the whole view again
-   after every message, so a view only reads. Colours come from the theme
-   (`Ctx::theme`). [How the client is built](client/structure.md) has the
+1. **View.** Each screen of the window is a module of
+   `crates/yapfast-rune/src/view` with a free function that draws it from the
+   state (`AppState`, through `&Window`) with `view/kit.rs`'s primitives.
+   Rune builds the view again after each change and keeps what didn't change,
+   so a view only reads. Colours come from the theme (`Window::look`). [How the client is built](client/structure.md) has the
    rules, and [adding a screen](client/structure.md#adding-a-screen) the
    steps for a new one.
-2. **Input.** A widget's press, text or key becomes the area's `Event`, which
-   is one variant of the app's `Message` (`app/message.rs`). `App::update`
-   hands it to the area's `update` function.
-3. **Application.** The area's `update` turns the event into an `Action` and
-   dispatches it through the `Client`, which calls `Application::dispatch` and
-   executes the returned effects. `Action` and `dispatch` are in
+2. **Input.** An element's press, text or key runs its handler, a closure over
+   `&mut Window` and Rune's `Tx`.
+3. **Application.** The handler turns the input into an `Action` and
+   dispatches it through `Window::dispatch`, which calls the `Client`'s
+   `Application::dispatch` and executes the returned effects. `Action` and `dispatch` are in
    `crates/yapfast-core/src/application.rs`, which routes each action to the
    module for its area in `crates/yapfast-core/src/application/`.
 4. **Backend.** An `Effect::Backend(Command)` goes through `Backend::send` to
@@ -177,7 +171,7 @@ A visible change usually touches each of these steps:
    `crates/yapfast-core/src/`. The Discord protocol itself is in
    `crates/yapfast-discord`, and `src/event.rs` there names the gateway's
    events. Backend events come back through `Application::apply`.
-5. **State to window.** After a dispatch or a batch of events, `sync.rs`
+5. **State to window.** After a dispatch or a batch of events, `Window::poll`
    takes in what changed (the core counts changes to its rooms, servers and
    people lists, and shares messages by `Arc`), and the next view draws it.
 
@@ -232,8 +226,7 @@ and messages it filters. The application's side is
 `crates/yapfast-core/src/application/plugins/`: `mod.rs` turns the system on and
 off, `calls.rs` does what a plugin asks the application to do, `compose.rs` holds
 the send path's taps, `events.rs` what the system reports back, and `page.rs`
-Settings → Plugins. The interface's is `src/ui/plugins.rs` with
-`ui/plugins.slint`.
+Settings → Plugins. The interface's is `crates/yapfast-rune/src/plugins/`.
 
 Nothing of it runs while no plugin is enabled: `AppState` carries no plugin
 state, the helper process doesn't exist, and the taps in the send path, the event
@@ -253,9 +246,9 @@ A change to what a plugin can do usually touches each of these steps:
    what the effect is and hands it to the bridge; the answer comes back as an
    event, so a hook that looks synchronous is held in the application rather
    than in a thread.
-5. **Interface.** Rows a plugin contributes are models in `src/ui/plugins.rs`,
-   drawn by precompiled components in `ui/plugins.slint`: a plugin sends data and
-   never a Slint element, since the interface is compiled ahead of time. The
+5. **Interface.** Rows a plugin contributes are data the window draws with its
+   own elements (`crates/yapfast-rune/src/plugins/`): a plugin sends data and
+   never an element, and the window decides how it looks. The
    consent dialog's lines are the manifest's capabilities, in the order
    `Capability::ALL` gives them, so the dialog and the plugin's page can't
    disagree.
@@ -271,8 +264,8 @@ this handle for the session, independently of the selected text or voice channel
 Incoming events arrive through a Tokio receiver, so each UI framework can choose
 how to wake its event loop.
 
-The window takes that receiver's events in batches, as messages on iced's own
-loop. No timer polls the network or redraws an idle window. The client keeps
+The window takes that receiver's events in batches, through `pump.rs`, which
+wakes Rune's own loop. No timer polls the network or redraws an idle window. The client keeps
 one backend across navigation and drops its event receiver before releasing
 the backend.
 
@@ -311,8 +304,8 @@ permissions and the network gate, the marketplace and what the Plugins page show
 — and `crates/yapfast-core/src/plugins/` is the application's: the bridge that
 starts the helper and answers a guest's calls, the session's plugin state, and the
 application's own data in the shapes the wire carries. Nothing in the second half
-runs while no plugin is enabled. The interface's half is `src/ui/plugins.rs` and
-`ui/plugins.slint`, behind the same feature; see
+runs while no plugin is enabled. The interface's half is `crates/yapfast-rune/src/plugins/`, behind the same
+feature; see
 [plugins](plugins/README.md).
 
 ## Adding another native UI

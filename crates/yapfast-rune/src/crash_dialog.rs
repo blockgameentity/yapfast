@@ -1,12 +1,11 @@
 //! The crash dialog, for the Rune window: shown by the process that failed,
 //! once the window ended, through the system's own message dialog
 //! (`rune::MessageDialog`: AppKit's alert, Windows' task dialog, `zenity`
-//! or `kdialog` on Linux) instead of a child process drawing its own window
-//! (the root crate's `--crash-dialog`, which the iced window still uses).
+//! or `kdialog` on Linux) instead of a child process drawing its own window.
 //! It needs no window, GPU or event loop, which a failed start may not
 //! have. Where the system has no dialog (Linux without `zenity` or
-//! `kdialog`, no display, a headless run) it says so, and the caller falls
-//! back to what it did before.
+//! `kdialog`, no display, a headless run) it says so, and the caller
+//! logs the failure.
 //!
 //! The report's folder opens from the dialog; the page for a bug report is
 //! named in its text, as Rune opens a link only from a window.

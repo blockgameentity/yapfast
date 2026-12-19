@@ -5,7 +5,7 @@
 
 use std::path::PathBuf;
 
-use yapfast_iced::Autostart;
+use yapfast_core::desktop::Autostart;
 
 /// Whether this platform can start Yapfast at sign-in.
 pub const SUPPORTED: bool = cfg!(any(target_os = "linux", windows));

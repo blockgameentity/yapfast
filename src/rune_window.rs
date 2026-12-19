@@ -1,9 +1,7 @@
-//! The Rune window (`crates/yapfast-rune`), chosen over the iced window for
-//! a start with `YAPFAST_UI=rune` while the migration goes on
-//! (docs/client/rune.md). It takes the same desktop as the iced window
-//! (`desktop::Shell`): the tray, notifications, later starts handing over
-//! and updates; as it ends, Yapfast restarts or finishes an update as the
-//! iced window's end asks.
+//! The Rune window (`crates/yapfast-rune`), Yapfast's desktop window
+//! (docs/client/rune.md). It takes the desktop (`desktop::Shell`): updates
+//! and what Rune doesn't give; as it ends, Yapfast restarts or finishes an
+//! update as the window's end asks.
 
 use std::{path::PathBuf, sync::Arc};
 
@@ -11,13 +9,8 @@ use yapfast_core::runtime::BackgroundRuntime;
 
 use crate::{Start, build_info, desktop::Shell, finish_update, relaunch};
 
-/// Whether this start asked for the Rune window.
-pub fn chosen() -> bool {
-    std::env::var("YAPFAST_UI").is_ok_and(|ui| ui == "rune")
-}
-
-/// Makes this start the data folder's only Yapfast before anything opens
-/// (`claim::claim`), through Rune's single instance: false when another runs
+/// Makes this start the data folder's only Yapfast before anything opens,
+/// through Rune's single instance: false when another runs
 /// there and took this start, so `main` ends. `alone` is false where Settings
 /// allows more windows.
 pub fn claim(root: &std::path::Path, alone: bool) -> bool {
@@ -59,7 +52,6 @@ pub fn run(
             },
         },
     );
-    shell.closed();
     // So the next start claims the folder at once, not once this process is gone.
     yapfast_rune::release_instance();
     let restart = start.restart_arguments();
@@ -69,6 +61,6 @@ pub fn run(
             Some(prepared) => finish_update(prepared, &restart),
             None => Ok(()),
         },
-        yapfast_rune::Exit::Restart => relaunch(&restart, None, None),
+        yapfast_rune::Exit::Restart => relaunch(&restart),
     }
 }
