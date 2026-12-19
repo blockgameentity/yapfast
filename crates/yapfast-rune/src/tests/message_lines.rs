@@ -1,0 +1,165 @@
+//! Headless tests for the lines around a message's text, its right-click
+//! menu, the reaction picker and the poll card's own state.
+
+use std::sync::Arc;
+
+use rune::{Key, KeyEvent, Mods};
+use yapfast_core::{
+    application::Action,
+    chat::{ChatMessage, Delivery, Poll, PollAnswer},
+};
+
+use super::{press, preview};
+use crate::window::Window;
+
+fn last(runtime: &mut rune::Runtime<Window>) -> &mut ChatMessage {
+    let messages = Arc::make_mut(&mut runtime.state.client.app.state.messages);
+    Arc::make_mut(messages.last_mut().expect("preview has messages"))
+}
+
+fn settle(runtime: &mut rune::Runtime<Window>) {
+    runtime.invalidate();
+    for _ in 0..6 {
+        runtime.frame(1.0 / 60.0);
+    }
+}
+
+fn shows(runtime: &rune::Runtime<Window>, words: &str) -> bool {
+    runtime
+        .elements()
+        .iter()
+        .any(|e| e.text.as_deref() == Some(words) && !e.exiting)
+}
+
+#[test]
+fn a_message_that_failed_to_send_offers_retry_and_cancel() {
+    let mut runtime = preview();
+    let message = last(&mut runtime);
+    message.delivery = Delivery::Failed;
+    let item = message.item.clone();
+    settle(&mut runtime);
+    assert!(shows(
+        &runtime,
+        "Not sent. The server refused this message."
+    ));
+    assert!(runtime.find(&format!("delivery/retry/{item}")).is_some());
+    assert!(runtime.find(&format!("delivery/cancel/{item}")).is_some());
+}
+
+#[test]
+fn a_forwarded_message_is_marked_and_an_ephemeral_one_can_be_dismissed() {
+    let mut runtime = preview();
+    let message = last(&mut runtime);
+    message.forwarded = true;
+    message.flags = 1 << 6;
+    settle(&mut runtime);
+    assert!(shows(&runtime, "Forwarded"));
+    assert!(shows(&runtime, "Only you can see this ·"));
+    assert!(shows(&runtime, "Dismiss message"));
+}
+
+#[test]
+fn a_message_still_to_come_says_the_app_is_thinking() {
+    let mut runtime = preview();
+    let message = last(&mut runtime);
+    message.flags = 1 << 7;
+    message.timestamp = yapfast_core::clock::now_ms() / 1000;
+    let author = message.author.clone();
+    settle(&mut runtime);
+    assert!(shows(&runtime, &format!("{author} is thinking…")));
+}
+
+#[test]
+fn the_message_menu_opens_on_a_right_click_acts_and_closes_on_escape() {
+    let mut runtime = preview();
+    let item = last(&mut runtime).item.clone();
+    settle(&mut runtime);
+    runtime.state.open_message_menu(&item, (300.0, 300.0));
+    settle(&mut runtime);
+    assert!(runtime.find("message-menu").is_some());
+    runtime.key(KeyEvent {
+        key: Key::Escape,
+        mods: Mods::default(),
+    });
+    runtime.frame(1.0 / 60.0);
+    assert!(runtime.find("message-menu").is_none());
+    runtime.state.open_message_menu(&item, (300.0, 300.0));
+    settle(&mut runtime);
+    if runtime.find("message-menu/reply").is_some() {
+        press(&mut runtime, "message-menu/reply");
+        assert!(runtime.state.client.state().compose().is_some());
+        assert!(runtime.find("message-menu").is_none());
+    }
+}
+
+#[test]
+fn the_menus_shortcut_letter_does_its_row() {
+    let mut runtime = preview();
+    let item = last(&mut runtime).item.clone();
+    settle(&mut runtime);
+    runtime.state.open_message_menu(&item, (300.0, 300.0));
+    settle(&mut runtime);
+    if runtime.find("message-menu/reply").is_some() {
+        runtime.key(KeyEvent {
+            key: Key::Text("r".into()),
+            mods: Mods::default(),
+        });
+        runtime.frame(1.0 / 60.0);
+        assert!(runtime.state.client.state().compose().is_some());
+    }
+}
+
+#[test]
+fn add_reaction_opens_the_emoji_picker_and_a_pick_reacts() {
+    let mut runtime = preview();
+    let item = last(&mut runtime).item.clone();
+    settle(&mut runtime);
+    runtime
+        .state
+        .open_emoji_picker_for(crate::view::picker::PickerTarget::React(item));
+    settle(&mut runtime);
+    assert!(runtime.state.picker.open);
+    assert!(shows(&runtime, "Pick an emoji to react with."));
+    press(&mut runtime, "picker/emoji/uni/thumbsup");
+    assert!(!runtime.state.picker.open);
+}
+
+#[test]
+fn a_poll_picks_before_it_votes_and_shows_results_on_ask() {
+    let mut runtime = preview();
+    let message = last(&mut runtime);
+    message.poll = Some(Poll {
+        question: "Best toolkit?".into(),
+        answers: vec![
+            PollAnswer {
+                id: 1,
+                text: "Rune".into(),
+                emoji: None,
+                votes: 3,
+                mine: false,
+            },
+            PollAnswer {
+                id: 2,
+                text: "Other".into(),
+                emoji: None,
+                votes: 1,
+                mine: false,
+            },
+        ],
+        expiry: Some(yapfast_core::clock::now_ms() / 1000 + 3 * 3600 + 5),
+        finalized: false,
+        multiselect: false,
+        can_end: false,
+    });
+    let item = message.item.clone();
+    settle(&mut runtime);
+    assert!(shows(&runtime, "·  2h left") || shows(&runtime, "·  3h left"));
+    press(&mut runtime, &format!("poll-answer/{item}/1"));
+    assert!(runtime.state.revealed.contains(&format!("{item}/pick1")));
+    press(&mut runtime, &format!("poll/show-results/{item}"));
+    assert!(runtime.state.revealed.contains(&format!("{item}/results")));
+    assert!(runtime.find(&format!("poll/back/{item}")).is_some());
+    press(&mut runtime, &format!("poll/back/{item}"));
+    assert!(!runtime.state.revealed.contains(&format!("{item}/results")));
+    let _ = Action::CloseReactions;
+}

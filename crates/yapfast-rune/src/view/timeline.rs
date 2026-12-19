@@ -9,14 +9,17 @@ use std::sync::Arc;
 use rune::{El, GrowthSpec, ScrollSpec, col, el, row, text};
 use yapfast_core::{application::Action, chat::ChatMessage, i18n::tr};
 
-use super::kit::{Kind, button, initials};
+use super::{
+    kit::{Kind, button, initials},
+    message_cards, message_extras,
+};
 use crate::{
     look::{rgb, type_},
     window::Window,
 };
 
 const AVATAR: f32 = 40.0;
-const GUTTER: f32 = 16.0;
+pub(super) const GUTTER: f32 = 16.0;
 
 pub fn view(w: &Window) -> El {
     let look = &w.look;
@@ -90,29 +93,7 @@ fn message_row(w: &Window, message: &Arc<ChatMessage>, joined: bool) -> El {
     if message.blocked || message.ignored {
         let key = format!("hidden/{}", message.item);
         if !w.revealed.contains(&key) {
-            let reason = if message.blocked {
-                "Blocked message"
-            } else {
-                "Ignored message"
-            };
-            return row()
-                .w_full()
-                .px(GUTTER)
-                .py(8.0)
-                .gap(8.0)
-                .items_center()
-                .child(text(reason).font(type_::SMALL).color(look.muted))
-                .child(
-                    text("Show Message")
-                        .key(&key)
-                        .role("button")
-                        .focusable(true)
-                        .font(type_::ROW)
-                        .color(look.secondary)
-                        .on_press(move |w: &mut Window| {
-                            w.revealed.insert(key.clone());
-                        }),
-                );
+            return message_extras::hidden(w, message, key, joined);
         }
     }
     let body_ink = if message.deleted {
@@ -129,6 +110,15 @@ fn message_row(w: &Window, message: &Arc<ChatMessage>, joined: bool) -> El {
                 .color(name_ink)
                 .truncate(),
         );
+        // OP gives way to the APP tag, as in Discord's client.
+        if !message.bot && message_extras::post_author(w).is_some_and(|op| op == message.sender) {
+            head = head.child(
+                el().px(4.0)
+                    .radius(4.0)
+                    .fill(look.accent)
+                    .child(text(tr("OP")).font(type_::SMALL).color(look.on_accent)),
+            );
+        }
         if message.bot || message.webhook {
             head = head.child(
                 el().px(4.0)
@@ -145,6 +135,12 @@ fn message_row(w: &Window, message: &Arc<ChatMessage>, joined: bool) -> El {
             ),
         );
     }
+    if let Some(used) = &message.used {
+        body = body.child(message_extras::used(w, used));
+    }
+    if message.forwarded {
+        body = body.child(message_extras::forwarded(w));
+    }
     if let Some(reply) = &message.reply {
         body = body.child(
             text(format!("↪ {}: {}", reply.author, reply.body))
@@ -158,7 +154,14 @@ fn message_row(w: &Window, message: &Arc<ChatMessage>, joined: bool) -> El {
     } else if !message.body.is_empty() {
         body = body.child(super::markdown::view(w, message, body_ink));
     }
+    if message.flags & message_extras::LOADING != 0 {
+        body = body.child(message_extras::thinking(w, message));
+    }
+    let previews = w.prefs.link_previews;
     if !message.deleted {
+        for card in message_cards::invites(w, message.own, &message.body) {
+            body = body.child(card);
+        }
         for (index, file) in message.attachments.iter().enumerate() {
             if matches!(
                 file.placement,
@@ -167,8 +170,12 @@ fn message_row(w: &Window, message: &Arc<ChatMessage>, joined: bool) -> El {
                 body = body.child(super::attachment::view(w, &message.item, index, file));
             }
         }
-        for (index, embed) in message.embeds.iter().enumerate() {
-            body = body.child(super::embed::view(w, message, index, embed));
+        if previews {
+            for (index, embed) in message.embeds.iter().enumerate() {
+                body = body.child(super::embed::view(w, message, index, embed));
+            }
+        } else if let Some(hidden) = super::embed::hidden_card(message) {
+            body = body.child(text(hidden).font(type_::BODY).color(look.muted));
         }
     }
     if message.edited {
@@ -182,9 +189,6 @@ fn message_row(w: &Window, message: &Arc<ChatMessage>, joined: bool) -> El {
     }
     if let Some(cards) = super::interactions::message_cards(w, message) {
         body = body.child(cards);
-    }
-    if let Some(thread) = &message.thread {
-        body = body.child(super::threads::message_link(w, thread));
     }
     if let Some(extra) = crate::plugins::plugin_message(w, &message.item) {
         body = body.child(extra);
@@ -239,6 +243,15 @@ fn message_row(w: &Window, message: &Arc<ChatMessage>, joined: bool) -> El {
             chips = chips.child(chip);
         }
         body = body.child(chips);
+    }
+    if let Some(delivery) = message_extras::delivery(w, message) {
+        body = body.child(delivery);
+    }
+    if message.flags & message_extras::EPHEMERAL != 0 {
+        body = body.child(message_extras::ephemeral(w, message));
+    }
+    if let Some(thread) = &message.thread {
+        body = body.child(message_cards::thread(w, thread, message.notice.is_some()));
     }
     let compact = w.prefs.message_display_compact;
     let lead = if compact {

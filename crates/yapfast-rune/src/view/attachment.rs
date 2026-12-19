@@ -3,7 +3,7 @@
 use rune::{El, col, row, text};
 use yapfast_core::{
     chat::{self, Attachment, Placement},
-    i18n::tr,
+    i18n::{self, tr},
 };
 
 use super::kit::{Kind, small_button};
@@ -92,13 +92,15 @@ fn file_card(look: &Look, item: &str, index: usize, file: &Attachment) -> El {
             .color(look.text)
             .truncate(),
     );
-    if let Some(size) = file.size {
-        meta = meta.child(
-            text(chat::file_size(size))
-                .font(type_::SMALL)
-                .color(look.muted)
-                .truncate(),
-        );
+    let size = file.size.map(chat::file_size);
+    let detail = match (file.image, file.preview_failed, size) {
+        (true, true, Some(size)) => i18n::fill(tr("{} · Preview unavailable"), &[&size]),
+        (true, true, None) => tr("Preview unavailable").to_owned(),
+        (_, _, Some(size)) => size,
+        _ => String::new(),
+    };
+    if !detail.is_empty() {
+        meta = meta.child(text(detail).font(type_::SMALL).color(look.muted).truncate());
     }
     let mut card = row()
         .key(format!("attachment/{item}/{index}"))

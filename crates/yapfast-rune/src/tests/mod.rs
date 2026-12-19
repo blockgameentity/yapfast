@@ -13,6 +13,7 @@ mod desktop;
 mod interactions;
 mod keybinds;
 mod media;
+mod message_lines;
 mod messages;
 mod people;
 mod picker;

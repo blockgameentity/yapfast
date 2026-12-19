@@ -4,7 +4,7 @@
 use rune::{Align, El, ScrollSpec, TextEdit, col, row, text, text_input};
 use yapfast_core::{
     application::{Action, NewThread, ThreadFrom, ThreadList},
-    chat::{ListedThread, ThreadLink},
+    chat::ListedThread,
     i18n::tr,
 };
 
@@ -130,52 +130,6 @@ impl Window {
         self.threads_ui.aside_composer.replace_text(draft.clone());
         self.threads_ui.told_aside_draft = draft;
     }
-}
-
-/// Compact thread card rendered under a message that started a thread.
-pub fn message_link(w: &Window, thread: &ThreadLink) -> El {
-    let look = &w.look;
-    let room_id = thread.room.clone();
-    let count_label = match thread.messages {
-        Some(1) => "1 message".to_owned(),
-        Some(n) => format!("{n} messages"),
-        None => "View thread".to_owned(),
-    };
-    let mut card = col()
-        .key(format!("thread/link/{}", thread.room))
-        .role("button")
-        .label(&thread.name)
-        .focusable(true)
-        .mt(4.0)
-        .px(10.0)
-        .py(8.0)
-        .gap(4.0)
-        .radius(8.0)
-        .fill(look.raised)
-        .hover(look.hover)
-        .on_press(move |w: &mut Window| w.dispatch(Action::OpenAside(room_id.clone())))
-        .child(
-            row()
-                .gap(8.0)
-                .items_center()
-                .child(text("🧵").font(type_::SMALL).color(look.accent))
-                .child(
-                    text(thread.name.clone())
-                        .font(type_::NAME)
-                        .color(look.text)
-                        .truncate(),
-                )
-                .child(text(count_label).font(type_::SMALL).color(look.accent)),
-        );
-    if let Some(recent) = &thread.recent {
-        card = card.child(
-            text(format!("{}: {}", recent.author.name, recent.text))
-                .font(type_::SMALL)
-                .color(look.secondary)
-                .truncate(),
-        );
-    }
-    card
 }
 
 /// Side panel listing a channel's active and archived threads.

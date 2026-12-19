@@ -7,8 +7,10 @@ use yapfast_core::{
     application::Action,
     chat::{CustomEmoji, EmojiSet},
     emoji as names,
-    i18n::tr,
+    i18n::{self, tr},
 };
+
+use super::PickerTarget;
 
 use crate::{
     look::{Look, type_},
@@ -87,8 +89,8 @@ pub fn view(w: &Window) -> (El, El) {
     let state = w.client.state();
     let search = text_input(&w.picker.emoji_query, type_::ROW)
         .key("picker/emoji/search")
-        .label(tr("Search emoji"))
-        .placeholder(tr("Search emoji"), look.faint)
+        .label(tr("Find an emoji"))
+        .placeholder(tr("Find an emoji"), look.faint)
         .align_y(Align::Center)
         .color(look.text)
         .w_full()
@@ -107,14 +109,49 @@ pub fn view(w: &Window) -> (El, El) {
         let mut grid = row().w_full().gap(4.0).wrap();
         for key in favorites.iter().take(24) {
             if let Some(glyph) = names::unicode_glyph(key) {
-                grid = grid.child(unicode_tile(look, glyph, glyph, true, true));
+                grid = grid.child(unicode_tile(look, glyph, glyph, true, "fav"));
             }
         }
         sections = sections.child(section(look, tr("Favorites"), grid));
     }
 
-    // Server custom emoji sets
     let sets: Vec<EmojiSet> = w.client.app.emoji_sets();
+    let used = match w.picker.target {
+        PickerTarget::React(_) => &state.discord_emojis.reactions,
+        _ => &state.discord_emojis.frequent,
+    };
+    if query.is_empty() {
+        let frequent = frequent_keys(w, used, &sets);
+        if !frequent.is_empty() {
+            let mut grid = row().w_full().gap(4.0).wrap();
+            for key in frequent.iter().take(24) {
+                let is_fav = favorites.iter().any(|f| f == key);
+                if let Some(glyph) = names::unicode_glyph(key) {
+                    grid = grid.child(unicode_tile(look, glyph, glyph, is_fav, "freq"));
+                } else if let Some(emoji) = sets
+                    .iter()
+                    .flat_map(|set| &set.emoji)
+                    .find(|emoji| names::custom_key(emoji) == *key)
+                {
+                    let pic = state
+                        .pictures
+                        .get(&emoji.picture)
+                        .and_then(|p| pictures::image(p));
+                    grid = grid.child(custom_tile(
+                        look,
+                        emoji,
+                        (key.clone(), "freq-custom"),
+                        is_fav,
+                        pic,
+                    ));
+                }
+            }
+            sections = sections.child(section(look, tr("Frequently Used"), grid));
+        }
+    }
+
+    // Server custom emoji sets
+    let mut matched = false;
     for set in &sets {
         let filtered: Vec<&CustomEmoji> = set
             .emoji
@@ -124,6 +161,7 @@ pub fn view(w: &Window) -> (El, El) {
         if filtered.is_empty() {
             continue;
         }
+        matched = true;
         let mut grid = row().w_full().gap(6.0).wrap();
         for emoji in filtered {
             let key = names::custom_key(emoji);
@@ -132,7 +170,7 @@ pub fn view(w: &Window) -> (El, El) {
                 .pictures
                 .get(&emoji.picture)
                 .and_then(|p| pictures::image(p));
-            grid = grid.child(custom_tile(look, emoji, key, is_fav, pic));
+            grid = grid.child(custom_tile(look, emoji, (key, "custom"), is_fav, pic));
         }
         sections = sections.child(section(look, &set.server, grid));
     }
@@ -149,15 +187,54 @@ pub fn view(w: &Window) -> (El, El) {
         if matches.is_empty() {
             continue;
         }
+        matched = true;
         let mut grid = row().w_full().gap(4.0).wrap();
         for (glyph, name) in matches {
             let is_fav = favorites.iter().any(|f| f == glyph);
-            grid = grid.child(unicode_tile(look, glyph, name, is_fav, false));
+            grid = grid.child(unicode_tile(look, glyph, name, is_fav, "uni"));
         }
         sections = sections.child(section(look, group_name, grid));
     }
 
+    if !query.is_empty() && !matched {
+        sections = sections.child(
+            text(i18n::fill(
+                tr("No emoji match \"{}\"."),
+                &[&w.picker.emoji_query.text.trim()],
+            ))
+            .font(type_::ROW)
+            .color(look.muted)
+            .wrap(),
+        );
+    }
+    let foot = match w.picker.target {
+        PickerTarget::Composer => tr("Pick an emoji for your message."),
+        PickerTarget::React(_) => tr("Pick an emoji to react with."),
+        PickerTarget::Status => tr("Pick an emoji for your status."),
+    };
+    sections = sections.child(text(foot).font(type_::SMALL).color(look.muted));
     (search, sections)
+}
+
+/// The keys of the emoji used most, from Discord's lists and this account's
+/// own reactions, each once.
+fn frequent_keys(w: &Window, used: &[String], sets: &[EmojiSet]) -> Vec<String> {
+    let by_id: std::collections::HashMap<&str, &CustomEmoji> = sets
+        .iter()
+        .flat_map(|set| &set.emoji)
+        .map(|emoji| (emoji.id.as_str(), emoji))
+        .collect();
+    let mut keys: Vec<String> = names::discord_keys(used, &by_id)
+        .into_iter()
+        .map(|(key, _)| key)
+        .collect();
+    let room = w.client.state().selected.as_deref();
+    for key in w.client.app.frequent_reactions_in(room, 16) {
+        if !keys.contains(&key) {
+            keys.push(key);
+        }
+    }
+    keys
 }
 
 fn section(look: &Look, title: &str, body: El) -> El {
@@ -172,8 +249,7 @@ fn section(look: &Look, title: &str, body: El) -> El {
         .child(body)
 }
 
-fn unicode_tile(look: &Look, glyph: &'static str, name: &str, is_fav: bool, fav_sec: bool) -> El {
-    let prefix = if fav_sec { "fav" } else { "uni" };
+fn unicode_tile(look: &Look, glyph: &'static str, name: &str, is_fav: bool, prefix: &str) -> El {
     let fav_key = glyph.to_owned();
     row()
         .key(format!("picker/emoji/{prefix}/{name}"))
@@ -190,11 +266,7 @@ fn unicode_tile(look: &Look, glyph: &'static str, name: &str, is_fav: bool, fav_
                 .center()
                 .radius(6.0)
                 .hover(look.hover)
-                .on_press(move |w: &mut Window, tx: &mut Tx| {
-                    w.insert_emoji_text(glyph);
-                    w.close_picker();
-                    tx.focus_when_shown("composer", false);
-                })
+                .on_press(move |w: &mut Window, tx: &mut Tx| w.pick_emoji(glyph, tx))
                 .child(text(glyph).font(type_::TITLE).color(look.text)),
         )
         .child(
@@ -221,8 +293,14 @@ fn unicode_tile(look: &Look, glyph: &'static str, name: &str, is_fav: bool, fav_
         )
 }
 
-fn custom_tile(look: &Look, emoji: &CustomEmoji, key: String, is_fav: bool, pic: Option<El>) -> El {
-    let insert = names::composer_text(&key);
+fn custom_tile(
+    look: &Look,
+    emoji: &CustomEmoji,
+    (key, prefix): (String, &str),
+    is_fav: bool,
+    pic: Option<El>,
+) -> El {
+    let pick = key.clone();
     let fav_key = key;
     let label = emoji.text.clone();
     let face = match pic {
@@ -237,7 +315,7 @@ fn custom_tile(look: &Look, emoji: &CustomEmoji, key: String, is_fav: bool, pic:
         .truncate(),
     };
     row()
-        .key(format!("picker/emoji/custom/{}", emoji.id))
+        .key(format!("picker/emoji/{prefix}/{}", emoji.id))
         .h(40.0)
         .px(6.0)
         .gap(4.0)
@@ -254,16 +332,12 @@ fn custom_tile(look: &Look, emoji: &CustomEmoji, key: String, is_fav: bool, pic:
                 .center()
                 .radius(6.0)
                 .hover(look.hover)
-                .on_press(move |w: &mut Window, tx: &mut Tx| {
-                    w.insert_emoji_text(&insert);
-                    w.close_picker();
-                    tx.focus_when_shown("composer", false);
-                })
+                .on_press(move |w: &mut Window, tx: &mut Tx| w.pick_emoji(&pick, tx))
                 .child(face),
         )
         .child(
             row()
-                .key(format!("picker/emoji/custom-star/{}", emoji.id))
+                .key(format!("picker/emoji/{prefix}-star/{}", emoji.id))
                 .role("button")
                 .label(if is_fav {
                     tr("Remove from Favorites")
