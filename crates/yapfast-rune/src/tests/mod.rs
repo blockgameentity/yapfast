@@ -7,6 +7,7 @@ use rune::{App, AppSpec, Env, Key, KeyEvent, Mods, Runtime};
 use yapfast_core::{application::Action, runtime::BackgroundRuntime};
 
 mod call_video;
+mod calls_popups;
 mod channel_settings;
 mod commands;
 mod desktop;

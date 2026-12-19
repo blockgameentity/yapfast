@@ -225,3 +225,30 @@ in view, in the corner or popped out, at the size it shows in the window's pixel
 the zoom), as a message's video and the camera's preview in Settings
 are; `Video` lays a frame out in those pixels, so one made at its tile's
 size is copied one to one.
+
+## In the Rune window
+
+`crates/yapfast-rune/src/view/call/` draws the call; `area/calls.rs` holds
+its state (`Ui`) and the hooks the window calls: `escape` (a popup closes
+with Escape, the person menu and the share-side list first), `sync` (the
+dock's clock, the incoming ring and its pulse, the share listing and its
+previews, the connection card's stats, the input meter) and `overlays`.
+
+- `dock.rs` is the call's line over the account's card: status, room, the
+  input/output/soundboard/camera/share controls and, with `dock_people` on,
+  the people (eight, then "and N more"). `stage_view.rs` is a voice
+  channel's Join or its stage; `tile_view.rs` the tiles, `stage_controls.rs`
+  the controls under them, and `stage_layout.rs` places tiles without a
+  window (the same rules as the iced stage).
+- `popups/` opens above the control that asked for it (`.above(key)`), with
+  a backdrop that closes it: the device lists with their volume sliders,
+  input level and noise suppression, Go Live (`share.rs` holds its
+  state, `share_view.rs` the menu and the side lists), the soundboard,
+  More Options (grid view, own camera, non-video people, the region) and
+  someone's volume, opened by a right click on their row or tile.
+- `slider.rs` is the volume track (a drag; 0–400 %, the middle at 100 %).
+- `details.rs` is the connection card (Connection, Privacy, Stream tabs).
+- `dm.rs` shows a DM's call over its messages, the incoming card (a ring
+  that pulses while the tone plays) and the switch modal.
+- Rune has no tooltip, icon or second-window API, so controls are small
+  buttons carrying their words, and nothing pops out into its own window.

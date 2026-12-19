@@ -261,9 +261,6 @@ pub fn view(w: &Window, members: bool) -> El {
     if let Some(banners) = super::mfa::global_banners(w) {
         conversation = conversation.child(banners);
     }
-    if let Some(banner) = super::voice::incoming_banner(w) {
-        conversation = conversation.child(banner);
-    }
     if let Some(banner) = crate::plugins::plugin_banner(w) {
         conversation = conversation.child(banner);
     }
@@ -285,13 +282,16 @@ pub fn view(w: &Window, members: bool) -> El {
                 ),
         );
     }
-    if room.voice && !state.voice_chat {
+    if room.voice && !room.direct && !state.voice_chat {
         return conversation.child(super::voice::stage(w, room));
     }
     if room.forum
         && let Some(forum) = state.forum()
     {
         return conversation.child(super::forum::view(w, room, forum));
+    }
+    if let Some(call) = super::call::dm::panel(w) {
+        conversation = conversation.child(call);
     }
     conversation = conversation.child(timeline::view(w));
     if state.detached {

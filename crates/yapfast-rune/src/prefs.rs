@@ -376,7 +376,12 @@ impl Prefs {
         self.voice.keybinds = keybinds;
     }
 
-    fn set_value(&mut self, key: &str, value: &impl serde::Serialize) {
+    /// A `layout.json` key's value, as iced's layout wrote it, if it reads.
+    pub(crate) fn value<T: serde::de::DeserializeOwned>(&self, key: &str) -> Option<T> {
+        parsed(&self.raw, key)
+    }
+
+    pub(crate) fn set_value(&mut self, key: &str, value: &impl serde::Serialize) {
         match serde_json::to_value(value) {
             Ok(value) => {
                 self.raw.insert(key.into(), value);

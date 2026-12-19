@@ -184,9 +184,9 @@ of modules, as `view/` is, rather than one long file.
 - Threads & Forums: message thread cards, thread list panel, right-hand
   Aside thread panel with synced draft/reply, New Thread form, and Forum
   channel view with tag filters and inline New Post form.
-- Voice & Calls: voice dock with Mute/Deafen/Disconnect controls, voice
-  stage with participants and Voice/Chat toggle, incoming DM call banner
-  (Accept/Decline), and voice channel switch confirmation modal.
+- Voice & Calls: the dock, the stage, its controls, the popups that open from
+  them, a DM's call over its messages, the incoming call card and the voice
+  channel switch modal. `docs/client/calls.md` has the Rune section.
 - Server lifecycle & Discovery: Create Server, Join Server (with invite
   lookup & preview), Invite People, Leave Server/Group, Channel create /
   duplicate / delete modals, Server Discovery search/categories, Browse
