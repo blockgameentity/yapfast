@@ -1463,7 +1463,7 @@ msgstr "Avatar ve Dekorasyonu"
 msgid "Average ping:"
 msgstr "Ortalama ping:"
 
-#: crates/yapfast-rune/src/view/menu/mod.rs crates/yapfast-rune/src/view/mobile/bar.rs crates/yapfast-rune/src/view/onboarding.rs
+#: crates/yapfast-rune/src/view/menu/mod.rs crates/yapfast-rune/src/view/mobile/bar.rs crates/yapfast-rune/src/view/onboarding.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Back"
 msgstr "Geri"
 
@@ -2767,11 +2767,11 @@ msgstr "Kod almadın veya kodun süresi mi geçti? Yeniden gönder."
 msgid "Direct message"
 msgstr "Direkt Mesaj"
 
-#: crates/yapfast-rune/src/sidebar_rows.rs crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/server_dialogs/privacy.rs
+#: crates/yapfast-rune/src/sidebar_rows.rs crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/server_dialogs/privacy.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Direct Messages"
 msgstr "Direkt Mesajlar"
 
-#: crates/yapfast-rune/src/view/rail.rs
+#: crates/yapfast-rune/src/view/rail/tile.rs
 msgid "Direct messages"
 msgstr "Direkt Mesajlar"
 
@@ -2871,7 +2871,7 @@ msgstr "Discord'ın kendi uygulaması, kanalın bit hızını gönderir, 64 kbps
 msgid "discord:// links from other apps and shortcuts open here instead of Discord."
 msgstr "Diğer uygulamalar ve kısayolların discord:// bağlantıları buraya açılır, Discord'a değil."
 
-#: crates/yapfast-rune/src/view/discover.rs crates/yapfast-rune/src/view/friends.rs crates/yapfast-rune/src/view/rail.rs
+#: crates/yapfast-rune/src/rail.rs crates/yapfast-rune/src/view/discover.rs crates/yapfast-rune/src/view/friends.rs
 msgid "Discover"
 msgstr "Keşfet"
 
@@ -3371,7 +3371,7 @@ msgstr "{}'a aktarıldı."
 msgid "EXPRESSION"
 msgstr "İfade"
 
-#: crates/yapfast-rune/src/sidebar_rows.rs crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/picker/emoji.rs crates/yapfast-rune/src/view/picker/gifs.rs
+#: crates/yapfast-rune/src/rail.rs crates/yapfast-rune/src/sidebar_rows.rs crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/picker/emoji.rs crates/yapfast-rune/src/view/picker/gifs.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Favorites"
 msgstr "Favoriler"
 
@@ -3443,7 +3443,7 @@ msgstr "Daveti Bul"
 msgid "Find one in the Marketplace, add one from its GitHub repository, or make your own in Create."
 msgstr "Pazarda birini bulup GitHub reposundan ekleyin ya da Create'de kendi oluşturun."
 
-#: crates/yapfast-rune/src/view/channels.rs
+#: crates/yapfast-rune/src/view/sidebar_top.rs
 msgid "Find or start a conversation"
 msgstr "Sohbet bul ya da başlat"
 
@@ -3567,7 +3567,7 @@ msgstr "{} min için"
 msgid "For {} minutes"
 msgstr "{} dakika için"
 
-#: crates/yapfast-rune/src/view/actions.rs crates/yapfast-rune/src/view/message_menu.rs
+#: crates/yapfast-rune/src/view/actions.rs crates/yapfast-rune/src/view/message_menu.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Forward"
 msgstr "İlet"
 
@@ -3599,7 +3599,7 @@ msgstr "Arkadaşlık İsteği Gönderildi"
 msgid "Friend requests and messages from people you don't know show up here."
 msgstr "Bilmediğiniz kişilerden arkadaş istekleri ve mesajlar burada görünür."
 
-#: crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/friends.rs crates/yapfast-rune/src/view/profile_look.rs
+#: crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/friends.rs crates/yapfast-rune/src/view/profile_look.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Friends"
 msgstr "Arkadaşlar"
 
@@ -4211,7 +4211,7 @@ msgstr "Fındık"
 msgid "Join"
 msgstr "Katıl"
 
-#: crates/yapfast-rune/src/view/rail.rs crates/yapfast-rune/src/view/server_dialogs/create.rs crates/yapfast-rune/src/view/server_dialogs/join.rs
+#: crates/yapfast-rune/src/rail.rs crates/yapfast-rune/src/view/server_dialogs/create.rs crates/yapfast-rune/src/view/server_dialogs/join.rs
 msgid "Join a Server"
 msgstr "Bir Sunucuya Katıl"
 
@@ -4551,7 +4551,7 @@ msgstr "Dinliyor"
 msgid "Lists the first eight people in your call at the sidebar's foot."
 msgstr "Aradaki ilk sekiz kişiyi tarayıcıya alt kısmında listeler"
 
-#: crates/yapfast-rune/src/view/call/corner.rs crates/yapfast-rune/src/view/call/popout.rs crates/yapfast-rune/src/view/call/tile_view.rs
+#: crates/yapfast-rune/src/view/call/corner.rs crates/yapfast-rune/src/view/call/popout_window.rs crates/yapfast-rune/src/view/call/tile_view.rs
 msgid "LIVE"
 msgstr "Yayında"
 
@@ -4590,6 +4590,10 @@ msgstr ""
 #: crates/yapfast-rune/src/view/members.rs
 msgid "Loading members..."
 msgstr "Üyeler yükleniyor..."
+
+#: crates/yapfast-rune/src/view/peek.rs
+msgid "Loading messages..."
+msgstr ""
 
 #: crates/yapfast-rune/src/view/chrome/unreads.rs
 msgid "Loading more unreads..."
@@ -5467,6 +5471,10 @@ msgstr "Bu arama sonuçlarıyla eşleşen bir üye yok."
 msgid "No members were found."
 msgstr "Üye bulunamadı."
 
+#: crates/yapfast-rune/src/view/peek.rs
+msgid "No messages yet."
+msgstr ""
+
 #: crates/yapfast-rune/src/view/settings/voice/mod.rs
 msgid "No microphone found. Connect one, then refresh."
 msgstr "Mikrofon bulunamadı. Birini bağlatın ve yeniden yükleyin."
@@ -5718,6 +5726,10 @@ msgstr "İstek listenizde henüz hiçbir şey yok."
 #: crates/yapfast-rune/src/view/onboarding.rs
 msgid "Nothing to complete right now."
 msgstr "Şu anda tamamlamak için hiçbir şey yok."
+
+#: crates/yapfast-rune/src/view/call/popout_window.rs
+msgid "Nothing to show."
+msgstr ""
 
 #: crates/yapfast-rune/src/view/server_settings/people.rs
 msgid "Nothing you may do here."
@@ -6693,7 +6705,7 @@ msgstr "Favorilerden çıkar"
 msgid "Remove From Group"
 msgstr "Gruptan Çıkar"
 
-#: crates/yapfast-rune/src/view/call/popout.rs
+#: crates/yapfast-rune/src/view/call/popout_window.rs
 msgid "Remove From Top"
 msgstr "En Üstten İn"
 
@@ -6853,7 +6865,7 @@ msgstr "Yeniden Dene"
 msgid "Retry saved session"
 msgstr "Kaydedilen oturumu tekrar dene"
 
-#: crates/yapfast-rune/src/view/call/popout.rs
+#: crates/yapfast-rune/src/view/call/popout_window.rs
 msgid "Return to Yapfast"
 msgstr "Yapfast'a Dön"
 
@@ -7281,7 +7293,7 @@ msgstr "Gönderildi — {}"
 msgid "SERVER"
 msgstr "SUNUCU"
 
-#: crates/yapfast-rune/src/view/switcher.rs
+#: crates/yapfast-rune/src/view/switcher.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Server"
 msgstr "Sunucu"
 
@@ -7913,7 +7925,7 @@ msgstr "Akış başlatılıyor..."
 msgid "Stay focused on a conversation with a thread - a temporary text channel."
 msgstr "Geçici metin kanalları olan alt başlıklarla konuya odaklan."
 
-#: crates/yapfast-rune/src/view/call/popout.rs
+#: crates/yapfast-rune/src/view/call/popout_window.rs
 msgid "Stay On Top"
 msgstr "Üstte Kalsın"
 
@@ -9589,7 +9601,7 @@ msgstr "Sana mesaj göndermek istiyor"
 msgid "Watch"
 msgstr "İzle"
 
-#: crates/yapfast-rune/src/view/call/popout.rs
+#: crates/yapfast-rune/src/view/call/popout_window.rs
 msgid "Watch Stream"
 msgstr "Yayını izle"
 
@@ -10183,9 +10195,17 @@ msgstr "Listeniz özel: sadece siz görebilirsiniz."
 msgid "YouTube (Integration)"
 msgstr "YouTube (Entegrasyon)"
 
+#: crates/yapfast-rune/src/view/viewer.rs
+msgid "Zoom In"
+msgstr ""
+
 #: crates/yapfast-rune/src/view/call/tile_view.rs
 msgid "Zoom in"
 msgstr "Yakınlaştır"
+
+#: crates/yapfast-rune/src/view/viewer.rs
+msgid "Zoom Out"
+msgstr ""
 
 #: crates/yapfast-rune/src/view/call/tile_view.rs
 msgid "Zoom out"
@@ -10425,7 +10445,7 @@ msgstr "{} \"yazıyor...\" yazarken. Başka kullanıcılar yazarken burada hâl�
 msgid "{} (not connected)"
 msgstr "{} (bağlanmamış)"
 
-#: crates/yapfast-rune/src/view/rail.rs
+#: crates/yapfast-rune/src/view/rail/tile.rs
 msgid "{} (unavailable in a Discord outage)"
 msgstr "{} (Discord arızasında kullanılamaz)"
 

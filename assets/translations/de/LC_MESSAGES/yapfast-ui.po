@@ -1463,7 +1463,7 @@ msgstr "Avatar & Dekoration"
 msgid "Average ping:"
 msgstr "Durchschnittlicher Ping:"
 
-#: crates/yapfast-rune/src/view/menu/mod.rs crates/yapfast-rune/src/view/mobile/bar.rs crates/yapfast-rune/src/view/onboarding.rs
+#: crates/yapfast-rune/src/view/menu/mod.rs crates/yapfast-rune/src/view/mobile/bar.rs crates/yapfast-rune/src/view/onboarding.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Back"
 msgstr "Zurück"
 
@@ -2767,11 +2767,11 @@ msgstr "Keinen Code erhalten oder er ist abgelaufen? Sende ihn erneut."
 msgid "Direct message"
 msgstr "Direktnachricht"
 
-#: crates/yapfast-rune/src/sidebar_rows.rs crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/server_dialogs/privacy.rs
+#: crates/yapfast-rune/src/sidebar_rows.rs crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/server_dialogs/privacy.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Direct Messages"
 msgstr "Direktnachrichten"
 
-#: crates/yapfast-rune/src/view/rail.rs
+#: crates/yapfast-rune/src/view/rail/tile.rs
 msgid "Direct messages"
 msgstr "Direktnachrichten"
 
@@ -2871,7 +2871,7 @@ msgstr "Discords eigene App sendet mit der Bitrate des Kanals, 64 kbps, sofern d
 msgid "discord:// links from other apps and shortcuts open here instead of Discord."
 msgstr "discord://-Links aus anderen Apps und Verknüpfungen öffnen sich hier statt in Discord."
 
-#: crates/yapfast-rune/src/view/discover.rs crates/yapfast-rune/src/view/friends.rs crates/yapfast-rune/src/view/rail.rs
+#: crates/yapfast-rune/src/rail.rs crates/yapfast-rune/src/view/discover.rs crates/yapfast-rune/src/view/friends.rs
 msgid "Discover"
 msgstr "Entdecken"
 
@@ -3371,7 +3371,7 @@ msgstr "Exportiert nach {}."
 msgid "EXPRESSION"
 msgstr "AUSDRUCK"
 
-#: crates/yapfast-rune/src/sidebar_rows.rs crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/picker/emoji.rs crates/yapfast-rune/src/view/picker/gifs.rs
+#: crates/yapfast-rune/src/rail.rs crates/yapfast-rune/src/sidebar_rows.rs crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/picker/emoji.rs crates/yapfast-rune/src/view/picker/gifs.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Favorites"
 msgstr "Favoriten"
 
@@ -3443,7 +3443,7 @@ msgstr "Einladung finden"
 msgid "Find one in the Marketplace, add one from its GitHub repository, or make your own in Create."
 msgstr "Finde ein Design im Marktplatz, füge es aus einem GitHub-Repository hinzu oder erstelle ein eigenes unter „Erstellen“."
 
-#: crates/yapfast-rune/src/view/channels.rs
+#: crates/yapfast-rune/src/view/sidebar_top.rs
 msgid "Find or start a conversation"
 msgstr "Unterhaltung finden oder starten"
 
@@ -3567,7 +3567,7 @@ msgstr "für {} Min."
 msgid "For {} minutes"
 msgstr "Für {} Minuten"
 
-#: crates/yapfast-rune/src/view/actions.rs crates/yapfast-rune/src/view/message_menu.rs
+#: crates/yapfast-rune/src/view/actions.rs crates/yapfast-rune/src/view/message_menu.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Forward"
 msgstr "Weiterleiten"
 
@@ -3599,7 +3599,7 @@ msgstr "Freundschaftsanfrage gesendet"
 msgid "Friend requests and messages from people you don't know show up here."
 msgstr "Freundschaftsanfragen und Nachrichten von Personen, die du nicht kennst, erscheinen hier."
 
-#: crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/friends.rs crates/yapfast-rune/src/view/profile_look.rs
+#: crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/friends.rs crates/yapfast-rune/src/view/profile_look.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Friends"
 msgstr "Freunde"
 
@@ -4211,7 +4211,7 @@ msgstr "Jellybean"
 msgid "Join"
 msgstr "Beitreten"
 
-#: crates/yapfast-rune/src/view/rail.rs crates/yapfast-rune/src/view/server_dialogs/create.rs crates/yapfast-rune/src/view/server_dialogs/join.rs
+#: crates/yapfast-rune/src/rail.rs crates/yapfast-rune/src/view/server_dialogs/create.rs crates/yapfast-rune/src/view/server_dialogs/join.rs
 msgid "Join a Server"
 msgstr "Server beitreten"
 
@@ -4551,7 +4551,7 @@ msgstr "Hört zu"
 msgid "Lists the first eight people in your call at the sidebar's foot."
 msgstr "Zeigt die ersten acht Personen deines Anrufs unten in der Seitenleiste."
 
-#: crates/yapfast-rune/src/view/call/corner.rs crates/yapfast-rune/src/view/call/popout.rs crates/yapfast-rune/src/view/call/tile_view.rs
+#: crates/yapfast-rune/src/view/call/corner.rs crates/yapfast-rune/src/view/call/popout_window.rs crates/yapfast-rune/src/view/call/tile_view.rs
 msgid "LIVE"
 msgstr "LIVE"
 
@@ -4590,6 +4590,10 @@ msgstr ""
 #: crates/yapfast-rune/src/view/members.rs
 msgid "Loading members..."
 msgstr "Lade Mitglieder..."
+
+#: crates/yapfast-rune/src/view/peek.rs
+msgid "Loading messages..."
+msgstr ""
 
 #: crates/yapfast-rune/src/view/chrome/unreads.rs
 msgid "Loading more unreads..."
@@ -5467,6 +5471,10 @@ msgstr "Keine Mitglieder passen zu diesen Suchergebnissen."
 msgid "No members were found."
 msgstr "Es wurden keine Mitglieder gefunden."
 
+#: crates/yapfast-rune/src/view/peek.rs
+msgid "No messages yet."
+msgstr ""
+
 #: crates/yapfast-rune/src/view/settings/voice/mod.rs
 msgid "No microphone found. Connect one, then refresh."
 msgstr "Kein Mikrofon gefunden. Schließe eines an und aktualisiere."
@@ -5718,6 +5726,10 @@ msgstr "Noch nichts auf deiner Wunschliste."
 #: crates/yapfast-rune/src/view/onboarding.rs
 msgid "Nothing to complete right now."
 msgstr "Gerade gibt es nichts abzuschließen."
+
+#: crates/yapfast-rune/src/view/call/popout_window.rs
+msgid "Nothing to show."
+msgstr ""
 
 #: crates/yapfast-rune/src/view/server_settings/people.rs
 msgid "Nothing you may do here."
@@ -6693,7 +6705,7 @@ msgstr "Aus Favoriten entfernen"
 msgid "Remove From Group"
 msgstr "Aus der Gruppe entfernen"
 
-#: crates/yapfast-rune/src/view/call/popout.rs
+#: crates/yapfast-rune/src/view/call/popout_window.rs
 msgid "Remove From Top"
 msgstr "Nicht mehr im Vordergrund"
 
@@ -6853,7 +6865,7 @@ msgstr "Erneut versuchen"
 msgid "Retry saved session"
 msgstr "Gespeicherte Sitzung erneut versuchen"
 
-#: crates/yapfast-rune/src/view/call/popout.rs
+#: crates/yapfast-rune/src/view/call/popout_window.rs
 msgid "Return to Yapfast"
 msgstr "Zurück zu Yapfast"
 
@@ -7281,7 +7293,7 @@ msgstr "GESENDET: {}"
 msgid "SERVER"
 msgstr "SERVER"
 
-#: crates/yapfast-rune/src/view/switcher.rs
+#: crates/yapfast-rune/src/view/switcher.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Server"
 msgstr "Server"
 
@@ -7913,7 +7925,7 @@ msgstr "Dein Stream wird gestartet..."
 msgid "Stay focused on a conversation with a thread - a temporary text channel."
 msgstr "Bleib bei einer Unterhaltung, indem du einen Thread nutzt, einen temporären Textkanal."
 
-#: crates/yapfast-rune/src/view/call/popout.rs
+#: crates/yapfast-rune/src/view/call/popout_window.rs
 msgid "Stay On Top"
 msgstr "Im Vordergrund bleiben"
 
@@ -9589,7 +9601,7 @@ msgstr "Möchte dir schreiben"
 msgid "Watch"
 msgstr "Ansehen"
 
-#: crates/yapfast-rune/src/view/call/popout.rs
+#: crates/yapfast-rune/src/view/call/popout_window.rs
 msgid "Watch Stream"
 msgstr "Stream ansehen"
 
@@ -10183,9 +10195,17 @@ msgstr "Deine Wunschliste ist privat: Nur du kannst sie sehen."
 msgid "YouTube (Integration)"
 msgstr "YouTube (Integration)"
 
+#: crates/yapfast-rune/src/view/viewer.rs
+msgid "Zoom In"
+msgstr ""
+
 #: crates/yapfast-rune/src/view/call/tile_view.rs
 msgid "Zoom in"
 msgstr "Vergrößern"
+
+#: crates/yapfast-rune/src/view/viewer.rs
+msgid "Zoom Out"
+msgstr ""
 
 #: crates/yapfast-rune/src/view/call/tile_view.rs
 msgid "Zoom out"
@@ -10425,7 +10445,7 @@ msgstr "{} „tippt ...“, während du schreibst. Andere werden hier weiterhin 
 msgid "{} (not connected)"
 msgstr "{} (nicht verbunden)"
 
-#: crates/yapfast-rune/src/view/rail.rs
+#: crates/yapfast-rune/src/view/rail/tile.rs
 msgid "{} (unavailable in a Discord outage)"
 msgstr "{} (bei einem Discord-Ausfall nicht verfügbar)"
 

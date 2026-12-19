@@ -1463,7 +1463,7 @@ msgstr "آواتار و دکوراسیون"
 msgid "Average ping:"
 msgstr "پیگیری متوسط:"
 
-#: crates/yapfast-rune/src/view/menu/mod.rs crates/yapfast-rune/src/view/mobile/bar.rs crates/yapfast-rune/src/view/onboarding.rs
+#: crates/yapfast-rune/src/view/menu/mod.rs crates/yapfast-rune/src/view/mobile/bar.rs crates/yapfast-rune/src/view/onboarding.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Back"
 msgstr "بازگشت"
 
@@ -2767,11 +2767,11 @@ msgstr "کد دریافت نشد یا منقضی شد؟ مجدد ارسال کن
 msgid "Direct message"
 msgstr "پیام مستقیم"
 
-#: crates/yapfast-rune/src/sidebar_rows.rs crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/server_dialogs/privacy.rs
+#: crates/yapfast-rune/src/sidebar_rows.rs crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/server_dialogs/privacy.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Direct Messages"
 msgstr "پیام‌های مستقیم"
 
-#: crates/yapfast-rune/src/view/rail.rs
+#: crates/yapfast-rune/src/view/rail/tile.rs
 msgid "Direct messages"
 msgstr "پیام‌های مستقیم"
 
@@ -2871,7 +2871,7 @@ msgstr "اپلیکیشن خود دیسکورد، بازدهی کانال را ا
 msgid "discord:// links from other apps and shortcuts open here instead of Discord."
 msgstr "لینک‌های discord:// از برنامه‌های دیگر و سرعت‌های سریع در اینجا باز می‌شوند نه در دیسکورد."
 
-#: crates/yapfast-rune/src/view/discover.rs crates/yapfast-rune/src/view/friends.rs crates/yapfast-rune/src/view/rail.rs
+#: crates/yapfast-rune/src/rail.rs crates/yapfast-rune/src/view/discover.rs crates/yapfast-rune/src/view/friends.rs
 msgid "Discover"
 msgstr "کشف"
 
@@ -3371,7 +3371,7 @@ msgstr "به {} صادر شد."
 msgid "EXPRESSION"
 msgstr "عبارت"
 
-#: crates/yapfast-rune/src/sidebar_rows.rs crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/picker/emoji.rs crates/yapfast-rune/src/view/picker/gifs.rs
+#: crates/yapfast-rune/src/rail.rs crates/yapfast-rune/src/sidebar_rows.rs crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/picker/emoji.rs crates/yapfast-rune/src/view/picker/gifs.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Favorites"
 msgstr "علاقه‌مندی‌ها"
 
@@ -3443,7 +3443,7 @@ msgstr "پیدا کردن دعوت"
 msgid "Find one in the Marketplace, add one from its GitHub repository, or make your own in Create."
 msgstr "یکی را در بازار پیدا کنید، از مخزن گیت‌هیویش آن اضافه کنید یا خودتان در ساختن آن ایجاد کنید."
 
-#: crates/yapfast-rune/src/view/channels.rs
+#: crates/yapfast-rune/src/view/sidebar_top.rs
 msgid "Find or start a conversation"
 msgstr "یک مکان یابی یا شروع گفتگو"
 
@@ -3567,7 +3567,7 @@ msgstr "برای {} دقیقه"
 msgid "For {} minutes"
 msgstr "برای {} دقیقه"
 
-#: crates/yapfast-rune/src/view/actions.rs crates/yapfast-rune/src/view/message_menu.rs
+#: crates/yapfast-rune/src/view/actions.rs crates/yapfast-rune/src/view/message_menu.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Forward"
 msgstr "ارسال مجدد"
 
@@ -3599,7 +3599,7 @@ msgstr "درخواست دوستی ارسال شد"
 msgid "Friend requests and messages from people you don't know show up here."
 msgstr "درخواست‌های دوست و پیام‌های از افرادی که شما آنها را نمی‌شناسید، در اینجا نمایش داده می‌شوند."
 
-#: crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/friends.rs crates/yapfast-rune/src/view/profile_look.rs
+#: crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/friends.rs crates/yapfast-rune/src/view/profile_look.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Friends"
 msgstr "دوستان"
 
@@ -4211,7 +4211,7 @@ msgstr "جلیبیان"
 msgid "Join"
 msgstr "ورود"
 
-#: crates/yapfast-rune/src/view/rail.rs crates/yapfast-rune/src/view/server_dialogs/create.rs crates/yapfast-rune/src/view/server_dialogs/join.rs
+#: crates/yapfast-rune/src/rail.rs crates/yapfast-rune/src/view/server_dialogs/create.rs crates/yapfast-rune/src/view/server_dialogs/join.rs
 msgid "Join a Server"
 msgstr "پیوستن به سرور"
 
@@ -4551,7 +4551,7 @@ msgstr "شنیدن"
 msgid "Lists the first eight people in your call at the sidebar's foot."
 msgstr "لیست اولیه هشت نفر در مکالمه شما در پایین سمت چپ نمایش داده می‌شود"
 
-#: crates/yapfast-rune/src/view/call/corner.rs crates/yapfast-rune/src/view/call/popout.rs crates/yapfast-rune/src/view/call/tile_view.rs
+#: crates/yapfast-rune/src/view/call/corner.rs crates/yapfast-rune/src/view/call/popout_window.rs crates/yapfast-rune/src/view/call/tile_view.rs
 msgid "LIVE"
 msgstr "آنلاین"
 
@@ -4590,6 +4590,10 @@ msgstr ""
 #: crates/yapfast-rune/src/view/members.rs
 msgid "Loading members..."
 msgstr "در حال بارگذاری اعضا..."
+
+#: crates/yapfast-rune/src/view/peek.rs
+msgid "Loading messages..."
+msgstr ""
 
 #: crates/yapfast-rune/src/view/chrome/unreads.rs
 msgid "Loading more unreads..."
@@ -5467,6 +5471,10 @@ msgstr "هیچ عضوی با نتایج جستجو مطابقت ندارد."
 msgid "No members were found."
 msgstr "اعضایی یافت نشد."
 
+#: crates/yapfast-rune/src/view/peek.rs
+msgid "No messages yet."
+msgstr ""
+
 #: crates/yapfast-rune/src/view/settings/voice/mod.rs
 msgid "No microphone found. Connect one, then refresh."
 msgstr "میکروفون یافت نشد. یک میکروفون متصل کن و دوباره بارگذاری کن."
@@ -5718,6 +5726,10 @@ msgstr "هنوز هیچ موردی در لیست علاقه‌مندی‌های 
 #: crates/yapfast-rune/src/view/onboarding.rs
 msgid "Nothing to complete right now."
 msgstr "هیچ کاری برای انجام در حال حاضر نیست."
+
+#: crates/yapfast-rune/src/view/call/popout_window.rs
+msgid "Nothing to show."
+msgstr ""
 
 #: crates/yapfast-rune/src/view/server_settings/people.rs
 msgid "Nothing you may do here."
@@ -6693,7 +6705,7 @@ msgstr "حذف از علاقه‌مندی"
 msgid "Remove From Group"
 msgstr "حذف از گروه"
 
-#: crates/yapfast-rune/src/view/call/popout.rs
+#: crates/yapfast-rune/src/view/call/popout_window.rs
 msgid "Remove From Top"
 msgstr "از بالا حذف کنید"
 
@@ -6853,7 +6865,7 @@ msgstr "تلاش دوباره"
 msgid "Retry saved session"
 msgstr "تلاش مجدد در مورد جلسه ذخیره‌شده"
 
-#: crates/yapfast-rune/src/view/call/popout.rs
+#: crates/yapfast-rune/src/view/call/popout_window.rs
 msgid "Return to Yapfast"
 msgstr "به Yapfast بازگردد"
 
@@ -7281,7 +7293,7 @@ msgstr "ارسال شده — {}"
 msgid "SERVER"
 msgstr "سرور"
 
-#: crates/yapfast-rune/src/view/switcher.rs
+#: crates/yapfast-rune/src/view/switcher.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Server"
 msgstr "سرور"
 
@@ -7913,7 +7925,7 @@ msgstr "ارسال ریلیم..."
 msgid "Stay focused on a conversation with a thread - a temporary text channel."
 msgstr "تمرکز کنید بر یک مکالمه با یک تالار - یک کانال موقت متنی."
 
-#: crates/yapfast-rune/src/view/call/popout.rs
+#: crates/yapfast-rune/src/view/call/popout_window.rs
 msgid "Stay On Top"
 msgstr "در بالا بماند"
 
@@ -9589,7 +9601,7 @@ msgstr "می‌خواهد با شما پیام بدهد"
 msgid "Watch"
 msgstr "مشاهده"
 
-#: crates/yapfast-rune/src/view/call/popout.rs
+#: crates/yapfast-rune/src/view/call/popout_window.rs
 msgid "Watch Stream"
 msgstr "از روند ببین"
 
@@ -10183,9 +10195,17 @@ msgstr "لیست علاقه‌مندی‌های شما خصوصی است: تنه
 msgid "YouTube (Integration)"
 msgstr "یوتیوب (یکپارچه‌سازی)"
 
+#: crates/yapfast-rune/src/view/viewer.rs
+msgid "Zoom In"
+msgstr ""
+
 #: crates/yapfast-rune/src/view/call/tile_view.rs
 msgid "Zoom in"
 msgstr "تا حد بیشتر"
+
+#: crates/yapfast-rune/src/view/viewer.rs
+msgid "Zoom Out"
+msgstr ""
 
 #: crates/yapfast-rune/src/view/call/tile_view.rs
 msgid "Zoom out"
@@ -10425,7 +10445,7 @@ msgstr "{} \"می‌نویسم...\" در زمان نوشتن شما. دیگرا�
 msgid "{} (not connected)"
 msgstr "{} (متصل نیست)"
 
-#: crates/yapfast-rune/src/view/rail.rs
+#: crates/yapfast-rune/src/view/rail/tile.rs
 msgid "{} (unavailable in a Discord outage)"
 msgstr "{} (در دسترس نیست در حالت خرابی دیسکورد)"
 
