@@ -1,7 +1,7 @@
 //! The sign-in screen: linking a Discord account by its QR code or a
 //! pasted token, and the local preview beside it (docs/client/people.md,
-//! "Signing in"). The words are yapfast-iced's, so their translations
-//! carry over.
+//! "Signing in"). The words are in the catalogs under their
+//! English text.
 
 use rune::{Align, El, col, el, row, text, text_input};
 use yapfast_core::{
@@ -108,7 +108,7 @@ fn discord_form(w: &Window) -> El {
     form
 }
 
-/// Discord's linking, phase by phase, as yapfast-iced's `link_panel`.
+/// Discord's linking, phase by phase.
 pub(crate) fn link_panel(w: &Window) -> El {
     let look = &w.look;
     let state = w.client.state();

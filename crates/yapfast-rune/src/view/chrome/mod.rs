@@ -1,4 +1,4 @@
-//! The window's chrome pieces ported from the iced client: the composer's
+//! The window's chrome pieces around the timeline: the composer's
 //! strip and bars, and the dialogs and panels around the timeline
 //! (`area/chrome.rs` is their hook).
 

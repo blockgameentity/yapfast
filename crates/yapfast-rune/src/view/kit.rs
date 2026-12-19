@@ -1,6 +1,5 @@
 //! The small pieces the views share: buttons, a line, an avatar's
-//! initials, a count pill. yapfast-iced-kit's equivalents, as far as the
-//! ported views need them; the rest come as the views that use them do.
+//! initials, a count pill. More come as the views that use them do.
 
 use rune::{Color, El, col, el, row, text};
 use yapfast_core::chat::Presence;

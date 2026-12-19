@@ -1,6 +1,6 @@
 //! Game Activity: sharing the game played, the games added by hand, and the
-//! programs never shown as a game. Both lists are `layout.json`'s, as the
-//! iced window keeps them, and detection takes them at once.
+//! programs never shown as a game. Both lists are `layout.json`'s, and
+//! detection takes them at once.
 
 use std::path::Path;
 

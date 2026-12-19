@@ -47,7 +47,7 @@ pub(super) fn keys_row(w: &Window, target: Target, keys: Option<String>) -> El {
         }),
     };
     let recorded = recording.is_some();
-    // A custom keybind's row is compact, as the iced window's: Record and
+    // A custom keybind's row is compact: Record and
     // Stop; push to talk's says what it records.
     let compact = matches!(target, Target::Binding(_));
     let label = if recorded && compact {

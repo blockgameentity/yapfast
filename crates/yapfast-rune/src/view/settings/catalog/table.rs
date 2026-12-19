@@ -1,7 +1,7 @@
 //! The table of settings: each one's name, card, one line saying what it
 //! does, the longer explanation behind its info button, and words a search
-//! finds it by. The same table as the iced window's, so both find and
-//! explain a setting alike.
+//! finds it by. Search and the cards read the one table, so a setting is found
+//! and explained alike.
 
 use yapfast_core::i18n::later;
 

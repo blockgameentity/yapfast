@@ -20,7 +20,7 @@ use crate::{
     window::Window,
 };
 
-/// What the composer shows for the open room (iced's `composer_look`).
+/// What the composer shows for the open room .
 pub(crate) struct Look {
     pub enabled: bool,
     pub locked: bool,

@@ -3,7 +3,7 @@
 //! (and Show less once it's whole). The height isn't known until the body
 //! is laid out, so the first frame measures it (`on_layout`) and notes the
 //! tall ones; the next cuts them. Shown whole stays in `Window::revealed`,
-//! as the iced window keeps it (`<item>/more`), and goes with the room.
+//! under `<item>/more`, and goes with the room.
 
 use rune::{El, col, text};
 use yapfast_core::i18n::tr;

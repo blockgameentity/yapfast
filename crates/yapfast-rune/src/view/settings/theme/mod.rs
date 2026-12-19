@@ -1,7 +1,7 @@
 //! The themes Settings offers and the one the window shows: the built-in
 //! ones, the person's own (colours alone, kept in `layout.json` as
 //! `custom_themes`), and installed packages, of which Rune draws the
-//! colours. Choosing one keeps it as the iced window does (`theme`, and
+//! colours. Choosing one keeps it (`theme`, and
 //! `previous_theme` for Revert); Turn off theme shows the default.
 
 mod appearance;

@@ -1,5 +1,5 @@
-//! The pieces Server Settings' pages are made of, after yapfast-iced-kit's
-//! `form`: a page's title, a group's heading and note, a switch, a list of
+//! The pieces Server Settings' pages are made of, in the kit's
+//! style: a page's title, a group's heading and note, a switch, a list of
 //! options, a dropdown, a text field and an error line. Each control that
 //! changes something takes the [`Action`] it sends, so a page reads as the
 //! core's choices.

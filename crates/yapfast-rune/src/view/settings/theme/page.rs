@@ -1,7 +1,7 @@
 //! Themes: what themes are, then a tab each for those installed, the
 //! Marketplace, adding one from its address, and making one's own. Rune
 //! draws an installed package's colours; its art, fonts, sounds and motion
-//! are the iced window's. A package can be tried for 30 seconds: the
+//! aren't drawn. A package can be tried for 30 seconds: the
 //! window goes back to the theme before unless Keep is pressed.
 
 use std::time::{Duration, Instant};

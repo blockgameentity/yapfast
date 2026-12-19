@@ -162,7 +162,7 @@ impl Window {
                 }
             }
             Some(SettingsPage::Members(page)) => {
-                // Searched on Enter, as the typing settles in iced.
+                // Searched on Enter, once the typing settles.
                 if ui.member_search.edit.text.is_empty() && !page.text.is_empty() {
                     actions.push(Action::Members(MemberInput::Search(String::new())));
                 }

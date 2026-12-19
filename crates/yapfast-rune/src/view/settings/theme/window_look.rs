@@ -1,6 +1,6 @@
 //! Window's cards that change how the window looks on the desktop: the
 //! app's and the tray's icons, the title bar, and how see-through the
-//! window is. They keep what the iced window reads from `layout.json`; the
+//! window is. They keep their choices in `layout.json`; the
 //! icons show from the next start, and Rune keeps its window solid.
 
 use rune::{El, col, row, text};

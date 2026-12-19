@@ -64,7 +64,7 @@ pub struct SoundsUi {
 }
 
 /// What `slot` plays: a file is the choice where one was saved and none
-/// was made, as the iced window reads `custom_sound_choices`.
+/// was made (`custom_sound_choices`).
 fn choice(w: &Window, slot: SoundSlot) -> Choice {
     let file = w.around.custom_sounds.contains_key(&slot);
     match w.prefs.sounds.custom_sound_choices.get(&slot).copied() {

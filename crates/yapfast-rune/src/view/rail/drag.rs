@@ -1,7 +1,7 @@
 //! A server or folder dragged to another place on the rail: Rune's payload
 //! drag (`drag_payload`) from the tile, and over each tile that may be
 //! dropped on a band that says where the drop would land, as Discord's
-//! client does and iced did: on a tile's edge, before or after it; in its
+//! client does: on a tile's edge, before or after it; in its
 //! middle, into a folder it makes or joins (`Action::FileServer`).
 
 use rune::{DragPayload, El, PayloadHover, PointerEvent, Tx, el};
