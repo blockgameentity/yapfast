@@ -266,7 +266,7 @@ slash command, where one may write, is written in the composer
   and the selection highlight shows over inline code.
   A right click on a link in its text adds Copy Link and Open Link, with
   the web address the link goes to, which a masked link's words don't say;
-  a mention or one of Yapfast's own links adds none.
+  a mention or one of Icebreak's own links adds none.
   View Reactions opens who reacted (`reactions.rs`): the reactions down
   the left, the most first, and the people with the one chosen, a page at
   a time as the list nears its end; one's own reaction, or as a moderator
@@ -309,7 +309,7 @@ in its colour alone),
 links, and spoilers covered until clicked. A web address opens the browser; a
 mention or a notice's name opens the person's card, and a role's mention
 the role's card beside it (`info_cards.rs`):
-the role in its colour, then who Yapfast has seen with it, each opening
+the role in its colour, then who Icebreak has seen with it, each opening
 their card over it, or "Loading..." until Discord answers; Escape or a
 click outside closes their card first, then the role's. An emoji in a
 message's text is a link too (a shortcode sent unexpanded, such as
@@ -324,7 +324,7 @@ sticker's card says what Discord's does: from this server or another of
 this account's (with "Get Nitro to use it everywhere." without Nitro), as
 the snapshot lists every server's stickers; else from the default pack it
 is in, by name; else from a server "either invite-only or unavailable"
-(Discord's client asks `GET /stickers/{id}` first; Yapfast doesn't). A Discord link this
+(Discord's client asks `GET /stickers/{id}` first; Icebreak doesn't). A Discord link this
 account can follow stays in the app, as the core's `discord_route` reads
 it: an invite opens its Join dialog, an app's authorization, a gift and
 an event their dialogs (see [dialogs](dialogs.md)), a server, channel or

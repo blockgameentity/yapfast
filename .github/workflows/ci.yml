@@ -119,9 +119,9 @@ jobs:
       # The workspace unifies features from other crates and their test
       # dependencies. Check the standalone core on the shorter Clippy job.
       - name: Clippy for the standalone plugin core
-        run: nix develop path:./nix --command cargo clippy --locked --profile fast --all-targets -p yapfast-core --no-default-features --features plugins -- -D warnings
+        run: nix develop path:./nix --command cargo clippy --locked --profile fast --all-targets -p icebreak-core --no-default-features --features plugins -- -D warnings
       - name: Link standalone core tests
-        run: nix develop path:./nix --command cargo test --locked --profile fast -p yapfast-core --no-default-features --features plugins --no-run
+        run: nix develop path:./nix --command cargo test --locked --profile fast -p icebreak-core --no-default-features --features plugins --no-run
 
   tests:
     needs: lint
@@ -159,5 +159,5 @@ jobs:
         run: |
           nix develop path:./nix --command bash -euo pipefail -c '
             cargo build --locked --profile fast --workspace
-            target/fast/yapfast --smoke-test
+            target/fast/icebreak --smoke-test
           '

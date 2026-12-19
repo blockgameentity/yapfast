@@ -43,7 +43,7 @@ fn scaler<'a>(
     font: &'a crate::Font,
     cache_key: CacheKey,
 ) -> swash::scale::Scaler<'a> {
-    // Yapfast port: the context keeps one buffer of variation coordinates for
+    // Icebreak port: the context keeps one buffer of variation coordinates for
     // every font it scales, and `variations` only resizes it, so an axis this
     // font has but the key doesn't set kept the last font's value. DM Sans's
     // first axis is `opsz`, and a weight a Noto variable font put there drew
@@ -313,7 +313,7 @@ impl SwashCache {
 mod tests {
     use super::*;
 
-    /// Yapfast port: a glyph rasterized after another variable font's comes
+    /// Icebreak port: a glyph rasterized after another variable font's comes
     /// out as it does in a fresh context.
     #[test]
     fn a_glyph_keeps_none_of_the_last_fonts_axes() {

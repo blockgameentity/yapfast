@@ -31,16 +31,16 @@ wine wineboot --init
 wineserver -w
 
 unzip -q "$archive" -d "$work/zip"
-executable=$(echo "$work"/zip/*/yapfast.exe)
+executable=$(echo "$work"/zip/*/icebreak.exe)
 echo "Starting $executable"
 wine "$executable" --smoke-test
 
 if [[ -n $setup ]]; then
   # The installer opens a window even when silent.
   xvfb-run --auto-servernum \
-    wine "$setup" /SP- /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /TASKS= '/DIR=C:\Yapfast' '/LOG=C:\setup.log' \
+    wine "$setup" /SP- /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /TASKS= '/DIR=C:\Icebreak' '/LOG=C:\setup.log' \
     || { cat "$WINEPREFIX/drive_c/setup.log" >&2; exit 1; }
   wineserver -w
-  echo "Starting the installed yapfast.exe"
-  wine 'C:\Yapfast\yapfast.exe' --smoke-test
+  echo "Starting the installed icebreak.exe"
+  wine 'C:\Icebreak\icebreak.exe' --smoke-test
 fi

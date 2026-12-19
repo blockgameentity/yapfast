@@ -56,7 +56,7 @@ x11 = [
     "softbuffer/x11-dlopen",
 ]
 
-# Yapfast port (patch 47): watch X11 Expose events on the CPU surface.
+# Icebreak port (patch 47): watch X11 Expose events on the CPU surface.
 [target.'cfg(target_os = "linux")'.dependencies]
 raw-window-handle = { version = "0.6.2", optional = true }
 x11rb = { version = "0.13.2", default-features = false, optional = true }

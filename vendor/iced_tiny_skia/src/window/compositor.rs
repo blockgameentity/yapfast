@@ -20,13 +20,13 @@ pub struct Surface {
         Box<dyn compositor::Window>,
     >,
     clip_mask: tiny_skia::Mask,
-    /// Yapfast port (14): each past frame's layers with the background it
+    /// Icebreak port (14): each past frame's layers with the background it
     /// was drawn on. Stock kept one background for all of them, so after
     /// the background changed, a buffer two frames old was diffed as if it
     /// had the new one, and kept the old one where nothing else changed.
     layer_stack: VecDeque<(Vec<Layer>, Color)>,
     max_age: u8,
-    /// Yapfast port (patch 27): the scale its last frame was drawn at.
+    /// Icebreak port (patch 27): the scale its last frame was drawn at.
     scale_factor: f32,
     #[cfg(all(target_os = "linux", feature = "x11"))]
     exposure: super::exposure::Exposure,
@@ -43,7 +43,7 @@ impl crate::graphics::Compositor for Compositor {
         _shell: Shell,
         backend: Option<&str>,
     ) -> Result<Self, Error> {
-        // Yapfast port (patch 26): off while the app draws with the GPU.
+        // Icebreak port (patch 26): off while the app draws with the GPU.
         if !crate::enabled::enabled() {
             return Err(Error::GraphicsAdapterNotFound {
                 backend: "tiny-skia",
@@ -117,7 +117,7 @@ impl crate::graphics::Compositor for Compositor {
             )
             .expect("Resize surface");
 
-        // Yapfast port (patch 48): only a clipped path needs a full mask.
+        // Icebreak port (patch 48): only a clipped path needs a full mask.
         if (surface.clip_mask.width(), surface.clip_mask.height()) != (1, 1) {
             surface.clip_mask = tiny_skia::Mask::new(1, 1).expect("Create clip mask");
         }
@@ -177,7 +177,7 @@ pub fn present(
     on_pre_present: impl FnOnce(),
 ) -> Result<(), compositor::SurfaceError> {
     let physical_size = viewport.physical_size();
-    // Yapfast port (patch 22): the frame's timings, while a hook asks.
+    // Icebreak port (patch 22): the frame's timings, while a hook asks.
     let hook = crate::timing::hook();
     let start = hook.map(|_| Instant::now());
 
@@ -187,7 +187,7 @@ pub fn present(
         .map_err(|_| compositor::SurfaceError::Lost)?;
     let waited = start.map(|_| Instant::now());
 
-    // Yapfast port (patch 27): a new scale (the app's zoom, which doesn't
+    // Icebreak port (patch 27): a new scale (the app's zoom, which doesn't
     // reconfigure the surface) redraws the window whole. Past frames'
     // layers are in logical pixels, so diffed across it they'd damage the
     // old scale's places, leaving the new one's stale. The renderer's
@@ -196,7 +196,7 @@ pub fn present(
         surface.scale_factor = viewport.scale_factor();
         surface.layer_stack.clear();
     }
-    // Yapfast port (patch 45): a frame asked to redraw whole
+    // Icebreak port (patch 45): a frame asked to redraw whole
     // (`redraw_whole`) has no past frame to diff against: it draws and
     // presents everything.
     if crate::take_redraw_whole() {
@@ -216,7 +216,7 @@ pub fn present(
         }
     };
 
-    // Yapfast port (patch 32): what each layer changed since the frame
+    // Icebreak port (patch 32): what each layer changed since the frame
     // presented last, for the renderer's backdrop: a layer that's new
     // changed what it draws (patch 27's extent).
     let front = surface
@@ -227,7 +227,7 @@ pub fn present(
     let changes = {
         let current = renderer.layers();
         match front {
-            // Yapfast port (patch 41): paired by place where they lie, the
+            // Icebreak port (patch 41): paired by place where they lie, the
             // layers that came or went partway between.
             Some(previous) => crate::layer::changes(previous, current),
             None => crate::layer::Changes {
@@ -238,7 +238,7 @@ pub fn present(
         }
     };
 
-    // Yapfast port (patch 23): the compositor is told what differs from
+    // Icebreak port (patch 23): the compositor is told what differs from
     // the frame it shows, the one presented last, not the whole window.
     // That is `changes` and what the layers that went drew (patch 32
     // already worked it out). The draw's `damage` is against the buffer's
@@ -252,7 +252,7 @@ pub fn present(
         physical_size,
     );
 
-    // Yapfast port (patch 27): a layer that came or went damages what it
+    // Icebreak port (patch 27): a layer that came or went damages what it
     // drew (`Layer::extent`), not its bounds; (patch 41) paired as above.
     // At age one the buffer is the last frame. Diff and group it only once.
     let damage = if buffer.age() == 1 {
@@ -270,7 +270,7 @@ pub fn present(
     let unchanged = damage.is_empty();
     let damage = merged(damage::group(damage, bounds));
 
-    // Yapfast port (patch 47): X11 may have lost the displayed pixels
+    // Icebreak port (patch 47): X11 may have lost the displayed pixels
     // while softbuffer still has them. Send the whole buffer on exposure,
     // even on an unchanged frame, without drawing it all again.
     let shown = if buffer.age() == 1 {
@@ -350,7 +350,7 @@ pub fn screenshot(
     background_color: Color,
 ) -> Vec<u8> {
     let size = viewport.physical_size();
-    // Yapfast port (patch 32): a screenshot draws whole. Changes told for a
+    // Icebreak port (patch 32): a screenshot draws whole. Changes told for a
     // frame that had no damage, and so wasn't drawn, are left unused.
     renderer.backdrop.fresh = false;
 
@@ -395,7 +395,7 @@ pub fn screenshot(
     )
 }
 
-/// Yapfast port (patch 23): `regions`, in logical pixels, as the buffer's
+/// Icebreak port (patch 23): `regions`, in logical pixels, as the buffer's
 /// pixels they touch, within it.
 fn physical(regions: &[Rectangle], viewport: &Viewport) -> Vec<softbuffer::Rect> {
     let scale = viewport.scale_factor();
@@ -419,7 +419,7 @@ fn physical(regions: &[Rectangle], viewport: &Viewport) -> Vec<softbuffer::Rect>
         .collect()
 }
 
-/// Yapfast port: the damaged regions with any two merged whose union adds
+/// Icebreak port: the damaged regions with any two merged whose union adds
 /// no more than iced's own threshold (20,000 px) beyond what they cover
 /// together. `damage::group` merges each region only into the one before
 /// it, in order of distance from the window's corner, so in a scrolled list

@@ -15,7 +15,7 @@ The call's views and what they do are in `call/`.
   edge (Hide Members) hides the strip under it, so its cameras stop
   decoding and the large tile fills the stage's height; the pill then sits
   just over the controls (Show Members) to bring it back. Each voice
-  channel keeps its choice while Yapfast runs, through leaving and joining
+  channel keeps its choice while Icebreak runs, through leaving and joining
   again, as Discord's client keeps it. The stage takes the height left
   between the line over it and the controls, laid out where it is drawn
   (`responsive`), so a banner over the call (the preview's line, a notice)
@@ -65,7 +65,7 @@ The call's views and what they do are in `call/`.
   large that pops out isn't large any more. Under the pointer it has a
   stream's zoom controls (its own zoom, the wheel and a drag as on the
   stage), Stay On Top (Remove From Top while it is), and Return to
-  Yapfast, which closes it. A right click opens the same menu in that
+  Icebreak, which closes it. A right click opens the same menu in that
   window without Pop Out. A stream popped out that isn't watched is watched,
   beside any others, and one stopped elsewhere offers Watch Stream in the
   window. Someone sharing without a camera keeps their own tile, with
@@ -138,7 +138,7 @@ The call's views and what they do are in `call/`.
   pointer and starred as a favourite.
 - Right-click a participant to adjust User volume or mute their voice.
   Disable Video replaces their camera with their avatar and leaves their
-  screen share alone. Yapfast remembers this choice per person across
+  screen share alone. Icebreak remembers this choice per person across
   restarts. On Discord it requests zero camera quality. On Matrix it asks
   LiveKit to pause camera delivery and keeps the subscription for quick resume.
   In a Discord server, Profile and Message come first. Mute Soundboard
@@ -150,7 +150,7 @@ The call's views and what they do are in `call/`.
   stream puts Stream volume first, then User volume for their voice.
   Each slider sits above
   its mute control in the same menu, including in pop-outs. Mute Stream
-  appears while watching and affects only that stream. Yapfast remembers
+  appears while watching and affects only that stream. Icebreak remembers
   mutes and volumes per person. Both sliders run from 0% to 400% with
   100% in the middle. Drag a slider to hear changes and release
   to save, or select it with Up or Down and adjust with Left or Right.
@@ -160,7 +160,7 @@ The call's views and what they do are in `call/`.
   kind last used, leave; with Voice & video's switch on (`dock_people`, off
   by default), who else is in the call, up to eight rows then "and N more",
   each a click from their card and a right click from their voice menu
-  (Yapfast's own list, not Discord's; see `docs/discord/voice.md`);
+  (Icebreak's own list, not Discord's; see `docs/discord/voice.md`);
   while sharing its state with a stop; the soundboard, camera and Go Live
   buttons; an error with Dismiss. In a narrow sidebar the connection's
   status ends in an ellipsis so the full call time stays visible.
@@ -209,7 +209,7 @@ The call's views and what they do are in `call/`.
 - Sounds play as the core says (joining, leaving, muting, someone
   streaming), and a DM's call rings while it's incoming. Push to talk's
   sounds are the window's own (`call::push_to_talk`): it hears the key
-  through `yapfast_core::push_to_talk::changes` only during a push-to-talk
+  through `icebreak_core::push_to_talk::changes` only during a push-to-talk
   call.
 - Push to talk and the other keybinds (the root `src/keybinds.rs`,
   started by `keybinds.rs`, which runs with Settings closed): the

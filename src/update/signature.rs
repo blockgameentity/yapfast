@@ -13,7 +13,7 @@
 use minisign_verify::{PublicKey, Signature};
 
 use super::Release;
-use yapfast_core::i18n::{later, tr};
+use icebreak_core::i18n::{later, tr};
 
 /// The signature's name on a release.
 pub const FILE: &str = "SHA256SUMS.txt.minisig";
@@ -48,11 +48,12 @@ pub const KEYS: Keys = Keys {
 
 /// The trusted comment a signature of `tag`'s sums carries.
 pub fn comment(tag: &str) -> String {
-    format!("yapfast {tag} SHA256SUMS.txt")
+    format!("icebreak {tag} SHA256SUMS.txt")
 }
 
 /// Whether `signature` is one of `keys` for `release`'s kind over `sums`, with
-/// the release's own tag in its trusted comment. The reason it isn't is what
+/// the release's own tag in its trusted comment, which may start with the name
+/// the product had before ([`super::legacy`]). The reason it isn't is what
 /// About shows.
 pub fn verify(keys: &Keys, sums: &[u8], signature: &str, release: &Release) -> Result<(), String> {
     const BAD: &str = later("The release's signature doesn't check out, so nothing was installed.");
@@ -71,7 +72,8 @@ pub fn verify(keys: &Keys, sums: &[u8], signature: &str, release: &Release) -> R
     }
     // The trusted comment is signed too, so it's checked only once the
     // signature is.
-    if signature.trusted_comment() != comment(&release.tag) {
+    let trusted = signature.trusted_comment();
+    if trusted != comment(&release.tag) && trusted != super::legacy::comment(&release.tag) {
         return Err(tr(
             "The release's signature is for another release, so nothing was installed.",
         )
