@@ -48,7 +48,7 @@ pub fn pins(w: &Window, pins: &Pins) -> El {
     }
     col()
         .key("pins")
-        .w(WIDTH)
+        .w(w.side(WIDTH))
         .h_full()
         .min_h(0.0)
         .fill(look.sidebar)
@@ -299,7 +299,7 @@ pub fn search(w: &Window, search: &Search) -> El {
 
     col()
         .key("search")
-        .w(WIDTH)
+        .w(w.side(WIDTH))
         .h_full()
         .min_h(0.0)
         .fill(look.sidebar)

@@ -146,7 +146,7 @@ pub fn panel(w: &Window) -> El {
 
     col()
         .key("aside/panel")
-        .w(PANEL_WIDTH)
+        .w(w.side(PANEL_WIDTH))
         .h_full()
         .min_h(0.0)
         .fill(look.sidebar)

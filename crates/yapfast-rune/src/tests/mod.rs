@@ -15,6 +15,8 @@ mod keybinds;
 mod media;
 mod menus_place;
 mod messages;
+mod mobile_nav;
+mod mobile_pages;
 mod people;
 mod picker;
 #[cfg(feature = "plugins")]

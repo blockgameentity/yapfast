@@ -8,8 +8,8 @@ mod actions;
 mod activity;
 mod aside;
 mod attachment;
-mod browse;
 pub(crate) mod boosts;
+mod browse;
 pub(crate) mod call_video;
 pub(crate) mod channel_settings;
 mod channels;
@@ -31,6 +31,7 @@ mod markdown;
 pub(crate) mod members;
 pub(crate) mod menu;
 pub(crate) mod mfa;
+pub(crate) mod mobile;
 mod new_dm;
 pub(crate) mod onboarding;
 mod panels;
@@ -67,6 +68,7 @@ pub fn view(w: &Window, cx: &mut Cx<Window>) -> El {
     if !(state.preview || state.account.is_some()) {
         return signin::view(w);
     }
+    mobile::note(w, cx);
     let dm_screen = (state.navigation == Navigation::DirectMessages && state.selected.is_none())
         .then_some(state.dm_screen)
         .flatten();
@@ -75,7 +77,9 @@ pub fn view(w: &Window, cx: &mut Cx<Window>) -> El {
     let members = !special_main
         && state.lists_members()
         && w.roster.open.unwrap_or(cx.window_size().0 >= 1000.0);
-    let main = if let Some(screen) = &state.onboarding {
+    let main = if mobile::skip_main(w, members) {
+        el()
+    } else if let Some(screen) = &state.onboarding {
         onboarding::view(w, screen)
     } else if let Some(browse) = &state.browse {
         browse::view(w, browse)
@@ -100,10 +104,12 @@ pub fn view(w: &Window, cx: &mut Cx<Window>) -> El {
         .on_drop_files(|w: &mut Window, paths, _| {
             w.stage_dropped(uploads::Place::Channel, paths);
         })
-        .child(rail::view(w))
-        .child(channels::view(w))
+        .child(mobile::home(w, rail::view))
+        .child(mobile::home(w, channels::view))
         .child(main);
-    if w.inbox_ui.open {
+    if mobile::on_home(w) {
+        // Home shows the lists alone, whatever panel is open.
+    } else if w.inbox_ui.open {
         workspace = workspace.child(inbox::panel(w));
     } else if let Some(profile) = &state.profile {
         workspace = workspace.child(profile::view(w, profile));
@@ -120,6 +126,7 @@ pub fn view(w: &Window, cx: &mut Cx<Window>) -> El {
     } else if members {
         workspace = workspace.child(members::view(w));
     }
+    let workspace = mobile::frame(w, workspace);
     let server_menu_id = w
         .servers_ui
         .server_menu_open

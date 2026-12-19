@@ -5,6 +5,7 @@
 //! composer's text meet the core.
 
 mod keys;
+pub mod mobile;
 
 use std::sync::Weak;
 
@@ -94,6 +95,8 @@ pub struct Window {
     /// The areas ported from the iced client, each with its own state.
     #[allow(dead_code, reason = "an area keeps state once its port needs it")]
     pub areas: crate::area::Areas,
+    /// The compact layout's page and sheet.
+    pub mobile: mobile::Mobile,
 }
 
 impl Window {
@@ -168,6 +171,7 @@ impl Window {
             told_forward_query: String::new(),
             revealed: Default::default(),
             areas: Default::default(),
+            mobile: Default::default(),
         }
     }
 
@@ -282,6 +286,7 @@ impl Window {
         self.sync_desktop();
         self.sync_plugins(tx);
         changed |= self.areas_sync(tx);
+        changed |= self.mobile_sync();
         for url in self.client.take_open_urls() {
             if let Err(error) = tx.open_url(&url) {
                 tracing::warn!(%error, "could not open the page in the browser");
@@ -328,6 +333,7 @@ impl Window {
     }
 
     pub fn dispatch(&mut self, action: Action) {
+        self.mobile_enter(&action);
         self.client.dispatch(action);
         self.follow();
     }

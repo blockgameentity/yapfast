@@ -85,7 +85,8 @@ pub fn run(
         client.dispatch(Action::Restore);
     }
     let mut spec = AppSpec::without_init("Yapfast", SIZE, view::view);
-    spec.min_size = Some((800.0, 560.0));
+    // Narrower than the compact layout's breakpoint the window shows one page at a time.
+    spec.min_size = Some((360.0, 480.0));
     spec.setup = Some(Window::setup);
     spec.poll = Some(Window::poll);
     spec.on_key = Some(Window::on_key);
@@ -114,6 +115,7 @@ pub fn run(
         .cpu_first(renderer(gpu))
         .keep_running()
         .on_focus(Window::on_focus)
+        .on_back_gesture(Window::on_back_gesture)
         .on_close_request(Window::on_close_request);
     if options.background {
         app = app.windowless();

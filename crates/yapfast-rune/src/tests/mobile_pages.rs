@@ -1,0 +1,104 @@
+//! The compact layout's pages over the conversation: a dialog that is a
+//! page, and a panel that fills the window.
+
+use yapfast_core::{
+    application::{Action, Navigation, NewDm},
+    chat::Contact,
+};
+
+use super::{
+    mobile_nav::{back, phone},
+    press, preview,
+};
+use crate::window::mobile::Pane;
+
+fn rect(runtime: &rune::Runtime<crate::window::Window>, key: &str) -> [f32; 4] {
+    runtime
+        .elements()
+        .iter()
+        .find(|e| e.key.as_deref() == Some(key))
+        .map(|e| e.rect)
+        .unwrap_or_else(|| panic!("no element {key}"))
+}
+
+fn open_new_dm(runtime: &mut rune::Runtime<crate::window::Window>) {
+    {
+        let state = &mut runtime.state.client.app.state;
+        state.new_dm = Some(NewDm {
+            query: String::new(),
+            discord: vec![Contact {
+                id: "u-99".into(),
+                name: "Ada".into(),
+                avatar: None,
+                detail: "Discord friend".into(),
+                discord: true,
+            }],
+            matrix: vec![],
+            starting: false,
+            error: None,
+        });
+    }
+    runtime.invalidate();
+    for _ in 0..3 {
+        runtime.frame(1.0 / 60.0);
+    }
+}
+
+#[test]
+fn a_dialog_is_a_page_on_a_phone_and_back_closes_it() {
+    let mut runtime = phone();
+    runtime
+        .state
+        .dispatch(Action::Navigate(Navigation::DirectMessages));
+    runtime.invalidate();
+    runtime.frame(1.0 / 60.0);
+    press(&mut runtime, "dm/new");
+    open_new_dm(&mut runtime);
+    let [x, y, w, h] = rect(&runtime, "new-dm/modal");
+    assert!(x.abs() < 1.0 && y.abs() < 1.0, "from the corner");
+    assert!(
+        (w - 390.0).abs() < 1.0 && (h - 844.0).abs() < 1.0,
+        "{w}x{h}"
+    );
+    assert!(runtime.find("new-dm/contact/u-99").is_some());
+    back(&mut runtime);
+    assert!(runtime.state.client.state().new_dm.is_none());
+    assert_eq!(
+        runtime.state.mobile.pane,
+        Pane::Home,
+        "Home is still under it"
+    );
+}
+
+#[test]
+fn a_dialog_stays_a_card_on_the_desktop() {
+    let mut runtime = preview();
+    open_new_dm(&mut runtime);
+    let [_, _, w, h] = rect(&runtime, "new-dm/modal");
+    assert_eq!((w, h), (420.0, 440.0));
+}
+
+#[test]
+fn the_members_list_is_a_page_and_back_closes_it_before_the_conversation() {
+    let mut runtime = phone();
+    press(&mut runtime, "row");
+    press(&mut runtime, "mobile/more");
+    press(&mut runtime, "members/toggle");
+    assert_eq!(runtime.state.roster.open, Some(true));
+    assert!(runtime.find("members").is_some(), "the list shows");
+    assert!(
+        runtime.find("composer").is_none(),
+        "in place of the conversation"
+    );
+    assert!(runtime.find("mobile/sheet").is_none());
+    let [x, _, w, _] = rect(&runtime, "members");
+    assert!(
+        x.abs() < 1.0 && (w - 390.0).abs() < 1.0,
+        "across the window"
+    );
+    back(&mut runtime);
+    assert!(runtime.find("members").is_none());
+    assert!(runtime.find("composer").is_some());
+    back(&mut runtime);
+    assert_eq!(runtime.state.mobile.pane, Pane::Home);
+}

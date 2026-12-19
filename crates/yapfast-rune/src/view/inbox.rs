@@ -141,7 +141,7 @@ pub fn panel(w: &Window) -> El {
 
     col()
         .key("inbox/panel")
-        .w(360.0)
+        .w(w.side(360.0))
         .h_full()
         .min_h(0.0)
         .fill(look.sidebar)

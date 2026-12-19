@@ -125,7 +125,7 @@ pub fn view(w: &Window) -> El {
         .child(rows);
     let mut sidebar = col()
         .key("sidebar")
-        .w(WIDTH)
+        .w(w.sidebar_width(WIDTH))
         .h_full()
         .min_h(0.0)
         .fill(look.sidebar)

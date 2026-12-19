@@ -96,14 +96,8 @@ pub fn modal(w: &Window, dm: &NewDm) -> El {
         }
     }
 
-    let mut modal = col()
-        .key("new-dm/modal")
-        .w(420.0)
-        .h(440.0)
-        .padding(16.0)
+    let mut modal = super::kit::modal_card(w, "new-dm/modal", 420.0, 440.0)
         .gap(12.0)
-        .radius(12.0)
-        .fill(look.sidebar)
         .child(header)
         .child(search);
     if let Some(err) = &dm.error {

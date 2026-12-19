@@ -100,7 +100,7 @@ pub fn view(w: &Window, view: &ProfileView) -> El {
     }
     col()
         .key("profile")
-        .w(268.0)
+        .w(w.side(268.0))
         .h_full()
         .min_h(0.0)
         .fill(look.sidebar)

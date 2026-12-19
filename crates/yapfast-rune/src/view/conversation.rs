@@ -4,7 +4,7 @@
 use rune::{Align, El, col, el, row, text, text_input};
 use yapfast_core::i18n::{self, tr};
 
-use super::{kit::line, timeline};
+use super::{kit::line, mobile, timeline};
 use crate::{look::type_, window::Window};
 
 pub fn view(w: &Window, members: bool) -> El {
@@ -36,21 +36,8 @@ pub fn view(w: &Window, members: bool) -> El {
     } else {
         "#"
     };
-    let mut header = row()
-        .key("conversation/header")
-        .w_full()
-        .h(48.0)
-        .px(16.0)
-        .gap(8.0)
-        .items_center()
-        .child(text(glyph).font(type_::TITLE).color(look.faint))
-        .child(
-            text(room.name.clone())
-                .font(type_::TITLE)
-                .color(look.text)
-                .truncate(),
-        );
-    header = header.child(el().grow(1.0));
+    // The actions beside the name; in the compact layout the sheet holds them.
+    let mut header = mobile::tools(w);
     if room.voice_chat() {
         let chat_open = state.voice_chat;
         header = header.child(
@@ -248,6 +235,26 @@ pub fn view(w: &Window, members: bool) -> El {
             .child(text(tr("Inbox")).font(type_::SMALL).color(look.secondary))
             .on_press(|w: &mut Window| w.toggle_inbox()),
     );
+    let header = if w.compact() {
+        mobile::header(w, glyph, &room.name, header)
+    } else {
+        row()
+            .key("conversation/header")
+            .w_full()
+            .h(48.0)
+            .px(16.0)
+            .gap(8.0)
+            .items_center()
+            .child(text(glyph).font(type_::TITLE).color(look.faint))
+            .child(
+                text(room.name.clone())
+                    .font(type_::TITLE)
+                    .color(look.text)
+                    .truncate(),
+            )
+            .child(el().grow(1.0))
+            .child(header)
+    };
     let mut conversation = col()
         .key("conversation")
         .grow(1.0)

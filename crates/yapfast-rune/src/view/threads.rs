@@ -298,7 +298,7 @@ pub fn list_panel(w: &Window, list: &ThreadList) -> El {
 
     col()
         .key("threads/panel")
-        .w(PANEL_WIDTH)
+        .w(w.side(PANEL_WIDTH))
         .h_full()
         .min_h(0.0)
         .fill(look.sidebar)
@@ -548,7 +548,7 @@ pub fn new_thread_panel(w: &Window, form: &NewThread) -> El {
 
     col()
         .key("new-thread/panel")
-        .w(PANEL_WIDTH)
+        .w(w.side(PANEL_WIDTH))
         .h_full()
         .min_h(0.0)
         .fill(look.sidebar)

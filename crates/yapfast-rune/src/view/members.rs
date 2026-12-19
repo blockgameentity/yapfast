@@ -146,7 +146,7 @@ pub fn view(w: &Window) -> El {
     };
     let mut panel = col()
         .key("members")
-        .w(WIDTH)
+        .w(w.side(WIDTH))
         .h_full()
         .min_h(0.0)
         .fill(look.sidebar)
