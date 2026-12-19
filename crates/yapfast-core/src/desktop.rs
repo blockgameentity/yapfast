@@ -65,6 +65,9 @@ pub enum Heard {
     Updates,
     /// Files dragged over the window, where the toolkit doesn't follow them.
     Drag(Drag),
+    /// The person answered the microphone's permission prompt, which
+    /// [`Desktop::ask_microphone`] showed: whether they allowed it.
+    Microphone(bool),
 }
 
 /// A drag of files over the window, as the root crate's `drop.rs` follows it.
@@ -294,6 +297,14 @@ pub trait Desktop: Send + Sync {
     fn color_schemes(&self) -> Option<ColorSchemes> {
         None
     }
+    /// Whether the microphone may be opened. A desktop doesn't ask; a phone
+    /// does, once, before the first call.
+    fn microphone_allowed(&self) -> bool {
+        true
+    }
+    /// Shows the system's prompt for the microphone, which a call can't be
+    /// joined without. The answer comes as [`Heard::Microphone`].
+    fn ask_microphone(&self) {}
     /// Gives back memory freed with the window.
     fn release_memory(&self) {}
     fn updates(&self) -> Option<&dyn Updates> {

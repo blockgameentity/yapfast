@@ -8,12 +8,13 @@
 
 #[cfg(target_os = "android")]
 mod android;
+mod phone;
 mod secrets;
 
 use std::{path::PathBuf, sync::Arc};
 
 use anyhow::Context;
-use yapfast_core::{desktop::Nothing, runtime::BackgroundRuntime};
+use yapfast_core::runtime::BackgroundRuntime;
 use yapfast_rune::{Build, Options};
 
 /// Opens the window and runs until Yapfast quits, keeping its data in `root`.
@@ -31,7 +32,7 @@ pub fn run(root: PathBuf) -> anyhow::Result<()> {
             preview: false,
             rune_args: Vec::new(),
             gpu: None,
-            desktop: Arc::new(Nothing),
+            desktop: Arc::new(phone::Phone),
             background: false,
             open_link: None,
             build: Build {

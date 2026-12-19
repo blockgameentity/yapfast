@@ -208,6 +208,7 @@ impl Window {
     /// view has something new to show.
     pub fn poll(&mut self, now: f64, tx: &mut Tx) -> bool {
         let mut changed = false;
+        self.ask_notifications();
         while let Some(inbound) = self.pump.next() {
             changed = true;
             match inbound {
@@ -353,6 +354,13 @@ impl Window {
     }
 
     pub fn dispatch(&mut self, action: Action) {
+        if let Some(action) = self.gate_microphone(action) {
+            self.dispatch_now(action);
+        }
+    }
+
+    /// [`Window::dispatch`] without waiting for a permission.
+    pub(crate) fn dispatch_now(&mut self, action: Action) {
         self.mobile_enter(&action);
         self.client.dispatch(action);
         self.follow();

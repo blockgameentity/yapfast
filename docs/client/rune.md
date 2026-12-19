@@ -507,6 +507,15 @@ Android leaves the app. `App::on_back_gesture` is set to a handler that
 declines: Android hands the system's Back to Rune only when the window has a
 handler, and a declined gesture falls back to Escape.
 
+**Permissions** (`permissions.rs`). On a phone the microphone's is asked
+before the first call: the actions that join or unmute (`opens_microphone`)
+wait in `Window::dispatch` while `Desktop::ask_microphone` shows the system's
+prompt, then go ahead on `Heard::Microphone`, allowed or not, since the core
+already says "Check permissions" when the microphone won't open. Notifications'
+(Android 13 and later) is asked once an account is linked, through
+`rune_notify::request_permission`. `yapfast-mobile` implements the prompt in
+`YapfastActivity` and forwards the answers.
+
 Tests are in `src/tests/mobile_*.rs`, at 390×844. Screenshots at that size:
 `YAPFAST_UI=rune YAPFAST_RUNE_ARGS="--snap shot.png --settle --size 390x844"
 ./target/fast/yapfast --preview`.

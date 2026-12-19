@@ -27,6 +27,8 @@ yapfast-rune = { path = "../yapfast-rune", default-features = false }
 # The activity's reference and the VM, which JNI calls from Kotlin hand over.
 # The version libwebrtc uses.
 jni = "0.21"
+# Rune's notifications ask for their permission; this crate forwards the answer.
+rune-notify = { git = "https://github.com/anomalyco/rune", rev = "158edb00bcd15de5f28a074ae723ea326960504d" }
 
 # `rune android build` reads these; see scripts/build-android and
 # docs/building.md#android.

@@ -23,6 +23,8 @@ use crate::{activation::Token, view::settings::Section, window::Window};
 
 pub struct Around {
     desktop: Arc<dyn Desktop>,
+    /// What waits for the microphone's permission.
+    pub(crate) permissions: crate::permissions::Waiting,
     /// Opens, brings forward and closes the window from any thread; none
     /// in the tests, which have no window.
     handle: Option<AppHandle<Window>>,
@@ -64,6 +66,7 @@ impl Default for Around {
     fn default() -> Self {
         Self {
             desktop: Arc::new(Nothing),
+            permissions: Default::default(),
             handle: None,
             tray: None,
             notifier: None,
@@ -324,6 +327,7 @@ impl Window {
             }
             Heard::Updates => self.updates_heard(),
             Heard::Drag(_) => {}
+            Heard::Microphone(_) => self.microphone_answered(),
         }
     }
 

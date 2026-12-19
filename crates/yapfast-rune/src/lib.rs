@@ -32,6 +32,7 @@ mod links;
 mod lists;
 mod look;
 mod notify;
+mod permissions;
 mod pictures;
 mod plugins;
 mod prefs;
