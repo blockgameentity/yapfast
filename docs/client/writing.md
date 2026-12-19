@@ -33,6 +33,10 @@ draft empties. Enter sends the text as typed.
 Typing with no field focused takes the text reported by the keyboard layout
 into the composer. A dead key waits for the next key to produce text.
 
+(In the Rune window the file dialog, the paste and the drops go through
+Rune, not the root crate: see [the Rune window](rune.md), `dialogs.rs` and
+`clipboard.rs`.)
+
 Files go with the next message (`uploads.rs`) from the system's file
 dialog (the + where nothing else can start, or the + menu's "Upload a
 File", whose Create Thread shows greyed until threads come; its Create

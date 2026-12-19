@@ -3,6 +3,7 @@
 use rune::{El, col, el, row, text};
 use yapfast_core::{
     chat::{ChatMessage, Embed, Placement},
+    i18n::{self, tr},
     links,
 };
 
@@ -127,4 +128,27 @@ pub fn view(w: &Window, message: &ChatMessage, index: usize, embed: &Embed) -> E
         );
     }
     frame
+}
+
+/// What a message whose only content is a card says while link previews are
+/// off.
+pub fn hidden_card(message: &ChatMessage) -> Option<String> {
+    let embed = message.embeds.first()?;
+    let pictures = message.attachments.iter().any(|attachment| {
+        matches!(
+            attachment.placement,
+            Placement::Message | Placement::Sticker
+        )
+    });
+    if !message.body.trim().is_empty() || pictures {
+        return None;
+    }
+    Some(if embed.title.is_empty() {
+        tr("A card, hidden while link previews are off.").to_owned()
+    } else {
+        i18n::fill(
+            tr("A card, \"{}\", hidden while link previews are off."),
+            &[&embed.title],
+        )
+    })
 }

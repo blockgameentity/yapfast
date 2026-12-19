@@ -8,6 +8,7 @@ use super::Layer;
 use crate::window::Window;
 
 /// What this area keeps between frames.
+#[derive(Default)]
 pub struct Ui {
     /// The draft's formatting preview shows over the composer.
     pub preview: bool,
@@ -25,10 +26,6 @@ pub struct Ui {
     /// Rooms marked read here, with their read mark then: they stay out of
     /// the Unreads tab until Discord's mark moves.
     pub read: std::collections::HashMap<String, Option<String>>,
-    /// Select Friends is open, its query field and the query the core has.
-    pub people_open: bool,
-    pub people_query: rune::TextEdit,
-    pub people_told: String,
     /// A server tag whose card shows.
     pub tag: Option<crate::view::chrome::tag_card::Shown>,
 }
@@ -51,10 +48,6 @@ pub(super) fn escape(w: &mut Window, layer: Layer) -> bool {
             if ui.tag.take().is_some() {
                 return true;
             }
-            if ui.people_open {
-                w.dispatch(yapfast_core::application::Action::CloseAddPeople);
-                return true;
-            }
             false
         }
         Layer::Menu if ui.preview => {
@@ -67,7 +60,6 @@ pub(super) fn escape(w: &mut Window, layer: Layer) -> bool {
 
 /// True when this area changed what the view shows.
 pub(super) fn sync(w: &mut Window, _tx: &mut Tx) -> bool {
-    let moved = crate::view::chrome::people::sync(w);
     let ui = &mut w.areas.chrome;
     if !ui.labels {
         ui.labels = true;
@@ -86,7 +78,7 @@ pub(super) fn sync(w: &mut Window, _tx: &mut Tx) -> bool {
             )
         });
     }
-    moved
+    false
 }
 
 /// Pushes this area's overlays over the workspace.
@@ -103,29 +95,7 @@ pub(super) fn overlays(w: &Window, out: &mut Vec<El>) {
     if w.areas.chrome.suppressing.is_some() {
         out.push(crate::view::chrome::dialogs::suppress(w));
     }
-    if let Some(people) = crate::view::chrome::people::popover(w) {
-        out.push(people);
-    }
     if let Some(shown) = &w.areas.chrome.tag {
         out.push(crate::view::chrome::tag_card::overlay(w, shown));
-    }
-}
-
-impl Default for Ui {
-    fn default() -> Self {
-        Self {
-            preview: false,
-            labels: false,
-            folded: std::collections::HashSet::new(),
-            confirm_all: false,
-            bell: None,
-            filter_open: false,
-            suppressing: None,
-            read: std::collections::HashMap::new(),
-            people_open: false,
-            people_query: rune::TextEdit::new(""),
-            people_told: String::new(),
-            tag: None,
-        }
     }
 }

@@ -1,16 +1,20 @@
-//! User Settings' My Account, Appearance and Messages pages.
+//! User Settings' My Account and Messages pages.
 
-use rune::{El, col, el, row, text};
+use rune::{El, col, row, text};
 use yapfast_core::{
     application::Action,
-    i18n::{self, Language, tr},
-    theme::BUILT_IN,
+    i18n::{self, tr},
 };
 
-use super::toggle_row;
+use super::{
+    catalog::{Card, Key},
+    desktop::flag_switch,
+    form::{self, Words},
+    voice::linked,
+};
 use crate::{
-    look::{Look, type_},
-    view::kit::{Kind, avatar, button, small_button},
+    look::type_,
+    view::kit::{Kind, avatar, button},
     window::Window,
 };
 
@@ -92,158 +96,111 @@ pub(super) fn account_page(w: &Window) -> El {
     page
 }
 
-pub(super) fn appearance_page(w: &Window) -> El {
-    let look = &w.look;
-    let active_theme = Look::from_id(w.prefs.theme.as_deref()).0;
-
-    let mut themes = col()
-        .w_full()
-        .gap(6.0)
-        .child(text(tr("Theme")).font(type_::HEADING).color(look.muted));
-    for built_in in BUILT_IN {
-        let id = built_in.id;
-        let selected = id == active_theme;
-        let sample = Look::of(&built_in.theme);
-        themes = themes.child(
-            row()
-                .key(format!("settings/theme/{id}"))
-                .role("button")
-                .label(built_in.name)
-                .focusable(true)
-                .w_full()
-                .px(12.0)
-                .py(8.0)
-                .gap(10.0)
-                .items_center()
-                .radius(8.0)
-                .fill(if selected { look.active } else { look.raised })
-                .hover(look.hover)
-                .on_press(move |w: &mut Window| {
-                    w.prefs.set_theme(id);
-                    w.look = Look::from_id(Some(id)).1;
-                })
-                .child(el().size(18.0, 18.0).radius(9.0).fill(sample.chat))
-                .child(el().size(18.0, 18.0).radius(9.0).fill(sample.accent))
-                .child(
-                    text(built_in.name)
-                        .font(if selected { type_::NAME } else { type_::ROW })
-                        .color(look.text)
-                        .grow(1.0),
-                ),
-        );
-    }
-
-    let current_lang = w.prefs.interface_language.as_deref();
-    let mut langs = col()
-        .w_full()
-        .gap(4.0)
-        .child(text(tr("Language")).font(type_::HEADING).color(look.muted))
-        .child(small_button(
-            look,
-            "settings/lang/default",
-            tr("Default"),
-            if current_lang.is_none() {
-                Kind::Primary
-            } else {
-                Kind::Plain
-            },
-            |w| w.prefs.set_language(None),
-        ));
-    for lang in Language::offered() {
-        let selected = current_lang == Some(lang.code())
-            || (current_lang.is_none() && i18n::language() == lang);
-        langs = langs.child(
-            row()
-                .key(format!("settings/lang/{}", lang.code()))
-                .role("button")
-                .label(lang.name())
-                .focusable(true)
-                .w_full()
-                .px(10.0)
-                .py(6.0)
-                .items_center()
-                .radius(6.0)
-                .fill(if selected { look.active } else { look.raised })
-                .hover(look.hover)
-                .on_press(move |w: &mut Window| w.prefs.set_language(Some(lang)))
-                .child(text(lang.name()).font(type_::ROW).color(look.text)),
-        );
-    }
-
-    col()
-        .w_full()
-        .gap(16.0)
-        .child(toggle_row(
-            w,
-            "settings/compact",
-            tr("Compact"),
-            w.prefs.message_display_compact,
-            |w| {
-                let next = !w.prefs.message_display_compact;
-                w.prefs.set_compact(next);
-            },
-        ))
-        .child(themes)
-        .child(langs)
-}
-
+/// Messages: how messages show, what sending one tells others, and the
+/// shortcuts around them.
 pub(super) fn messages_page(w: &Window) -> El {
-    col()
+    let look = &w.look;
+    let prefs = &w.prefs;
+    let sample = row()
+        .key("settings/messages/sample")
         .w_full()
-        .gap(8.0)
-        .child(toggle_row(
+        .padding(14.0)
+        .gap(12.0)
+        .items_center()
+        .radius(8.0)
+        .fill(look.raised)
+        .child(avatar(w, None, "Yapfast", 36.0, None, look.raised))
+        .child(
+            text(tr("Thinking co-op after nine, if people are up for it."))
+                .font(super::accessibility::chat_font(w))
+                .color(look.text)
+                .grow(1.0)
+                .wrap(),
+        );
+    let compact = prefs.message_display_compact;
+    let avatars_on = prefs.flag("display_compact_avatars", false);
+    let avatars = if compact {
+        flag_switch(w, "settings/compact-avatars", Key::CompactAvatars)
+    } else {
+        form::setting_with(
+            w,
+            "settings/compact-avatars",
+            Key::CompactAvatars,
+            Words {
+                hint: Some(tr(
+                    "To hide avatars, go to Accessibility and select Compact under Chat Message Display.",
+                )),
+                ..Words::default()
+            },
+            Some(form::pill(w, !compact || avatars_on)),
+            None,
+        )
+    };
+    let display = vec![
+        flag_switch(w, "settings/link-previews", Key::LinkPreviews),
+        avatars,
+        flag_switch(w, "settings/collapse-long", Key::CollapseLong),
+        flag_switch(w, "settings/boost-gems", Key::BoostGems),
+    ];
+    let networks = if cfg!(feature = "matrix") && linked(w) {
+        tr("Discord and Matrix show")
+    } else if cfg!(feature = "matrix") {
+        tr("Matrix shows")
+    } else {
+        tr("Discord shows")
+    };
+    let typing_hint = i18n::fill(
+        tr("{} \"typing...\" while you write. Others still show here when they type."),
+        &[&networks],
+    );
+    let sharing = prefs.flag("share_typing", true);
+    let sending = vec![
+        form::switch_with(
+            w,
+            "settings/share-typing",
+            Key::ShareTyping,
+            Words {
+                hint: Some(&typing_hint),
+                ..Words::default()
+            },
+            sharing,
+            |w| {
+                w.prefs.toggle("share_typing", true);
+            },
+        ),
+        form::switch(
             w,
             "settings/reply-ping",
-            "Mention author when replying by default",
-            w.prefs.reply_ping,
+            Key::ReplyPing,
+            prefs.reply_ping,
             |w| {
                 let next = !w.prefs.reply_ping;
                 w.prefs.set_reply_ping(next);
                 w.dispatch(Action::ReplyPing(next));
             },
-        ))
-        .child(toggle_row(
+        ),
+        form::switch(
             w,
             "settings/strip-tracking",
-            "Strip tracking parameters from links",
-            w.prefs.strip_tracking,
+            Key::StripTracking,
+            prefs.strip_tracking,
             |w| {
                 let next = !w.prefs.strip_tracking;
                 w.prefs.set_strip_tracking(next);
                 w.dispatch(Action::StripTracking(next));
             },
-        ))
-        .child(toggle_row(
-            w,
-            "settings/hide-blocked",
-            "Hide blocked messages completely",
-            w.prefs.hide_blocked,
-            |w| {
-                let next = !w.prefs.hide_blocked;
-                w.prefs.set_hide_blocked(next);
-                w.dispatch(Action::HideBlocked(next));
-            },
-        ))
-        .child(toggle_row(
-            w,
-            "settings/hidden-channels",
-            "Show hidden channels",
-            w.prefs.show_hidden_channels,
-            |w| {
-                let next = !w.prefs.show_hidden_channels;
-                w.prefs.set_show_hidden_channels(next);
-                w.dispatch(Action::ShowHiddenChannels(next));
-            },
-        ))
-        .child(toggle_row(
-            w,
-            "settings/sync-reads",
-            "Sync read state with Discord",
-            w.prefs.sync_discord_reads,
-            |w| {
-                let next = !w.prefs.sync_discord_reads;
-                w.prefs.set_sync_discord_reads(next);
-                w.dispatch(Action::SyncDiscordReads(next));
-            },
-        ))
+        ),
+    ];
+    let shortcuts = vec![
+        flag_switch(w, "settings/peek-channels", Key::PeekChannels),
+        flag_switch(w, "settings/reaction-digits", Key::ReactionDigits),
+        flag_switch(w, "settings/dm-search-switcher", Key::DmSearchSwitcher),
+    ];
+    col()
+        .w_full()
+        .gap(16.0)
+        .child(sample)
+        .child(form::card(w, Card::MessageDisplay, display))
+        .child(form::card(w, Card::MessageSending, sending))
+        .child(form::card(w, Card::MessageShortcuts, shortcuts))
 }

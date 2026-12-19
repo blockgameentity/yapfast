@@ -139,6 +139,9 @@ fn pin_card(w: &Window, message: &ChatMessage) -> El {
             &message.body,
         ));
     }
+    if let Some(poll) = &message.poll {
+        card = card.child(super::poll::found_view(w, message, poll));
+    }
     card
 }
 
@@ -266,6 +269,9 @@ pub fn search(w: &Window, search: &Search) -> El {
                     format!("search-body/{}", hit.message.item),
                     &hit.message.body,
                 ));
+            }
+            if let Some(poll) = &hit.message.poll {
+                card = card.child(super::poll::found_view(w, &hit.message, poll));
             }
             body = body.child(card);
         }

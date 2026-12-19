@@ -9,7 +9,6 @@ pub(crate) mod composer;
 pub(crate) mod dialogs;
 pub(crate) mod modal;
 pub(crate) mod notice;
-pub(crate) mod people;
 pub(crate) mod search;
 pub(crate) mod tag_card;
 pub(crate) mod thread_list;

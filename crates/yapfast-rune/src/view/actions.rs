@@ -64,7 +64,15 @@ pub fn message(w: &Window, message: &ChatMessage, mut body: El, row_el: El) -> E
             || message.can_pin
             || message.can_forward)
     {
-        return row_el.child(body);
+        if message.deleted {
+            return row_el.child(body);
+        }
+        let target = item.clone();
+        return row_el
+            .on_secondary_press(move |w: &mut Window, press, _| {
+                w.open_message_menu(&target, (press.x, press.y));
+            })
+            .child(body);
     }
     if w.menu.as_ref() == Some(item) {
         let mut actions = row().gap(4.0).items_center().flex_wrap();
@@ -156,6 +164,7 @@ pub fn message(w: &Window, message: &ChatMessage, mut body: El, row_el: El) -> E
         body = body.child(actions);
     }
     let id: std::rc::Rc<str> = item.as_str().into();
+    let id_menu = item.clone();
     let toggle = move |w: &mut Window| {
         w.menu = if w.menu.as_deref() == Some(id.as_ref()) {
             None
@@ -184,7 +193,9 @@ pub fn message(w: &Window, message: &ChatMessage, mut body: El, row_el: El) -> E
         .on_press(toggle.clone());
     row_el
         .hover_group()
-        .on_secondary_press(move |w: &mut Window, _, _| toggle(w))
+        .on_secondary_press(move |w: &mut Window, press, _| {
+            w.open_message_menu(&id_menu, (press.x, press.y));
+        })
         .child(body)
         .child(more)
 }
@@ -238,22 +249,28 @@ pub fn editor(w: &Window) -> El {
         )
         .child(
             row()
-                .gap(6.0)
-                .child(button(
-                    look,
-                    "edit/cancel",
-                    tr("Cancel"),
-                    Kind::Plain,
-                    Some(|w| w.dispatch(Action::CancelEdit)),
-                ))
-                .child(button(
-                    look,
-                    "edit/save",
-                    tr("Save"),
-                    Kind::Primary,
-                    Some(save),
-                )),
+                .gap(4.0)
+                .child(hint(look, tr("escape to")))
+                .child(hint_link(look, "edit/cancel", tr("cancel"), |w| {
+                    w.dispatch(Action::CancelEdit);
+                }))
+                .child(hint(look, tr("\u{2022} enter to")))
+                .child(hint_link(look, "edit/save", tr("save"), save)),
         )
+}
+
+fn hint(look: &crate::look::Look, words: &str) -> El {
+    text(words).font(type_::SMALL).color(look.muted)
+}
+
+fn hint_link(look: &crate::look::Look, key: &str, words: &str, press: fn(&mut Window)) -> El {
+    row()
+        .key(key)
+        .role("button")
+        .label(words)
+        .focusable(true)
+        .child(text(words).font(type_::SMALL).color(look.accent))
+        .on_press(press)
 }
 
 fn save(w: &mut Window) {

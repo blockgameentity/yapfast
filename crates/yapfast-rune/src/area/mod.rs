@@ -6,7 +6,9 @@
 pub mod calls;
 pub mod chrome;
 pub mod menus;
+pub mod messages;
 pub mod profile;
+pub mod server_admin;
 pub mod servers;
 pub mod settings;
 pub mod themes;
@@ -31,7 +33,9 @@ pub struct Areas {
     pub calls: calls::Ui,
     pub chrome: chrome::Ui,
     pub menus: menus::Ui,
+    pub messages: messages::Ui,
     pub profile: profile::Ui,
+    pub server_admin: server_admin::Ui,
     pub servers: servers::Ui,
     pub settings: settings::Ui,
     pub themes: themes::Ui,
@@ -43,7 +47,9 @@ impl Window {
         calls::escape(self, layer)
             || chrome::escape(self, layer)
             || menus::escape(self, layer)
+            || messages::escape(self, layer)
             || profile::escape(self, layer)
+            || server_admin::escape(self, layer)
             || servers::escape(self, layer)
             || settings::escape(self, layer)
             || themes::escape(self, layer)
@@ -55,7 +61,9 @@ impl Window {
         let mut changed = calls::sync(self, tx);
         changed |= chrome::sync(self, tx);
         changed |= menus::sync(self, tx);
+        changed |= messages::sync(self, tx);
         changed |= profile::sync(self, tx);
+        changed |= server_admin::sync(self, tx);
         changed |= servers::sync(self, tx);
         changed |= settings::sync(self, tx);
         changed |= themes::sync(self, tx);
@@ -66,12 +74,14 @@ impl Window {
     pub(crate) fn areas_overlays(&self) -> Vec<El> {
         let mut out = Vec::new();
         servers::overlays(self, &mut out);
+        server_admin::overlays(self, &mut out);
         profile::overlays(self, &mut out);
         settings::overlays(self, &mut out);
         themes::overlays(self, &mut out);
         calls::overlays(self, &mut out);
         chrome::overlays(self, &mut out);
         menus::overlays(self, &mut out);
+        messages::overlays(self, &mut out);
         out
     }
 }

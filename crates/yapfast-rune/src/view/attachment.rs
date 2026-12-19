@@ -3,7 +3,7 @@
 use rune::{El, col, row, text};
 use yapfast_core::{
     chat::{self, Attachment, Placement},
-    i18n::tr,
+    i18n::{self, tr},
 };
 
 use super::kit::{Kind, small_button};
@@ -22,7 +22,12 @@ pub fn view(w: &Window, item: &str, index: usize, file: &Attachment) -> El {
         }
     }
     if file.video {
-        return super::playback::video_card(w, item, index, file);
+        return super::media_menu::attach(
+            super::playback::video_card(w, item, index, file),
+            item,
+            index,
+            file,
+        );
     }
     if file.audio {
         return super::playback::audio_card(w, item, index, file);
@@ -56,7 +61,13 @@ pub fn view(w: &Window, item: &str, index: usize, file: &Attachment) -> El {
                     });
                 });
         }
-        return el;
+        return super::media_menu::attach(el, item, index, file);
+    }
+    if file.placement == Placement::Sticker {
+        return text(i18n::fill(tr("Sticker: {}"), &[&file.name]))
+            .font(type_::SMALL)
+            .color(look.secondary)
+            .truncate();
     }
     file_card(look, item, index, file)
 }
@@ -92,13 +103,15 @@ fn file_card(look: &Look, item: &str, index: usize, file: &Attachment) -> El {
             .color(look.text)
             .truncate(),
     );
-    if let Some(size) = file.size {
-        meta = meta.child(
-            text(chat::file_size(size))
-                .font(type_::SMALL)
-                .color(look.muted)
-                .truncate(),
-        );
+    let size = file.size.map(chat::file_size);
+    let detail = match (file.image, file.preview_failed, size) {
+        (true, true, Some(size)) => i18n::fill(tr("{} · Preview unavailable"), &[&size]),
+        (true, true, None) => tr("Preview unavailable").to_owned(),
+        (_, _, Some(size)) => size,
+        _ => String::new(),
+    };
+    if !detail.is_empty() {
+        meta = meta.child(text(detail).font(type_::SMALL).color(look.muted).truncate());
     }
     let mut card = row()
         .key(format!("attachment/{item}/{index}"))

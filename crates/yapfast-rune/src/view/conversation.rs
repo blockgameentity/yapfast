@@ -1,7 +1,7 @@
 //! The open conversation: its header, its messages, who is typing and the
 //! composer (docs/client/timeline.md, docs/client/writing.md).
 
-use rune::{Align, El, col, el, row, text, text_input};
+use rune::{El, col, row, text};
 use yapfast_core::i18n::tr;
 
 use super::{kit::line, timeline};
@@ -27,233 +27,7 @@ pub fn view(w: &Window, members: bool) -> El {
                     .color(look.muted),
             );
     };
-    let glyph = if room.direct {
-        "@"
-    } else if room.voice {
-        "🔊"
-    } else if room.forum {
-        "💬"
-    } else {
-        "#"
-    };
-    let mut header = row()
-        .key("conversation/header")
-        .w_full()
-        .h(48.0)
-        .px(16.0)
-        .gap(8.0)
-        .items_center()
-        .child(text(glyph).font(type_::TITLE).color(look.faint))
-        .child(
-            text(room.name.clone())
-                .font(type_::TITLE)
-                .color(look.text)
-                .truncate(),
-        );
-    header = header.child(el().grow(1.0));
-    if room.voice_chat() {
-        let chat_open = state.voice_chat;
-        header = header.child(
-            row()
-                .key("voice/chat-toggle")
-                .role("button")
-                .label(if chat_open { "Voice" } else { "Chat" })
-                .focusable(true)
-                .px(10.0)
-                .h(30.0)
-                .center()
-                .radius(6.0)
-                .fill(if chat_open { look.active } else { look.chat })
-                .hover(look.hover)
-                .child(
-                    text(if chat_open { "Voice" } else { "Chat" })
-                        .font(type_::SMALL)
-                        .color(look.secondary),
-                )
-                .on_press(move |w: &mut Window| {
-                    w.dispatch(yapfast_core::application::Action::ShowVoiceChat(!chat_open));
-                }),
-        );
-    } else if room.direct && state.can_join_voice(&room.id) {
-        let call_id = room.id.clone();
-        header = header.child(
-            row()
-                .key("conversation/call")
-                .role("button")
-                .label(tr("Join Voice"))
-                .focusable(true)
-                .px(10.0)
-                .h(30.0)
-                .center()
-                .radius(6.0)
-                .fill(look.chat)
-                .hover(look.hover)
-                .child(text("📞").font(type_::SMALL).color(look.secondary))
-                .on_press(move |w: &mut Window| {
-                    w.dispatch(yapfast_core::application::Action::RequestJoinVoice(
-                        call_id.clone(),
-                    ));
-                }),
-        );
-    }
-    if state.threads_channel().is_some() {
-        let open = state.thread_list().is_some();
-        header = header.child(
-            row()
-                .key("threads/toggle")
-                .role("button")
-                .label(tr("Threads"))
-                .focusable(true)
-                .px(10.0)
-                .h(30.0)
-                .center()
-                .radius(6.0)
-                .fill(if open { look.active } else { look.chat })
-                .hover(look.hover)
-                .child(text(tr("Threads")).font(type_::SMALL).color(look.secondary))
-                .on_press(move |w: &mut Window| {
-                    w.dispatch(yapfast_core::application::Action::ShowThreads(!open));
-                }),
-        );
-    }
-    if room.capabilities.pins {
-        let open = state.pins.is_some();
-        header = header.child(
-            row()
-                .key("pins/toggle")
-                .role("button")
-                .label(tr("Pins"))
-                .focusable(true)
-                .px(10.0)
-                .h(30.0)
-                .center()
-                .radius(6.0)
-                .fill(if open { look.active } else { look.chat })
-                .hover(look.hover)
-                .child(text(tr("Pins")).font(type_::SMALL).color(look.secondary))
-                .on_press(move |w: &mut Window| {
-                    if !open && w.client.state().profile.is_some() {
-                        w.save_profile_note();
-                        w.dispatch(yapfast_core::application::Action::CloseProfile);
-                    }
-                    w.dispatch(yapfast_core::application::Action::ShowPins(!open));
-                }),
-        );
-    }
-    if state.lists_members() {
-        let active = members
-            && state.profile.is_none()
-            && state.pins.is_none()
-            && state.search_shown().is_none();
-        header = header.child(
-            row()
-                .key("members/toggle")
-                .role("button")
-                .label(tr("Members"))
-                .focusable(true)
-                .px(10.0)
-                .h(30.0)
-                .center()
-                .radius(6.0)
-                .fill(if active { look.active } else { look.chat })
-                .hover(look.hover)
-                .child(text(tr("Members")).font(type_::SMALL).color(look.secondary))
-                .on_press(move |w: &mut Window| {
-                    let covered = w.client.state().profile.is_some()
-                        || w.client.state().pins.is_some()
-                        || w.client.state().search_shown().is_some();
-                    if w.client.state().profile.is_some() {
-                        w.save_profile_note();
-                        w.dispatch(yapfast_core::application::Action::CloseProfile);
-                    }
-                    if w.client.state().pins.is_some() {
-                        w.dispatch(yapfast_core::application::Action::ShowPins(false));
-                    }
-                    if w.client.state().search_shown().is_some() {
-                        w.dispatch(yapfast_core::application::Action::Search(String::new()));
-                    }
-                    w.roster.open = Some(covered || !members);
-                }),
-        );
-    } else if room.direct && room.person.is_some() {
-        let open = state.profile.is_some();
-        let dm = room.id.clone();
-        header = header.child(
-            row()
-                .key("profile/toggle")
-                .role("button")
-                .label(tr("Profile"))
-                .focusable(true)
-                .px(10.0)
-                .h(30.0)
-                .center()
-                .radius(6.0)
-                .fill(if open { look.active } else { look.chat })
-                .hover(look.hover)
-                .child(text(tr("Profile")).font(type_::SMALL).color(look.secondary))
-                .on_press(move |w: &mut Window| {
-                    if w.client.state().profile.is_some() {
-                        w.save_profile_note();
-                        w.dispatch(yapfast_core::application::Action::CloseProfile);
-                    } else {
-                        w.dispatch(yapfast_core::application::Action::ShowDmProfile(dm.clone()));
-                    }
-                }),
-        );
-    }
-    if let Some(people) = super::chrome::people::header_button(w) {
-        header = header.child(people);
-    }
-    if state.search_place().is_some() {
-        header = header.child(
-            text_input(&w.search_input, type_::SMALL)
-                .key("search/input")
-                .label(tr("Search"))
-                .placeholder(tr("Search"), look.faint)
-                .align_y(Align::Center)
-                .color(look.text)
-                .w(180.0)
-                .h(30.0)
-                .px(10.0)
-                .radius(6.0)
-                .fill(look.field)
-                .on_edit(|w: &mut Window| &mut w.search_input)
-                .on_submit(|w: &mut Window, _| {
-                    let query = w.search_input.text.trim().to_owned();
-                    if query.is_empty() {
-                        w.dispatch(yapfast_core::application::Action::Search(String::new()));
-                    } else {
-                        if w.client.state().profile.is_some() {
-                            w.save_profile_note();
-                            w.dispatch(yapfast_core::application::Action::CloseProfile);
-                        }
-                        if w.client.state().pins.is_some() {
-                            w.dispatch(yapfast_core::application::Action::ShowPins(false));
-                        }
-                        w.dispatch(yapfast_core::application::Action::Search(query));
-                    }
-                }),
-        );
-        if !w.search_input.text.is_empty() {
-            header = header.child(super::chrome::search::clear(w));
-        }
-    }
-    let inbox_open = w.inbox_ui.open;
-    header = header.child(
-        row()
-            .key("inbox/toggle")
-            .role("button")
-            .label(tr("Inbox"))
-            .focusable(true)
-            .px(10.0)
-            .h(30.0)
-            .center()
-            .radius(6.0)
-            .fill(if inbox_open { look.active } else { look.chat })
-            .hover(look.hover)
-            .child(text(tr("Inbox")).font(type_::SMALL).color(look.secondary))
-            .on_press(|w: &mut Window| w.toggle_inbox()),
-    );
+    let header = super::header::bar(w, room, members);
     let mut conversation = col()
         .key("conversation")
         .grow(1.0)
@@ -264,10 +38,16 @@ pub fn view(w: &Window, members: bool) -> El {
         .fill(look.chat)
         .child(header)
         .child(line(look));
+    if let Some(bar) = super::signin_matrix::verify_banner(w) {
+        conversation = conversation.child(bar);
+    }
+    if let Some(bar) = super::forum::post_bar(w) {
+        conversation = conversation.child(bar);
+    }
     if let Some(banners) = super::mfa::global_banners(w) {
         conversation = conversation.child(banners);
     }
-    if let Some(banner) = super::voice::incoming_banner(w) {
+    if let Some(banner) = super::onboarding::banner(w) {
         conversation = conversation.child(banner);
     }
     if let Some(banner) = crate::plugins::plugin_banner(w) {
@@ -291,13 +71,16 @@ pub fn view(w: &Window, members: bool) -> El {
                 ),
         );
     }
-    if room.voice && !state.voice_chat {
+    if room.voice && !room.direct && !state.voice_chat {
         return conversation.child(super::voice::stage(w, room));
     }
     if room.forum
         && let Some(forum) = state.forum()
     {
         return conversation.child(super::forum::view(w, room, forum));
+    }
+    if let Some(call) = super::call::dm::panel(w) {
+        conversation = conversation.child(call);
     }
     conversation = conversation.child(timeline::view(w));
     if state.detached {

@@ -77,12 +77,3 @@ pub(crate) fn choice(
         button(&w.look, &format!("{key}/confirm"), act, kind, Some(run)),
     ]
 }
-
-/// `card` under the header at the window's right, as the header's popovers.
-pub(crate) fn top_right(card: El) -> El {
-    row()
-        .w_full()
-        .h_full()
-        .child(el().grow(1.0).h_full())
-        .child(col().h_full().pt(52.0).pr(12.0).child(card))
-}

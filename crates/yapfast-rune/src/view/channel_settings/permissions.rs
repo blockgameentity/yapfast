@@ -1,192 +1,301 @@
-//! Permissions page inside Channel Settings: private channel toggle, sync
-//! with parent category, role/member overwrite selector, 3-state (Deny /
-//! Neutral / Allow) permission toggles, add-overwrite picker, and confirmation
-//! dialogs.
+//! Permissions inside Channel Settings: the sync notice, Private Channel,
+//! and the overwrites beside the shown one's permissions, each denied, left
+//! to the roles or allowed.
 
-use rune::{El, col, el, row, text};
+use rune::{El, col, row, text};
 use yapfast_core::{
     application::{
-        Action, ChannelInput, ChannelSettingsScreen, OverwriteConfirm, OverwriteState, Overwrites,
+        Action, ChannelInput, ChannelSection, ChannelSettingsScreen, OverwriteState, Overwrites,
         channel_groups, channel_permission,
     },
-    chat::ChannelKind,
-    i18n::{fill, tr},
+    chat::{ChannelKind, ChannelOverwrite},
+    i18n::{fill, later, tr},
 };
 
 use super::super::{
-    kit::{Kind, button, line, small_button},
-    server_settings::{form, over},
+    kit::{Kind, button, small_button},
+    server_settings::form,
 };
 use crate::{
     look::{Look, rgb, type_},
     window::Window,
 };
 
+/// Discord's words for a permission this account can't change.
+const NOT_HELD: &str =
+    later("You cannot modify this permission because none of your roles have it.");
+
 pub fn view(w: &Window, core: &ChannelSettingsScreen) -> El {
     let look = &w.look;
     let app = &w.client.app;
-    let rules = app.overwrite_rules(&core.room);
-    let access = if core.kind == ChannelKind::Voice {
-        (1u64 << 10) | (1u64 << 20)
-    } else {
-        1u64 << 10
-    };
-    let private = core.permissions.private(access);
-    let listed = app.listed_overwrites();
-    let shown = core.permissions.shown();
-    let everyone = core.permissions.is_everyone(&shown);
+    let room = &core.room;
+    let rules = app.overwrite_rules(room);
+    let category = core.kind == ChannelKind::Category;
+    let voice = core.kind == ChannelKind::Voice;
+    let may_edit = app
+        .channel_sections(room)
+        .contains(&ChannelSection::Permissions);
+    let ready = may_edit && !core.saving;
+    let page = &core.permissions;
 
     let mut body = col()
         .w_full()
         .gap(16.0)
-        .child(form::title(look, tr("Permissions")));
+        .child(form::title(
+            look,
+            if category {
+                tr("Category Settings")
+            } else {
+                tr("Channel Permissions")
+            },
+        ))
+        .child(form::note(
+            look,
+            if category {
+                tr("Use permissions to customize who can do what in this category.")
+            } else {
+                tr("Use permissions to customize who can do what in this channel.")
+            },
+        ));
 
-    if let Some((_cat_id, cat_name)) = app.sync_category(&core.room)
-        && !app.synced(&core.room)
-    {
-        body = body.child(
-            row()
-                .w_full()
-                .padding(10.0)
-                .gap(10.0)
-                .items_center()
-                .radius(6.0)
-                .fill(look.rail)
-                .child(
-                    text(fill(
-                        tr("Permissions are not synced with {0}."),
-                        &[&cat_name],
-                    ))
-                    .font(type_::SMALL)
-                    .color(look.secondary)
-                    .grow(1.0)
-                    .truncate(),
-                )
-                .child(small_button(
-                    look,
-                    "channel-settings/perms/sync",
-                    tr("Sync Now"),
-                    Kind::Plain,
-                    |w| w.dispatch(Action::ChannelSettings(ChannelInput::Sync)),
-                )),
-        );
+    if !category && let Some((_, name)) = app.sync_category(room) {
+        let synced = app.synced(room);
+        let mut notice = row()
+            .key("channel-settings/perms/sync-notice")
+            .w_full()
+            .padding(10.0)
+            .gap(12.0)
+            .items_center()
+            .radius(6.0)
+            .fill(look.raised)
+            .child(
+                text(format!(
+                    "{}{name}",
+                    if synced {
+                        tr("Permissions synced with category: ")
+                    } else {
+                        tr("Permissions not synced with category: ")
+                    }
+                ))
+                .font(type_::ROW)
+                .color(look.secondary)
+                .grow(1.0)
+                .truncate(),
+            );
+        if !synced && ready {
+            notice = notice.child(small_button(
+                look,
+                "channel-settings/perms/sync",
+                tr("Sync Now"),
+                Kind::Primary,
+                |w| w.dispatch(Action::ChannelSettings(ChannelInput::Sync)),
+            ));
+        }
+        body = body.child(notice);
     }
 
-    body = body.child(form::switch(
+    // Discord's private channel takes these from @everyone.
+    let access = if voice {
+        (1u64 << 10) | (1u64 << 20)
+    } else {
+        1u64 << 10
+    };
+    let private = page.private(access);
+    let locked = (0..64).any(|bit| access & (1u64 << bit) != 0 && rules.locked(bit));
+    let description = if category {
+        tr(
+            "By making a category private, only select members and roles will be able to view this category. Linked channels in this category will automatically match to this setting.",
+        )
+    } else if voice {
+        tr(
+            "By making a channel private, only select members and roles will have access to view or connect to this channel.",
+        )
+    } else {
+        tr(
+            "By making a channel private, only select members and roles will be able to view this channel.",
+        )
+    };
+    let mut private_box = col()
+        .w_full()
+        .padding(14.0)
+        .gap(6.0)
+        .radius(8.0)
+        .fill(look.raised);
+    private_box = private_box.child(form::switch(
         look,
         "channel-settings/perms/private",
-        tr("Private Channel"),
-        Some(tr(
-            "Only selected members and roles will be able to view this channel.",
-        )),
+        if category {
+            tr("Private Category")
+        } else {
+            tr("Private Channel")
+        },
+        Some(description),
         private,
-        (!core.saving && !rules.locked(10))
+        (ready && !locked)
             .then(|| form::act(ChannelInput::Private(!private), Action::ChannelSettings)),
     ));
-
-    body = body.child(line(look));
-
-    let mut target_col = col().w(200.0).gap(4.0).child(
-        row()
-            .w_full()
-            .items_center()
-            .child(form::heading(look, tr("ROLES/MEMBERS")))
-            .child(el().grow(1.0))
-            .child(small_button(
-                look,
-                "channel-settings/perms/add",
-                "+",
-                Kind::Plain,
-                |w| w.dispatch(Action::ChannelSettings(ChannelInput::Adding(true))),
-            )),
-    );
-
-    for ov in &listed {
-        let label = app.overwrite_name(&core.room, ov);
-        let active = ov.id == core.permissions.selected;
-        let id = ov.id.clone();
-        target_col = target_col.child(
-            row()
-                .key(format!("channel-settings/perms/target/{}", ov.id))
-                .role("button")
-                .label(label.as_str())
-                .focusable(true)
-                .w_full()
-                .h(30.0)
-                .px(8.0)
-                .items_center()
-                .radius(4.0)
-                .fill(if active { look.active } else { look.rail })
-                .hover(look.hover)
-                .on_press(move |w: &mut Window| {
-                    w.dispatch(Action::ChannelSettings(ChannelInput::Select(id.clone())));
-                })
-                .child(
-                    text(label)
-                        .font(if active { type_::NAME } else { type_::ROW })
-                        .color(if active { look.text } else { look.secondary })
-                        .truncate(),
-                ),
-        );
+    if locked {
+        private_box = private_box.child(form::note(look, tr(NOT_HELD)));
     }
+    body = body
+        .child(private_box)
+        .child(form::heading(look, tr("ADVANCED PERMISSIONS")));
 
-    let mut perms_col = col().grow(1.0).min_w(0.0).gap(12.0);
-    if !everyone && core.permissions.has(&shown.id) {
-        perms_col = perms_col.child(
-            row()
-                .w_full()
-                .items_center()
-                .child(form::heading(look, &app.overwrite_name(&core.room, &shown)))
-                .child(el().grow(1.0))
-                .child(small_button(
-                    look,
-                    "channel-settings/perms/remove",
-                    tr("Remove"),
-                    Kind::Danger,
-                    |w| w.dispatch(Action::ChannelSettings(ChannelInput::Remove)),
-                )),
-        );
-    }
-
+    let shown = page.shown();
+    let everyone = page.is_everyone(&shown);
+    let mut perms_col = col().grow(1.0).min_w(0.0).gap(4.0);
     for (heading, bits) in channel_groups(core.kind) {
-        let mut section = col()
-            .w_full()
-            .gap(6.0)
-            .child(form::heading(look, tr(heading)));
+        perms_col = perms_col.child(form::heading(look, &tr(heading).to_uppercase()).pt(12.0));
         for &bit in *bits {
             let (title, desc) = channel_permission(bit, core.kind, everyone);
-            let current = Overwrites::state(&shown, bit);
-            let locked = rules.locked(bit) || core.saving;
-            section = section.child(overwrite_row(
+            perms_col = perms_col.child(overwrite_row(
                 look,
                 bit,
                 tr(title),
                 tr(desc),
-                current,
-                locked,
+                Overwrites::state(&shown, bit),
+                !ready,
+                rules.locked(bit),
             ));
         }
-        perms_col = perms_col.child(section);
     }
-
+    if !everyone {
+        perms_col = perms_col.child(
+            button(
+                look,
+                "channel-settings/perms/remove",
+                &fill(tr("Remove {}"), &[&app.overwrite_name(room, &shown)]),
+                Kind::Danger,
+                ready.then_some(|w: &mut Window| {
+                    w.dispatch(Action::ChannelSettings(ChannelInput::Remove));
+                }),
+            )
+            .self_start(),
+        );
+    }
     body.child(
         row()
             .w_full()
             .gap(16.0)
             .items_start()
-            .child(target_col)
+            .child(overwrite_list(w, core, ready))
             .child(perms_col),
     )
 }
 
+/// The roles and members with an overwrite, the shown one lit, under their
+/// heading and Add.
+fn overwrite_list(w: &Window, core: &ChannelSettingsScreen, ready: bool) -> El {
+    let look = &w.look;
+    let app = &w.client.app;
+    let page = &core.permissions;
+    let roles = app.server_roles(&core.room);
+    let mut add = row()
+        .key("channel-settings/perms/add")
+        .role("button")
+        .label(tr("Add a role or member"))
+        .focusable(ready)
+        .size(28.0, 28.0)
+        .center()
+        .radius(14.0)
+        .child(text("+").font(type_::TITLE).color(look.secondary));
+    if ready {
+        add = add.hover(look.hover).on_press(|w: &mut Window| {
+            w.dispatch(Action::ChannelSettings(ChannelInput::Adding(true)));
+        });
+    }
+    let mut list = col().w(180.0).gap(4.0).child(
+        row()
+            .w_full()
+            .h(28.0)
+            .items_center()
+            .child(
+                text(tr("ROLES/MEMBERS"))
+                    .font(type_::HEADING)
+                    .color(look.muted)
+                    .grow(1.0)
+                    .truncate(),
+            )
+            .child(add),
+    );
+    for overwrite in app.listed_overwrites() {
+        let name = app.overwrite_name(&core.room, &overwrite);
+        let colour = if page.is_everyone(&overwrite) {
+            None
+        } else {
+            roles
+                .iter()
+                .find(|role| role.id == overwrite.id)
+                .and_then(|role| role.color)
+        };
+        list = list.child(overwrite_target(
+            look,
+            &overwrite,
+            name,
+            colour,
+            overwrite.id == page.selected,
+        ));
+    }
+    list
+}
+
+/// A role's or member's row: its colour's dot or a person, its name.
+fn overwrite_target(
+    look: &Look,
+    overwrite: &ChannelOverwrite,
+    name: String,
+    colour: Option<u32>,
+    selected: bool,
+) -> El {
+    let id = overwrite.id.clone();
+    let mark = if overwrite.member {
+        text("●").font(type_::SMALL).color(look.muted)
+    } else {
+        text("●")
+            .font(type_::SMALL)
+            .color(rgb(colour.filter(|&c| c != 0).unwrap_or(0x99aab5)))
+    };
+    row()
+        .key(format!("channel-settings/perms/target/{}", overwrite.id))
+        .role("button")
+        .label(name.as_str())
+        .focusable(true)
+        .w_full()
+        .h(32.0)
+        .px(8.0)
+        .gap(8.0)
+        .items_center()
+        .radius(4.0)
+        .fill(if selected {
+            look.active
+        } else {
+            look.sidebar.alpha(0.0)
+        })
+        .hover(if selected { look.active } else { look.hover })
+        .on_press(move |w: &mut Window| {
+            w.dispatch(Action::ChannelSettings(ChannelInput::Select(id.clone())));
+        })
+        .child(mark)
+        .child(
+            text(name)
+                .font(type_::ROW)
+                .color(if selected { look.text } else { look.secondary })
+                .truncate(),
+        )
+}
+
+/// One permission: its words, and Deny, Neutral and Allow, with Discord's
+/// reason when this account can't change it.
 fn overwrite_row(
     look: &Look,
     bit: u32,
     title: &str,
     desc: &str,
     current: OverwriteState,
-    locked: bool,
+    saving: bool,
+    held_not: bool,
 ) -> El {
+    let locked = saving || held_not;
     let btn = |side: &str, symbol: &str, target: OverwriteState, tint: u32| {
         let active = current == target;
         let mut chip = row()
@@ -210,23 +319,25 @@ fn overwrite_row(
         }
         chip
     };
+    let mut words = col()
+        .grow(1.0)
+        .min_w(0.0)
+        .gap(2.0)
+        .child(text(title.to_owned()).font(type_::ROW).color(if locked {
+            look.muted
+        } else {
+            look.text
+        }))
+        .child(form::note(look, desc));
+    if held_not {
+        words = words.child(form::note(look, tr(NOT_HELD)));
+    }
     row()
         .w_full()
         .py(6.0)
         .gap(12.0)
         .items_center()
-        .child(
-            col()
-                .grow(1.0)
-                .min_w(0.0)
-                .gap(2.0)
-                .child(text(title.to_owned()).font(type_::ROW).color(if locked {
-                    look.muted
-                } else {
-                    look.text
-                }))
-                .child(form::note(look, desc)),
-        )
+        .child(words)
         .child(
             row()
                 .gap(2.0)
@@ -234,184 +345,4 @@ fn overwrite_row(
                 .child(btn("neutral", "/", OverwriteState::Neutral, 0x4e5058))
                 .child(btn("allow", "✓", OverwriteState::Allow, 0x23a55a)),
         )
-}
-
-pub fn confirm_dialog(w: &Window, core: &ChannelSettingsScreen) -> El {
-    let look = &w.look;
-    let Some(confirm) = &core.permissions.confirm else {
-        return el();
-    };
-    let (heading, msg, ok_label, danger, only_ok) = match confirm {
-        OverwriteConfirm::Remove(id) => {
-            let ov = core
-                .permissions
-                .draft()
-                .into_iter()
-                .find(|o| &o.id == id)
-                .unwrap_or_default();
-            let name = w.client.app.overwrite_name(&core.room, &ov);
-            (
-                tr("Remove Permission Overwrite"),
-                fill(tr("Remove custom permissions for {0}?"), &[&name]),
-                tr("Remove"),
-                true,
-                false,
-            )
-        }
-        OverwriteConfirm::Sync => (
-            tr("Sync Permissions"),
-            tr("This will replace this channel's permissions with its category's permissions.")
-                .to_owned(),
-            tr("Sync"),
-            true,
-            false,
-        ),
-        OverwriteConfirm::DenySelf(name) => (
-            tr("Permission Denied"),
-            fill(
-                tr("Changing this for {0} would lock you out of this channel."),
-                &[name],
-            ),
-            tr("OK"),
-            false,
-            true,
-        ),
-    };
-    let mut actions = row().w_full().gap(8.0).child(el().grow(1.0));
-    if !only_ok {
-        actions = actions.child(button(
-            look,
-            "channel-settings/confirm/cancel",
-            tr("Cancel"),
-            Kind::Plain,
-            Some(|w| w.dispatch(Action::ChannelSettings(ChannelInput::Cancel))),
-        ));
-    }
-    actions = actions.child(button(
-        look,
-        "channel-settings/confirm/ok",
-        ok_label,
-        if danger { Kind::Danger } else { Kind::Primary },
-        Some(if only_ok {
-            |w: &mut Window| w.dispatch(Action::ChannelSettings(ChannelInput::Cancel))
-        } else {
-            |w: &mut Window| w.dispatch(Action::ChannelSettings(ChannelInput::Confirm))
-        }),
-    ));
-    over(
-        look,
-        col()
-            .key("channel-settings/confirm-dialog")
-            .w(420.0)
-            .padding(20.0)
-            .gap(14.0)
-            .radius(10.0)
-            .fill(look.raised)
-            .child(form::heading(look, heading))
-            .child(form::note(look, &msg))
-            .child(actions),
-    )
-}
-
-pub fn add_dialog(w: &Window, core: &ChannelSettingsScreen) -> El {
-    let look = &w.look;
-    let app = &w.client.app;
-    let Some(adding) = &core.permissions.adding else {
-        return el();
-    };
-    let listed = app.listed_overwrites();
-    let free = |id: &str| !listed.iter().any(|known| known.id == id);
-    let q = adding.query.trim().to_lowercase();
-
-    let mut list = col().w_full().gap(4.0);
-    for role in app
-        .server_roles(&core.room)
-        .into_iter()
-        .filter(|r| free(&r.id))
-        .filter(|r| q.is_empty() || r.name.to_lowercase().contains(&q))
-    {
-        let id = role.id.clone();
-        list = list.child(
-            row()
-                .key(format!("channel-settings/add/role/{}", role.id))
-                .role("button")
-                .label(role.name.as_str())
-                .focusable(true)
-                .w_full()
-                .h(32.0)
-                .px(8.0)
-                .items_center()
-                .gap(8.0)
-                .radius(4.0)
-                .fill(look.chat)
-                .hover(look.hover)
-                .on_press(move |w: &mut Window| {
-                    w.dispatch(Action::ChannelSettings(ChannelInput::Add(id.clone(), None)));
-                })
-                .child(
-                    el().size(10.0, 10.0)
-                        .radius(5.0)
-                        .fill(rgb(role.color.unwrap_or(0x99aab5))),
-                )
-                .child(text(role.name).font(type_::ROW).color(look.text).truncate()),
-        );
-    }
-    for member in adding.found.iter().filter(|m| free(&m.id)) {
-        let id = member.id.clone();
-        let copy = member.clone();
-        list = list.child(
-            row()
-                .key(format!("channel-settings/add/member/{}", member.id))
-                .role("button")
-                .label(member.name.as_str())
-                .focusable(true)
-                .w_full()
-                .h(32.0)
-                .px(8.0)
-                .items_center()
-                .radius(4.0)
-                .fill(look.chat)
-                .hover(look.hover)
-                .on_press(move |w: &mut Window| {
-                    w.dispatch(Action::ChannelSettings(ChannelInput::Add(
-                        id.clone(),
-                        Some(copy.clone()),
-                    )));
-                })
-                .child(
-                    text(member.name.clone())
-                        .font(type_::ROW)
-                        .color(look.text)
-                        .truncate(),
-                ),
-        );
-    }
-
-    over(
-        look,
-        col()
-            .key("channel-settings/add-dialog")
-            .w(440.0)
-            .padding(20.0)
-            .gap(12.0)
-            .radius(10.0)
-            .fill(look.raised)
-            .child(form::heading(look, tr("Add roles or members")))
-            .child(form::field(
-                look,
-                &w.channel_settings_ui.add_query,
-                "channel-settings/add/query",
-                tr("Search roles or members"),
-                tr("Search roles or members"),
-                |w| &mut w.channel_settings_ui.add_query,
-            ))
-            .child(list)
-            .child(row().w_full().child(el().grow(1.0)).child(button(
-                look,
-                "channel-settings/add/cancel",
-                tr("Cancel"),
-                Kind::Plain,
-                Some(|w| w.dispatch(Action::ChannelSettings(ChannelInput::Adding(false)))),
-            ))),
-    )
 }

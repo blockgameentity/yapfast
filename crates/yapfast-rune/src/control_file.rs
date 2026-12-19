@@ -21,14 +21,18 @@ pub fn path() -> Option<PathBuf> {
         .map(PathBuf::from)
 }
 
-/// Spawns a background reader that forwards completed lines from `path` via `send`.
+/// Spawns a background reader that forwards completed lines written to `path`
+/// via `send`. What the file holds when it starts is skipped: a Yapfast that
+/// restarts itself in place (the tray's Restart, an update) keeps its
+/// environment and so this file, and would otherwise run every earlier
+/// command again, closing itself into the tray.
 pub fn watch(
     runtime: &yapfast_core::runtime::BackgroundRuntime,
     path: PathBuf,
     send: impl Fn(String) + Send + 'static,
 ) -> yapfast_core::runtime::BackgroundTask<()> {
     runtime.spawn(async move {
-        let mut handled = 0usize;
+        let mut handled = std::fs::read_to_string(&path).map_or(0, |text| backlog(&text));
         loop {
             tokio::time::sleep(EVERY).await;
             let Ok(text) = std::fs::read_to_string(&path) else {
@@ -39,6 +43,11 @@ pub fn watch(
             }
         }
     })
+}
+
+/// How much of `text` is already written, to its last whole line.
+fn backlog(text: &str) -> usize {
+    text.rfind('\n').map_or(0, |end| end + 1)
 }
 
 fn finished_lines(text: &str, handled: &mut usize) -> Vec<String> {
@@ -183,6 +192,17 @@ mod tests {
         assert_eq!(finished_lines("stats\ntri", &mut handled), ["stats"]);
         assert_eq!(finished_lines("stats\ntrim\n", &mut handled), ["trim"]);
         assert!(finished_lines("stats\ntrim\n", &mut handled).is_empty());
+    }
+
+    #[test]
+    fn lines_already_in_the_file_at_start_are_not_run_again() {
+        let old = "close\nstats\nhalf";
+        let mut handled = backlog(old);
+        assert_eq!(handled, "close\nstats\n".len());
+        assert!(finished_lines(old, &mut handled).is_empty());
+        let now = "close\nstats\nhalf done\nopen\n";
+        assert_eq!(finished_lines(now, &mut handled), ["half done", "open"]);
+        assert_eq!(backlog(""), 0);
     }
 
     #[test]

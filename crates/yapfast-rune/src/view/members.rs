@@ -10,7 +10,7 @@ use rune::{El, GrowthSpec, ScrollSpec, col, el, row, text};
 use yapfast_core::{
     application::{Action, AppState},
     chat::{ChatMember, Presence, Role},
-    i18n::tr,
+    i18n::{self, tr},
 };
 
 use super::kit::{Kind, avatar, small_button};
@@ -104,7 +104,7 @@ pub fn view(w: &Window) -> El {
     let list = if count == 0 {
         let status = match &state.members {
             Some(Err(error)) => *error,
-            Some(Ok(_)) => tr("Members"),
+            Some(Ok(_)) => tr("No one else has joined yet."),
             None => tr("Loading..."),
         };
         text(status.to_owned())
@@ -159,6 +159,9 @@ pub fn view(w: &Window) -> El {
                 .child(text(tr("Members")).font(type_::TITLE).color(look.text)),
         )
         .child(super::kit::line(look));
+    if let Some(activity) = super::activity::panel(w) {
+        panel = panel.child(activity);
+    }
     if let Some(bar) = member_menu(w) {
         panel = panel.child(bar).child(super::kit::line(look));
     }
@@ -337,7 +340,7 @@ fn person(w: &Window, member: &ChatMember) -> El {
     }
     let user = member.id.clone();
     let menu_user = member.id.clone();
-    row()
+    let mut line = row()
         .role("button")
         .label(&member.name)
         .focusable(true)
@@ -357,11 +360,15 @@ fn person(w: &Window, member: &ChatMember) -> El {
                 large: false,
             });
         })
-        .on_secondary_press(move |w: &mut Window, _, _| {
-            w.member_menu = if w.member_menu.as_deref() == Some(menu_user.as_str()) {
-                None
-            } else {
-                Some(menu_user.clone())
-            };
-        })
+        .on_secondary_press(move |w: &mut Window, at, _| {
+            w.member_menu = None;
+            w.open_person_menu(&menu_user, (at.x, at.y), super::menu::CONTEXT_MENU);
+        });
+    if let Some(since) = member.boosting_since {
+        line = line.help(i18n::fill(
+            tr("Server boosting since {}"),
+            &[&yapfast_core::clock::day(since / 1000)],
+        ));
+    }
+    line
 }
