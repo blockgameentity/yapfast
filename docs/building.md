@@ -545,13 +545,13 @@ APKs built on two machines don't install over each other.
 
 `yapfast-mobile` builds without plugins, whose helper process can't start on
 Android, and without the desktop: `yapfast_rune::Options::desktop` is
-`Nothing`. Both it and `yapfast-rune` turn off Rune's `desktop-shell` and the
-other desktop-only features on a phone (the list is in `yapfast-rune`'s
-`Cargo.toml`; Cargo unions features, so each names the same one), and
-`yapfast-rune`'s `shell` module stands in for the three desktop-shell calls
-the window makes (idle time, the taskbar badge and desktop id). That is about
-1% of the APK; what weighs it is `libyapfast_mobile.so`, libwebrtc's and Rune's
-code. FFmpeg isn't in Android's libwebrtc, so `yapfast-core` links `native/no_ffmpeg.c` there
+`Nothing`. Both it and `yapfast-rune` leave out the features of Rune a
+phone has no use for (X11, Wayland, the browser, spell checking, devtools; the
+list is in `yapfast-rune`'s `Cargo.toml`, and Cargo unions features, so each
+names the same one), and `yapfast-rune`'s `shell` module does nothing there for
+the three desktop calls the window makes (idle time, the taskbar badge and the
+desktop id). What weighs the APK is `libyapfast_mobile.so`: libwebrtc's and
+Rune's code. FFmpeg isn't in Android's libwebrtc, so `yapfast-core` links `native/no_ffmpeg.c` there
 instead of the video reader and the H264 and VP8 decoders, and tells Discord it
 decodes AV1 only. libwebrtc has no screen capture there either, so `yapfast-core`
 lists no screen or window to share and fails to start one; a camera is all it
@@ -580,9 +580,10 @@ adb -s emulator-5554 shell am start -n dev.yapfast.mobile/dev.yapfast.YapfastAct
 adb -s emulator-5554 exec-out screencap -p > shot.png
 ```
 
-What isn't there yet: the window is the desktop's layout, squeezed into a
-phone; the keyring crate has no Android store, so sign-in logs "no OS credential
-store"; and the app does nothing in the background.
+What isn't there yet: the app does nothing in the background. Logins are kept
+in the Android Keystore through Rune's credential store (`docs/sessions.md`),
+which is part of Rune's `desktop-shell` feature, so a phone's build keeps that
+on; the lean feature set leaves out the rest.
 
 ## Logs
 

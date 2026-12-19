@@ -8,6 +8,7 @@
 
 #[cfg(target_os = "android")]
 mod android;
+mod secrets;
 
 use std::{path::PathBuf, sync::Arc};
 
@@ -19,6 +20,8 @@ use yapfast_rune::{Build, Options};
 pub fn run(root: PathBuf) -> anyhow::Result<()> {
     yapfast_core::init_tls()?;
     let runtime = Arc::new(BackgroundRuntime::new().context("could not start background workers")?);
+    // Before anything reads a login: `keyring` has no store on Android.
+    yapfast_core::yapfast_discord::token_store::install(Box::new(secrets::Keystore::system()));
     yapfast_core::keep_discord_files(&root);
     let version = env!("CARGO_PKG_VERSION");
     yapfast_rune::run(
