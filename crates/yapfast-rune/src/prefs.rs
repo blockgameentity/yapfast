@@ -20,6 +20,7 @@ use yapfast_core::keybinds::{Action as KeybindAction, Binding, Shortcut};
 
 use crate::voice_prefs::{InputMode, VoicePrefs};
 
+pub(crate) mod applied;
 mod more;
 mod voice_set;
 
@@ -73,6 +74,8 @@ pub struct Prefs {
     pub update_nightlies: bool,
     pub skipped_update: Option<String>,
     pub announced_update: Option<String>,
+    /// Counts the changes kept, so what applies a setting looks when it moves.
+    revision: u64,
 }
 
 /// Subset of `layout.json`'s `streamer_mode` used by the Rune window.
@@ -230,6 +233,7 @@ impl Prefs {
             update_nightlies: flag("update_nightlies", false),
             skipped_update: string("skipped_update"),
             announced_update: string("announced_update"),
+            revision: 0,
             raw,
         }
     }
@@ -280,7 +284,6 @@ impl Prefs {
         self.set_bool("developer_mode", on);
     }
 
-    /// Whether Start call goes ahead without asking (the person dialog's Don't ask again).
     /// Whether the friends list's note about blocked accounts was closed for `user`.
     pub fn blocked_notice_closed(&self, user: &str) -> bool {
         self.raw
@@ -581,7 +584,8 @@ impl Prefs {
         self.save();
     }
 
-    fn save(&self) {
+    fn save(&mut self) {
+        self.revision += 1;
         if let Ok(bytes) = serde_json::to_vec_pretty(&self.raw)
             && let Err(error) = layout_file::write(&self.root, &bytes)
         {

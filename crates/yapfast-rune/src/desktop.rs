@@ -12,7 +12,7 @@ use rune::{AppHandle, CloseResponse, Tx};
 use yapfast_core::{
     application::Action,
     chat::Alert,
-    desktop::{ABOUT, Desktop, Heard, Nothing, Notifier, Tray, TrayChoice},
+    desktop::{ABOUT, Desktop, Heard, IconChoice, IconTarget, Nothing, Notifier, Tray, TrayChoice},
     sounds::{self, Sound},
     voice,
 };
@@ -180,6 +180,18 @@ impl Around {
         self.focused = false;
         if let Some(handle) = &self.handle {
             handle.close();
+        }
+    }
+
+    /// The tray's artwork, as Settings chose it.
+    pub(crate) fn set_tray_icon(
+        &self,
+        root: &std::path::Path,
+        source: IconTarget,
+        choice: &IconChoice,
+    ) {
+        if let Some(tray) = &self.tray {
+            tray.set_icon(root, source, choice);
         }
     }
 
@@ -490,8 +502,9 @@ impl Window {
     }
 
     /// Rune's `on_focus`: the core counts what's read and notifies by it.
-    pub fn on_focus(&mut self, focused: bool, _: &mut Tx) {
+    pub fn on_focus(&mut self, focused: bool, tx: &mut Tx) {
         self.around.focused = focused;
+        self.sync_images(tx);
         if !focused {
             self.keys_lost();
         }

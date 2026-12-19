@@ -247,7 +247,7 @@ pub(crate) fn view(w: &Window, room: &ChatRoom) -> El {
             .child(request_bar(w, title));
     }
     let inert = chrome.locked || room.read_only;
-    let mut field = text_input(&w.composer, type_::BODY)
+    let mut field = text_input(&w.composer, w.look.size.body())
         .key("composer")
         .label(tr("Message"))
         .placeholder(placeholder(w, room), look.faint)

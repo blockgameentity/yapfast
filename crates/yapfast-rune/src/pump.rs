@@ -44,6 +44,8 @@ pub enum Inbound {
     PickedIcon(DialogIcon, PathBuf),
     /// An audio file chosen in the system's file dialog for the server soundboard.
     PickedSound(PathBuf),
+    /// The font files chosen, read off the UI thread, for the load asked (`apply.rs`).
+    Fonts(u64, Vec<crate::apply::FontFile>),
     /// A custom app sound decoded and saved off the UI thread.
     CustomSound(
         yapfast_core::themes::media::SoundSlot,
@@ -303,6 +305,7 @@ impl Pump {
                 | Inbound::PickedIcon(..)
                 | Inbound::PickedSound(_)
                 | Inbound::CustomSound(..)
+                | Inbound::Fonts(..)
                 | Inbound::Attached(..)
                 | Inbound::ModalFiles(..)
                 | Inbound::SettingsFiles(..)

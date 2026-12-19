@@ -11,38 +11,23 @@ use super::{
     desktop::flag_switch,
     form::{self, Words},
 };
-use crate::{look::type_, window::Window};
+use crate::{
+    look::type_,
+    prefs::applied::{GROUP_SPACINGS, SCROLL_SPEEDS, TEXT_SIZES},
+    window::Window,
+};
 
-/// Discord's text sizes in chat, from 12 px to 24 px.
-const TEXT_SIZES: [u8; 7] = [12, 14, 15, 16, 18, 20, 24];
-pub(super) const DEFAULT_TEXT_SIZE: u8 = 15;
-const SCROLL_SPEEDS: [u16; 7] = [25, 50, 100, 150, 200, 250, 300];
-/// Space Between Message Groups' marks, in pixels.
-const GROUP_SPACINGS: [u8; 5] = [0, 4, 8, 16, 24];
 /// When animated images play, as `animate` keeps it.
 const ANIMATES: [&str; 4] = ["focused", "always", "never", "hover"];
 
-/// Messages' text size in pixels: the one chosen, at the nearest size
-/// offered, or what older versions' three sizes were.
+/// Messages' text size in pixels, as the window draws it.
 pub(super) fn text_px(w: &Window) -> u8 {
-    match (
-        w.prefs.get::<u8>("chat_text_size"),
-        w.prefs.get::<i32>("text_size"),
-    ) {
-        (Some(px), _) => TEXT_SIZES
-            .iter()
-            .copied()
-            .min_by_key(|size| size.abs_diff(px))
-            .unwrap_or(DEFAULT_TEXT_SIZE),
-        (None, Some(0)) => 14,
-        (None, Some(2)) => 18,
-        (None, _) => DEFAULT_TEXT_SIZE,
-    }
+    w.prefs.chat_text_px()
 }
 
 /// The font messages are drawn in at the size chosen.
 pub(super) fn chat_font(w: &Window) -> TextStyle {
-    TextStyle::new(f32::from(text_px(w)), 400.0)
+    w.look.size.body()
 }
 
 /// Whether motion is reduced: the desktop's wish while synced to it, the

@@ -20,6 +20,8 @@ pub struct Client {
     runtime: Arc<BackgroundRuntime>,
     root: PathBuf,
     pub app: Application,
+    /// Whether others are told of typing (Settings' "Let others see when you're typing").
+    pub share_typing: bool,
     backend: Option<Backend>,
     /// The backend's events, until the window's pump takes them.
     events: Option<UnboundedReceiver<Event>>,
@@ -74,6 +76,7 @@ impl Client {
             runtime,
             root,
             app: Application::default(),
+            share_typing: true,
             backend: None,
             events: None,
             linking: None,
@@ -229,6 +232,8 @@ impl Client {
                     self.backend = Some(backend);
                     self.events = Some(events);
                 }
+                Effect::Backend(yapfast_core::chat::Command::Typing { .. })
+                    if !self.share_typing => {}
                 Effect::Backend(command) => {
                     let result = match &self.backend {
                         Some(backend) => backend.send(command),

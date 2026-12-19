@@ -98,7 +98,7 @@ pub(super) fn at_default(w: &Window, key: Key) -> bool {
         Key::NotificationText => prefs.notification_text,
         Key::TimeFormat => prefs.get::<bool>("twelve_hour_clock").is_none(),
         Key::TextSize => {
-            super::accessibility::text_px(w) == super::accessibility::DEFAULT_TEXT_SIZE
+            super::accessibility::text_px(w) == crate::prefs::applied::DEFAULT_TEXT_SIZE
         }
         Key::ScrollSpeed => prefs.get::<u16>("scroll_speed").is_none_or(|s| s == 100),
         Key::ChatDisplay => !prefs.message_display_compact,
