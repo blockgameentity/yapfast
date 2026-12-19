@@ -287,7 +287,7 @@ pub fn switch_modal(w: &Window, target: &str) -> El {
     let (prompt, joins) = switch_prompt(w, target);
     let modal = col()
         .key("voice/switch-modal")
-        .w(420.0)
+        .w(w.card_width(420.0))
         .padding(20.0)
         .gap(18.0)
         .radius(12.0)

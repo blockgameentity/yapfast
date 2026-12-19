@@ -18,7 +18,7 @@ pub fn message(w: &Window, message: &ChatMessage, mut body: El, row_el: El) -> E
     if state.confirm_delete.as_ref() == Some(item) {
         let prompt = col()
             .key("delete/prompt")
-            .w(380.0)
+            .w(w.card_width(380.0))
             .gap(6.0)
             .child(
                 text(tr("Delete Message"))
