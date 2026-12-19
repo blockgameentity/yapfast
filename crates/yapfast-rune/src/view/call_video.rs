@@ -43,7 +43,7 @@ pub fn install_frames() {
     });
 }
 
-fn take_feed_frame(feed: &Feed) -> Option<Pixels> {
+pub(crate) fn take_feed_frame(feed: &Feed) -> Option<Pixels> {
     feed.take(|buffer| {
         let frame = (buffer as &dyn Any).downcast_ref::<Frame>()?;
         Some(Pixels::from_rgba(
@@ -162,44 +162,4 @@ impl Window {
         }
         changed
     }
-}
-
-/// Camera preview box for Settings → Voice & Video.
-pub fn camera_preview_card(w: &Window) -> El {
-    let look = &w.look;
-    let previewing = w.call_video.preview_feed.is_some();
-    let surface = w
-        .call_video
-        .preview_frame
-        .as_ref()
-        .map(|px| {
-            el().pixels_fit(px, SurfaceFit::Fit)
-                .size(320.0, 180.0)
-                .radius(8.0)
-        })
-        .unwrap_or_else(|| {
-            el().size(320.0, 180.0)
-                .radius(8.0)
-                .fill(rgb(0x111214))
-                .center()
-                .child(
-                    text(if previewing {
-                        tr("Loading...")
-                    } else {
-                        "Camera preview is off"
-                    })
-                    .font(type_::SMALL)
-                    .color(look.secondary),
-                )
-        });
-    col()
-        .key("settings/camera-preview")
-        .w_full()
-        .gap(6.0)
-        .child(
-            text("Camera Preview")
-                .font(type_::HEADING)
-                .color(look.muted),
-        )
-        .child(surface)
 }

@@ -155,9 +155,10 @@ fn notifications_and_closing_into_the_tray_are_kept() {
     assert!(!runtime.state.prefs.notification_text);
     press(&mut runtime, "settings/notifications");
     assert!(!runtime.state.prefs.notifications);
+    press(&mut runtime, "settings/notification-text");
     assert!(
-        runtime.find("settings/notification-text").is_none(),
-        "what they say goes with them"
+        !runtime.state.prefs.notification_text,
+        "what they say rests with them"
     );
 
     press(&mut runtime, "settings/nav/window");

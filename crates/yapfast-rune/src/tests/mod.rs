@@ -29,6 +29,8 @@ mod server_settings_extra;
 mod servers;
 mod servers_a;
 mod settings;
+mod settings_catalog;
+mod themes;
 mod threads;
 mod updates;
 mod uploads;

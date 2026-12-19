@@ -51,6 +51,8 @@ pub enum Inbound {
     Attached(UploadPlace, Vec<PathBuf>),
     /// Files chosen in the system's file dialog for a bot form's file upload.
     ModalFiles(usize, Vec<PathBuf>),
+    /// Files a Settings page's dialog opened, by what it asked them for.
+    SettingsFiles(crate::view::settings::PickPurpose, Vec<PathBuf>),
     /// A picture ready for the clipboard, as the PNG that Copy puts there.
     CopyPicture(rune::ClipboardImage),
     /// A staged image's thumbnail preview finished decoding.
@@ -300,6 +302,7 @@ impl Pump {
                 | Inbound::CustomSound(..)
                 | Inbound::Attached(..)
                 | Inbound::ModalFiles(..)
+                | Inbound::SettingsFiles(..)
                 | Inbound::UploadPreview(..)
                 | Inbound::CopyPicture(_)
                 | Inbound::CommandFile { .. }

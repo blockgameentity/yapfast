@@ -4,22 +4,36 @@
 
 mod about;
 mod accessibility;
+mod advanced;
+mod catalog;
 mod connected_apps;
 mod desktop;
 mod discord;
+mod form;
 mod games;
 mod keybinds;
 mod language_time;
 mod pages;
+mod picking;
 #[cfg(feature = "plugins")]
 mod plugins;
 mod profiles;
+mod restore;
+mod search;
 mod sounds;
-mod themes;
+mod theme;
 mod voice;
 
-use rune::{El, ScrollSpec, col, el, row, text};
+use rune::{El, ScrollSpec, Tx, col, el, row, text};
 use yapfast_core::{application::Action, i18n::tr};
+
+pub use catalog::{Card, Key, Tab};
+pub use games::GamesUi;
+pub(crate) use picking::{Purpose as PickPurpose, SettingsAsk, show as show_dialog};
+pub use sounds::SoundsUi;
+pub(crate) use sounds::apply_rings;
+pub(crate) use theme::look as theme_look;
+pub use theme::{Editor, Shelf, Trial};
 
 use super::kit::{Kind, button, line};
 use crate::{look::type_, window::Window};
@@ -50,29 +64,6 @@ pub enum Section {
 }
 
 impl Section {
-    const ALL: &[Self] = &[
-        Self::Account,
-        Self::Profiles,
-        Self::Voice,
-        Self::Messages,
-        Self::LanguageTime,
-        Self::Accessibility,
-        Self::Notifications,
-        Self::Discord,
-        Self::Sounds,
-        Self::Advanced,
-        Self::Appearance,
-        Self::Themes,
-        Self::Window,
-        Self::Games,
-        Self::ConnectedApps,
-        Self::Keybinds,
-        #[cfg(feature = "plugins")]
-        Self::Plugins,
-        Self::StreamerMode,
-        Self::About,
-    ];
-
     fn key(self) -> &'static str {
         match self {
             Self::Account => "account",
@@ -98,7 +89,7 @@ impl Section {
         }
     }
 
-    fn label(self) -> &'static str {
+    pub(super) fn label(self) -> &'static str {
         match self {
             Self::Account => tr("My Account"),
             Self::Profiles => tr("Profiles"),
@@ -125,7 +116,7 @@ impl Section {
 
     /// Whether the nav lists this section: Discord's own pages need a
     /// Discord account, not the preview.
-    fn shown(self, w: &Window) -> bool {
+    pub(super) fn shown(self, w: &Window) -> bool {
         let state = w.client.state();
         match self {
             Self::Discord | Self::Games | Self::ConnectedApps => !state.preview,
@@ -155,11 +146,7 @@ impl Window {
     /// About.
     pub fn open_settings_on(&mut self, section: Section) {
         self.open_settings();
-        self.settings.section = section;
-        #[cfg(feature = "plugins")]
-        if section == Section::Plugins {
-            self.open_plugin_page();
-        }
+        self.show_section(section);
     }
 
     pub fn toggle_settings(&mut self) {
@@ -171,58 +158,99 @@ impl Window {
     }
 }
 
+impl Window {
+    /// Shows `section`, as its row in the list does: what it reads as it
+    /// opens is read again.
+    pub(crate) fn show_section(&mut self, section: Section) {
+        let left = self.settings.section;
+        self.settings.section = section;
+        if left != section {
+            self.areas.settings.found = None;
+            self.areas.settings.more = None;
+        }
+        match section {
+            #[cfg(feature = "plugins")]
+            Section::Plugins => self.open_plugin_page(),
+            Section::Advanced => advanced::read_logs(self),
+            Section::Voice => self.dispatch(Action::Voice(yapfast_core::voice::Command::Devices)),
+            Section::Appearance | Section::Themes | Section::Window => theme::opened(self),
+            _ => {}
+        }
+    }
+}
+
+/// What Settings keeps that the core and the desktop take as the window
+/// opens, past Voice's own.
+pub(crate) fn apply(prefs: &crate::prefs::Prefs) {
+    games::apply(prefs);
+    language_time::apply_clock(prefs);
+}
+
+/// Settings' work each frame: Voice's meter and camera while it shows,
+/// gone once it doesn't.
+pub(crate) fn sync(w: &mut Window, tx: &mut Tx) -> bool {
+    voice::sync(w, tx)
+}
+
+pub(crate) fn picked(w: &mut Window, purpose: picking::Purpose, paths: &[std::path::PathBuf]) {
+    use picking::Purpose;
+    match purpose {
+        Purpose::Game | Purpose::NeverGame => {
+            if let Some(path) = paths.first() {
+                games::picked(w, purpose, path);
+            }
+        }
+        Purpose::Icon(application) => {
+            if let Some(path) = paths.first() {
+                theme::picked_icon(w, application, path);
+            }
+        }
+        _ => theme::picked(w, purpose, paths),
+    }
+}
+
 pub fn view(w: &Window) -> El {
     let look = &w.look;
+    let mut rows = Vec::new();
+    search::sections(w, &mut rows, |section, active| nav_row(w, section, active));
+    let mut list = col().w_full().gap(1.0);
+    for row in rows {
+        list = list.child(row);
+    }
     let mut nav = col()
         .w(220.0)
         .h_full()
         .padding(12.0)
-        .gap(4.0)
-        .fill(look.rail);
-    for &section in Section::ALL.iter().filter(|s| s.shown(w)) {
-        let active = w.settings.section == section;
-        nav = nav.child(
-            row()
-                .key(format!("settings/nav/{}", section.key()))
-                .role("button")
-                .label(section.label())
-                .focusable(true)
+        .gap(10.0)
+        .fill(look.rail)
+        .child(search::field(w))
+        .child(
+            col()
+                .key("settings/nav")
                 .w_full()
-                .h(34.0)
-                .px(10.0)
-                .items_center()
-                .radius(6.0)
-                .fill(if active { look.active } else { look.rail })
-                .hover(look.hover)
-                .on_press(move |w: &mut Window| {
-                    w.settings.section = section;
-                    #[cfg(feature = "plugins")]
-                    if section == Section::Plugins {
-                        w.open_plugin_page();
-                    }
+                .grow(1.0)
+                .min_h(0.0)
+                .scroll(ScrollSpec {
+                    stick_bottom: false,
                 })
-                .child(
-                    text(section.label())
-                        .font(if active { type_::NAME } else { type_::ROW })
-                        .color(if active { look.text } else { look.secondary })
-                        .truncate(),
-                ),
+                .child(list),
         );
-    }
     if let Some(notice) = about::update_notice(w) {
-        nav = nav.child(el().h(8.0)).child(notice);
+        nav = nav.child(notice);
     }
 
+    let searching = !search::query(w).is_empty();
     let page = match w.settings.section {
+        _ if searching => search::page(w),
         Section::Account => pages::account_page(w),
         Section::Profiles => profiles::page(w),
         Section::LanguageTime => language_time::page(w),
         Section::Accessibility => accessibility::page(w),
         Section::Discord => discord::page(w),
-        Section::Themes => themes::page(w),
+        Section::Themes => theme::themes_page(w),
         Section::Games => games::page(w),
         Section::ConnectedApps => connected_apps::page(w),
-        Section::Appearance => pages::appearance_page(w),
+        Section::Appearance => theme::appearance_page(w),
         Section::Messages => pages::messages_page(w),
         Section::Notifications => desktop::notifications_page(w),
         Section::Sounds => sounds::sounds_page(w),
@@ -232,7 +260,7 @@ pub fn view(w: &Window) -> El {
         Section::StreamerMode => sounds::streamer_page(w),
         #[cfg(feature = "plugins")]
         Section::Plugins => plugins::plugins_page(w),
-        Section::Advanced => voice::advanced_page(w),
+        Section::Advanced => advanced::page(w),
         Section::About => about::about_page(w),
     };
 
@@ -249,18 +277,25 @@ pub fn view(w: &Window) -> El {
                 .px(20.0)
                 .items_center()
                 .child(
-                    text(w.settings.section.label())
-                        .font(type_::TITLE)
-                        .color(look.text)
-                        .grow(1.0),
+                    text(if searching {
+                        tr("Search results")
+                    } else {
+                        w.settings.section.label()
+                    })
+                    .font(type_::TITLE)
+                    .color(look.text)
+                    .grow(1.0),
                 )
-                .child(button(
-                    look,
-                    "settings/close",
-                    tr("Close"),
-                    Kind::Plain,
-                    Some(|w| w.settings.open = false),
-                )),
+                .child(
+                    button(
+                        look,
+                        "settings/close",
+                        tr("Close"),
+                        Kind::Plain,
+                        Some(|w| w.settings.open = false),
+                    )
+                    .label(tr("Close Settings")),
+                ),
         )
         .child(line(look))
         .child(
@@ -277,8 +312,8 @@ pub fn view(w: &Window) -> El {
 
     let card = row()
         .key("settings")
-        .w(820.0)
-        .h(620.0)
+        .w(880.0)
+        .h(700.0)
         .radius(12.0)
         .fill(look.chat)
         .child(nav)
@@ -292,6 +327,32 @@ pub fn view(w: &Window) -> El {
         .fill(look.rail.alpha(0.75))
         .center()
         .child(card)
+}
+
+fn nav_row(w: &Window, section: Section, active: bool) -> El {
+    let look = &w.look;
+    row()
+        .key(format!("settings/nav/{}", section.key()))
+        .role("button")
+        .label(section.label())
+        .focusable(true)
+        .w_full()
+        .h(30.0)
+        .px(10.0)
+        .items_center()
+        .radius(6.0)
+        .fill(if active { look.active } else { look.rail })
+        .hover(look.hover)
+        .on_press(move |w: &mut Window| {
+            w.areas.settings.query.replace_text("");
+            w.show_section(section);
+        })
+        .child(
+            text(section.label())
+                .font(if active { type_::NAME } else { type_::ROW })
+                .color(if active { look.text } else { look.secondary })
+                .truncate(),
+        )
 }
 
 pub(super) fn toggle_row(
@@ -334,4 +395,10 @@ pub(super) fn toggle_row(
                         .color(if on { look.on_accent } else { look.muted }),
                 ),
         )
+}
+
+/// The theme pages' work each frame: the editor's colours as typed, and a
+/// theme on trial counting down.
+pub(crate) fn themes_sync(w: &mut Window, tx: &mut Tx) -> bool {
+    theme::sync(w, tx)
 }
