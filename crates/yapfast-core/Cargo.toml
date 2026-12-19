@@ -157,9 +157,11 @@ libpulse-binding = { version = "2", default-features = false }
 libpulse-simple-binding = { version = "2", default-features = false }
 
 [target.'cfg(target_os = "android")'.dependencies]
-# cpal opens AAudio through the Java VM and the activity; `audio_io`
-# hands it both.
+# cpal opens AAudio through the Java VM and a context, and libwebrtc
+# finds its Java classes through them; `audio_io` hands both.
 ndk-context = "0.1"
+# LiveKit's libwebrtc takes the VM and context as these, the version it uses.
+jni = "0.21"
 
 [target.'cfg(windows)'.dependencies]
 # Yapfast's own sound goes through WASAPI. sysinfo already builds this

@@ -340,9 +340,9 @@ LiveKit can't list devices, `voice::list_devices` lists cpal's, as
 
 LiveKit's calls (Matrix) still choose their devices in libwebrtc's own audio
 device module, which also holds the echo canceller; feeding cpal's frames to
-and from LiveKit instead would be a separate change. On Android, `audio_io::initialize_android` gives
-cpal the Java VM and the activity from the app's entry point, which Rune's
-own JNI layer doesn't, and on iOS the app configures its `AVAudioSession`
+and from LiveKit instead would be a separate change. On Android, `yapfast_core::initialize_android` gives
+cpal the Java VM and the application's context from the app's entry point, which
+Rune's own JNI layer doesn't, and libwebrtc the same for its Java classes; on iOS the app configures its `AVAudioSession`
 (play and record) before a stream opens.
 
 ## Run the local demo

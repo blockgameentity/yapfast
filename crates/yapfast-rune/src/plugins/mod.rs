@@ -304,6 +304,10 @@ pub(crate) fn plugin_account_identity(w: &Window) -> Option<El> {
 }
 
 #[cfg(not(feature = "plugins"))]
+#[expect(
+    clippy::needless_pass_by_ref_mut,
+    reason = "the stand-ins have the plugin build's signatures"
+)]
 impl Window {
     pub(crate) fn sync_plugins(&mut self, _: &mut rune::Tx) {}
     pub(crate) fn plugin_escape(&mut self) -> bool {
