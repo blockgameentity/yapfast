@@ -43,6 +43,7 @@ use serde::{Deserialize, Serialize};
 
 mod git;
 mod imports;
+mod legacy;
 mod registry;
 mod url;
 
@@ -249,7 +250,7 @@ pub fn fetch(url: &str) -> anyhow::Result<Fetched> {
     let work = Scratch::new(".icebreak-fetch")?;
     let snapshot = git::Snapshot::open(&source, work.path())?;
 
-    let Some(text) = snapshot.file(Path::new(MANIFEST_FILE), MANIFEST_CAP)? else {
+    let Some(text) = legacy::manifest(&snapshot, Path::new(""))? else {
         return index_or_nothing(&source, &snapshot);
     };
     let text = String::from_utf8(text)
@@ -328,8 +329,7 @@ fn index_paths(snapshot: &git::Snapshot, text: &str) -> anyhow::Result<Vec<Strin
         if paths.contains(&path) {
             bail!("`{INDEX_FILE}` lists `{path}` twice");
         }
-        let manifest = Path::new(&path).join(MANIFEST_FILE);
-        if snapshot.file(&manifest, MANIFEST_CAP)?.is_none() {
+        if legacy::manifest(snapshot, Path::new(&path))?.is_none() {
             bail!("`{INDEX_FILE}` lists `{listed}`, which holds no `{MANIFEST_FILE}`");
         }
         paths.push(path);

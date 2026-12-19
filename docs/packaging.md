@@ -458,7 +458,10 @@ kinds of key sign, and the app takes each only for its own releases:
 
 The trusted comment, which the signature covers, is `icebreak TAG
 SHA256SUMS.txt`, and the app requires the tag of the release it is
-installing, so one release's signed sums can't stand in for another's.
+installing, so one release's signed sums can't stand in for another's. Installs
+from before the project was renamed ask for the old name's comment instead, and
+refuse a release with this one, so releases are still signed with it and the app
+takes both ([installs from before the rename](legacy.md)).
 
 The Nightly workflow signs nothing. A stable release is signed on the
 maintainer's machine once its sums are final ([Stable

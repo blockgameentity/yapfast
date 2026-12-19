@@ -841,7 +841,13 @@ pub struct PluginManifest {
     /// Where the source that was reviewed lives.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub source: Option<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    // keep-yapfast-start
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        alias = "min_yapfast"
+    )]
+    // keep-yapfast-end
     pub min_icebreak: Option<Version>,
 
     /// The WebAssembly module, relative to the manifest. Absent for a plugin

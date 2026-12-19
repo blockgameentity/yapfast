@@ -55,6 +55,7 @@ pub mod frames;
 pub mod i18n;
 pub mod keybinds;
 pub mod layout_file;
+pub mod legacy;
 pub mod leveling;
 pub mod links;
 pub mod logging;
@@ -123,9 +124,11 @@ pub fn init_tls() -> anyhow::Result<()> {
 }
 
 /// Where Icebreak keeps its sessions and local settings unless given --data-dir.
+/// An install from before the rename has them in the folder the old name gave,
+/// which the first start takes over ([`legacy`]).
 pub fn default_directory() -> anyhow::Result<std::path::PathBuf> {
     directories::ProjectDirs::from("io.github", "icebreak", "Icebreak")
-        .map(|dirs| dirs.data_local_dir().to_owned())
+        .map(|dirs| legacy::adopt_directory(dirs.data_local_dir().to_owned()))
         .context("could not find an application data directory; pass --data-dir")
 }
 

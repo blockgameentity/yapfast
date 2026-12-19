@@ -76,6 +76,8 @@ mod none {
 mod windows {
     use std::{io, path::Path};
 
+    mod legacy;
+
     use windows_sys::Win32::{
         Foundation::{ERROR_FILE_NOT_FOUND, ERROR_SUCCESS, WIN32_ERROR},
         System::Registry::{
@@ -102,6 +104,7 @@ mod windows {
     }
 
     pub fn set(root: &Path, enabled: bool) -> io::Result<()> {
+        legacy::adopt_backup();
         let ours = command_line(&super::command(root)?);
         let current = query_string(COMMAND, None);
         match enabled {
@@ -157,6 +160,8 @@ mod windows {
     }
 
     pub fn refresh(root: &Path) -> io::Result<()> {
+        legacy::adopt_backup();
+        legacy::repoint_scheme(&command_line(&super::command(root)?));
         if query_string(BACKUP, Some(HAD_COMMAND)).is_some()
             && query_string(COMMAND, None).as_deref().is_some_and(is_ours)
         {
@@ -206,7 +211,8 @@ mod windows {
     /// with or without `--open-link`, as earlier builds registered it.
     fn is_ours(command: &str) -> bool {
         let command = command.to_ascii_lowercase();
-        command.contains("icebreak.exe") && command.contains("%1")
+        (command.contains("icebreak.exe") || legacy::is_old_program(&command))
+            && command.contains("%1")
     }
 
     pub(crate) fn set_string(key: &str, name: Option<&str>, value: &str) -> io::Result<()> {
@@ -399,8 +405,13 @@ mod linux {
 
     pub fn refresh(_: &Path) -> io::Result<()> {
         // A package or the AppImage entry itself names the current
-        // Icebreak; the default names only that entry.
-        Ok(())
+        // Icebreak; the default names only that entry. One that still names
+        // the entry from before the rename is pointed at it.
+        let Some(list) = list() else { return Ok(()) };
+        match crate::legacy::retarget_list(&list, &desktop()) {
+            Some(text) => write_list(&list, &text),
+            None => Ok(()),
+        }
     }
 
     fn enabled_in(list: &Path) -> bool {

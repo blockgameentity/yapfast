@@ -17,6 +17,7 @@ use icebreak_core::i18n::later;
 use crate::build_info::Channel;
 
 pub mod install;
+mod legacy;
 pub mod signature;
 
 /// Where Icebreak's releases are listed. Thirty reach the newest stable release
