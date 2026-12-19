@@ -27,11 +27,13 @@ pub(crate) mod info_cards;
 mod interaction_modals;
 pub(crate) mod interactions;
 pub(crate) mod kit;
+mod leave_ask;
 mod markdown;
 pub(crate) mod members;
 pub(crate) mod menu;
 pub(crate) mod mfa;
 mod new_dm;
+mod new_thread;
 pub(crate) mod onboarding;
 mod panels;
 pub(crate) mod person_dialog;
@@ -48,7 +50,8 @@ pub(crate) mod servers;
 pub(crate) mod settings;
 mod sheet;
 mod sidebar_top;
-mod signin;
+pub(crate) mod signin;
+pub(crate) mod signin_matrix;
 pub(crate) mod switcher;
 pub(crate) mod threads;
 mod timeline;
@@ -80,10 +83,8 @@ pub fn view(w: &Window, cx: &mut Cx<Window>) -> El {
         onboarding::view(w, screen)
     } else if let Some(browse) = &state.browse {
         browse::view(w, browse)
-    } else if dm_screen == Some(DmScreen::Discover)
-        && let Some(disc) = &state.discover
-    {
-        discover::discover_view(w, disc)
+    } else if dm_screen == Some(DmScreen::Discover) {
+        discover::discover_view(w, state.discover.as_ref())
     } else if let Some(screen) = dm_screen {
         friends::view(w, screen)
     } else {
@@ -113,7 +114,7 @@ pub fn view(w: &Window, cx: &mut Cx<Window>) -> El {
     } else if let Some(search) = search {
         workspace = workspace.child(panels::search(w, search));
     } else if let Some(form) = state.new_thread() {
-        workspace = workspace.child(threads::new_thread_panel(w, form));
+        workspace = workspace.child(new_thread::new_thread_panel(w, form));
     } else if state.aside.is_some() {
         workspace = workspace.child(aside::panel(w));
     } else if let Some(list) = state.thread_list() {

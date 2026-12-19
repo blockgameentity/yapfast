@@ -2,6 +2,9 @@
 //! channel settings, forums, sign-in, discovery and threads.
 
 mod dialogs;
+mod discover;
+mod signin;
+mod threads;
 
 use rune::{Key, KeyEvent, Mods, Runtime};
 
