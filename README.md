@@ -503,6 +503,7 @@ the same libwebrtc archive the Nix shell pins.
 | [Voice](docs/voice.md) | Calls, devices and audio processing |
 | [Languages](docs/i18n.md) | How texts are translated, adding a language, what stays English |
 | [Windows](docs/windows-beta.md) | Packaging, the installer and Windows checks |
+| [Before the rename](docs/legacy.md) | What carries an install from the old name over, and how to remove it |
 | [Measurements](docs/measurements/README.md) | How memory and CPU are measured |
 
 ## License

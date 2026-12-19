@@ -71,7 +71,7 @@ fn a_guests_stdout_never_reaches_the_pipe() {
         });
     }
     let echo = plugin("echo");
-    helper.activate(&echo, "echo.wat", PAGES);
+    helper.activate(&echo, "echo", PAGES);
     helper.wait_for(
         BUDGET,
         "Activated",
@@ -83,7 +83,7 @@ fn a_guests_stdout_never_reaches_the_pipe() {
 fn a_plugin_activates_and_runs_an_event() {
     let mut helper = Helper::start("activate");
     let echo = plugin("echo");
-    helper.activate(&echo, "echo.wat", PAGES);
+    helper.activate(&echo, "echo", PAGES);
     match helper.wait_for(BUDGET, "Activated", |message| {
         matches!(message, FromHelper::Activated { .. })
     }) {
@@ -148,7 +148,7 @@ fn a_plugin_activates_and_runs_an_event() {
 fn a_plugins_calls_and_memory_are_told_to_the_parent() {
     let mut helper = Helper::start("usage");
     let echo = plugin("echo");
-    helper.activate(&echo, "echo.wat", PAGES);
+    helper.activate(&echo, "echo", PAGES);
     helper.wait_for(BUDGET, "Activated", |message| {
         matches!(message, FromHelper::Activated { .. })
     });
@@ -265,7 +265,7 @@ fn a_setting_read_inside_a_hook_is_answered_in_the_same_call() {
             storage: None,
         },
     );
-    helper.activate(&signer, "settings_hook.wat", PAGES);
+    helper.activate(&signer, "settings_hook", PAGES);
     helper.wait_for(BUDGET, "Activated", |message| {
         matches!(message, FromHelper::Activated { .. })
     });
@@ -302,7 +302,7 @@ fn a_setting_read_inside_a_hook_is_answered_in_the_same_call() {
 fn a_spinning_activation_is_cancelled() {
     let mut helper = Helper::start("spin");
     let spin = plugin("spin");
-    helper.activate(&spin, "spin.wat", PAGES);
+    helper.activate(&spin, "spin", PAGES);
     let fault = helper.wait_for_fault(BUDGET, FaultKind::Deadline);
     assert_eq!(fault.kind, FaultKind::Deadline);
 }
@@ -312,7 +312,7 @@ fn an_allocation_past_the_page_limit_is_an_out_of_memory_fault() {
     let mut helper = Helper::start("hog");
     let hog = plugin("hog");
     // 64 pages is 4 MiB, and the fixture grows past whatever it is given.
-    helper.activate(&hog, "hog.wat", 64);
+    helper.activate(&hog, "hog", 64);
     let fault = helper.wait_for_fault(BUDGET, FaultKind::OutOfMemory);
     assert_eq!(fault.kind, FaultKind::OutOfMemory);
 }
@@ -321,7 +321,7 @@ fn an_allocation_past_the_page_limit_is_an_out_of_memory_fault() {
 fn a_trap_is_a_trap_fault() {
     let mut helper = Helper::start("trap");
     let trapped = plugin("trap");
-    helper.activate(&trapped, "trap.wat", PAGES);
+    helper.activate(&trapped, "trap", PAGES);
     let fault = helper.wait_for_fault(BUDGET, FaultKind::Trap);
     assert_eq!(fault.kind, FaultKind::Trap);
 }
@@ -330,7 +330,7 @@ fn a_trap_is_a_trap_fault() {
 fn a_plugin_that_refuses_to_activate_is_a_fault() {
     let mut helper = Helper::start("bad-activate");
     let bad = plugin("bad-activate");
-    helper.activate(&bad, "bad_activate.wat", PAGES);
+    helper.activate(&bad, "bad_activate", PAGES);
     let fault = helper.wait_for_fault(BUDGET, FaultKind::ActivateFailed);
     assert_eq!(fault.kind, FaultKind::ActivateFailed);
 }
@@ -340,12 +340,12 @@ fn a_guest_call_reaches_the_parent_and_is_answered() {
     let mut helper = Helper::start("call");
     let slow = plugin("slow-host");
     // A plugin whose `yf_event` answers nothing, which is what the ABI says an
-    // event call answers: `echo.wat` copies its batch back, and the runtime
+    // event call answers: `echo.luau` copies its batch back, and the runtime
     // refuses that as an answer an event doesn't take, so it would fault while
     // this test waited for its `EventDone`.
     let other = plugin("other");
-    helper.activate(&slow, "slow_host.wat", PAGES);
-    helper.activate(&other, "bad_answer.wat", PAGES);
+    helper.activate(&slow, "slow_host", PAGES);
+    helper.activate(&other, "bad_answer", PAGES);
     for _ in [&slow, &other] {
         helper.wait_for(BUDGET, "Activated", |message| {
             matches!(message, FromHelper::Activated { .. })
@@ -686,7 +686,7 @@ fn the_controls_sample_turns_keys_and_buttons_into_its_calls() {
 fn a_hook_that_answers_nonsense_fails_open() {
     let mut helper = Helper::start("bad-answer");
     let bad = plugin("bad-answer");
-    helper.activate(&bad, "bad_answer.wat", PAGES);
+    helper.activate(&bad, "bad_answer", PAGES);
     helper.wait_for(BUDGET, "Activated", |message| {
         matches!(message, FromHelper::Activated { .. })
     });
@@ -737,7 +737,7 @@ fn a_hook_that_answers_nonsense_fails_open() {
 fn a_hung_hook_is_cancelled_and_the_chain_answers_without_it() {
     let mut helper = Helper::start("hung-hook");
     let hung = plugin("hung-hook");
-    helper.activate(&hung, "spin_hook.wat", PAGES);
+    helper.activate(&hung, "spin_hook", PAGES);
     helper.wait_for(BUDGET, "Activated", |message| {
         matches!(message, FromHelper::Activated { .. })
     });
@@ -809,7 +809,7 @@ fn a_late_host_answer_never_faults_the_input_waiting_for_it() {
     // Unstretched: the 250 ms an input gets is what this is about.
     let mut helper = Helper::start_with_slack("late-input", 1);
     let late = plugin("late-input");
-    helper.activate(&late, "late_input.wat", PAGES);
+    helper.activate(&late, "late_input", PAGES);
     helper.wait_for(BUDGET, "Activated", |message| {
         matches!(message, FromHelper::Activated { .. })
     });
@@ -870,7 +870,7 @@ fn the_json_in_a_hook_is_a_small_part_of_the_round_trip() {
 
     let mut helper = Helper::start("json-cost");
     let echo = plugin("json-cost");
-    helper.activate(&echo, "echo.wat", PAGES);
+    helper.activate(&echo, "echo", PAGES);
     helper.wait_for(BUDGET, "Activated", |message| {
         matches!(message, FromHelper::Activated { .. })
     });
@@ -1344,7 +1344,7 @@ impl Drop for Helper {
 fn a_load_that_waits_a_moment_for_its_activation_is_not_the_end() {
     let mut helper = Helper::start("slow-load");
     let plugin = plugin("echo");
-    helper.load(&plugin, "bad_answer.wat", PAGES);
+    helper.load(&plugin, "bad_answer", PAGES);
     // Longer than the helper's own grace, so this proves the slot is counted as
     // work in progress rather than the exit merely being late.
     std::thread::sleep(Duration::from_secs(3));

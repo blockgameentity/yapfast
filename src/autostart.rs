@@ -147,23 +147,36 @@ mod linux {
     use std::path::{Path, PathBuf};
 
     use super::{Autostart, command_mode};
-    use crate::desktop_entry;
+    use crate::{desktop_entry, legacy};
 
+    /// The mode of Icebreak's entry, or of the one the old name left when there
+    /// is none yet, which `refresh` then replaces.
     pub fn mode() -> Autostart {
-        config().map_or(Autostart::Off, |config| entry_mode(&config))
+        config().map_or(Autostart::Off, |config| {
+            if entry(&config).exists() {
+                entry_mode(&config)
+            } else {
+                mode_of(&legacy::autostart_entry(&config))
+            }
+        })
     }
 
     pub fn write(command: &[String]) -> std::io::Result<()> {
         let config = config().ok_or_else(|| std::io::Error::other("no home folder"))?;
-        write_entry(&config, command)
+        write_entry(&config, command)?;
+        legacy::remove_autostart(&config);
+        Ok(())
     }
 
     pub fn remove() -> std::io::Result<()> {
         match config() {
-            Some(config) => match std::fs::remove_file(entry(&config)) {
-                Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(()),
-                result => result,
-            },
+            Some(config) => {
+                legacy::remove_autostart(&config);
+                match std::fs::remove_file(entry(&config)) {
+                    Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(()),
+                    result => result,
+                }
+            }
             None => Ok(()),
         }
     }
@@ -182,7 +195,11 @@ mod linux {
     /// The entry is there and not turned off, as desktops turn one off
     /// without deleting it.
     fn entry_mode(config: &Path) -> Autostart {
-        let Ok(entry) = std::fs::read_to_string(entry(config)) else {
+        mode_of(&entry(config))
+    }
+
+    fn mode_of(path: &Path) -> Autostart {
+        let Ok(entry) = std::fs::read_to_string(path) else {
             return Autostart::Off;
         };
         if entry.lines().any(|line| {
@@ -241,6 +258,26 @@ mod linux {
         }
 
         #[test]
+        fn an_entry_left_by_the_old_name_is_read_and_replaced() {
+            let config = tempfile::tempdir().unwrap();
+            let old = legacy::autostart_entry(config.path());
+            std::fs::create_dir_all(old.parent().unwrap()).unwrap();
+            // keep-yapfast-start
+            std::fs::write(
+                &old,
+                "[Desktop Entry]\nExec=/opt/Yapfast/yapfast --background\n",
+            )
+            .unwrap();
+            // keep-yapfast-end
+            assert_eq!(mode_of(&old), Autostart::Tray);
+            // Writing Icebreak's own entry takes the old one away.
+            write_entry(config.path(), &["icebreak".to_owned()]).unwrap();
+            legacy::remove_autostart(config.path());
+            assert!(!old.exists());
+            assert_eq!(entry_mode(config.path()), Autostart::Window);
+        }
+
+        #[test]
         fn an_entry_a_desktop_turned_off_is_off() {
             let config = tempfile::tempdir().unwrap();
             write_entry(config.path(), &["icebreak".to_owned()]).unwrap();
@@ -273,12 +310,18 @@ mod windows {
     const APPROVED: &str =
         r"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run";
 
+    /// The mode of Icebreak's value, or of the one the old name left when there
+    /// is none yet, which `refresh` then replaces.
     pub fn mode() -> Autostart {
-        let Some(run) = query(RUN, RRF_RT_REG_SZ) else {
-            return Autostart::Off;
+        let (name, run) = match query_named(RUN, super::NAME, RRF_RT_REG_SZ) {
+            Some(run) => (super::NAME, run),
+            None => match query_named(RUN, crate::legacy::RUN_VALUE, RRF_RT_REG_SZ) {
+                Some(run) => (crate::legacy::RUN_VALUE, run),
+                None => return Autostart::Off,
+            },
         };
         // Its first byte is odd while Task Manager has the entry turned off.
-        let off = query(APPROVED, RRF_RT_REG_BINARY)
+        let off = query_named(APPROVED, name, RRF_RT_REG_BINARY)
             .is_some_and(|approved| approved.first().is_some_and(|byte| byte & 1 == 1));
         if off {
             return Autostart::Off;
@@ -315,23 +358,28 @@ mod windows {
             )
         };
         checked(status)?;
+        // The old name's value is replaced by this one.
+        delete_named(RUN, crate::legacy::RUN_VALUE)?;
+        delete_named(APPROVED, crate::legacy::RUN_VALUE)?;
         // Turning it on here turns it on in Task Manager too.
         delete(APPROVED)
     }
 
     pub fn remove() -> io::Result<()> {
         delete(RUN)?;
-        delete(APPROVED)
+        delete(APPROVED)?;
+        delete_named(RUN, crate::legacy::RUN_VALUE)?;
+        delete_named(APPROVED, crate::legacy::RUN_VALUE)
     }
 
     fn delete(key: &str) -> io::Result<()> {
+        delete_named(key, super::NAME)
+    }
+
+    fn delete_named(key: &str, name: &str) -> io::Result<()> {
         // SAFETY: both NUL-terminated strings live through the registry call.
         let status = unsafe {
-            RegDeleteKeyValueW(
-                HKEY_CURRENT_USER,
-                wide(key).as_ptr(),
-                wide(super::NAME).as_ptr(),
-            )
+            RegDeleteKeyValueW(HKEY_CURRENT_USER, wide(key).as_ptr(), wide(name).as_ptr())
         };
         match status {
             ERROR_FILE_NOT_FOUND => Ok(()),
@@ -340,8 +388,13 @@ mod windows {
     }
 
     /// The entry's value under `key`, if it has one of the `kind` asked for.
+    #[cfg(test)]
     fn query(key: &str, kind: u32) -> Option<Vec<u8>> {
-        let (key, name) = (wide(key), wide(super::NAME));
+        query_named(key, super::NAME, kind)
+    }
+
+    fn query_named(key: &str, name: &str, kind: u32) -> Option<Vec<u8>> {
+        let (key, name) = (wide(key), wide(name));
         let mut size = 0u32;
         // SAFETY: the strings are NUL-terminated and size is writable. Null data
         // requests the required buffer size.
