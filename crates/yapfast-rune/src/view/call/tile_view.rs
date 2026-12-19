@@ -261,7 +261,7 @@ pub fn tile(
         .items_center()
         .child(chip);
     if live {
-        bottom = bottom.child(pill(tr("Live"), look.danger, look.on_danger));
+        bottom = bottom.child(pill(tr("LIVE"), look.danger, look.on_danger));
         let viewers = match slot {
             Slot::OwnScreen => voice
                 .sharing

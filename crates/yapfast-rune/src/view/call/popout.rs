@@ -188,7 +188,7 @@ fn card(w: &Window, tile: &Focus, index: usize, on_top: bool) -> Option<El> {
                 .truncate(),
         );
     if source.live {
-        bar = bar.child(pill(tr("Live"), look.danger, look.on_danger));
+        bar = bar.child(pill(tr("LIVE"), look.danger, look.on_danger));
     }
     if let Some(viewers) = &source.viewers {
         bar = bar.child(text(viewers).font(type_::SMALL).color(look.muted));
