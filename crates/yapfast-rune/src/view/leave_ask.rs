@@ -27,7 +27,7 @@ pub fn leave_question(
         .child(
             col()
                 .key(format!("{prefix}/leaving"))
-                .w(440.0)
+                .w(w.card_width(440.0))
                 .max_w_full()
                 .padding(16.0)
                 .gap(10.0)

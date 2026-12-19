@@ -115,3 +115,13 @@ fn a_panel_page_has_a_back_button() {
     assert!(runtime.find("composer").is_some(), "on the conversation");
     assert!(runtime.find("mobile/panel-bar").is_none());
 }
+
+#[test]
+fn a_card_is_no_wider_than_a_phone() {
+    let runtime = phone();
+    assert_eq!(runtime.state.card_width(900.0), 366.0);
+    assert_eq!(runtime.state.card_width(200.0), 200.0);
+    assert!(runtime.state.card_height(900.0) < 844.0);
+    let wide = preview();
+    assert_eq!(wide.state.card_width(900.0), 900.0);
+}

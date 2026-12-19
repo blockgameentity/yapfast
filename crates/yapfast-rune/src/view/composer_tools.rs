@@ -448,14 +448,8 @@ pub fn poll_modal(w: &Window, draft: &PollDraft) -> El {
         body = body.child(text(msg.to_owned()).font(type_::SMALL).color(look.danger));
     }
 
-    let modal = col()
-        .key("poll-draft/modal")
-        .w(460.0)
-        .h(520.0)
-        .padding(16.0)
+    let modal = super::kit::modal_card(w, "poll-draft/modal", 460.0, 520.0)
         .gap(12.0)
-        .radius(12.0)
-        .fill(look.sidebar)
         .child(header)
         .child(line(look))
         .child(

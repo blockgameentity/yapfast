@@ -249,7 +249,7 @@ pub fn emoji_upload_dialog(w: &Window, page: &EmojiPage) -> El {
     };
     let mut card = col()
         .key("server-settings/emoji-upload-dialog")
-        .w(420.0)
+        .w(w.card_width(420.0))
         .padding(20.0)
         .gap(14.0)
         .radius(10.0)

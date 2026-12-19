@@ -170,7 +170,7 @@ pub fn add_members_dialog(w: &Window, page: &RolesPage) -> El {
 
     let card = col()
         .key("server-settings/role-add-dialog")
-        .w(460.0)
+        .w(w.card_width(460.0))
         .padding(20.0)
         .gap(12.0)
         .radius(10.0)

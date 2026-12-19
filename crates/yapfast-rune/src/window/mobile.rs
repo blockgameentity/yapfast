@@ -94,6 +94,28 @@ impl Window {
         if layout.compact { layout.width } else { wide }
     }
 
+    /// A dialog card's width: `wide` points on the desktop, and on a phone no
+    /// wider than the window less a margin.
+    pub fn card_width(&self, wide: f32) -> f32 {
+        let layout = self.mobile.layout();
+        if layout.compact {
+            wide.min((layout.width - 24.0).max(0.0))
+        } else {
+            wide
+        }
+    }
+
+    /// A dialog card's height, as [`Self::card_width`] is its width.
+    pub fn card_height(&self, wide: f32) -> f32 {
+        let layout = self.mobile.layout();
+        let room = layout.height - layout.inset[0] - layout.inset[2] - 48.0;
+        if layout.compact {
+            wide.min(room.max(0.0))
+        } else {
+            wide
+        }
+    }
+
     /// The same for the channel list, which shares the Home page with the
     /// rail.
     pub fn sidebar_width(&self, wide: f32) -> f32 {

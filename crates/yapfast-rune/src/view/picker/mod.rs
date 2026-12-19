@@ -297,8 +297,8 @@ pub fn modal(w: &Window) -> El {
 
     let card = col()
         .key("picker/modal")
-        .w(MODAL_W)
-        .h(MODAL_H)
+        .w(w.card_width(MODAL_W))
+        .h(w.card_height(MODAL_H))
         .radius(12.0)
         .fill(look.sidebar)
         .child(header)

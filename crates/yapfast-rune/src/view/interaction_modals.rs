@@ -94,14 +94,8 @@ pub fn select_modal(w: &Window, menu: &SelectMenu) -> El {
         ));
     }
 
-    let modal = col()
-        .key("select/modal")
-        .w(420.0)
-        .h(420.0)
-        .padding(16.0)
+    let modal = super::kit::modal_card(w, "select/modal", 420.0, 420.0)
         .gap(10.0)
-        .radius(12.0)
-        .fill(look.sidebar)
         .child(text(title).font(type_::TITLE).color(look.text))
         .child(
             text_input(&w.interactions_ui.select_query, type_::ROW)
@@ -155,14 +149,8 @@ pub fn interaction_modal(w: &Window, modal: &InteractionModal) -> El {
     }
 
     let can_submit = modal.supported && !modal.saving();
-    let box_el = col()
-        .key("bot-modal/container")
-        .w(480.0)
-        .h(480.0)
-        .padding(16.0)
+    let box_el = super::kit::modal_card(w, "bot-modal/container", 480.0, 480.0)
         .gap(12.0)
-        .radius(12.0)
-        .fill(look.sidebar)
         .child(
             row()
                 .w_full()

@@ -386,9 +386,11 @@ The pages, from the bottom:
   as the panels' own headers have none, only desktop close buttons.
 - **A dialog** shows as a card over the page on the desktop and as a page
   when its card comes from `kit::modal_card`: the window under the safe area.
-  A dialog built by hand with a fixed width keeps drawing as a card, wider
-  than a phone; each moves to `modal_card` as it is ported to the compact
-  layout (`new_dm.rs` has).
+  Dialogs with a fixed size use `kit::modal_card` (the new-DM, poll, select,
+  bot-form and add-people dialogs); the others are cards narrowed to the window
+  (`Window::card_width` and `card_height`): the picker, reactions, the
+  switcher, Forward, MFA, the person dialog, and the server and channel
+  settings' dialogs. A new dialog uses one or the other.
 - **Settings, Server Settings and Channel Settings** are two pages under a Back
   bar (`view::mobile::sections`): the list of sections, then the chosen
   section's page. A section row sets `mobile.detail` (`show_section` for

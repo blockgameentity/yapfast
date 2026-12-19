@@ -80,7 +80,7 @@ pub fn view(w: &Window, forwarding: &Forwarding) -> El {
 
     let mut modal = col()
         .key("forward")
-        .w(460.0)
+        .w(w.card_width(460.0))
         .max_h(600.0)
         .padding(16.0)
         .gap(10.0)

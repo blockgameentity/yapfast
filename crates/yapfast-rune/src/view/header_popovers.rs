@@ -307,14 +307,8 @@ pub fn people(w: &Window) -> El {
     };
     let go = (chosen > 0 && !picker.adding)
         .then_some((|w: &mut Window| w.dispatch(Action::AddPeople)) as fn(&mut Window));
-    let mut modal = col()
-        .key("people/modal")
-        .w(420.0)
-        .h(480.0)
-        .padding(16.0)
+    let mut modal = super::kit::modal_card(w, "people/modal", 420.0, 480.0)
         .gap(10.0)
-        .radius(12.0)
-        .fill(look.sidebar)
         .child(header)
         .child(text(detail).font(type_::SMALL).color(look.muted))
         .child(field)

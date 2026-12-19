@@ -118,8 +118,8 @@ pub fn view(w: &Window, window: &ReactionsWindow) -> El {
         );
     let card = col()
         .key("reactions/window")
-        .w(600.0)
-        .h(480.0)
+        .w(w.card_width(600.0))
+        .h(w.card_height(480.0))
         .radius(12.0)
         .fill(look.sidebar)
         .child(head)
