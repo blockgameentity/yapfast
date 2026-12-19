@@ -18,6 +18,8 @@ development and cross-builds:
 - On x86_64 Linux, `nix develop path:./nix#windows` and
   `nix develop path:./nix#windows-arm64` cross-build for Windows x64 and ARM64
   with MSVC. See the [Windows beta guide](windows-beta.md).
+- On x86_64 Linux, `nix develop path:./nix#android` has the Android NDK, SDK
+  build tools, a JDK and Kotlin; see [Android](#android).
 
 The repository's own `flake.nix` builds no shell, only the package that
 `nix profile add github:yapfast/yapfast#yapfast` installs: the Discord-only
@@ -493,6 +495,42 @@ The downloadable package needs none of these tools to run.
 Before accepting the Windows build, check text entry, selection, copy/paste,
 keyboard focus, navigation, both renderers, resizing, normal close, and reopen
 on the tester's actual GPU.
+
+## Android
+
+Android is an x86_64 Linux cross-build. `nix develop path:./nix#android` brings
+everything from Nix: the NDK r27c, platform 35 and build tools 35.0.0 (`aapt2`,
+`d8`, `zipalign`, `apksigner`, for [Rune's packager](https://github.com/anomalyco/rune)),
+JDK 17, Kotlin, `nasm`, `rustup` and LiveKit's Android libwebrtc for each ABI.
+The first entry downloads the SDK, a few GB; the Nix store keeps it. The SDK
+licence is accepted in `nix/flake.nix`, for this shell only.
+
+The shell sets, for `aarch64-linux-android` and `x86_64-linux-android`, the
+NDK's API 26 clang as `CC_<target>`, `CXX_<target>` and the Cargo linker,
+`AR_<target>`, and `BINDGEN_EXTRA_CLANG_ARGS_<target>` with the NDK sysroot.
+`CLANG_PATH` is the NDK's clang, since bindgen asks it for include folders and
+the shell's own clang would answer with the host glibc's. It also sets
+`ANDROID_HOME`, `ANDROID_NDK_HOME` and `ANDROID_NDK_LATEST_HOME`, `JAVA_HOME` and
+`KOTLIN_HOME`, which `rune android build` reads. Its hook runs
+`rustup target add` for both targets, which takes a moment the first time.
+
+The shell leaves `LK_CUSTOM_WEBRTC` unset: webrtc-sys takes one archive in it,
+so a command names the target's. `YAPFAST_ANDROID_WEBRTC_AARCH64` and
+`YAPFAST_ANDROID_WEBRTC_X86_64` hold the two folders, and the Linux archive the
+default shell sets would fail the link.
+
+`scripts/check-android [aarch64|x86_64]...` enters the shell and runs
+`cargo check --locked --profile fast` for `yapfast-core` and `yapfast-discord`
+on each target, or on both without arguments, into `target/android-<triple>`.
+To run another command, set the target's archive, as the script does:
+
+```sh
+nix develop path:./nix#android --command bash -c \
+  'LK_CUSTOM_WEBRTC=$YAPFAST_ANDROID_WEBRTC_AARCH64 cargo check --locked --profile fast --target aarch64-linux-android -p yapfast-core'
+```
+
+Only type checking is covered: nothing links, packages or runs on Android yet,
+and the window crate and the root crate don't build for it.
 
 ## Logs
 
