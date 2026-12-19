@@ -24,6 +24,8 @@ pub struct Ui {
     pub selected: Option<String>,
     /// The picture viewer's zoom.
     pub zoom: crate::view::viewer_zoom::ViewerZoom,
+    /// The day message times were last worked out for.
+    pub day: crate::view::times::Day,
     /// Messages whose body measured taller than fifteen lines, which fold.
     pub long: std::collections::HashSet<String>,
     /// The friend filter of the add-people dialog.
@@ -51,7 +53,7 @@ pub(super) fn escape(w: &mut Window, layer: Layer) -> bool {
 }
 
 /// True when this area changed what the view shows.
-pub(super) fn sync(w: &mut Window, _tx: &mut Tx) -> bool {
+pub(super) fn sync(w: &mut Window, tx: &mut Tx) -> bool {
     let state = w.client.state();
     // A menu about a message that is gone, or a room left, closes.
     let gone = w
@@ -74,8 +76,9 @@ pub(super) fn sync(w: &mut Window, _tx: &mut Tx) -> bool {
         let query = w.areas.messages.people.text.clone();
         w.dispatch(Action::AddPeopleQuery(query));
     }
+    let day = w.sync_day(tx);
     w.reactions_pictures();
-    gone
+    gone || day
 }
 
 /// Pushes this area's overlays over the workspace.
