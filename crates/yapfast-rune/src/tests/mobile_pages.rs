@@ -125,3 +125,63 @@ fn a_card_is_no_wider_than_a_phone() {
     let wide = preview();
     assert_eq!(wide.state.card_width(900.0), 900.0);
 }
+
+#[test]
+fn a_menu_is_a_sheet_from_the_bottom_with_submenus_as_pages() {
+    use crate::view::menu::{Act, Menu, Row};
+    let mut runtime = phone();
+    let mute = Row {
+        submenu: vec![
+            Row::plain(Act::Event, "For 15 minutes"),
+            Row::plain(Act::Event, "Until I turn it back on"),
+        ],
+        ..Row::plain(Act::Event, "Mute Channel")
+    };
+    runtime.state.areas.menus.menu = Some(Menu::new(
+        (10.0, 10.0),
+        "room",
+        vec![Row::plain(Act::Event, "Mark as read"), mute],
+    ));
+    runtime.invalidate();
+    for _ in 0..4 {
+        runtime.frame(1.0 / 60.0);
+    }
+    let [x, y, w, h] = rect(&runtime, "menu/sheet");
+    assert!(
+        x.abs() < 1.0 && (w - 390.0).abs() < 1.0,
+        "across the window"
+    );
+    assert!((y + h - 844.0).abs() < 1.0, "from the bottom: {y}+{h}");
+    assert!(h >= 2.0 * 44.0, "rows are finger sized: {h}");
+    press(&mut runtime, "menu/row/1");
+    assert!(
+        runtime.find("menu/sub-back").is_some(),
+        "the submenu's page"
+    );
+    assert!(runtime.find("menu/sub/1/0").is_some());
+    assert!(runtime.find("menu/row/0").is_none());
+    back(&mut runtime);
+    assert!(
+        runtime.find("menu/row/0").is_some(),
+        "Back leaves the submenu"
+    );
+    back(&mut runtime);
+    assert!(runtime.find("menu/sheet").is_none(), "then closes the menu");
+}
+
+#[test]
+fn a_menu_is_a_pointer_menu_on_the_desktop() {
+    use crate::view::menu::{Act, Menu, Row};
+    let mut runtime = preview();
+    runtime.state.areas.menus.menu = Some(Menu::new(
+        (300.0, 200.0),
+        "room",
+        vec![Row::plain(Act::Event, "Mark as read")],
+    ));
+    runtime.invalidate();
+    for _ in 0..4 {
+        runtime.frame(1.0 / 60.0);
+    }
+    assert!(runtime.find("menu/list").is_some());
+    assert!(runtime.find("menu/sheet").is_none());
+}

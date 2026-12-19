@@ -26,6 +26,14 @@ pub struct Ui {
 
 /// True when this area closed something at `layer`.
 pub(super) fn escape(w: &mut Window, layer: Layer) -> bool {
+    // A submenu on a phone is a page of the sheet: Back leaves it first.
+    if layer == Layer::Overlay
+        && w.compact()
+        && let Some(menu) = w.areas.menus.menu.as_mut()
+        && menu.sub.take().is_some()
+    {
+        return true;
+    }
     layer == Layer::Overlay
         && (w.areas.menus.menu.take().is_some() || crate::view::info_cards::escape(w))
 }

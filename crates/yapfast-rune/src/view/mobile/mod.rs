@@ -21,7 +21,7 @@ use crate::window::{
     mobile::{Layout, Pane, is_compact},
 };
 
-pub use bar::{header, tools};
+pub use bar::{TAP, header, tools};
 pub use pages::sections;
 
 /// Records the window's size and insets for this view and for the handlers

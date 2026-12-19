@@ -94,6 +94,16 @@ impl Window {
         if layout.compact { layout.width } else { wide }
     }
 
+    /// `desktop` points on the desktop, and a finger's 44 on a phone: the
+    /// height of a row or button that is pressed.
+    pub fn tap(&self, desktop: f32) -> f32 {
+        if self.compact() {
+            desktop.max(crate::view::mobile::TAP)
+        } else {
+            desktop
+        }
+    }
+
     /// A dialog card's width: `wide` points on the desktop, and on a phone no
     /// wider than the window less a margin.
     pub fn card_width(&self, wide: f32) -> f32 {

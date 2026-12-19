@@ -398,6 +398,12 @@ The pages, from the bottom:
   (`mobile_detail_back`), then closes the screen. Keybinds and Window are not
   listed on a phone. A server's unsaved changes stay in its draft while its
   list shows, and leaving still nudges the bar once the list is left.
+- **A menu** (`view/menu`) is a sheet from the bottom with the rows across the
+  window, 44 points high; a row's submenu replaces the rows under a Back row,
+  opened by a press and not by hovering, and Back (Escape) leaves it before it
+  closes the menu. The other popovers (the account card, the server menu, the
+  header's bell, the call popups, the info cards) still open beside what they
+  are anchored to.
 
 `view::view` builds the same workspace in both layouts and asks
 `view::mobile` at each piece (`home`, `skip_main`, `frame`), so a feature
