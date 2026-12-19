@@ -154,6 +154,18 @@ on the core’s preview
 Keep each file under 600 lines (`AGENTS.md`): an area grows into a folder
 of modules, as `view/` is, rather than one long file.
 
+## The desktop on Rune
+
+Until the cutover the iced window still takes the root crate's `src/`
+modules through `desktop::Shell`. The Rune window takes each concern from
+Rune (`rune-shell`, `rune-notify`) where it covers it, so the module stays
+only for the iced window and goes with it at the cutover. What each concern
+uses now:
+
+| Concern | The Rune window | `src/` left | Gap |
+|---|---|---|---|
+| Light or dark, reduced motion | `appearance.rs`: `ColorScheme::System`, and what the view reads (`Cx::system_dark`, `Cx::system_reduced_motion`) from Rune's portal watch (GSettings, GTK and `kdeglobals` where there is no portal), the system's own on Windows and macOS, the platform's on iOS and Android | `color_scheme.rs`, `motion.rs`: delete at cutover | none |
+
 ## What it does so far
 
 - Sign-in: linking Discord by QR code (drawn from the core's address once

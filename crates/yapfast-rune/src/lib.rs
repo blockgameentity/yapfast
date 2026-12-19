@@ -8,6 +8,7 @@
 //! something arrived. [`window`] holds the window's state, [`lists`] what the
 //! rail and sidebar list, and [`view`] draws it all.
 
+mod appearance;
 mod area;
 mod away;
 mod client;
@@ -32,7 +33,7 @@ mod tests;
 
 use std::{path::PathBuf, sync::Arc};
 
-use rune::{App, AppSpec, CpuFirst};
+use rune::{App, AppSpec, ColorScheme, CpuFirst};
 use yapfast_core::{application::Action, desktop::Desktop, runtime::BackgroundRuntime};
 
 use crate::{client::Client, prefs::Prefs, window::Window};
@@ -111,6 +112,8 @@ pub fn run(
     // is one; `Window::on_close_request` quits otherwise.
     let mut app = keybinds::hear_keys(App::new(spec))
         .cpu_first(renderer(gpu))
+        // Follows the desktop's light or dark, live (see `appearance`).
+        .color_scheme(ColorScheme::System)
         .keep_running()
         .on_focus(Window::on_focus)
         .on_close_request(Window::on_close_request);

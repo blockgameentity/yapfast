@@ -40,8 +40,8 @@ pub struct Around {
     /// changing neither tells neither.
     tray_shown: Option<(bool, bool)>,
     taskbar: Option<(u64, u32)>,
-    /// Cached desktop reduced-motion preference (avoids querying D-Bus every frame).
-    reduced_motion: bool,
+    /// What the desktop asks of the look, as the view last read it.
+    system: crate::appearance::System,
     /// Decoded custom sound files loaded from `<root>/custom-sounds/`.
     pub(crate) custom_sounds: crate::custom_sounds::CustomSounds,
     /// Last error when decoding or saving a custom sound file.
@@ -64,7 +64,7 @@ impl Default for Around {
             sounds: false,
             tray_shown: None,
             taskbar: None,
-            reduced_motion: false,
+            system: Default::default(),
             custom_sounds: Default::default(),
             custom_sound_error: None,
             pending_link: None,
@@ -110,9 +110,14 @@ impl Around {
         self.handle.is_some()
     }
 
-    /// Cached reduced-motion setting from the desktop environment.
+    /// Whether the desktop asks for less motion.
     pub fn reduced_motion(&self) -> bool {
-        self.reduced_motion
+        self.system.reduced_motion()
+    }
+
+    /// Notes what the desktop asks of the look, as the view runs.
+    pub fn observe<State>(&self, cx: &rune::Cx<State>) {
+        self.system.observe(cx);
     }
 
     /// A notification of Yapfast's own, as an update's: no sound, and
@@ -196,7 +201,6 @@ impl Window {
         };
         self.around.started = true;
         let desktop = self.around.desktop.clone();
-        self.around.reduced_motion = desktop.reduced_motion().unwrap_or(false);
         self.around.custom_sounds = crate::custom_sounds::load(self.client.root());
         desktop.start(tell.clone());
         let root = self.client.root();
