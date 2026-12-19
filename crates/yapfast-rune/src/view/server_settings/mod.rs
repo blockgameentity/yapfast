@@ -21,6 +21,7 @@ mod people;
 mod roles;
 mod soundboard;
 mod state;
+mod stickers;
 mod template;
 
 pub use state::{Drop, ServerSettingsUi};
@@ -96,7 +97,7 @@ pub fn view(w: &Window, core: &ServerSettings) -> El {
             SettingsPage::Bans(page) => moderation::bans(w, page),
             SettingsPage::Roles(page) => roles::roles(w, core, page),
             SettingsPage::Emoji(page) => expressions::emoji(w, core, page),
-            SettingsPage::Stickers(page) => expressions::stickers(w, core, page),
+            SettingsPage::Stickers(page) => stickers::stickers(w, core, page),
             SettingsPage::Soundboard(page) => soundboard::soundboard(w, core, page),
             SettingsPage::Integrations(page) => integrations::integrations(w, core, page),
             SettingsPage::Template(page) => template::template(w, page),
@@ -174,7 +175,7 @@ pub fn view(w: &Window, core: &ServerSettings) -> El {
             layers = layers.child(expressions::emoji_upload_dialog(w, page));
         }
         Some(SettingsPage::Stickers(page)) if page.draft.is_some() => {
-            layers = layers.child(expressions::sticker_dialog(w, page));
+            layers = layers.child(stickers::sticker_dialog(w, page));
         }
         Some(SettingsPage::Soundboard(page)) if page.draft.is_some() => {
             layers = layers.child(soundboard::sound_dialog(w, page));

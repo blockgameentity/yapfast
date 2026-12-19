@@ -168,6 +168,15 @@ of modules, as `view/` is, rather than one long file.
   Channels**, **Friends** and **Requests** screens, **New DM** modal,
   unread/mention marks, DM avatars, voice dock, and the account bar with
   status/custom status popover.
+- The sidebar's server extras (`area/server_admin.rs`, `sidebar_rows.rs`,
+  `view/sidebar_top.rs`, `view/boosts.rs`): a server's pinned channels, its
+  Voice and Text headings where its network has no categories, the voice
+  channels this account doesn't follow under ACTIVE NOW (Show All / Hide
+  Voice Channels), the boost goal, the Events and Server Boosts rows with
+  the boosts dialog, the DM filter, the empty-list notes, and Wave,
+  OFFICIAL and Create invite on rows. The member list's Activity panel is
+  `view/activity.rs`; the MFA prompt keeps Discord's ten-second wait before
+  a backup code (`mfa_left`).
 - The conversation: header with voice/call, Threads, Pins, Members/Profile,
   Search and Inbox controls; global status banners (Discord stopped /
   relink, dismissible notices, voice errors); grouped messages, replies,

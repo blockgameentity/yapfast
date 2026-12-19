@@ -22,6 +22,7 @@ mod pictures;
 mod plugins;
 mod prefs;
 mod pump;
+mod sidebar_rows;
 mod updates;
 mod view;
 mod voice_prefs;

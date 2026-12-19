@@ -214,6 +214,10 @@ fn mfa_modal_switches_methods_handles_backup_warning_and_cancels() {
     assert!(runtime.find("mfa/method/backup").is_some());
     press(&mut runtime, "mfa/method/backup");
     assert!(runtime.find("mfa/confirm-warning").is_some());
+    // Discord holds the button back for ten seconds.
+    for _ in 0..11 {
+        runtime.frame(1.0);
+    }
     press(&mut runtime, "mfa/confirm-warning");
     assert!(runtime.find("mfa/code").is_some());
 

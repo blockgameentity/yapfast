@@ -91,6 +91,8 @@ pub struct ServerSettingsUi {
     pub open: Option<Drop>,
     /// The member on Members whose moderation shows, by id.
     pub menu: Option<String>,
+    /// The role on Roles whose More menu is open, by id.
+    pub role_more: Option<String>,
     pub name: Typed,
     pub description: Typed,
     pub member_search: Typed,

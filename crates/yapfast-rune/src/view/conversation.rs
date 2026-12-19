@@ -261,6 +261,9 @@ pub fn view(w: &Window, members: bool) -> El {
     if let Some(banners) = super::mfa::global_banners(w) {
         conversation = conversation.child(banners);
     }
+    if let Some(banner) = super::onboarding::banner(w) {
+        conversation = conversation.child(banner);
+    }
     if let Some(banner) = super::voice::incoming_banner(w) {
         conversation = conversation.child(banner);
     }

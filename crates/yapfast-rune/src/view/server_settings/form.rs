@@ -348,3 +348,26 @@ pub fn pager(look: &Look, key: &str, page: usize, pages: usize, go: fn(usize) ->
             "next",
         ))
 }
+
+/// A compact button that only presses while `enabled`; dimmed otherwise.
+pub fn gated(
+    enabled: bool,
+    look: &Look,
+    key: impl Into<String>,
+    label: impl Into<String>,
+    kind: crate::view::kit::Kind,
+    press: impl Fn(&mut Window) + 'static,
+) -> El {
+    if enabled {
+        return crate::view::kit::small_button(look, key, label, kind, press);
+    }
+    let label = label.into();
+    row()
+        .key(key.into())
+        .h(30.0)
+        .px(10.0)
+        .center()
+        .radius(6.0)
+        .fill(look.raised.alpha(0.5))
+        .child(text(label).font(type_::SMALL).color(look.muted))
+}

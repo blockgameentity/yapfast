@@ -104,7 +104,7 @@ pub fn view(w: &Window) -> El {
     let list = if count == 0 {
         let status = match &state.members {
             Some(Err(error)) => *error,
-            Some(Ok(_)) => tr("Members"),
+            Some(Ok(_)) => tr("No one else has joined yet."),
             None => tr("Loading..."),
         };
         text(status.to_owned())
@@ -159,6 +159,9 @@ pub fn view(w: &Window) -> El {
                 .child(text(tr("Members")).font(type_::TITLE).color(look.text)),
         )
         .child(super::kit::line(look));
+    if let Some(activity) = super::activity::panel(w) {
+        panel = panel.child(activity);
+    }
     if let Some(bar) = member_menu(w) {
         panel = panel.child(bar).child(super::kit::line(look));
     }
