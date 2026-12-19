@@ -31,6 +31,7 @@ mod keybinds;
 mod links;
 mod lists;
 mod look;
+mod native;
 mod notify;
 mod pictures;
 mod placement;
@@ -69,7 +70,10 @@ use crate::{client::Client, prefs::Prefs, window::Window};
 #[cfg(desktop)]
 pub use crash_dialog::show as show_crash_dialog;
 #[cfg(desktop)]
+pub use desktop::release_discord_links;
+#[cfg(desktop)]
 pub use instance::{claim_instance, instance_id, release_instance};
+pub use links::link_to_open;
 pub use updates::{Build, Exit};
 
 /// The app's spec: its title and size, its fonts and its hooks, which the tests
@@ -186,6 +190,13 @@ pub fn run(
     if options.background {
         app = app.windowless();
     }
+    // The window's own handle, for what only it can do (`native`): flashing the
+    // taskbar, and blur behind it on X11.
+    let window_handle = app.handle();
+    app = app.on_window(move |window| {
+        let window = window.clone();
+        window_handle.update(move |w, _| w.window_made(window));
+    });
     // Scroll speed: Rune takes the wheel's line when the app is made.
     if let Some(line) = apply::wheel_line(&prefs) {
         app = app.wheel_line(line);

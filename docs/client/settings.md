@@ -252,7 +252,7 @@ place leads to the page and no further.
   Contrast, Always underline links and Minimum notification duration aren't
   there; its Display Name Styles is Appearance's Show name styles.
 - Notifications: desktop notifications, what they show of a message and,
-  on Windows, the taskbar's flash.
+  on Windows, the taskbar's flash (`native.rs`: it starts when a message arrives while Yapfast isn't in front, and stops when the window is focused).
 - Sounds has a dropdown for the sound set (which
   plays a sound when chosen), Event volume, each sound's own volume with
   its play button, and Custom sound set, off until turned on. With it on,
@@ -358,8 +358,8 @@ place leads to the page and no further.
   using the computer (`away.rs`): a key, a click or the
   wheel in the window counts, and so does any input anywhere on the
   computer, as Discord's client reads it from the system (Rune's system idle time and, on Linux,
-  `src/idle.rs`: on Wayland the compositor's idle notification, else
-  GNOME's idle monitor; on X11 the screensaver extension); once nobody has for 15 s, Discord hears since when, with
+  `src/idle.rs`: on Wayland the compositor's idle notification;
+  on X11 the screensaver extension; GNOME and KDE answer through Rune); once nobody has for 15 s, Discord hears since when, with
   idle while away, and goes AFK and idle on its own clock, and moving
   pictures hold still until someone is back. A build that can't ask the
   system counts the window's input alone. While nobody is using the computer, the system's idle time is read every

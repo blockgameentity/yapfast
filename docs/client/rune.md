@@ -129,12 +129,21 @@ on the core’s preview
   hands over `room\u{1f}button`. The core's `Desktop::tray` and
   `Desktop::notifier` (and the `Tray` and `Notifier` traits) remain only as the
   seam the tests' fake desktop uses, with no window; the root crate's `Shell`
-  doesn't implement them. Limits: a menu pick has no activation token, so
-  Open from the menu can't focus a Wayland window, though clicking the icon
-  can; a toast left in the notification centre after Yapfast quit does not
-  start it (that needs `Identity::activation("yapfast")` and the installer's
-  or Settings' scheme registration, with `rune_notify::click_from_url` on the
-  link `--open-link` hands over).
+  doesn't implement them. On Windows `notify::identity` adds
+  `Identity::activation("yapfast")`, so a toast left in the notification
+  centre after Yapfast quit starts it: the click is a
+  `yapfast://notification/<id>?room=…` link, which `rune_notify::register`
+  points at this program (it replaces the installer's `--open-link "%1"`
+  command with `"%1"`, which `main` reads the same). The link takes the
+  first start's `Options::open_link`, or `on_open_url` in a running one
+  (`links::link_to_open`), and waits for Discord like a Discord link
+  (`Window::open_pending_link`), then opens what a click does
+  (`notify::room_of_link`). Limits: Linux's servers hand a click only to the
+  process that posted it, so a click after quitting can't carry the room; and
+  a menu pick has no activation token, so Open from the menu can't focus a
+  Wayland window, though clicking the icon can (Rune's `TrayEvent::Menu`
+  carries none, and a window closed into the tray has no surface to ask for
+  one with).
 - `updates.rs` looks for releases at start and
   every six hours with Check for updates on (a wake on Rune's clock, not a
   timer thread), on Check now and the tray's Check for updates, and tells
@@ -242,10 +251,10 @@ covers it, and the rest from the root crate's `src/` modules through
 | Concern | Where it lives | Notes |
 |---|---|---|
 | Light or dark, reduced motion | `appearance.rs`: `ColorScheme::System`, and what the view reads (`Cx::system_dark`, `Cx::system_reduced_motion`) from Rune's portal watch (GSettings, GTK and `kdeglobals` where there is no portal), the system's own on Windows and macOS, the platform's on iOS and Android | |
-| Starting at sign-in | `autostart.rs`: `rune::login_item` writes the entry (Linux `<app id>.desktop`; Windows the `Run` value `Yapfast`); the root crate's `src/autostart.rs` (`mode()`, `refresh()`) stays, and `main` still refreshes the entry each start | Rune says an entry is there, not its arguments, so the tray mode is kept in `layout.json` (`autostart_tray`); an entry with none yet is read once through `Desktop::autostart`. Flatpak's Background portal has no status query, so there the page is hidden |
+| Starting at sign-in | `autostart.rs`: `rune::login_item` writes the entry (Linux `<app id>.desktop`; Windows the `Run` value `Yapfast`); `refresh_autostart` rewrites an entry that is on with this start's path; on Windows enabling also clears Task Manager's `StartupApproved` off (`windows-registry`, which Rune doesn't) | Rune says an entry is there, not its arguments, so the tray mode is kept in `layout.json` (`autostart_tray`); an entry with none yet is read once from the entry itself (`autostart/legacy.rs`: the `Exec` line through `freedesktop-desktop-entry`, or the `Run` value). Flatpak's Background portal has no status query, so there the page is hidden |
 | Launcher and taskbar badge | `rune::taskbar::set_app_badge` | |
 | Crash dialog | `crash_dialog.rs`: `rune::MessageDialog` (AppKit's alert, Windows' task dialog, `zenity` or `kdialog` on Linux). `src/crash.rs` saves the report, then calls `yapfast_rune::show_crash_dialog` in the failing process, once the window ended, with no child process | Where the system has no dialog (Linux without either helper, no display, a headless run) only the report and the log are left. Rune opens a link only from a window, so the dialog names the bug report's page and offers the report's folder. `App::on_panic` recovers a panic in a window's view in the canvas, not a failed process, so it isn't this |
-| Blur behind a see-through window | `see_through.rs`: `Tx::set_window_transparent` and `WindowBackdrop` (Wayland `ext-background-effect-v1` with KDE's blur as the older one; Windows 11 Acrylic, Mica, Mica Alt), asked from Appearance's `see_through` in `layout.json`, and at start in `WindowOptions` so the window isn't made again | X11's `_KDE_NET_WM_BLUR_BEHIND_REGION` isn't Rune's, so an X11 window stays solid. The grounds' alpha and the frost are drawn by the themes area, which reads `Prefs::see_through` |
+| Blur behind a see-through window | `see_through.rs`: `Tx::set_window_transparent` and `WindowBackdrop` (Wayland `ext-background-effect-v1` with KDE's blur as the older one; Windows 11 Acrylic, Mica, Mica Alt), asked from Appearance's `see_through` in `layout.json`, and at start in `WindowOptions` so the window isn't made again | On X11 `native.rs` sets KWin's `_KDE_NET_WM_BLUR_BEHIND_REGION` through `x11rb` (the window id from `WindowHandle::with_raw_handle`, handed over by `App::on_window`), where the window manager lists it. The grounds' alpha and the frost are drawn by the themes area, which reads `Prefs::see_through` |
 | Window icon | `rune::set_app_icon` with the PNG the root crate's `src/icon.rs` draws from the SVG, a theme's colours or a picture (`Desktop::window_icon_png`) | Rune carries an icon only on windows opened after the call, so a changed Appearance icon shows from the next window. `src/icon.rs` also draws the tray's frames and the notification's PNG |
 | Restart | `Exit::Restart` and `Exit::Update` end the window; `src/rune_window.rs` then calls `src/relaunch.rs` | The restart starts after the window has released the data folder. It drops `--open-link`, `--renderer` and `--background` (it follows the setting and shows the window), keeps `--default-theme` and `--theme-dev`, and adds `--no-plugins` in safe mode |
 | Window placement | `placement.rs`, `area/display.rs` | `App::on_placement` hears where the window is (Windows, macOS, X11), kept in `layout.json` under `placement` a moment after it stops changing; `App::window_placement` puts it back, and Rune itself drops a position no connected display shows and keeps the size. Wayland tells no place, so only the size is kept there (from the view's size and scale) |
@@ -292,8 +301,7 @@ Saved by Settings and not read by the Rune window yet, with why:
   other people's profile cosmetics (`profile_effects`,
   `decorations`, `nameplates`, `moving_cosmetics`, `name_styles`,
   `name_colours`, `server_tags`, `profile_frames`, `badges`,
-  `profile_backgrounds`, `card_connections`) and the taskbar's flash on
-  Windows (`flash_taskbar`): each belongs to a feature the Rune view
+  `profile_backgrounds`, `card_connections`) : each belongs to a feature the Rune view
   doesn't have yet, and its row on Settings only keeps the choice.
 
 ## What it does so far
@@ -559,13 +567,11 @@ Settings → Window → "Open Discord links in Yapfast" claims `discord:` and
 handler back with `restore_url_scheme` when turned off. The tokens Rune
 returns wait in `url-scheme-previous` in the data folder.
 
-`src/protocol.rs` stays in the root crate. A claim an older build made kept
-nothing of Rune's, so turning it off from the window goes through
-`protocol` (`Desktop::set_discord_links` and `give_back` in `desktop/scheme.rs`);
-`protocol::refresh` runs at start; and `--release-discord-links`, which the
-Windows installer (`packaging/windows/yapfast.iss`) runs on uninstall, gives
-`discord:` links back through it. `main.rs` also keeps `--open-link` and its
-Windows quoting.
+`--release-discord-links`, which the Windows installer
+(`packaging/windows/yapfast.iss`) runs on uninstall, gives `discord:` links
+back from the kept tokens without a window (`desktop/release.rs`, through
+`rune_shell`'s window-less scheme dispatch). `main.rs` keeps `--open-link` and
+its Windows quoting.
 
 To try it under `scripts/ui-session`: start it with `--discord` (the preview
 never claims the folder), then `do 'again LINK'` starts a

@@ -225,17 +225,6 @@ pub trait Desktop: Send + Sync {
     fn save_icon(&self, _root: &Path, _target: IconTarget, _png: &[u8]) -> Result<(), String> {
         Err("Custom icons are unavailable.".into())
     }
-    /// How Yapfast starts when the person signs in; none where it can't.
-    fn autostart(&self) -> Option<Autostart> {
-        None
-    }
-    /// Whether `discord:` links open here; none where they can't.
-    fn discord_links(&self, _root: &Path) -> Option<bool> {
-        None
-    }
-    fn set_discord_links(&self, _root: &Path, _on: bool) -> Result<(), String> {
-        Err("this build can't open Discord links".into())
-    }
     /// How long since anyone last pressed a key, moved the pointer or clicked
     /// anywhere on the computer, as Discord's client reads
     /// `powerMonitor.getSystemIdleTime`; none where this build can't tell,
