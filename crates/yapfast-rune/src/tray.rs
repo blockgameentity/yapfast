@@ -9,7 +9,7 @@
 use std::{
     cell::{Cell, RefCell},
     path::{Path, PathBuf},
-    sync::{Arc, Mutex, PoisonError},
+    sync::Arc,
 };
 
 use rune::{TrayEvent, TrayIcon, TrayItem, TraySpec};
@@ -17,6 +17,8 @@ use yapfast_core::{
     desktop::{Desktop, Heard, IconChoice, IconTarget, Tell, TrayChoice},
     i18n::tr,
 };
+
+use crate::activation::Token;
 
 /// The sizes the icon is drawn at; the host picks the nearest.
 const SIZES: &[u32] = if cfg!(windows) {
@@ -32,22 +34,6 @@ const DISCONNECT: &str = "disconnect";
 const CHECK_FOR_UPDATES: &str = "check-for-updates";
 const RESTART: &str = "restart";
 const QUIT: &str = "quit";
-
-/// The xdg-activation token of the tray or notification click that's
-/// opening the window, which lets a Wayland window come to the front.
-#[derive(Default)]
-pub struct Token(Mutex<Option<String>>);
-
-impl Token {
-    pub fn set(&self, token: &str) {
-        *self.0.lock().unwrap_or_else(PoisonError::into_inner) = Some(token.to_owned());
-    }
-
-    /// The token of the click that asked for the window, once.
-    pub fn take(&self) -> Option<String> {
-        self.0.lock().unwrap_or_else(PoisonError::into_inner).take()
-    }
-}
 
 /// Puts Yapfast's icon in the tray, telling `tell` what the person picks.
 /// None where there's no tray or its icon can't be drawn.

@@ -54,6 +54,7 @@ pub struct Prefs {
     /// asked to draw behind the window (`see_through`).
     pub see_through: crate::see_through::SeeThrough,
     /// Whether the sign-in entry starts Yapfast in the tray (`autostart`).
+    #[cfg_attr(not(desktop), allow(dead_code))]
     pub autostart_tray: Option<bool>,
     /// Tell Discord when the user is idle/away.
     pub show_idle: bool,
@@ -357,6 +358,7 @@ impl Prefs {
         self.set_bool("notifications", on);
     }
 
+    #[cfg_attr(not(desktop), allow(dead_code))]
     pub fn set_autostart_tray(&mut self, on: bool) {
         self.autostart_tray = Some(on);
         self.set_bool("autostart_tray", on);

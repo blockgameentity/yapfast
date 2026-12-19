@@ -20,7 +20,7 @@ use yapfast_core::{
     i18n::tr,
 };
 
-use crate::tray::Token;
+use crate::activation::Token;
 
 /// The user-info key a notification carries its conversation under.
 const ROOM: &str = "room";

@@ -8,18 +8,23 @@
 //! something arrived. [`window`] holds the window's state, [`lists`] what the
 //! rail and sidebar list, and [`view`] draws it all.
 
+mod activation;
 mod appearance;
 mod area;
+#[cfg_attr(desktop, path = "autostart.rs")]
+#[cfg_attr(not(desktop), path = "autostart_unsupported.rs")]
 mod autostart;
 mod away;
 mod client;
 mod clipboard;
 mod control_file;
+#[cfg(desktop)]
 mod crash_dialog;
 mod custom_sounds;
 mod desktop;
 mod dialogs;
 mod idle;
+#[cfg(desktop)]
 mod instance;
 mod keybinds;
 mod links;
@@ -33,6 +38,8 @@ mod pump;
 mod see_through;
 mod sidebar_rows;
 mod staging;
+#[cfg_attr(desktop, path = "tray.rs")]
+#[cfg_attr(not(desktop), path = "tray_unsupported.rs")]
 mod tray;
 mod updates;
 mod view;
@@ -49,7 +56,9 @@ use yapfast_core::{application::Action, desktop::Desktop, runtime::BackgroundRun
 
 use crate::{client::Client, prefs::Prefs, window::Window};
 
+#[cfg(desktop)]
 pub use crash_dialog::show as show_crash_dialog;
+#[cfg(desktop)]
 pub use instance::{claim_instance, instance_id, release_instance};
 pub use updates::{Build, Exit};
 

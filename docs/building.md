@@ -520,7 +520,7 @@ so a command names the target's. `YAPFAST_ANDROID_WEBRTC_AARCH64` and
 default shell sets would fail the link.
 
 `scripts/check-android [aarch64|x86_64]...` enters the shell and runs
-`cargo check --locked --profile fast` for `yapfast-core` and `yapfast-discord`
+`cargo check --locked --profile fast` for `yapfast-core`, `yapfast-discord` and `yapfast-rune`
 on each target, or on both without arguments, into `target/android-<triple>`.
 To run another command, set the target's archive, as the script does:
 
@@ -530,7 +530,9 @@ nix develop path:./nix#android --command bash -c \
 ```
 
 Only type checking is covered: nothing links, packages or runs on Android yet,
-and the window crate and the root crate don't build for it. libwebrtc has no
+and the root crate doesn't build for it. `yapfast-rune` has the `desktop` cfg
+(its `build.rs`: every target but Android and iOS) for what only a desktop has:
+the tray, single instance, the crash dialog and starting at sign-in. libwebrtc has no
 screen capture there, so `yapfast-core` lists no screen or window to share and
 fails to start one; a camera is all it can share.
 `directories` gives no data folder on Android, so an Android entry point calls
