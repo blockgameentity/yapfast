@@ -151,3 +151,69 @@ pub fn choices(
     }
     list
 }
+
+/// Discord's bar over a form that changed: Reset and Save Changes.
+pub fn unsaved_bar(
+    look: &Look,
+    key: &str,
+    saving: bool,
+    may_reset: bool,
+    may_save: bool,
+    undo: fn(&mut Window),
+    save: fn(&mut Window),
+) -> El {
+    let label = if saving {
+        tr("Saving...")
+    } else {
+        tr("Save Changes")
+    };
+    let mut save_button = row()
+        .key(format!("{key}/save"))
+        .role("button")
+        .label(label)
+        .focusable(may_save)
+        .h(34.0)
+        .px(16.0)
+        .center()
+        .radius(6.0)
+        .fill(rgb(0x248046).alpha(if may_save { 1.0 } else { 0.5 }))
+        .child(text(label.to_owned()).font(type_::ROW).color(rgb(0xffffff)));
+    if may_save {
+        save_button = save_button.on_press(save);
+    }
+    let mut reset = row()
+        .key(format!("{key}/reset"))
+        .role("button")
+        .label(tr("Reset"))
+        .focusable(may_reset)
+        .h(34.0)
+        .px(16.0)
+        .center()
+        .radius(6.0)
+        .fill(look.raised)
+        .child(
+            text(tr("Reset").to_owned())
+                .font(type_::ROW)
+                .color(look.text),
+        );
+    if may_reset {
+        reset = reset.hover(look.hover).on_press(undo);
+    }
+    row()
+        .key(key.to_owned())
+        .w_full()
+        .padding(12.0)
+        .gap(10.0)
+        .items_center()
+        .radius(8.0)
+        .fill(look.rail)
+        .child(
+            text(tr("Careful — you have unsaved changes!").to_owned())
+                .font(type_::NAME)
+                .color(look.text)
+                .grow(1.0)
+                .truncate(),
+        )
+        .child(reset)
+        .child(save_button)
+}

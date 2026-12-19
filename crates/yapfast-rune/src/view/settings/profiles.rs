@@ -1,9 +1,9 @@
-//! Profiles: per-server profiles and the profile switcher.
+//! Profiles: the editor of this account's profile, main or per server.
 
-use rune::{El, col};
+use rune::El;
 
 use crate::window::Window;
 
-pub(super) fn page(_w: &Window) -> El {
-    col().w_full().gap(12.0)
+pub(super) fn page(w: &Window) -> El {
+    crate::view::profile_editor::page(w)
 }

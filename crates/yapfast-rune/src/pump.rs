@@ -32,6 +32,8 @@ pub enum Inbound {
     Link(Progress),
     /// A picture chosen in the system's file dialog for a server's settings.
     Picked(ServerPicture, PathBuf),
+    /// A picture chosen for the account's own profile.
+    ProfilePicked(yapfast_core::chat::ProfilePicture, PathBuf),
     /// An audio file chosen in the system's file dialog for the server soundboard.
     PickedSound(PathBuf),
     /// A custom app sound decoded and saved off the UI thread.
@@ -232,6 +234,37 @@ impl Pump {
             if let Some(file) = chosen
                 && sender
                     .send((0, Inbound::Picked(kind, file.path().to_owned())))
+                    .is_ok()
+            {
+                waker();
+            }
+        }));
+    }
+
+    /// The system's file dialog for this account's avatar or banner; what
+    /// is chosen comes back as [`Inbound::ProfilePicked`].
+    pub fn pick_profile_picture(
+        &mut self,
+        runtime: &BackgroundRuntime,
+        kind: yapfast_core::chat::ProfilePicture,
+    ) {
+        let Some(waker) = self.waker.clone() else {
+            return;
+        };
+        let sender = self.sender.clone();
+        self.picking = Some(runtime.spawn(async move {
+            let title = match kind {
+                yapfast_core::chat::ProfilePicture::Avatar => tr("Change Avatar"),
+                yapfast_core::chat::ProfilePicture::Banner => tr("Change Banner"),
+            };
+            let chosen = rfd::AsyncFileDialog::new()
+                .set_title(title)
+                .add_filter(tr("Pictures"), &["png", "jpg", "jpeg", "gif", "webp"])
+                .pick_file()
+                .await;
+            if let Some(file) = chosen
+                && sender
+                    .send((0, Inbound::ProfilePicked(kind, file.path().to_owned())))
                     .is_ok()
             {
                 waker();
@@ -491,6 +524,7 @@ impl Pump {
             let current = match inbound {
                 Inbound::Link(_) => self.link_generation,
                 Inbound::Picked(..)
+                | Inbound::ProfilePicked(..)
                 | Inbound::PickedSound(_)
                 | Inbound::CustomSound(..)
                 | Inbound::Attached(..)

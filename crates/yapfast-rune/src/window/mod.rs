@@ -206,6 +206,10 @@ impl Window {
                     self.client
                         .dispatch(Action::PickServerPicture { kind, path });
                 }
+                Inbound::ProfilePicked(kind, path) => {
+                    self.client
+                        .dispatch(Action::PickProfilePicture { kind, path });
+                }
                 Inbound::PickedSound(path) => {
                     self.client.dispatch(Action::Soundboard(
                         yapfast_core::application::SoundInput::PickFile(path),

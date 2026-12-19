@@ -138,3 +138,51 @@ fn the_mic_toggles_how_the_next_call_joins() {
     escape(&mut runtime);
     assert_eq!(runtime.state.areas.profile.device_menu, None);
 }
+
+#[test]
+fn connected_apps_lists_links_and_confirms_before_unlinking() {
+    use yapfast_core::chat::{AuthorizedApp, LinkedAccount};
+    let mut runtime = preview();
+    {
+        let state = &mut runtime.state.client.app.state;
+        state.preview = false;
+        state.account = Some("me".into());
+        state.discord_linked = true;
+        state.connected_apps.accounts = vec![LinkedAccount {
+            id: "7".into(),
+            kind: "spotify".into(),
+            name: "Listener".into(),
+            has_activity: true,
+            ..Default::default()
+        }];
+        state.connected_apps.apps = vec![AuthorizedApp {
+            id: "app1".into(),
+            name: "Some Bot".into(),
+            permissions: vec!["Read".into()],
+            ..Default::default()
+        }];
+    }
+    runtime
+        .state
+        .open_settings_on(crate::view::settings::Section::ConnectedApps);
+    settle(&mut runtime);
+    assert!(runtime.find("settings").is_some(), "settings");
+    assert!(
+        runtime.find("apps/profile/spotify/7").is_some(),
+        "profile switch"
+    );
+    assert!(runtime.find("apps/link/steam").is_some(), "grid");
+    assert!(runtime.find("apps/profile/spotify/7").is_some());
+    assert!(runtime.find("apps/status/spotify/7").is_some());
+    press(&mut runtime, "apps/disconnect/spotify/7");
+    assert!(runtime.find("apps/unlink/yes").is_some());
+    press(&mut runtime, "apps/unlink/cancel");
+    assert!(runtime.find("apps/unlink/yes").is_none());
+    // The card is below the window's fold: its state is set, not pressed.
+    runtime.state.areas.profile.apps.expanded = Some("app1".into());
+    settle(&mut runtime);
+    assert!(runtime.find("apps/deauthorize/app1").is_some());
+    runtime.state.areas.profile.apps.confirming = Some("app1".into());
+    settle(&mut runtime);
+    assert!(runtime.find("apps/deauthorize-sure/yes").is_some());
+}

@@ -5,7 +5,7 @@
 mod about;
 mod accessibility;
 pub(crate) mod account;
-mod connected_apps;
+pub(crate) mod connected_apps;
 mod desktop;
 mod discord;
 mod games;
@@ -14,7 +14,7 @@ mod language_time;
 mod pages;
 #[cfg(feature = "plugins")]
 mod plugins;
-mod profiles;
+pub(crate) mod profiles;
 mod sounds;
 mod themes;
 mod voice;

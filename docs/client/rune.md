@@ -227,6 +227,19 @@ of modules, as `view/` is, rather than one long file.
   found, an update's progress, the release's notes, Update and restart,
   View release, Skip this version, Check now, Check for updates and
   nightlies, and Yapfast's links.
+- Your account: the footer card opens the account popover (status, custom
+  status dialog, Switch Accounts, Copy User ID, User Settings), Manage
+  Accounts, and the mic and headphone carets open a device menu
+  (`view/status/`, `accounts.rs`, `device_menu.rs`). Settings → My Account
+  shows the username dialog and sign-out; Connected Apps links services,
+  turns their profile and status display on, and deauthorizes apps after
+  asking; Profiles (and Edit Profile on the popover) is the profile editor
+  in `view/profile_editor/`: the card with its styles column, the Server Tag
+  picker, unsaved-changes bar, Settings' tabs and per-server profiles, and the
+  Display Name Style window (`view/name_style.rs`). Pictures come from the
+  system file dialog through the pump (`Inbound::ProfilePicked`). The editor
+  takes a hex code for the banner and name colours where iced has a colour
+  pad.
 
 The fake Discord server with `--extra 100 --images 3` supplies an image
 for every third extra message in the general channel.

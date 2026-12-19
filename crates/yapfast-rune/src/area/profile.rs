@@ -7,7 +7,11 @@ use crate::{
     view::{
         accounts::{self, Accounts},
         device_menu,
-        settings::account::{self as account_page, UsernameDraft},
+        profile_editor::{self, EditorUi},
+        settings::{
+            account::{self as account_page, UsernameDraft},
+            connected_apps::{self, AppsUi},
+        },
         status::editor::{self as status_editor, Draft},
     },
     window::Window,
@@ -27,12 +31,21 @@ pub struct Ui {
     pub password_text: TextEdit,
     /// The account footer's input (true) or output device menu.
     pub device_menu: Option<bool>,
+    /// Settings' Connected Apps.
+    pub apps: AppsUi,
+    /// The profile editor: its fields, its card and the name style window.
+    pub editor: EditorUi,
 }
 
 /// True when this area closed something at `layer`.
 pub(super) fn escape(w: &mut Window, layer: Layer) -> bool {
     match layer {
-        Layer::Dialog => account_page::escape(w) || status_editor::escape(w) || accounts::escape(w),
+        Layer::Dialog => {
+            profile_editor::escape(w)
+                || account_page::escape(w)
+                || status_editor::escape(w)
+                || accounts::escape(w)
+        }
         Layer::Overlay => false,
         Layer::Menu => device_menu::escape(w),
     }
@@ -43,11 +56,14 @@ pub(super) fn sync(w: &mut Window, _tx: &mut Tx) -> bool {
     let mut changed = status_editor::sync(w);
     changed |= accounts::sync(w);
     changed |= account_page::sync(w);
+    changed |= connected_apps::sync(w);
+    changed |= profile_editor::sync(w);
     changed
 }
 
 /// Pushes this area's overlays over the workspace.
 pub(super) fn overlays(w: &Window, out: &mut Vec<El>) {
+    profile_editor::overlays(w, out);
     out.extend(accounts::dialog(w));
     out.extend(status_editor::dialog(w));
     out.extend(account_page::username_dialog(w));
