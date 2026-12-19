@@ -281,9 +281,9 @@ uses now:
   private switch, first message, the leave question), and the Forum channel
   view with its Sort & View menu, tag filters, list or gallery cards, the
   New Post form with tags and guidelines, and the post bar.
-- Voice & Calls: voice dock with Mute/Deafen/Disconnect controls, voice
-  stage with participants and Voice/Chat toggle, incoming DM call banner
-  (Accept/Decline), and voice channel switch confirmation modal.
+- Voice & Calls: the dock, the stage, its controls, the popups that open from
+  them, a DM's call over its messages, the incoming call card and the voice
+  channel switch modal. `docs/client/calls.md` has the Rune section.
 - Server lifecycle & Discovery: Create Server, Join Server (with invite
   lookup & preview), Invite People, Leave Server/Group, Channel create /
   duplicate / delete modals, Server Discovery search/categories, Browse
