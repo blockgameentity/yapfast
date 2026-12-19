@@ -18,6 +18,8 @@ mod embed;
 pub(crate) mod forum;
 mod forward;
 pub(crate) mod friends;
+mod header;
+pub(crate) mod header_popovers;
 pub(crate) mod inbox;
 mod interaction_modals;
 pub(crate) mod interactions;

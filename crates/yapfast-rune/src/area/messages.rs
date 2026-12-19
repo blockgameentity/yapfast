@@ -1,12 +1,13 @@
 //! Messages: the right-click menu of a message, who reacted (and who
-//! voted), the reaction picker and the timeline's lines around the rows.
+//! voted), the reaction picker, the timeline's lines around the rows, and
+//! what the header's bell and add-friends buttons open.
 
-use rune::{El, Tx};
+use rune::{El, TextEdit, Tx};
 use yapfast_core::application::Action;
 
 use super::Layer;
 use crate::{
-    view::{message_menu, reactions},
+    view::{header_popovers, message_menu, reactions},
     window::Window,
 };
 
@@ -15,16 +16,27 @@ use crate::{
 pub struct Ui {
     /// The message menu, while it's open.
     pub menu: Option<message_menu::Menu>,
+    /// The header bell's popover is open.
+    pub bell: bool,
+    /// The friend filter of the add-people dialog.
+    pub people: TextEdit,
 }
 
 /// True when this area closed something at `layer`.
 pub(super) fn escape(w: &mut Window, layer: Layer) -> bool {
     match layer {
+        Layer::Dialog if w.client.state().add_people.is_some() => {
+            w.dispatch(Action::CloseAddPeople);
+            true
+        }
         Layer::Dialog if w.client.state().reactions.is_some() => {
             w.dispatch(Action::CloseReactions);
             true
         }
-        Layer::Menu => w.areas.messages.menu.take().is_some(),
+        Layer::Menu => {
+            let bell = std::mem::take(&mut w.areas.messages.bell);
+            w.areas.messages.menu.take().is_some() || bell
+        }
         _ => false,
     }
 }
@@ -42,6 +54,17 @@ pub(super) fn sync(w: &mut Window, _tx: &mut Tx) -> bool {
     if gone {
         w.areas.messages.menu = None;
     }
+    // The people dialog starts empty each time it opens.
+    if state.add_people.is_none() && !w.areas.messages.people.text.is_empty() {
+        w.areas.messages.people = TextEdit::default();
+    }
+    let people = state.add_people.as_ref().map(|picker| picker.query.clone());
+    if let Some(query) = people
+        && query != w.areas.messages.people.text
+    {
+        let query = w.areas.messages.people.text.clone();
+        w.dispatch(Action::AddPeopleQuery(query));
+    }
     w.reactions_pictures();
     gone
 }
@@ -50,6 +73,12 @@ pub(super) fn sync(w: &mut Window, _tx: &mut Tx) -> bool {
 pub(super) fn overlays(w: &Window, out: &mut Vec<El>) {
     if let Some(menu) = &w.areas.messages.menu {
         out.push(message_menu::view(w, menu));
+    }
+    if w.areas.messages.bell {
+        out.push(header_popovers::bell(w));
+    }
+    if w.client.state().add_people.is_some() {
+        out.push(header_popovers::people(w));
     }
     if let Some(window) = &w.client.state().reactions {
         out.push(reactions::view(w, window));

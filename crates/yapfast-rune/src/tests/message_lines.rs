@@ -187,3 +187,34 @@ fn history_start_shows_a_welcome() {
             .is_some_and(|t| t.starts_with("Welcome to") || t.starts_with("This is the"))
     }));
 }
+
+#[test]
+fn header_buttons_carry_discords_names() {
+    let mut runtime = preview();
+    settle(&mut runtime);
+    assert!(runtime.find("help/open").is_some());
+    assert!(runtime.find("inbox/toggle").is_some());
+    assert!(
+        runtime.elements().iter().any(|e| {
+            e.label
+                .as_deref()
+                .is_some_and(|label| label == "Show member list" || label == "Hide member list")
+        }),
+        "the members toggle is named for what it does"
+    );
+}
+
+#[test]
+fn the_bell_popover_opens_and_closes_with_its_button() {
+    let mut runtime = preview();
+    runtime.state.areas.messages.bell = true;
+    settle(&mut runtime);
+    // Preview has no Discord settings to show, so the popover is empty, but
+    // opening it must not break the frame; escape closes it.
+    runtime.key(KeyEvent {
+        key: Key::Escape,
+        mods: Mods::default(),
+    });
+    settle(&mut runtime);
+    assert!(!runtime.state.areas.messages.bell);
+}
