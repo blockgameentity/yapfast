@@ -23,8 +23,10 @@ The repository's own `flake.nix` builds no shell, only the package that
 `nix profile add github:yapfast/yapfast#yapfast` installs: the Discord-only
 release build, from `nix/package.nix`. It shares libwebrtc and the
 system libraries with the development shell through `nix/native.nix`. Both
-flakes pin the same revision of `nixos-unstable`. CI and nightly use Ubuntu
-26.04, and nightly installs Nix 2.36.0. `nix build` puts the package in `result`.
+flakes pin the same revision of `nixos-unstable`. CI uses Ubuntu
+26.04. The nightly's x86_64 builds run on a self-hosted NixOS runner with its
+own Nix, and its aarch64 AppImage on Ubuntu 26.04 with Nix 2.36.0. `nix build`
+puts the package in `result`.
 It also builds the AppDir that the [AppImage](packaging.md#linux-appimage) is packed from.
 `nix/package.nix` holds one hash per Git dependency's repository and commit,
 in `outputHashes`. Moving a Git dependency to another commit needs a new

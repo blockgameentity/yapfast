@@ -202,38 +202,65 @@ In that directory run `sha256sum -- * > SHA256SUMS.txt`, then sign it
 
 ## Nightly releases
 
-Releases are built locally, but a nightly of `main` builds on GitHub: Actions,
-Nightly, Run workflow. `.github/workflows/nightly.yml` names it after the next
-minor version, the day (UTC) and the workflow's run number, such as
+Stable releases are built locally, but a nightly builds on GitHub whenever
+someone pushes to the `nightly` branch (`git push origin main:nightly`), or
+from Actions, Nightly, Run workflow. A newer push supersedes a nightly still
+building. `.github/workflows/nightly.yml` names it after the next minor
+version, the day (UTC) and the workflow's run number, such as
 `v0.2.0-nightly.20261020.5`, and titles it as the stable releases are, with the
 commit: `Yapfast 0.2.0-nightly.20261020.5 (396abe2)`. The run number puts two
 nightlies of one day in order, as a commit hash wouldn't, and gives a second
-run on one commit a tag of its own. `scripts/set-version` writes that version
-into `Cargo.toml` and `Cargo.lock` before building, so the app reports it and
-the packages and `SOURCE.txt` name it. Both Linux runners install GLib and the
-PulseAudio client libraries on the host for the smoke test. They build the
-x86_64 and aarch64 AppImages with `scripts/build-appimage` and start each
-with `--smoke-test`. The x86_64 runner also runs `scripts/package-arch`. The
-Linux build has no cache: it compiles in the Nix sandbox, which can't reach
-one. Two more jobs run `scripts/build-windows` in the x64 and ARM64 Windows
-shells, with cargo-xwin's MSVC files and the compiled Rust dependencies
-(Kache) cached between runs, per architecture. A Windows runner makes the x64
-installer from the x64 ZIP with `scripts/package-windows.py
---installer-from-zip`, installs it and starts the installed copy with
-`--smoke-test`; an ARM64 Windows runner starts the ARM64 ZIP's
-`yapfast.exe` the same way. The last job checks that every build zipped the
-same source snapshot (each zips it with the commit's time on every file, so
-they make the same file), and publishes the AppImages and their `.zsync`
-files, the Arch package, both Windows ZIPs, the installer, the source snapshot,
-`SHA256SUMS.txt` and its signature by the nightly key ([Signing
-releases](#signing-releases)) as a prerelease on that commit. The release's
-notes list the commits since the previous nightly, or the latest release, each
-with its author's GitHub account: features and fixes by their Conventional
-Commit type, the rest folded away (`.github/nightly-notes.jq`). Every nightly
-stays on the releases page. A prerelease is never
-`latest`, so the AppImage's update information leaves stable installs on stable
-releases, and takes a nightly AppImage to the latest stable release, not the
-next nightly.
+run on one commit a tag of its own. A first job works the version out, so
+that every build has the same one, and `scripts/set-version` writes it into
+`Cargo.toml` and `Cargo.lock` before each build, so the app reports it and the
+packages and `SOURCE.txt` name it. It is the `nightly` branch's own commit
+that builds, whatever `main` holds.
+
+The builds run on the self-hosted runners, each job in a fresh VM that nothing
+survives (so there are no caches), and are:
+
+| Job | Runs on | Makes |
+| --- | --- | --- |
+| `linux-x86_64` | self-hosted Linux, Nix | `scripts/build-appimage`: the x86_64 AppImage and its `.zsync`, the source snapshot; `scripts/package-arch`: the Arch package, in an `archlinux:base-devel` container. The AppImage is started with `--smoke-test` in an Ubuntu 24.04 container, which has the GLib and PulseAudio libraries the NixOS guest lacks and the glibc the AppImage is built for |
+| `linux-aarch64` | GitHub's `ubuntu-26.04-arm` | the aarch64 AppImage and its `.zsync`, started with `--smoke-test`. It builds natively there because Nix builds for the machine's own architecture, `scripts/package-linux.py` runs the AppImage to check it, and the pool has no ARM64 machine or emulation |
+| `windows` (x64, ARM64) | self-hosted Linux, Nix | `scripts/build-windows` in the x64 and ARM64 Windows shells, with cargo-xwin's MSVC files downloaded each time: the ZIPs |
+| `windows-installer` | GitHub's `windows-2025` | the x64 Setup EXE, made from the x64 ZIP with `scripts/package-windows.py --installer-from-zip`, installed and started with `--smoke-test`; Wine doesn't start in the VMs |
+| `windows-arm64-smoke` | GitHub's `windows-11-arm` | starts the ARM64 ZIP's `yapfast.exe` with `--smoke-test` |
+| `macos` | self-hosted macOS (an Intel VM) | `packaging/macos/package.sh` ([macOS app](#macos-app)) |
+| `release` | self-hosted Linux | publishes what built |
+
+The self-hosted pools are `ci-icebreak-x64` (Linux; three at a time) and
+`ci-icebreak-macos-x64` (macOS; one at a time). GitHub's own runners are free
+for a public repository, and the self-hosted ones run only workflows a
+maintainer pushed: a push to `nightly` or a manual run, not a pull request.
+
+`release` publishes whatever built, so one broken target doesn't hold back the
+others, and the notes name each target that is missing. A build counts as
+built only once its own check passed: the x64 ZIP and the Setup EXE need
+`windows-installer` to have passed, the ARM64 ZIP needs `windows-arm64-smoke`.
+It checks that every Linux and Windows build zipped the same source snapshot
+(each zips it with the commit's time on every file, so they make the same file),
+and publishes the AppImages and their `.zsync` files, the Arch package, both
+Windows ZIPs, the installer, the macOS ZIP, the source snapshot and
+`SHA256SUMS.txt` as a prerelease on that commit, first as a draft that it
+publishes once every file is up. The release's notes list the commits since
+the previous nightly, or the latest release, each with its author's GitHub
+account: features and fixes by their Conventional Commit type, the rest folded
+away (`.github/nightly-notes.jq`). Only the newest 14 nightly prereleases stay,
+with their tags (`KEEP_NIGHTLIES`); older ones, and drafts of cancelled runs,
+are deleted. A prerelease is never `latest`, so the AppImage's update
+information leaves stable installs on stable releases, and takes a nightly
+AppImage to the latest stable release, not the next nightly.
+
+**Nightlies are not signed.** The workflow makes `SHA256SUMS.txt` but no
+`SHA256SUMS.txt.minisig`, so Update and restart installs none of them
+([Signing releases](#signing-releases)): About shows the release and says why
+it can't install it. Download a nightly from its release page instead, and
+check it against `SHA256SUMS.txt`.
+
+What the repository needs for it: the `nightly` branch, and the runner pools
+registered to the repository with the labels above. It uses no secrets and
+no environment; its `GITHUB_TOKEN` writes releases from the `release` job only.
 
 ## Which build is running
 
@@ -349,7 +376,8 @@ Everything else is left alone, with the reason on the page: a package manager's
 or Flatpak's copy (it updates it), a portable ZIP or a build of one's own
 (an ARM64 PC has only the ZIP), a release without the file for this install
 (a stable release built without the aarch64 AppImage, say), a release
-without `SHA256SUMS.txt` or its signature, and a folder that can't be written
+without `SHA256SUMS.txt` or its signature (every nightly, which is
+[unsigned](#nightly-releases)), and a folder that can't be written
 to. Any failure (no network, a signature or sum that doesn't match, a failed
 start-up check) is shown on the page with the old Yapfast still running and
 the downloaded file removed. Cancel stops the current download and cleans up
@@ -386,9 +414,11 @@ setting has no tag. Remove an entry once its release is old.
 
 ## Signing releases
 
-Every release publishes `SHA256SUMS.txt.minisig`, a
+Every stable release publishes `SHA256SUMS.txt.minisig`, a
 [minisign](https://jedisct1.github.io/minisign/) signature of its sums, and
-Update and restart installs nothing without it. The app carries the public
+Update and restart installs nothing without it. Nightlies are unsigned: the
+Nightly workflow publishes no signature, so the updater installs no nightly
+(see [Nightly releases](#nightly-releases)). The app carries the public
 keys, `packaging/keys/*.pub`, and checks with the `minisign-verify` crate. Two
 kinds of key sign, and the app takes each only for its own releases:
 
@@ -397,16 +427,16 @@ kinds of key sign, and the app takes each only for its own releases:
   behind a password, and never on GitHub. `stable-backup.pub` is a second key,
   kept offline apart from the first, for when that one is lost or has to be
   retired: without it, installs would have to be updated by hand.
-- **Nightly**, `nightly.pub`, for nightlies only. Its secret key, without a
-  password, is the `NIGHTLY_SIGNING_KEY` secret of the repository's `nightly`
-  environment, which only runs from `main` may use. Whoever gets it can sign
-  nightlies, which reach only the people who turned nightlies on.
+- **Nightly**, `nightly.pub`, for nightlies only. Nothing signs with it now:
+  the workflow has no signing key, and the key stays in the app so that a
+  nightly someone signs by hand, the way a stable release is (below), would
+  install.
 
 The trusted comment, which the signature covers, is `yapfast TAG
 SHA256SUMS.txt`, and the app requires the tag of the release it is
 installing, so one release's signed sums can't stand in for another's.
 
-The Nightly workflow signs its own sums. A stable release is signed on the
+The Nightly workflow signs nothing. A stable release is signed on the
 maintainer's machine once its sums are final ([Stable
 releases](#stable-releases)), with `scripts/sign-release DIR TAG`, which asks
 for the key's password and checks the signature against the keys in
