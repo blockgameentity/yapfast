@@ -687,3 +687,22 @@ Times: message times are worked out in the view (`view/times.rs`) on the
 clock Settings chose, 12-hour, 24-hour or Auto (the system's, read once by
 `system_clock.rs`), with seconds when `clock_seconds` is on. A time shown
 isn't moved on when the minute or the day turns until the view is built again.
+
+## Theme packages
+
+A package's colours and window look are applied by `view/settings/theme`. Its
+art is drawn by `theme_art.rs`: `Window::sync_art` reads the chosen installed
+theme (`Themes::installed_and_refused`, resolved for the mode and the options
+chosen) when the theme or its options change, and decodes each layer whose
+source is a picture in the theme's folder, once, at most 1600 px a side. Each
+surface's layers (`rail`, `sidebar`, `chat`, `members`, `header`) are the first
+child of its pane (`Window::art_under`, key `art/<surface>`): over the pane's
+ground, under its content, filling it by the layer's `cover` (fill), `contain`
+(fit) or `stretch`, with its `opacity` and `dim`; a layer with a `size` is
+drawn at it, placed by `position` at the start, middle or end. Not drawn:
+`tile` layers, procedural textures, `blur`, `blend`, `drift`, sprite
+`frames`, `reserve`, overlays, glass, text looks and glow, readable text,
+transitions, particles, events, foil, composer keys, package sounds and
+`chrome` words, a theme's tree sidebar, a resizable rail, tiles and foot art,
+and the `window` surface (every pane has an opaque ground). Fonts are the
+fonts area's.

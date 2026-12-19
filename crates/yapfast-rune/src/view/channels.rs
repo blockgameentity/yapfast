@@ -139,6 +139,7 @@ pub fn view(w: &Window) -> El {
         .h_full()
         .min_h(0.0)
         .fill(look.sidebar)
+        .children(w.art_under(yapfast_core::themes::package::art::ArtSurface::Sidebar))
         .child(header)
         .child(line(look));
     if let Some(banner) = crate::plugins::plugin_sidebar_banner(w) {
@@ -277,12 +278,18 @@ pub fn view(w: &Window) -> El {
 }
 
 fn heading_row(look: &Look, heading: &str, row_h: f32) -> El {
-    row().w_full().h(row_h).px(8.0).pt(12.0).items_center().child(
-        text(heading.to_owned())
-            .font(type_::HEADING)
-            .color(look.muted)
-            .truncate(),
-    )
+    row()
+        .w_full()
+        .h(row_h)
+        .px(8.0)
+        .pt(12.0)
+        .items_center()
+        .child(
+            text(heading.to_owned())
+                .font(type_::HEADING)
+                .color(look.muted)
+                .truncate(),
+        )
 }
 
 fn room_row(w: &Window, room: &ChatRoom) -> El {

@@ -317,15 +317,15 @@ impl Window {
 fn watch(panel: El, pane: FoldPane, fold: &Fold) -> El {
     let enter = std::time::Duration::from_millis(u64::from(fold.open_ms));
     let leave = std::time::Duration::from_millis(u64::from(fold.close_ms));
-    panel
-        .hover_delays(enter, leave)
-        .on_hover_change(move |w: &mut Window, inside: bool, _: &mut rune::Tx| {
+    panel.hover_delays(enter, leave).on_hover_change(
+        move |w: &mut Window, inside: bool, _: &mut rune::Tx| {
             let state = w.plugins_ui.folds.state_mut(pane);
             if state.pinned || state.open == inside {
                 return;
             }
             state.open = inside;
-        })
+        },
+    )
 }
 
 /// The pin at the top right of the unrolled pane: Pin keeps it open and

@@ -10,7 +10,10 @@ mod drag;
 mod tile;
 
 use rune::{El, ScrollSpec, col, el};
-use yapfast_core::application::{Action, DmScreen, Navigation};
+use yapfast_core::{
+    application::{Action, DmScreen, Navigation},
+    themes::package::art::ArtSurface,
+};
 
 use super::kit::line;
 use crate::{
@@ -47,6 +50,7 @@ pub fn view(w: &Window) -> El {
         .h_full()
         .min_h(0.0)
         .fill(look.rail)
+        .children(w.art_under(ArtSurface::Rail))
         .child(
             list.scroll(ScrollSpec {
                 stick_bottom: false,

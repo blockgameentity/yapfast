@@ -145,7 +145,11 @@ fn a_picture_a_sticker_an_emoji_and_a_role_have_the_plugins_rows() {
 
     let picture = runtime.state.plugin_media_rows(&item, 0);
     assert_eq!(labels(&picture), ["Describe"]);
-    assert!(picture[0].key.ends_with(&format!("{item}:0")), "{}", picture[0].key);
+    assert!(
+        picture[0].key.ends_with(&format!("{item}:0")),
+        "{}",
+        picture[0].key
+    );
     let sticker = runtime.state.plugin_media_rows(&item, 1);
     assert_eq!(labels(&sticker), ["Favourite sticker"]);
     assert!(sticker[0].key.ends_with("123456789"), "{}", sticker[0].key);
@@ -209,7 +213,11 @@ fn a_plugins_kit_icons_draw_in_its_buttons_rows_and_cells() {
     settled(&mut runtime, "header/plugin/0");
     assert_eq!(icons_in(&runtime, "rail/plugin/0"), 1, "the rail's star");
     assert_eq!(icons_in(&runtime, "rail/plugin/1"), 0, "a letter, no icon");
-    assert_eq!(icons_in(&runtime, "header/plugin/0"), 1, "the header's bell");
+    assert_eq!(
+        icons_in(&runtime, "header/plugin/0"),
+        1,
+        "the header's bell"
+    );
 
     let server = runtime.state.client.state().servers[0].id.clone();
     let mut rows = Vec::new();

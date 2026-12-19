@@ -184,4 +184,3 @@ fn row_name(act: &Act) -> Option<&'static str> {
     };
     ui::EDITABLE_ROWS.contains(&name).then_some(name)
 }
-

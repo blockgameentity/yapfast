@@ -8,12 +8,10 @@
 use std::collections::BTreeSet;
 
 use rune::{El, ScrollSpec, col};
-use yapfast_core::{
-    plugins::{
-        Input,
-        prefs::{ColumnKind, SideColumn},
-        ui::PluginName,
-    },
+use yapfast_core::plugins::{
+    Input,
+    prefs::{ColumnKind, SideColumn},
+    ui::PluginName,
 };
 
 use super::tabs::send_input;
@@ -67,10 +65,9 @@ fn rows(w: &Window, column: &SideColumn, taken: &BTreeSet<String>) -> Vec<Item> 
     for entry in &column.entries {
         match entry.kind {
             ColumnKind::Folder => {
-                let Some(at) = full
-                    .iter()
-                    .position(|item| item.id == entry.id && matches!(item.kind, Kind::Folder { .. }))
-                else {
+                let Some(at) = full.iter().position(|item| {
+                    item.id == entry.id && matches!(item.kind, Kind::Folder { .. })
+                }) else {
                     continue;
                 };
                 if column.folder_faces {
@@ -171,7 +168,9 @@ impl Window {
             self.keep_folders(open);
         }
         let Some(slots) = self.client.state().plugin_slots.as_deref() else {
-            return std::mem::take(&mut self.plugins_ui.column).made_from.is_some();
+            return std::mem::take(&mut self.plugins_ui.column)
+                .made_from
+                .is_some();
         };
         let none = BTreeSet::new();
         let from = (

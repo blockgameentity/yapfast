@@ -30,6 +30,8 @@ pub struct Window {
     /// This start draws on the GPU; Advanced's setting applies from the next.
     pub gpu: bool,
     pub look: Look,
+    /// What the applied theme package draws on the window's surfaces
+    pub(crate) art: crate::theme_art::Held,
     pub(crate) pump: Pump,
     /// File dialogs asked for, and the clipboard read a paste asks for.
     pub(crate) dialogs: crate::dialogs::Dialogs,
@@ -132,6 +134,7 @@ impl Window {
             prefs,
             gpu,
             look,
+            art: Default::default(),
             pump: Pump::default(),
             dialogs: Default::default(),
             around: Default::default(),
@@ -316,6 +319,7 @@ impl Window {
         self.poll_away(now, tx);
         changed |= self.sync_prefs(tx);
         changed |= self.sync_look();
+        changed |= self.sync_art();
         self.sync_backdrop(tx);
         if crate::pictures::has_active() {
             changed |= crate::pictures::tick(now, self.pictures_still(), tx);

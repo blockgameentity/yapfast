@@ -35,13 +35,13 @@ mod plugin_column;
 mod plugin_dress;
 #[cfg(feature = "plugins")]
 mod plugin_fold;
+mod plugin_look;
 #[cfg(feature = "plugins")]
 mod plugin_menus;
 #[cfg(feature = "plugins")]
 mod plugin_rows;
 #[cfg(feature = "plugins")]
 mod plugin_tabs;
-mod plugin_look;
 #[cfg(feature = "plugins")]
 mod plugins;
 mod profile_account;
@@ -57,6 +57,7 @@ mod servers_a;
 mod settings;
 mod settings_catalog;
 mod shortcuts;
+mod theme_art;
 mod themes;
 mod threads;
 mod times;

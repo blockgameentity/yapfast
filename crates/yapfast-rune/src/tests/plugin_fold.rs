@@ -163,7 +163,10 @@ fn the_pin_keeps_a_pane_open_in_its_room_and_a_plugins_pin_does_too() {
     });
     runtime.invalidate();
     wait(&mut runtime, 120);
-    assert!(runtime.find("fold/sidebar/slot").is_some(), "over the chat again");
+    assert!(
+        runtime.find("fold/sidebar/slot").is_some(),
+        "over the chat again"
+    );
 }
 
 #[test]

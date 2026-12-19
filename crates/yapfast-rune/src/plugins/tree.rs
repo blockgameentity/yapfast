@@ -253,7 +253,13 @@ fn render_cell(
                     button_kind(cell.variant),
                     press,
                 ),
-                None => small_button(look, key.to_owned(), label, button_kind(cell.variant), press),
+                None => small_button(
+                    look,
+                    key.to_owned(),
+                    label,
+                    button_kind(cell.variant),
+                    press,
+                ),
             };
             if cell.tooltip.is_empty() {
                 btn

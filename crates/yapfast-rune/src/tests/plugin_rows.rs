@@ -56,7 +56,10 @@ fn a_row_dragged_onto_the_right_half_tells_the_plugin() {
     runtime.pointer_move(tx - 10.0, ty);
     runtime.pointer_move(tx, ty);
     runtime.frame(1.0 / 60.0);
-    assert_eq!(runtime.state.plugins_ui.rows.dragging(), Some(other.as_str()));
+    assert_eq!(
+        runtime.state.plugins_ui.rows.dragging(),
+        Some(other.as_str())
+    );
     let [zx, _, zw, _] = rect(&runtime, "plugin-row-zone");
     assert!(
         (zx - (cx + cw / 2.0)).abs() < 2.0 && (zw - cw / 2.0).abs() < 2.0,
@@ -64,7 +67,10 @@ fn a_row_dragged_onto_the_right_half_tells_the_plugin() {
     );
     runtime.pointer_move(tx + 1.0, ty);
     runtime.frame(1.0 / 60.0);
-    assert!(runtime.state.plugins_ui.rows.over(), "lit under the pointer");
+    assert!(
+        runtime.state.plugins_ui.rows.over(),
+        "lit under the pointer"
+    );
     runtime.pointer_up(tx, ty);
     runtime.frame(1.0 / 60.0);
     assert!(runtime.state.plugins_ui.rows.dragging().is_none());

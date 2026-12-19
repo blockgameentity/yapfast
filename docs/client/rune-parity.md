@@ -30,12 +30,12 @@ windows (`Tx::open_shared_window`, `AppHandle::open_shared_window`).
 | Drag a server or folder to reorder it, or onto a folder (`Action::FileServer`) | `rail.rs` (`Drag`, `Destination`) | done | Rune's payload drag, `view/rail/drag.rs` |
 | Plain folder icons (`plain_folder_icons`) | `rail.rs` | done | read from `layout.json`; boost goal is `view/sidebar_top.rs` |
 | Plugin buttons at the rail's foot (`ui.rail`) | `rail.rs` | done | see Plugins |
-| Rail resizing by a theme, text rail, a theme's tiles, ground and foot art | `rail.rs` (`RailTiles`), `theme_art.rs` | missing | theme packages: below |
+| Rail resizing by a theme, text rail, a theme's tiles, ground and foot art | `rail.rs` (`RailTiles`), `theme_art.rs` | partial | a theme's picture layers on the rail draw (`art/rail`); no rail resizing, text rail, tiles or foot art |
 | Plugin column in the rail (`plugin_column`) | `plugin_column.rs` | done | `plugins/column.rs`: folders (with faces), servers, lines and the plugin's tiles; its folders stay shut in the rail; clicks tell the plugin; a badge that isn't a number shows as an unread dot |
 | Channel and category drag in the sidebar (`Action::MoveChannel`, the permissions question) | `arrange.rs` | missing | |
 | A person in a voice channel dragged onto another channel (Move to) | `arrange.rs` | missing | |
 | Peek at a channel with Alt held (`peek_channels`, `AppState::peek`) | `peek.rs` | missing | |
-| Tree sidebar of a theme | `sidebar/tree.rs` | missing | theme package feature |
+| Tree sidebar of a theme | `sidebar/tree.rs` | missing | needs a tree model of the sidebar that Rune's list rows do not have yet |
 | Channel list: categories, unread marks, pinned, voice, boosts, DM filter | `sidebar/*` | done | `area/server_admin.rs`, `sidebar_rows.rs` |
 
 ## The window's own frame
@@ -84,7 +84,7 @@ windows (`Tx::open_shared_window`, `AppHandle::open_shared_window`).
 | Search popout, Filters dialog | `search_popout.rs`, `search_filters.rs` | done | |
 | Peeking at channels (`peek_channels`) | `peek.rs` | missing | |
 | Submenus beside or sliding (`submenus_beside`, `submenus_slide`) | `menus.rs` | missing | |
-| Theme packages: art, fonts, sounds, motion, chrome, text effects, transitions, readable text, text glow (`theme_art.rs`, `theme_chrome.rs`, `theme_effects.rs`, `theme_transition.rs`) | `theme*.rs` | missing | Rune draws a package's colours only; a large port of its own |
+| Theme packages: art, fonts, sounds, motion, chrome, text effects, transitions, readable text, text glow (`theme_art.rs`, `theme_chrome.rs`, `theme_effects.rs`, `theme_transition.rs`) | `theme*.rs` | partial | colours, window look and static picture layers on the rail, sidebar, chat, members and header (`theme_art.rs`); not drawn: tile, textures, blur/blend, drift, sprite frames, overlays, glass (need Rune shader and backdrop-blur APIs), text looks and glow, transitions, particles, events, foil, sounds, chrome words |
 | Notification's click when Yapfast isn't running; the tray menu's Open focusing a Wayland window | `notify.rs`, `tray.rs` | impossible | needs `Identity::activation` and the installer; a menu pick has no activation token |
 | Font smoothing's restart note | `settings/font.rs` | impossible | Rune switches smoothing live |
 | Linux idle on sway, Hyprland, COSMIC and X11 | `idle.rs` | partial | the root crate's helper stays |

@@ -96,8 +96,8 @@ impl Window {
             .map(|place| self.plugin_granted(place))
             .unwrap_or_default();
         // The author's roles where the member list knows them, for `when.role`.
-        let author = yapfast_core::discord::sender_user(&message.sender)
-            .and_then(|user| state.person(user));
+        let author =
+            yapfast_core::discord::sender_user(&message.sender).and_then(|user| state.person(user));
         let subject = Subject {
             network: match room.map(|room| room.network) {
                 Some(yapfast_core::network::Network::Discord) => NetworkName::Discord,
@@ -199,7 +199,12 @@ impl Window {
             .look
             .overrides
             .as_deref()
-            .is_some_and(|overrides| overrides.added.iter().any(|(added, _)| added.target == target))
+            .is_some_and(|overrides| {
+                overrides
+                    .added
+                    .iter()
+                    .any(|(added, _)| added.target == target)
+            })
     }
 
     /// `chip`, a reaction's, with a right click that opens the rows plugins

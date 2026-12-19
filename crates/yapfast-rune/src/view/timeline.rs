@@ -307,7 +307,9 @@ fn message_row(w: &Window, message: &Arc<ChatMessage>, joined: bool) -> El {
     };
     // Space Between Message Groups: 16 px in Default, none in Compact until chosen.
     // A plugin sets the gap between two messages, and between groups.
-    let between = w.plugin_size(Sized::MessageGap).map_or(2.0, |gap| gap / 2.0);
+    let between = w
+        .plugin_size(Sized::MessageGap)
+        .map_or(2.0, |gap| gap / 2.0);
     let top_pad = if joined {
         between
     } else {

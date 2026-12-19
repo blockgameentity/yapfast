@@ -5,11 +5,7 @@
 
 use rune::{Color, El, Icon, row};
 
-use crate::{
-    look::Look,
-    view::kit::Kind,
-    window::Window,
-};
+use crate::{look::Look, view::kit::Kind, window::Window};
 
 macro_rules! kit {
     ($($name:literal => $file:literal),* $(,)?) => {

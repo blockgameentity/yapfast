@@ -17,10 +17,7 @@ use yapfast_core::{
     },
 };
 
-use super::{
-    kit_icons::kit_icon,
-    look::Surface,
-};
+use super::{kit_icons::kit_icon, look::Surface};
 use crate::{
     look::type_,
     view::kit::{count_pill, initials},
@@ -210,13 +207,7 @@ fn drop_slot(w: &Window) -> Option<usize> {
 
 /// One tab: the number badge, the face, the words, the dot or mention
 /// count, the close button; lit while open, washed under the pointer.
-fn tab_view(
-    w: &Window,
-    plugin: &PluginName,
-    strip: &TabStrip,
-    index: usize,
-    tab: &Tab,
-) -> El {
+fn tab_view(w: &Window, plugin: &PluginName, strip: &TabStrip, index: usize, tab: &Tab) -> El {
     let look = &w.look;
     let (unread, mentions) = marks(w, tab);
     let ink = if tab.active || unread || mentions > 0 {
@@ -225,8 +216,12 @@ fn tab_view(
         look.secondary
     };
     let ink = tab.colour.map_or(ink, rune::Color::srgb);
-    let numbered = |side: Numbers| (strip.numbers == side && index < 9).then(|| number_badge(w, index + 1));
-    let mut inner = row().gap(6.0).items_center().children(numbered(Numbers::Left));
+    let numbered =
+        |side: Numbers| (strip.numbers == side && index < 9).then(|| number_badge(w, index + 1));
+    let mut inner = row()
+        .gap(6.0)
+        .items_center()
+        .children(numbered(Numbers::Left));
     inner = inner.child(face(w, tab, ink));
     if tab.compact {
         inner = inner.children(mark(w, tab, ink, !tab.active));
@@ -289,7 +284,12 @@ fn tab_view(
     shell = shell
         .on_press(move |w: &mut Window| select(w, &id, false))
         .on_middle_press(move |w: &mut Window| {
-            tell(w, TabAct::Close { id: closing.clone() });
+            tell(
+                w,
+                TabAct::Close {
+                    id: closing.clone(),
+                },
+            );
         })
         .on_secondary_press(move |w: &mut Window, at, _| {
             w.open_plugin_rows(Surface::Tab, &menu, (at.x, at.y));
@@ -397,7 +397,12 @@ impl Window {
             tabs = tabs.child(tab_view(self, plugin, strip, index, tab));
         }
         if drop_slot(self) == Some(strip.tabs.len()) {
-            tabs = tabs.child(el().w(2.0).h(TAB_HEIGHT - 6.0).radius(1.0).fill(look.accent));
+            tabs = tabs.child(
+                el().w(2.0)
+                    .h(TAB_HEIGHT - 6.0)
+                    .radius(1.0)
+                    .fill(look.accent),
+            );
         }
         if strip.add_button {
             let label = format!("New tab \u{b7} {}", plugin.name);
@@ -418,13 +423,17 @@ impl Window {
                     .on_press(|w: &mut Window| tell(w, TabAct::Add)),
             );
         }
-        let mut body = rune::col().key("plugin-tabs").w_full().fill(look.chat).child(
-            el().key("plugin-tabs/row")
-                .w_full()
-                .h(HEIGHT)
-                .scroll_x()
-                .child(tabs),
-        );
+        let mut body = rune::col()
+            .key("plugin-tabs")
+            .w_full()
+            .fill(look.chat)
+            .child(
+                el().key("plugin-tabs/row")
+                    .w_full()
+                    .h(HEIGHT)
+                    .scroll_x()
+                    .child(tabs),
+            );
         if !strip.bookmarks.is_empty() {
             let mut pills = row().h(BOOKMARKS_HEIGHT).px(PAD).gap(GAP).items_center();
             for bookmark in &strip.bookmarks {

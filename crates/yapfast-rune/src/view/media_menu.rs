@@ -125,7 +125,11 @@ pub fn view(w: &Window, menu: &Menu) -> El {
         );
     }
     // What plugins add: a picture's, or a sticker's, under a line.
-    for (at, added) in w.plugin_media_rows(&menu.item, menu.index).into_iter().enumerate() {
+    for (at, added) in w
+        .plugin_media_rows(&menu.item, menu.index)
+        .into_iter()
+        .enumerate()
+    {
         if at == 0 {
             list = list.child(el().w_full().h(1.0).my(4.0).fill(look.line));
         }
@@ -144,12 +148,21 @@ pub fn view(w: &Window, menu: &Menu) -> El {
                 .radius(4.0)
                 .hover(look.hover)
                 .gap(8.0)
-                .children(added.icon.map(|icon| rune::icon(icon, 16.0).color(look.text)))
+                .children(
+                    added
+                        .icon
+                        .map(|icon| rune::icon(icon, 16.0).color(look.text)),
+                )
                 .child(
                     col()
                         .grow(1.0)
                         .min_w(0.0)
-                        .child(text(added.label.to_string()).font(type_::ROW).color(look.text).truncate())
+                        .child(
+                            text(added.label.to_string())
+                                .font(type_::ROW)
+                                .color(look.text)
+                                .truncate(),
+                        )
                         .children(added.subtitle.map(|credit| {
                             text(credit).font(type_::SMALL).color(look.muted).truncate()
                         })),

@@ -7,13 +7,13 @@
 #[cfg(feature = "plugins")]
 pub(crate) mod column;
 #[cfg(feature = "plugins")]
-pub(crate) mod fold;
-#[cfg(feature = "plugins")]
 pub(crate) mod files;
 #[cfg(feature = "plugins")]
-pub(crate) mod kit_icons;
+pub(crate) mod fold;
 #[cfg(feature = "plugins")]
 pub(crate) mod keys;
+#[cfg(feature = "plugins")]
+pub(crate) mod kit_icons;
 pub(crate) mod look;
 #[cfg(feature = "plugins")]
 pub(crate) mod overlay;
@@ -26,9 +26,9 @@ mod sliver;
 #[cfg(feature = "plugins")]
 pub(crate) mod slots;
 #[cfg(feature = "plugins")]
-pub(crate) mod toasts;
-#[cfg(feature = "plugins")]
 pub(crate) mod tabs;
+#[cfg(feature = "plugins")]
+pub(crate) mod toasts;
 #[cfg(feature = "plugins")]
 pub(crate) mod tree;
 

@@ -88,9 +88,7 @@ fn told(runtime: &Runtime<Window>) -> Vec<(String, String)> {
         .told
         .iter()
         .filter_map(|input| match input {
-            Input::Column { plugin, kind, id } if plugin == ID => {
-                Some((kind.clone(), id.clone()))
-            }
+            Input::Column { plugin, kind, id } if plugin == ID => Some((kind.clone(), id.clone())),
             _ => None,
         })
         .collect()
@@ -157,7 +155,10 @@ fn servers_alone_and_no_folder_faces_stand_as_the_rails_own() {
         keep_open: false,
     });
     settled(&mut runtime, "column/discord:1");
-    assert!(runtime.find(&format!("column/{FOLDER}")).is_none(), "no face");
+    assert!(
+        runtime.find(&format!("column/{FOLDER}")).is_none(),
+        "no face"
+    );
     assert_eq!(runtime.state.plugins_ui.column.items().len(), 3);
 }
 

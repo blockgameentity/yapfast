@@ -44,7 +44,10 @@ fn a_plugins_colours_lie_over_the_theme_and_go_with_it() {
         "the accent is the plugin's"
     );
     assert_eq!(runtime.state.look.rail, rune::Color::srgba(0x1020_30ff));
-    assert_eq!(runtime.state.look.chat, stock.chat, "the rest is the theme's");
+    assert_eq!(
+        runtime.state.look.chat, stock.chat,
+        "the rest is the theme's"
+    );
 
     // The plugin goes: the person's own look comes back.
     runtime.state.use_plugin_manifests(&[]);
@@ -58,7 +61,10 @@ fn a_colour_that_leaves_text_unreadable_is_left_out() {
     let stock = preview().state.look;
     // Text as dark as the chat it's drawn on.
     let runtime = dressed(r##"{ "colors": { "text": "#1e1f24", "accent": "#8a0070" } }"##);
-    assert_eq!(runtime.state.look.text, stock.text, "the text keeps readable");
+    assert_eq!(
+        runtime.state.look.text, stock.text,
+        "the text keeps readable"
+    );
     assert_eq!(
         runtime.state.look.accent,
         rune::Color::srgba(0x8a00_70ff),
@@ -148,7 +154,11 @@ fn message_tops(runtime: &Runtime<Window>) -> Vec<(f32, f32)> {
     let mut rows: Vec<(f32, f32)> = runtime
         .elements()
         .iter()
-        .filter(|e| e.key.as_deref().is_some_and(|key| items.iter().any(|item| item == key)))
+        .filter(|e| {
+            e.key
+                .as_deref()
+                .is_some_and(|key| items.iter().any(|item| item == key))
+        })
         .map(|e| (e.rect[1], e.rect[3]))
         .collect();
     rows.sort_by(|a, b| a.0.total_cmp(&b.0));

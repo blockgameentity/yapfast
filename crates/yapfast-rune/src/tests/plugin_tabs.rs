@@ -109,9 +109,15 @@ fn a_strip_draws_its_tabs_bookmarks_and_buttons_over_the_header() {
     );
     let [_, bookmarks_top, _, _] = rect(&runtime, "plugin-tabs/bookmarks");
     let [_, row_top, _, row_height] = rect(&runtime, "plugin-tabs/row");
-    assert!(bookmarks_top >= row_top + row_height, "bookmarks under the tabs");
+    assert!(
+        bookmarks_top >= row_top + row_height,
+        "bookmarks under the tabs"
+    );
     // Left to right, in the plugin's order.
-    let (one, two) = (rect(&runtime, "plugin-tab/one"), rect(&runtime, "plugin-tab/two"));
+    let (one, two) = (
+        rect(&runtime, "plugin-tab/one"),
+        rect(&runtime, "plugin-tab/two"),
+    );
     assert!(two[0] > one[0] + one[2] - 1.0);
 }
 

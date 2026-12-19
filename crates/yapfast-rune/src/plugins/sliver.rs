@@ -157,7 +157,10 @@ fn tile(w: &Window, room: &ChatRoom, fold: &Fold, row_h: f32) -> El {
         );
     }
     if fold.unread && room.mentions > 0 {
-        item = item.child(el().absolute(2.0, 0.0).child(count_pill(look, room.mentions)));
+        item = item.child(
+            el().absolute(2.0, 0.0)
+                .child(count_pill(look, room.mentions)),
+        );
     }
     // Who is in a voice channel: a green dot on the icon's corner.
     if fold.voice && room.voice && !room.people.is_empty() {
@@ -175,4 +178,3 @@ fn tile(w: &Window, room: &ChatRoom, fold: &Fold, row_h: f32) -> El {
 pub(super) fn members(w: &Window) -> El {
     crate::view::members::sliver(w)
 }
-

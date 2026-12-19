@@ -304,9 +304,7 @@ fn item(w: &Window, entry: &Row, index: usize, open: bool, key: String) -> El {
         Check::Box(true) => "☑",
         Check::Box(false) => "☐",
     };
-    let lead = entry
-        .icon
-        .map(|icon| rune::icon(icon, 16.0).color(ink));
+    let lead = entry.icon.map(|icon| rune::icon(icon, 16.0).color(ink));
     let mut words = col().grow(1.0).min_w(0.0).child(
         text(entry.label.as_ref())
             .font(type_::ROW)

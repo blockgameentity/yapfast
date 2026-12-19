@@ -42,6 +42,7 @@ mod shortcuts;
 mod sidebar_rows;
 mod staging;
 mod system_clock;
+mod theme_art;
 pub mod theme_cli;
 mod titlebar;
 #[cfg_attr(desktop, path = "tray.rs")]
