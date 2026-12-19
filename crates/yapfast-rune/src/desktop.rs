@@ -40,8 +40,11 @@ pub struct Around {
     /// changing neither tells neither.
     tray_shown: Option<(bool, bool)>,
     taskbar: Option<(u64, u32)>,
-    /// Cached desktop reduced-motion preference (avoids querying D-Bus every frame).
-    reduced_motion: bool,
+    /// What the desktop asks of the look, as the view last read it.
+    system: crate::appearance::System,
+    /// Whether the window is transparent and what the desktop draws behind
+    /// it, as last asked (`see_through`).
+    pub(crate) backdrop: (bool, rune::WindowBackdrop),
     /// Decoded custom sound files loaded from `<root>/custom-sounds/`.
     pub(crate) custom_sounds: crate::custom_sounds::CustomSounds,
     /// Last error when decoding or saving a custom sound file.
@@ -64,7 +67,8 @@ impl Default for Around {
             sounds: false,
             tray_shown: None,
             taskbar: None,
-            reduced_motion: false,
+            system: Default::default(),
+            backdrop: (false, rune::WindowBackdrop::None),
             custom_sounds: Default::default(),
             custom_sound_error: None,
             pending_link: None,
@@ -105,14 +109,24 @@ impl Around {
         self.desktop.as_ref()
     }
 
+    /// The desktop, to hand to a thread.
+    pub(crate) fn shared(&self) -> &Arc<dyn Desktop> {
+        &self.desktop
+    }
+
     /// True when running with a real OS window (false in headless unit tests).
     pub fn has_window(&self) -> bool {
         self.handle.is_some()
     }
 
-    /// Cached reduced-motion setting from the desktop environment.
+    /// Whether the desktop asks for less motion.
     pub fn reduced_motion(&self) -> bool {
-        self.reduced_motion
+        self.system.reduced_motion()
+    }
+
+    /// Notes what the desktop asks of the look, as the view runs.
+    pub fn observe<State>(&self, cx: &rune::Cx<State>) {
+        self.system.observe(cx);
     }
 
     /// A notification of Yapfast's own, as an update's: no sound, and
@@ -196,7 +210,6 @@ impl Window {
         };
         self.around.started = true;
         let desktop = self.around.desktop.clone();
-        self.around.reduced_motion = desktop.reduced_motion().unwrap_or(false);
         self.around.custom_sounds = crate::custom_sounds::load(self.client.root());
         desktop.start(tell.clone());
         let root = self.client.root();

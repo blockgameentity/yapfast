@@ -8,14 +8,18 @@
 //! something arrived. [`window`] holds the window's state, [`lists`] what the
 //! rail and sidebar list, and [`view`] draws it all.
 
+mod appearance;
 mod area;
+mod autostart;
 mod away;
 mod client;
 mod clipboard;
 mod control_file;
+mod crash_dialog;
 mod custom_sounds;
 mod desktop;
 mod dialogs;
+mod idle;
 mod keybinds;
 mod links;
 mod lists;
@@ -24,6 +28,7 @@ mod pictures;
 mod plugins;
 mod prefs;
 mod pump;
+mod see_through;
 mod sidebar_rows;
 mod staging;
 mod updates;
@@ -36,11 +41,12 @@ mod tests;
 
 use std::{path::PathBuf, sync::Arc};
 
-use rune::{App, AppSpec, CpuFirst};
+use rune::{App, AppSpec, ColorScheme, CpuFirst, WindowOptions};
 use yapfast_core::{application::Action, desktop::Desktop, runtime::BackgroundRuntime};
 
 use crate::{client::Client, prefs::Prefs, window::Window};
 
+pub use crash_dialog::show as show_crash_dialog;
 pub use updates::{Build, Exit};
 
 /// How the window starts.
@@ -115,18 +121,28 @@ pub fn run(
     // is one; `Window::on_close_request` quits otherwise.
     let mut app = keybinds::hear_keys(App::new(spec))
         .cpu_first(renderer(gpu))
+        // Follows the desktop's light or dark, live (see `appearance`).
+        .color_scheme(ColorScheme::System)
         .keep_running()
         .on_focus(Window::on_focus)
         .on_close_request(Window::on_close_request);
     if options.background {
         app = app.windowless();
     }
-    let around = desktop::Around::new(
+    // See-through: a window that starts transparent isn't made again for it.
+    let backdrop = prefs.see_through.wanted(gpu);
+    if backdrop.0 {
+        app = app
+            .window_options(WindowOptions::default().transparent(true))
+            .window_backdrop(backdrop.1);
+    }
+    let mut around = desktop::Around::new(
         options.desktop,
         app.handle(),
         options.open_link,
         options.background,
     );
+    around.backdrop = backdrop;
     let build = options.build;
     app.init(move || {
         Window::with_prefs(client, prefs, gpu)

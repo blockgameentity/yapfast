@@ -1,3 +1,9 @@
+| Crash dialog | `crash_dialog.rs`: `rune::MessageDialog` (AppKit's alert, Windows' task dialog, `zenity` or `kdialog` on Linux), shown by the failing process once the window ended, through `crash::report`, with no child process | `src/crash.rs`'s `--crash-dialog` child and `yapfast_iced::show_crash_dialog` draw one where the system has none (Linux without either helper, no display, a headless run): delete at cutover, leaving the log | Rune opens a link only from a window, so the dialog names the bug report's page and offers the report's folder, where the iced dialog opened GitHub at a click. `App::on_panic` recovers a panic in a window's view in the canvas, not a failed process, so it isn't this |
+| Blur behind a see-through window | `see_through.rs`: `Tx::set_window_transparent` and `WindowBackdrop` (Wayland `ext-background-effect-v1` with KDE's blur as the older one; Windows 11 Acrylic, Mica, Mica Alt), asked from Appearance's `see_through` in `layout.json`, and at start in `WindowOptions` so the window isn't made again | `src/blur.rs`: delete at cutover | X11's `_KDE_NET_WM_BLUR_BEHIND_REGION` isn't Rune's, so an X11 Rune window stays solid. The grounds' alpha and the frost are drawn by the themes area, which reads `Prefs::see_through` |
+| Window icon | `rune::set_app_icon` with the PNG the root crate draws from the SVG, a theme's colours or a picture (`Desktop::window_icon_png`; Windows now has one too) | `src/icon.rs`: the drawing stays; its Windows `HICON` half goes at the cutover | Rune carries an icon only on windows opened after the call, so a changed Appearance icon shows from the next window |
+| Restart | still `src/relaunch.rs` | `src/relaunch.rs` | `Tx::relaunch` restarts with the process's own arguments. Yapfast's restart drops `--open-link`, adds `--renderer software` and the GPU-fallback variable after a failed GPU start, and `--no-plugins` in safe mode, after the window has released the data folder, so it stays |
+| Window placement | none | `src/window_place.rs` (Windows) | Rune restores a window's frame on macOS only (`remember_frame`); Windows' monitor-aware placement stays until Rune does |
+| Idle time | `away.rs`: `rune::power::system_idle_time` first; on Linux, where Rune has none, `idle.rs` asks `Desktop::system_idle` on the blocking pool and the window looks again a quarter second later | `src/idle.rs`: the Windows half goes at the cutover; the Linux half stays until Rune has it | Rune's Linux reading is GNOME's Mutter and `org.freedesktop.ScreenSaver` only. sway, Hyprland, COSMIC and X11 get none from it, so the compositor's `ext-idle-notify-v1` and the X11 screensaver extension stay Yapfast's (a candidate to give to Rune) |
 # The Rune window
 
 Yapfast's window is moving from iced to [Rune](https://github.com/anomalyco/rune),
@@ -178,6 +184,20 @@ on the core’s preview
 
 Keep each file under 600 lines (`AGENTS.md`): an area grows into a folder
 of modules, as `view/` is, rather than one long file.
+
+## The desktop on Rune
+
+Until the cutover the iced window still takes the root crate's `src/`
+modules through `desktop::Shell`. The Rune window takes each concern from
+Rune (`rune-shell`, `rune-notify`) where it covers it, so the module stays
+only for the iced window and goes with it at the cutover. What each concern
+uses now:
+
+| Concern | The Rune window | `src/` left | Gap |
+|---|---|---|---|
+| Light or dark, reduced motion | `appearance.rs`: `ColorScheme::System`, and what the view reads (`Cx::system_dark`, `Cx::system_reduced_motion`) from Rune's portal watch (GSettings, GTK and `kdeglobals` where there is no portal), the system's own on Windows and macOS, the platform's on iOS and Android | `color_scheme.rs`, `motion.rs`: delete at cutover | none |
+| Starting at sign-in | `autostart.rs`: `rune::login_item` writes the entry the iced window and the installer do (Linux `<app id>.desktop`; Windows the `Run` value `Yapfast`) | `autostart.rs`: delete at cutover (`main` still refreshes the entry each start) | Rune says an entry is there, not its arguments, so the tray mode is kept in `layout.json` (`autostart_tray`); an entry with none yet is read once through `Desktop::autostart`. Flatpak's Background portal has no status query, so there the page is hidden |
+| Launcher and taskbar badge | `rune::taskbar::set_app_badge` | `taskbar.rs`: delete at cutover | none |
 
 ## What it does so far
 
