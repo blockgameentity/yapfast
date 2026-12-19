@@ -1,11 +1,11 @@
 //! The open conversation: its header, its messages, who is typing and the
 //! composer (docs/client/timeline.md, docs/client/writing.md).
 
-use rune::{El, col, row, text};
+use rune::{El, col, el, row, text};
 use yapfast_core::i18n::tr;
 
 use super::{kit::line, timeline};
-use crate::{look::type_, window::Window};
+use crate::{look::type_, plugins::look::Part, window::Window};
 
 pub fn view(w: &Window, members: bool) -> El {
     let look = &w.look;
@@ -27,7 +27,11 @@ pub fn view(w: &Window, members: bool) -> El {
                     .color(look.muted),
             );
     };
-    let header = super::header::bar(w, room, members);
+    let header = if w.plugin_hides(Part::Header) {
+        el().h(0.0)
+    } else {
+        super::header::bar(w, room, members)
+    };
     let mut conversation = col()
         .key("conversation")
         .grow(1.0)

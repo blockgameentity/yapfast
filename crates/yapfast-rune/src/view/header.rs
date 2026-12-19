@@ -361,6 +361,11 @@ pub fn bar(w: &Window, room: &ChatRoom, members: bool) -> El {
     } else {
         header.child(inbox_tool(w)).child(help_tool(w))
     };
+    // The buttons plugins put at the end of the header, after Yapfast's.
+    let header = w
+        .plugin_header_buttons()
+        .into_iter()
+        .fold(header, |header, button| header.child(button));
     match title {
         Some(title) => super::mobile::header(w, title, header),
         None => header,

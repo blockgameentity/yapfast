@@ -13,7 +13,7 @@ use yapfast_core::{
 };
 
 use super::kit::{Kind, initials, small_button};
-use crate::{look::type_, window::Window};
+use crate::{look::type_, plugins::look::Part, window::Window};
 
 /// What the unread banner says: how many new messages (more when the window
 /// is older ones), since when.
@@ -225,6 +225,9 @@ pub fn newer_edge(w: &Window) -> Option<El> {
 /// Discord's welcome at the start of a server channel's history, and a
 /// one-to-one DM's opening with the other person.
 fn welcome(w: &Window, name: &str) -> Option<El> {
+    if w.plugin_hides(Part::TimelineIntro) {
+        return None;
+    }
     let look = &w.look;
     let state = w.client.state();
     let room = state.selected_room()?;

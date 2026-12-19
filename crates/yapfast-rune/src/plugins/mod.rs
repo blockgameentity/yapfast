@@ -8,6 +8,7 @@
 pub(crate) mod files;
 #[cfg(feature = "plugins")]
 pub(crate) mod keys;
+pub(crate) mod look;
 #[cfg(feature = "plugins")]
 pub(crate) mod overlay;
 #[cfg(feature = "plugins")]
@@ -35,6 +36,11 @@ use crate::window::Window;
 /// Window-local state for the plugin UI.
 #[derive(Default)]
 pub(crate) struct PluginsUi {
+    #[cfg_attr(
+        not(feature = "plugins"),
+        allow(dead_code, reason = "a build without plugins changes nothing")
+    )]
+    pub look: look::Look,
     #[cfg(feature = "plugins")]
     pub crash_later: bool,
     #[cfg(feature = "plugins")]
@@ -70,6 +76,9 @@ pub(crate) struct PluginsUi {
 #[cfg(feature = "plugins")]
 impl Window {
     pub(crate) fn sync_plugins(&mut self, tx: &mut rune::Tx) {
+        if self.client.take_plugin_interface() {
+            self.refresh_plugins();
+        }
         let sign_in_id = self
             .client
             .state()

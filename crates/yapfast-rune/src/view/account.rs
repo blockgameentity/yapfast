@@ -3,14 +3,14 @@
 //! headphones, Reconnect while offline and Settings. Its popover is
 //! `status`, and the device menus the carets open are `device_menu`.
 
-use rune::{El, col, row, text};
+use rune::{El, col, el, row, text};
 use yapfast_core::{application::Action, i18n::tr, voice};
 
 use super::{
     kit::avatar,
     status::{dot, presence_label},
 };
-use crate::{look::type_, window::Window};
+use crate::{look::type_, plugins::look::Part, window::Window};
 
 /// What the footer keeps: whether its popover is open, and its choices.
 #[derive(Default)]
@@ -299,6 +299,8 @@ pub fn bar(w: &Window) -> El {
             .min_w(0.0)
             .items_center()
             .child(custom)
+    } else if w.plugin_hides(Part::AccountIdentity) {
+        el().grow(1.0)
     } else {
         identity
     };

@@ -29,7 +29,7 @@ windows (`Tx::open_shared_window`, `AppHandle::open_shared_window`).
 | Middle click marks a server or folder read | `rail.rs` (`Event::MarkRead`) | done | |
 | Drag a server or folder to reorder it, or onto a folder (`Action::FileServer`) | `rail.rs` (`Drag`, `Destination`) | done | Rune's payload drag, `view/rail/drag.rs` |
 | Plain folder icons (`plain_folder_icons`) | `rail.rs` | done | read from `layout.json`; boost goal is `view/sidebar_top.rs` |
-| Plugin buttons at the rail's foot (`ui.rail`) | `rail.rs` | missing | see Plugins |
+| Plugin buttons at the rail's foot (`ui.rail`) | `rail.rs` | done | see Plugins |
 | Rail resizing by a theme, text rail, a theme's tiles, ground and foot art | `rail.rs` (`RailTiles`), `theme_art.rs` | missing | theme packages: below |
 | Plugin column in the rail (`plugin_column`) | `plugin_column.rs` | missing | |
 | Channel and category drag in the sidebar (`Action::MoveChannel`, the permissions question) | `arrange.rs` | missing | |
@@ -98,7 +98,8 @@ windows (`Tx::open_shared_window`, `AppHandle::open_shared_window`).
 | Slots: banner, composer, call actions, voice panel, profile, message, sidebar banner, account, settings page, dialog | `plugin_slots.rs` | done | `plugins/slots.rs` |
 | Tree widgets | `plugin_tree.rs` | partial | `plugins/tree.rs` draws the common ones |
 | Settings → Plugins, consent, sign-in, safe mode, toasts, web-named keys, overlay | `plugin_*.rs`, `settings/pages/plugins*` | done | |
-| Manifest `ui`: hidden parts (`Part`), replaced parts, colours, sizes | `plugins_ui.rs` | missing | nothing in Rune derives `UiOverrides` from the manifests |
-| Manifest `ui`: rows added to menus, rows relabelled, hidden or moved | `plugins_ui.rs`, `menus.rs`, `place_menus.rs`, `person_menu.rs` | missing | |
-| Manifest `ui`: buttons in the rail and in a conversation's header | `rail.rs`, `header.rs` | missing | |
+| Manifest `ui`: hidden parts (`Part`) | `plugins_ui.rs` | partial | `plugins/look.rs` derives `UiOverrides` when the core says the plugins changed (`Effect::Interface`, which the window ignored until now, so no real plugin's name reached the slots either) and hides the rail, channel list, header, account panel, member list, account identity, typing line, welcome, the composer's +, GIF, sticker and emoji buttons, and a message's Reply, React and More. Not drawn: the sidebar banner (Rune draws none), replaced parts |
+| Manifest `ui`: colours and sizes | `plugins_ui.rs` (`dressed`, `keep_sizes`) | missing | the colour tokens are iced theme fields; Rune's `Look` has to name each by hand, and the sizes (gaps, row height, widths) are read in many views |
+| Manifest `ui`: rows added to menus, rows relabelled, hidden or moved | `plugins_ui.rs`, `menus.rs`, `place_menus.rs`, `person_menu.rs` | partial | done for place menus (server, header, folder, category, channel, thread, DM, group DM) and a person's; missing for the message menu, the composer's and attach menus, a picture's, an emoji's, sticker's and role's, and a profile's overflow (Rune has no such menu yet) |
+| Manifest `ui`: buttons in the rail and in a conversation's header | `rail.rs`, `header.rs` | done | a tile of the label's first letter, and a text button; no kit icon (`ui::ICONS`) is drawn, and the tooltip always names the plugin |
 | Pane tabs (`plugin_tabs`), the rail column, folding panes, row drags | `plugin_tabs.rs`, `plugin_column.rs`, `pane_fold.rs`, `row_drag.rs` | missing | |

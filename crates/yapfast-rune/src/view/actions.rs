@@ -9,7 +9,7 @@ use yapfast_core::{
 };
 
 use super::kit::{Kind, button};
-use crate::{look::type_, window::Window};
+use crate::{look::type_, plugins::look::Part, window::Window};
 
 pub fn message(w: &Window, message: &ChatMessage, mut body: El, row_el: El) -> El {
     let state = w.client.state();
@@ -104,7 +104,7 @@ pub fn message(w: &Window, message: &ChatMessage, mut body: El, row_el: El) -> E
                         }
                     })
             };
-        if message.can_reply {
+        if message.can_reply && !w.plugin_hides(Part::MessageReply) {
             actions = actions.child(choice(
                 "reply",
                 tr("Reply"),
@@ -116,6 +116,7 @@ pub fn message(w: &Window, message: &ChatMessage, mut body: El, row_el: El) -> E
             actions = actions.child(choice("edit", tr("Edit"), Action::Edit, Some("edit/field")));
         }
         if message.can_react
+            && !w.plugin_hides(Part::MessageReact)
             && state
                 .selected
                 .as_deref()
@@ -191,13 +192,17 @@ pub fn message(w: &Window, message: &ChatMessage, mut body: El, row_el: El) -> E
         )
         .child(text("⋯").font(type_::TITLE).color(look.secondary))
         .on_press(toggle.clone());
-    row_el
+    let row_el = row_el
         .hover_group()
         .on_secondary_press(move |w: &mut Window, press, _| {
             w.open_message_menu(&id_menu, (press.x, press.y));
         })
-        .child(body)
-        .child(more)
+        .child(body);
+    if w.plugin_hides(Part::MessageMore) {
+        row_el
+    } else {
+        row_el.child(more)
+    }
 }
 
 pub fn reply(w: &Window, composer: El) -> El {

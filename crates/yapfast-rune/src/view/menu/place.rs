@@ -22,7 +22,7 @@ use super::{
     },
     person,
 };
-use crate::window::Window;
+use crate::{plugins::look::PlaceKind, window::Window};
 
 #[allow(
     dead_code,
@@ -241,6 +241,29 @@ impl Window {
         }
         if folder && !header {
             rows.extend(folder_rows(state, id, &folder_known));
+        }
+        if !rows.is_empty() {
+            let room = state.rooms.iter().find(|room| room.id == id);
+            let kind = if folder {
+                PlaceKind::Folder
+            } else if category {
+                PlaceKind::Category
+            } else if server {
+                if header {
+                    PlaceKind::ServerHeader
+                } else {
+                    PlaceKind::Server
+                }
+            } else if room.is_some_and(|room| room.direct && room.person.is_some()) {
+                PlaceKind::Dm
+            } else if room.is_some_and(|room| room.direct) {
+                PlaceKind::GroupDm
+            } else if thread {
+                PlaceKind::Thread
+            } else {
+                PlaceKind::Channel
+            };
+            self.plugin_edit_place_rows(kind, id, &mut rows);
         }
         if rows.is_empty() {
             return;

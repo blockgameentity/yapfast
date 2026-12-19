@@ -14,6 +14,7 @@ use yapfast_core::application::{Action, DmScreen, Navigation};
 
 use super::kit::line;
 use crate::{
+    plugins::look::Part,
     rail::{Item, Kind},
     window::Window,
 };
@@ -23,6 +24,9 @@ const ICON: f32 = 48.0;
 
 pub fn view(w: &Window) -> El {
     let look = &w.look;
+    if w.plugin_hides(Part::Rail) {
+        return el().key("rail").w(0.0).h_full();
+    }
     let model = &w.areas.rail.model;
     let state = w.client.state();
     let mut list = col()
@@ -66,6 +70,10 @@ pub fn view(w: &Window) -> El {
         first = false;
     }
     let _ = state;
+    // The buttons plugins add, at the foot.
+    for button in w.plugin_rail_buttons(ICON) {
+        list = list.child(button);
+    }
     col()
         .key("rail")
         .w(WIDTH)

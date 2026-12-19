@@ -36,8 +36,10 @@ Privacy; a message's menu has Copy selection while words are selected in the
 timeline (`Ui::selected`, kept as the selection changes and carried by the menu
 as it opens).
 
-Not ported: icons in the rows, plugin rows, the boosts dialog behind Server
-Boost, and a menu staying open to tick several switches (a chosen row closes
+Plugin rows are in the place menus and a person's (see [Rune](rune.md)).
+
+Not ported: icons in the rows, plugin rows in the message, composer, picture
+and emoji menus, the boosts dialog behind Server Boost, and a menu staying open to tick several switches (a chosen row closes
 the menu).
 
 Beside the menus, `view/info_cards.rs` has the role card (who has the role)

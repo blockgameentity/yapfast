@@ -15,6 +15,7 @@ use super::kit::{count_pill, initials, line};
 use crate::{
     lists::Row,
     look::{Look, type_},
+    plugins::look::Part,
     window::Window,
 };
 
@@ -22,6 +23,9 @@ pub const WIDTH: f32 = 240.0;
 const ROW: f32 = 34.0;
 
 pub fn view(w: &Window) -> El {
+    if w.plugin_hides(Part::Sidebar) {
+        return el().key("sidebar").w(0.0).h_full();
+    }
     let look = &w.look;
     let state = w.client.state();
     let title = match &state.navigation {
@@ -259,6 +263,9 @@ pub fn view(w: &Window) -> El {
     sidebar = sidebar.child(list);
     if let Some(dock) = super::voice::dock(w) {
         sidebar = sidebar.child(dock);
+    }
+    if w.plugin_hides(Part::AccountPanel) {
+        return sidebar;
     }
     sidebar.child(super::account::bar(w))
 }

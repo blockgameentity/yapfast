@@ -58,6 +58,12 @@ pub enum Act {
     CloseFolders,
     /// One of a server's scheduled events, which only shows.
     Event,
+    /// A row a plugin adds; the row's `key` names it and what the menu is about.
+    #[cfg_attr(
+        not(feature = "plugins"),
+        allow(dead_code, reason = "a build without plugins adds no row")
+    )]
+    Plugin,
 }
 
 /// A row's tick.

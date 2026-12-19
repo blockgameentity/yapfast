@@ -168,6 +168,10 @@ impl Window {
                 row
             })
             .collect();
+        let mut rows = rows;
+        if !rows.is_empty() {
+            self.plugin_edit_person_rows(user, false, &mut rows);
+        }
         if rows.is_empty() {
             return;
         }

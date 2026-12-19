@@ -29,6 +29,7 @@ mod mobile_pages;
 mod mobile_settings;
 mod people;
 mod picker;
+mod plugin_look;
 #[cfg(feature = "plugins")]
 mod plugins;
 mod profile_account;

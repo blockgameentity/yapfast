@@ -91,6 +91,7 @@ pub fn choose(w: &mut Window, row: &Row) {
                 server: row.key.clone(),
             });
         }
+        Act::Plugin => w.plugin_menu_row(&row.key),
         Act::App => {
             let target = w
                 .client

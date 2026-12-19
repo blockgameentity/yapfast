@@ -52,6 +52,8 @@ pub struct Client {
     plugin_opens: Vec<yapfast_core::application::plugins::OpenAsk>,
     #[cfg(feature = "plugins")]
     plugin_page_dirty: bool,
+    #[cfg(feature = "plugins")]
+    plugin_interface: bool,
 }
 
 /// Notifications, sounds and a copied picture, for the desktop around the
@@ -100,6 +102,8 @@ impl Client {
             plugin_opens: Vec::new(),
             #[cfg(feature = "plugins")]
             plugin_page_dirty: false,
+            #[cfg(feature = "plugins")]
+            plugin_interface: false,
         }
     }
 
@@ -170,6 +174,13 @@ impl Client {
     #[cfg(feature = "plugins")]
     pub fn take_plugin_opens(&mut self) -> Vec<yapfast_core::application::plugins::OpenAsk> {
         std::mem::take(&mut self.plugin_opens)
+    }
+
+    /// Whether the enabled plugins changed what they ask of the window
+    /// (`Effect::Interface`) since last asked.
+    #[cfg(feature = "plugins")]
+    pub fn take_plugin_interface(&mut self) -> bool {
+        std::mem::take(&mut self.plugin_interface)
     }
 
     #[cfg(feature = "plugins")]
@@ -277,13 +288,13 @@ impl Client {
                         PluginEffect::Status { .. } | PluginEffect::Page => {
                             self.plugin_page_dirty = true;
                         }
+                        PluginEffect::Interface => self.plugin_interface = true,
                         PluginEffect::Consent(_)
                         | PluginEffect::Slots
                         | PluginEffect::Identity
                         | PluginEffect::Overlay
                         | PluginEffect::Recording
-                        | PluginEffect::CodeBlocks
-                        | PluginEffect::Interface => {}
+                        | PluginEffect::CodeBlocks => {}
                         PluginEffect::SaveFile(ask) => self.plugin_saves.push(ask),
                         PluginEffect::OpenFile(ask) => self.plugin_opens.push(ask),
                     }

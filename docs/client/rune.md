@@ -522,7 +522,7 @@ Not done yet:
    identified keys only), font smoothing's restart note (Rune's smoothing is its own
    pipeline, switched live), the GPU-failure banner (Rune opens on the CPU painter and
    hands over to the GPU, with no failure to report) and the Debug-only sign-in labels.
-2. Plugin screens, slots, overlays, notifications, and keybinds (`yapfast-plugin-host`).
+2. What a plugin's manifest changes in the window's colours and sizes, its menus beyond a place's and a person's, its pane tabs, the rail column and its folding of panes (see [rune-parity.md](rune-parity.md)).
 3. Emoji pictures: the window uses the system's emoji font and doesn't draw
    Twemoji.
 4. `--default-theme` and `--theme-dev FOLDER` are read, and kept across a
@@ -580,3 +580,28 @@ in the first, which keeps its window closed for `again --background`.
 
 Audio is in `yapfast-core` (`audio_io`) and uses cpal, libpulse or WASAPI by
 platform (see [Sound backends](../voice.md#sound-backends)).
+
+## What plugins change in the window
+
+`plugins/look.rs` holds what the enabled plugins' manifests ask of the
+window's own interface, taken again whenever the core says the plugins
+changed (`Effect::Interface`, `Client::take_plugin_interface`, then
+`Window::refresh_plugins` in `plugins/look/on.rs`). It reads the manifests of
+the development folder and the store's enabled ones through
+`yapfast_core::plugins` (the same API for either runtime), checks and merges
+them with `ui::check` and `ui::derive`, lays the running plugins' hidden
+parts over them, and gives the slots the plugins' names, which is what lets
+their toasts, banners and dialogs draw. A plugin whose look the person turned
+off (`plugin_looks_off`) or that is off where they are keeps only what it adds.
+
+- Hidden parts (`Window::plugin_hides(Part)`): the rail, the channel list, the
+  conversation's header, the account panel, the member list, the account's
+  name, the typing line, a channel's welcome, the composer's +, GIF, sticker
+  and emoji buttons and a message's Reply, React and More.
+- Buttons: a plugin's rail items are tiles at the rail's foot (the label's
+  first letter), and its header buttons follow the header's own. Both tell the
+  plugin `Input::Menu` with the open conversation as the target. Their tips say
+  which plugin they are.
+- Menus: `plugin_edit_place_rows` and `plugin_edit_person_rows` hide, relabel
+  and move the built-in rows named in `ui::EDITABLE_ROWS`, and add the plugins'
+  rows under a line, each with its plugin's name under it (`Act::Plugin`).

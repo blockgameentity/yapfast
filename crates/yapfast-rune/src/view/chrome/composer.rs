@@ -13,6 +13,7 @@ use yapfast_core::{
 
 use crate::{
     look::type_,
+    plugins::look::Part,
     view::{
         composer_tools,
         kit::{Kind, button, small_button},
@@ -270,23 +271,25 @@ pub(crate) fn view(w: &Window, room: &ChatRoom) -> El {
     if !inert {
         let tools_open = w.composer_tools.tools_open;
         let plus = w.client.app.can_start_threads() || w.client.app.can_create_polls();
-        input_row = input_row.child(
-            tool(
-                w,
-                "composer/tools-toggle",
-                if plus {
-                    tr("More options")
-                } else {
-                    tr("Attach files")
-                },
-                "+",
-                tools_open,
-                true,
-            )
-            .on_press(|w: &mut Window| {
-                w.composer_tools.tools_open = !w.composer_tools.tools_open;
-            }),
-        );
+        if !w.plugin_hides(Part::ComposerPlus) {
+            input_row = input_row.child(
+                tool(
+                    w,
+                    "composer/tools-toggle",
+                    if plus {
+                        tr("More options")
+                    } else {
+                        tr("Attach files")
+                    },
+                    "+",
+                    tools_open,
+                    true,
+                )
+                .on_press(|w: &mut Window| {
+                    w.composer_tools.tools_open = !w.composer_tools.tools_open;
+                }),
+            );
+        }
         if state.can_attach() {
             input_row = input_row.child(
                 tool(w, "composer/attach", tr("Upload a File"), "📎", false, true).on_press(
@@ -325,7 +328,11 @@ pub(crate) fn view(w: &Window, room: &ChatRoom) -> El {
     if let Some(extra) = crate::plugins::plugin_composer(w) {
         frame = frame.child(extra);
     }
-    let typing: String = state.typing_line().iter().map(|piece| piece.0).collect();
+    let typing: String = if w.plugin_hides(Part::TimelineTyping) {
+        String::new()
+    } else {
+        state.typing_line().iter().map(|piece| piece.0).collect()
+    };
     frame.child(row().w_full().px(16.0).child(input_row)).child(
         el().w_full().h(20.0).px(16.0).pb(4.0).child(
             text(typing)
@@ -377,13 +384,13 @@ fn buttons(w: &Window, mut input_row: El, chrome: &Look) -> El {
         );
     }
     let picker = w.picker.open;
-    if state.can_pick_gifs() {
+    if state.can_pick_gifs() && !w.plugin_hides(Part::ComposerGif) {
         input_row = input_row.child(
             tool(w, "composer/gif", tr("Open GIF picker"), "GIF", false, true)
                 .on_press(|w: &mut Window| w.open_picker(crate::view::picker::PickerTab::Gifs)),
         );
     }
-    if state.can_pick_stickers() {
+    if state.can_pick_stickers() && !w.plugin_hides(Part::ComposerSticker) {
         input_row = input_row.child(
             tool(
                 w,
@@ -395,6 +402,9 @@ fn buttons(w: &Window, mut input_row: El, chrome: &Look) -> El {
             )
             .on_press(|w: &mut Window| w.open_picker(crate::view::picker::PickerTab::Stickers)),
         );
+    }
+    if w.plugin_hides(Part::ComposerEmoji) {
+        return input_row;
     }
     input_row.child(
         tool(

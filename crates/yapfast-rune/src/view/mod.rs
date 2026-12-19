@@ -89,7 +89,7 @@ mod voice_message;
 use rune::{Cx, El, el, row};
 use yapfast_core::application::{DmScreen, Navigation};
 
-use crate::window::Window;
+use crate::{plugins::look::Part, window::Window};
 
 /// The window: the page under the title bar, where there is one.
 pub fn view(w: &Window, cx: &mut Cx<Window>) -> El {
@@ -115,6 +115,7 @@ fn page(w: &Window, cx: &mut Cx<Window>) -> El {
     let search = state.search_shown();
     let special_main = dm_screen.is_some() || state.onboarding.is_some() || state.browse.is_some();
     let members = !special_main
+        && !w.plugin_hides(Part::Members)
         && state.lists_members()
         && w.roster.open.unwrap_or(cx.window_size().0 >= 1000.0);
     let main = if mobile::skip_main(w, members) {
