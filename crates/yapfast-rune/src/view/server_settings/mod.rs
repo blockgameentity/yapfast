@@ -32,7 +32,7 @@ use yapfast_core::{
     i18n::tr,
 };
 
-use super::kit::{Kind, button, line, small_button};
+use super::kit::{Kind, line, small_button};
 use crate::{
     look::{rgb, type_},
     window::Window,
@@ -121,12 +121,11 @@ pub fn view(w: &Window, core: &ServerSettings) -> El {
                 .px(20.0)
                 .items_center()
                 .child(el_grow())
-                .child(button(
-                    look,
+                .child(super::sheet::close(
+                    w,
                     "server-settings/close",
-                    tr("Close"),
-                    Kind::Plain,
-                    Some(|w| w.dispatch(Action::CloseServerSettings)),
+                    tr("Server settings"),
+                    |w| w.dispatch(Action::CloseServerSettings),
                 )),
         )
         .child(

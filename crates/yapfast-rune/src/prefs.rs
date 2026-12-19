@@ -266,6 +266,39 @@ impl Prefs {
         self.set_bool("developer_mode", on);
     }
 
+    /// Whether Start call goes ahead without asking (the person dialog's Don't ask again).
+    /// Whether the friends list's note about blocked accounts was closed for `user`.
+    pub fn blocked_notice_closed(&self, user: &str) -> bool {
+        self.raw
+            .get("blocked_notice_closed")
+            .and_then(Value::as_array)
+            .is_some_and(|users| users.iter().any(|closed| closed.as_str() == Some(user)))
+    }
+
+    pub fn close_blocked_notice(&mut self, user: &str) {
+        let mut users = self
+            .raw
+            .get("blocked_notice_closed")
+            .and_then(Value::as_array)
+            .cloned()
+            .unwrap_or_default();
+        users.push(Value::String(user.to_owned()));
+        self.raw
+            .insert("blocked_notice_closed".into(), Value::Array(users));
+        self.save();
+    }
+
+    pub fn skip_call_prompt(&self) -> bool {
+        self.raw
+            .get("skip_call_prompt")
+            .and_then(Value::as_bool)
+            .unwrap_or(false)
+    }
+
+    pub fn set_skip_call_prompt(&mut self, on: bool) {
+        self.set_bool("skip_call_prompt", on);
+    }
+
     pub fn set_hide_blocked(&mut self, on: bool) {
         self.hide_blocked = on;
         self.set_bool("hide_blocked", on);

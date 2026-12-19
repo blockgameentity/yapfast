@@ -13,7 +13,7 @@ use yapfast_core::{
 };
 
 use super::{
-    kit::{Kind, button, line, small_button},
+    kit::{Kind, line, small_button},
     server_settings::{form, over},
 };
 use crate::{
@@ -138,12 +138,11 @@ pub fn view(w: &Window, core: &ChannelSettingsScreen) -> El {
                 .px(20.0)
                 .items_center()
                 .child(el().grow(1.0))
-                .child(button(
-                    look,
+                .child(super::sheet::close(
+                    w,
                     "channel-settings/close",
-                    tr("Close"),
-                    Kind::Plain,
-                    Some(|w| w.dispatch(Action::ChannelSettings(ChannelInput::Close))),
+                    tr("Edit channel"),
+                    |w| w.dispatch(Action::ChannelSettings(ChannelInput::Close)),
                 )),
         )
         .child(

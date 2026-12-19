@@ -7,6 +7,7 @@ pub(crate) mod account;
 mod actions;
 mod aside;
 mod attachment;
+mod browse;
 pub(crate) mod call_video;
 pub(crate) mod channel_settings;
 mod channels;
@@ -18,12 +19,15 @@ mod embed;
 pub(crate) mod forum;
 mod forward;
 pub(crate) mod friends;
+mod friends_extra;
 pub(crate) mod inbox;
+pub(crate) mod info_cards;
 mod interaction_modals;
 pub(crate) mod interactions;
 pub(crate) mod kit;
 mod markdown;
 pub(crate) mod members;
+pub(crate) mod menu;
 pub(crate) mod mfa;
 mod new_dm;
 mod onboarding;
@@ -40,6 +44,7 @@ pub(crate) mod server_dialogs;
 pub(crate) mod server_settings;
 pub(crate) mod servers;
 pub(crate) mod settings;
+mod sheet;
 mod signin;
 pub(crate) mod switcher;
 pub(crate) mod threads;
@@ -70,7 +75,7 @@ pub fn view(w: &Window, cx: &mut Cx<Window>) -> El {
     let main = if let Some(screen) = &state.onboarding {
         onboarding::view(w, screen)
     } else if let Some(browse) = &state.browse {
-        discover::browse_view(w, browse)
+        browse::view(w, browse)
     } else if dm_screen == Some(DmScreen::Discover)
         && let Some(disc) = &state.discover
     {
