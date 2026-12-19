@@ -196,6 +196,7 @@ impl Window {
     /// Rune's waker, once: the backend started before the window ran is
     /// followed from here.
     pub fn setup(&mut self, waker: rune::Waker) {
+        crate::view::code::set_waker(waker.clone());
         self.pump.set_waker(waker);
         self.pump.watch_control(self.client.runtime());
         self.start_desktop();
@@ -319,6 +320,7 @@ impl Window {
         if crate::pictures::has_active() {
             changed |= crate::pictures::tick(now, self.pictures_still(), tx);
         }
+        changed |= crate::view::code::poll();
         self.follow();
         let state = self.client.state();
         if (state.preview || state.account.is_some() || state.discord_linked)

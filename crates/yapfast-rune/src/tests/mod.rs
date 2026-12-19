@@ -15,6 +15,7 @@ mod chrome_composer;
 mod chrome_emoji;
 mod chrome_more;
 mod clipboard;
+mod code_blocks;
 mod commands;
 mod desktop;
 mod interactions;

@@ -12,6 +12,7 @@ use yapfast_core::{
 use crate::{
     look::{Look, rgb},
     pictures,
+    view::code::{self, fence},
     window::Window,
 };
 
@@ -61,6 +62,7 @@ pub fn view(w: &Window, message: &ChatMessage, ink: Color) -> El {
             w.client.state().selection_version,
             w.revealed.len(),
             w.look.size,
+            code::stamp(w, &message.body),
         ),
         build,
     )
@@ -161,7 +163,12 @@ struct Source<'a> {
 pub fn field(w: &Window, key: String, value: &str) -> El {
     memo(
         key.as_str(),
-        (value, w.client.state().selection_version, w.revealed.len()),
+        (
+            value,
+            w.client.state().selection_version,
+            w.revealed.len(),
+            code::stamp(w, value),
+        ),
         || {
             render(
                 w,
@@ -198,18 +205,49 @@ fn render(w: &Window, source: &Source<'_>, ink: Color) -> El {
 fn part(w: &Window, message: &Source<'_>, ink: Color, block: &Block, spoilers: &mut usize) -> El {
     let look = &w.look;
     let typed = block.text(message.body);
-    let mut content = if block.kind == Kind::Code {
-        let span = Span::new(0, typed.len()).mono();
-        rich(typed.into_owned(), vec![span])
-            .font(w.look.size.body())
-            .color(ink)
-            .padding(10.0)
-            .fill(look.rail)
-            .radius(6.0)
+    let content = if block.kind == Kind::Code {
+        let at = block.runs.first().map_or(0, |run| run.start);
+        let lang = fence::language(message.body, block);
+        code::block(w, message.item, at, ink, lang, &typed)
+    } else if block.kind == Kind::Text
+        && let Some(pieces) = code::math_pieces(w, &typed)
+    {
+        let mut stack = col().w_full().gap(4.0);
+        for piece in pieces {
+            stack = stack.child(match piece {
+                code::Piece::Text(words) => words_part(w, message, ink, block, words, spoilers),
+                code::Piece::Math(tex) => code::formula(w, ink, tex),
+            });
+        }
+        stack
     } else {
+        words_part(w, message, ink, block, &typed, spoilers)
+    };
+    if block.quoted {
+        row()
+            .w_full()
+            .gap(10.0)
+            .child(el().w(3.0).self_stretch().fill(look.faint).radius(1.5))
+            .child(content.shrink().min_w(0.0))
+    } else {
+        content
+    }
+}
+
+/// The inline text `typed` of a block: its styles, mentions and links.
+fn words_part(
+    w: &Window,
+    message: &Source<'_>,
+    ink: Color,
+    block: &Block,
+    typed: &str,
+    spoilers: &mut usize,
+) -> El {
+    let look = &w.look;
+    let content = {
         let marked = inline::prepare(
             block,
-            &typed,
+            typed,
             message.mentions,
             LINK,
             if message.spoilers {
@@ -240,16 +278,7 @@ fn part(w: &Window, message: &Source<'_>, ink: Color, block: &Block, spoilers: &
             .font(font)
             .color(color)
     };
-    content = content.selectable(true).wrap().w_full();
-    if block.quoted {
-        row()
-            .w_full()
-            .gap(10.0)
-            .child(el().w(3.0).self_stretch().fill(look.faint).radius(1.5))
-            .child(content.shrink().min_w(0.0))
-    } else {
-        content
-    }
+    content.selectable(true).wrap().w_full()
 }
 
 #[derive(Default)]
