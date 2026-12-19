@@ -23,8 +23,9 @@ The repository's own `flake.nix` builds no shell, only the package that
 `nix profile add github:yapfast/yapfast#yapfast` installs: the Discord-only
 release build, from `nix/package.nix`. It shares libwebrtc and the
 system libraries with the development shell through `nix/native.nix`. Both
-flakes pin the same revision of `nixos-unstable`. CI and nightly use Ubuntu
-26.04, and nightly installs Nix 2.36.0. `nix build` puts the package in `result`.
+flakes pin the same revision of `nixos-unstable`. The nightly's Linux and
+Windows builds run on self-hosted NixOS runners with their own Nix. `nix build`
+puts the package in `result`.
 It also builds the AppDir that the [AppImage](packaging.md#linux-appimage) is packed from.
 `nix/package.nix` holds one hash per Git dependency's repository and commit,
 in `outputHashes`. Moving a Git dependency to another commit needs a new
@@ -424,8 +425,11 @@ the default, or the full preview with Matrix, and passes the options to
 flavour's portable ZIP. On x64 it also compiles the Inno Setup installer,
 `packaging/windows/yapfast.iss`, with Wine. The first run downloads Inno Setup's installer,
 pinned by SHA-256, and installs it into its own Wine prefix in
-`.local/windows/inno-setup`, under `xvfb-run`, since it opens windows even
-when silent. `--no-installer` makes only the ZIP.
+`.local/windows/inno-setup`. Wine makes the prefix first, with no display, and
+then runs the installer under `xvfb-run`, since it opens windows even when
+silent; a prefix made inside `xvfb-run` can stall and be left without its
+32-bit half. `--no-installer` makes only the ZIP, and
+`--installer-from-zip ZIP` makes the installer from an x64 ZIP.
 
 Binaries people download name no folder of the machine that built them.
 Rust embeds source paths for panic messages, and C's `__FILE__` reaches
@@ -493,6 +497,26 @@ The downloadable package needs none of these tools to run.
 Before accepting the Windows build, check text entry, selection, copy/paste,
 keyboard focus, navigation, both renderers, resizing, normal close, and reopen
 on the tester's actual GPU.
+
+## macOS
+
+Yapfast builds for `x86_64-apple-darwin` and `aarch64-apple-darwin` with plain
+Cargo on a Mac that has Xcode (or its command line tools), rustup, `nasm` and
+`protoc` (set `NASM` and `PROTOC` if they aren't on the PATH): `cargo build
+--release --no-default-features --features desktop,discord,plugins`. The
+`webrtc-sys` build downloads libwebrtc for the target and links the system
+frameworks. `packaging/macos/package.sh` does this for both architectures and
+makes the app; see [macOS app](packaging.md#macos-app). Where each desktop
+integration (tray, notifications, keybinds, pasting, starting at login) has no
+macOS code, its module has a stand-in that does nothing, in the same file as the
+Linux and Windows ones, and `.cargo/config.toml` allows the dead code that leaves
+there on macOS.
+
+Only a Mac proves a macOS change: the Nix shells have no Apple SDK, so on Linux
+`cargo check --target x86_64-apple-darwin` stops at the C dependencies' build
+scripts. (Pointing the `cc` crate at a stand-in compiler that writes empty
+objects, and `xcrun` at a made-up path, gets it as far as type-checking the Rust
+code, which finds a `cfg` that leaves out macOS; it links and runs nothing.)
 
 ## Logs
 
