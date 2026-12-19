@@ -67,6 +67,93 @@ sampled each app's whole process tree once a second.
 
 </details>
 
+## The Rune window at idle
+
+The table above is the 0.2.0 release, which drew its window with iced. The
+Rune window (`crates/yapfast-rune`) has replaced it, and idles higher on this
+PC, almost all of it system fonts that Rune reads into the heap.
+
+Measured on 19 December 2026 on the PC above (NixOS, Linux 7.3): the `measure`
+build of the default features through `scripts/ui-session start --bin` on a
+private Weston display at 1120×760 with Rune's CPU renderer, read from
+`/proc/PID/status` and `smaps_rollup` a minute after the start. Megabytes here
+are 1000 kB, as the cutover's were.
+
+| Idle | `VmRSS` | `RssAnon` | `RssFile` | `RssShmem` |
+| --- | --- | --- | --- | --- |
+| `--preview`, iced (the cutover's record) | 77.3 | not recorded | | |
+| `--preview`, Rune | 112.7 | 36.8 | 72.6 | 3.3 |
+| `--preview`, Rune, `RUNE_SYSTEM_FONTS=off` | 86.4 | 13.8 | 69.3 | 3.3 |
+| Fake Discord, a DM open for 90 s, Rune | 128.8 | 44.1 | 81.4 | 3.3 |
+| The same, `RUNE_SYSTEM_FONTS=off` | 103.0 | 19.4 | 80.3 | 3.3 |
+
+`RssShmem` is the window's frame, one 1120×760 buffer that Rune shares with the
+compositor. Counted as the table at the top counts memory, `RssAnon` plus that
+frame, the Rune window idles at 40.2 MB on the preview and 47.5 MB with a DM
+open, where 0.2.0 took 30 MB with one. `RssFile` is pages of the program and its
+libraries that the kernel has mapped in from the page cache: shared, and
+reclaimable, so not memory Yapfast holds, but it is most of `VmRSS`. It is why
+the cutover's 112.7 against 77.3 overstates the gap; `RssAnon` is the figure
+to chase.
+
+Where the preview's 36.8 MB of `RssAnon` goes:
+
+| | MB | What it is |
+| --- | --- | --- |
+| Fallback fonts | about 23 | 22 files, 22.2 MB, each read whole into the heap by Rune's `rune-font-fallback` thread |
+| Relocations | 5.5 | `.data.rel.ro` of the position-independent executable, written by the dynamic linker |
+| The rest | about 8.3 | The main heap (2 MB), the main thread's stack (0.75), the other threads' arenas and stacks, `.data` |
+
+By glibc's `malloc_stats`, the heap holds about 5.6 MB in use outside the font
+files. `RssFile` is the program (49 MB of its 117 MB of code and 12.6 MB of its
+read-only data) and its libraries (about 11 MB).
+
+**The fallback fonts.** Any symbol or emoji character in the window's text
+makes Rune's text system load its symbol families, once: every DejaVu Sans and
+Sans Mono face, Noto Sans (two files), Noto Sans Symbols and Symbols 2, and Noto
+Color Emoji, which is 10.7 MB and 48% of it, then Noto Sans Math and Music for a
+math character. The preview's first screen is enough to start it, because the
+chrome draws its icons as characters: 🔊 🧭 😊 🎙 🎧 ⚙ ▼ ⌄ ✓. Rune maps a font
+file only when it is under `/usr/share/fonts` or `/usr/local/share/fonts`
+(`rune-text-fonts`, `system_fonts/mmap.rs`, `is_immutable_system_font_path`).
+On NixOS the fonts are in `/nix/store`, so each is read into an owned `Vec`
+(`read_bounded`): anonymous memory, where a mapped file would be shared page
+cache that counts only the pages touched. Nothing gives them back:
+`blobs::trim_idle` is never called, and evicts only blobs nothing else holds.
+I did not trace how iced's text loaded fonts.
+
+What Rune would need, which isn't ours to fix without forking it:
+
+- Map a font from any directory only root can write (`/nix/store`,
+  `/run/current-system/sw/share/X11/fonts`, a Flatpak runtime's fonts), not
+  only the two FHS ones: check that the file and its directories are owned by
+  root and are not group- or world-writable.
+- Load what a character needs: one face of a family, not nine DejaVu Sans faces
+  with their condensed and oblique ones, and not Noto Color Emoji for a `✓`
+  (`LINUX_SYMBOL_FAMILIES` ends with it, so any symbol loads it).
+- Drop the fallbacks after a while idle, or when the window closes to the
+  tray. `Tx::trim_memory` does this for the embedded platform only.
+
+Until then Rune's only knob is `RUNE_SYSTEM_FONTS=off`
+(`set_system_fonts(false)`), which stops every system fallback, CJK and emoji
+included, so it is a measurement tool, not a setting. What Yapfast can do is
+give Rune no reason to load them for the chrome: draw its icons as vectors, and
+embed the emoji font messages use. Messages with a symbol or emoji in them load
+the fonts anyway.
+
+What was looked at and holds nothing worth cutting: the glibc arenas (21
+threads; `MALLOC_ARENA_MAX=2` saved 0.14 MB), the CPU renderer (11 paint
+threads, one frame buffer, nothing kept per frame), the pictures cache (the
+preview has none) and Yapfast's own heap. `madvise(MADV_RANDOM)` on the
+program's mapping, tried through `LD_PRELOAD`, does not lower `RssFile`.
+
+The dev shell has neither heaptrack nor bytehound. To see where memory is
+allocated, preload a small library that wraps `malloc`, `calloc`, `realloc`,
+`posix_memalign` and `open64`, writes a `backtrace()` for each allocation of
+200 KB or more and the path of each font file opened, and resolve the
+addresses with `addr2line` against the unstripped `measure` build, less the
+program's load address (the first mapping in `/proc/PID/maps`).
+
 ## Targets
 
 | Scenario | Ceiling |
@@ -112,7 +199,9 @@ nix develop path:./nix --command cargo build --locked --profile measure --bin ya
 ```
 
 `scripts/ui-session start --discord --profile measure` builds the same and
-runs it against `testing/fake_discord.ts` on a private display; `--bin PATH`
+runs it against `testing/fake_discord.ts` on a private display (in the Nix
+shell, run it with `env TMPDIR=/tmp`: the shell's own `TMPDIR` is too long for
+Weston's socket path); `--bin PATH`
 runs a build saved outside `target` instead, so two builds can alternate.
 
 Report memory as the table above does: what Windows' Task Manager shows, the
