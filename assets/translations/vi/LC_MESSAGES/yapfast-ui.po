@@ -99,7 +99,7 @@ msgstr "(đã chỉnh sửa)"
 
 #: crates/yapfast-rune/src/view/settings/plugins/detail.rs
 msgid "(empty)"
-msgstr ""
+msgstr "(trống)"
 
 #: crates/yapfast-rune/src/view/profile_editor/card.rs
 msgid "+  Add Connection"
@@ -647,7 +647,7 @@ msgstr "Tất cả Hành Động"
 
 #: crates/yapfast-rune/src/view/call/popups/share.rs
 msgid "All applications"
-msgstr ""
+msgstr "Tất cả ứng dụng"
 
 #: crates/yapfast-rune/src/view/friends.rs
 msgid "All Friends"
@@ -683,7 +683,7 @@ msgstr "Tất cả bạn bè của bạn đã ở đây rồi."
 
 #: crates/yapfast-rune/src/plugins/safe_mode.rs
 msgid "Allow"
-msgstr ""
+msgstr "Cho phép"
 
 #: crates/yapfast-rune/src/view/server_settings/roles/editor.rs
 msgid "Allow anyone to @mention this role"
@@ -751,7 +751,7 @@ msgstr "Cho phép nhiều cửa sổ"
 
 #: crates/yapfast-rune/src/view/settings/plugins/mod.rs
 msgid "Allow powerful plugin capabilities"
-msgstr ""
+msgstr "Cho phép các khả năng mạnh của plugin"
 
 #: crates/yapfast-core/src/application/server_settings/permissions.rs
 msgid "Allow requests to speak in Stage channels. Stage moderators manually approve or deny each request."
@@ -1307,7 +1307,7 @@ msgstr "AppImages dành cho Linux."
 
 #: crates/yapfast-rune/src/view/server_settings/integrations.rs
 msgid "Application"
-msgstr ""
+msgstr "Ứng dụng"
 
 #: crates/yapfast-rune/src/view/settings/catalog/table.rs
 msgid "Application icon"
@@ -1347,11 +1347,11 @@ msgstr "Quyền Hạn Ứng Dụng"
 
 #: crates/yapfast-rune/src/view/server_settings/soundboard.rs
 msgid "Are you sure you want to delete sound \"{0}\"?"
-msgstr ""
+msgstr "Bạn có chắc muốn xóa âm thanh \"{0}\"?"
 
 #: crates/yapfast-rune/src/view/server_settings/template.rs
 msgid "Are you sure you want to delete template \"{0}\"?"
-msgstr ""
+msgstr "Bạn có chắc muốn xóa mẫu \"{0}\"?"
 
 #: crates/yapfast-rune/src/view/server_settings/roles/mod.rs
 msgid "Are you sure you want to delete the {} role? This action cannot be undone."
@@ -1363,7 +1363,7 @@ msgstr "Bạn có chắc bạn muốn xóa tin nhắn này?"
 
 #: crates/yapfast-rune/src/view/server_settings/integrations.rs
 msgid "Are you sure you want to delete webhook \"{0}\"?"
-msgstr ""
+msgstr "Bạn có chắc muốn xóa webhook \"{0}\"?"
 
 #: crates/yapfast-rune/src/view/channel_settings/dialogs.rs
 msgid "Are you sure you want to delete {} permissions? This action cannot be undone."
@@ -1461,7 +1461,7 @@ msgstr "Ảnh Đại Diện & Trang Trí"
 msgid "Average ping:"
 msgstr "Trễ trung bình:"
 
-#: crates/yapfast-rune/src/view/menu/mod.rs crates/yapfast-rune/src/view/mobile/bar.rs crates/yapfast-rune/src/view/onboarding.rs
+#: crates/yapfast-rune/src/view/menu/mod.rs crates/yapfast-rune/src/view/mobile/bar.rs crates/yapfast-rune/src/view/onboarding.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Back"
 msgstr "Trở lại"
 
@@ -1611,7 +1611,7 @@ msgstr "Lời mời bot"
 
 #: crates/yapfast-rune/src/view/server_settings/integrations.rs
 msgid "Bots & Apps ({0})"
-msgstr ""
+msgstr "Bot & Ứng dụng ({0})"
 
 #: crates/yapfast-rune/src/view/server_settings/soundboard.rs crates/yapfast-rune/src/view/server_settings/stickers.rs crates/yapfast-rune/src/view/settings/games.rs
 msgid "Browse"
@@ -1795,7 +1795,7 @@ msgstr "kênh"
 
 #: crates/yapfast-rune/src/view/server_settings/integrations.rs
 msgid "Channel Follower"
-msgstr ""
+msgstr "Người theo dõi kênh"
 
 #: crates/yapfast-rune/src/view/channel_settings/overview.rs crates/yapfast-rune/src/view/server_dialogs/channel.rs
 msgid "CHANNEL NAME"
@@ -1967,7 +1967,7 @@ msgstr "Xóa sau khi"
 
 #: crates/yapfast-rune/src/plugins/toasts.rs
 msgid "Clear all"
-msgstr ""
+msgstr "Xóa tất cả"
 
 #: crates/yapfast-rune/src/view/server_settings/roles/editor.rs
 msgid "Clear permissions"
@@ -2071,7 +2071,7 @@ msgstr "Màu sắc, font, hình dạng và khoảng cách chỉ: không có hi�
 
 #: crates/yapfast-rune/src/view/server_settings/template.rs
 msgid "Community Template"
-msgstr ""
+msgstr "Mẫu cộng đồng"
 
 #: crates/yapfast-rune/src/view/settings/accessibility.rs
 msgid "Compact"
@@ -2143,7 +2143,7 @@ msgstr "Tốc độ bitrate không đổi"
 
 #: crates/yapfast-rune/src/plugins/safe_mode.rs
 msgid "Continue"
-msgstr ""
+msgstr "Tiếp tục"
 
 #: crates/yapfast-rune/src/view/call/details.rs crates/yapfast-rune/src/view/link_dialogs.rs crates/yapfast-rune/src/view/server_dialogs/invite.rs crates/yapfast-rune/src/view/settings/about.rs
 msgid "Copied"
@@ -2415,7 +2415,7 @@ msgstr "Tạo {}"
 
 #: crates/yapfast-rune/src/view/server_settings/template.rs
 msgid "Created by {0} · Used {1} times"
-msgstr ""
+msgstr "Tạo bởi {0} · Đã dùng {1} lần"
 
 #: crates/yapfast-rune/src/view/server_dialogs/create.rs
 msgid "Creating server..."
@@ -2667,7 +2667,7 @@ msgstr "Xóa máy chủ"
 
 #: crates/yapfast-rune/src/view/server_settings/soundboard.rs
 msgid "Delete Sound"
-msgstr ""
+msgstr "Xóa âm thanh"
 
 #: crates/yapfast-core/src/application/server_settings/audit_log.rs
 msgid "Delete Soundboard Sound"
@@ -2679,7 +2679,7 @@ msgstr "Xóa Sticker"
 
 #: crates/yapfast-rune/src/view/server_settings/template.rs
 msgid "Delete Template"
-msgstr ""
+msgstr "Xóa mẫu"
 
 #: crates/yapfast-rune/src/view/person_dialog.rs
 msgid "DELETE THEIR MESSAGES FROM"
@@ -2715,11 +2715,11 @@ msgstr "Đang xóa..."
 
 #: crates/yapfast-rune/src/plugins/safe_mode.rs
 msgid "Deny"
-msgstr ""
+msgstr "Từ chối"
 
 #: crates/yapfast-rune/src/view/server_settings/template.rs
 msgid "Describe how this template is set up"
-msgstr ""
+msgstr "Mô tả cách thiết lập mẫu này"
 
 #: crates/yapfast-rune/src/view/server_settings/general.rs crates/yapfast-rune/src/view/server_settings/stickers.rs
 msgid "DESCRIPTION"
@@ -2727,7 +2727,7 @@ msgstr "Mô tả"
 
 #: crates/yapfast-rune/src/view/server_settings/stickers.rs
 msgid "Description"
-msgstr ""
+msgstr "Mô tả"
 
 #: crates/yapfast-rune/src/view/server_settings/stickers.rs
 msgid "Descriptions are optional but must be more than 1 character."
@@ -2765,25 +2765,25 @@ msgstr "Không nhận được mã hoặc mã đã hết hạn? Nhấn gửi l�
 msgid "Direct message"
 msgstr "Tin nhắn trực tiếp"
 
-#: crates/yapfast-rune/src/sidebar_rows.rs crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/server_dialogs/privacy.rs
+#: crates/yapfast-rune/src/sidebar_rows.rs crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/server_dialogs/privacy.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Direct Messages"
 msgstr "Tin nhắn trực tiếp"
 
-#: crates/yapfast-rune/src/view/rail.rs
+#: crates/yapfast-rune/src/view/rail/tile.rs
 msgid "Direct messages"
 msgstr "Tin nhắn trực tiếp"
 
 #: crates/yapfast-rune/src/view/settings/plugins/detail.rs
 msgid "Disable"
-msgstr ""
+msgstr "Vô hiệu hóa"
 
 #: crates/yapfast-rune/src/view/settings/sounds/streamer.rs
 msgid "Disable notifications"
-msgstr ""
+msgstr "Vô hiệu hóa thông báo"
 
 #: crates/yapfast-rune/src/view/settings/sounds/streamer.rs
 msgid "Disable sounds"
-msgstr ""
+msgstr "Vô hiệu hóa âm thanh"
 
 #: crates/yapfast-rune/src/view/menu/labels.rs
 msgid "Disable Video"
@@ -2791,7 +2791,7 @@ msgstr "Vô hiệu hóa video"
 
 #: crates/yapfast-rune/src/view/server_settings/integrations.rs
 msgid "Disabled"
-msgstr ""
+msgstr "Đã vô hiệu hóa"
 
 #: crates/yapfast-rune/src/view/server_dialogs/group.rs
 msgid "Discard"
@@ -2869,7 +2869,7 @@ msgstr "Ứng dụng Discord gửi tốc độ băng thông kênh, 64 kbps trừ
 msgid "discord:// links from other apps and shortcuts open here instead of Discord."
 msgstr "Các liên kết discord:// từ các ứng dụng và nút tắt sẽ mở ở đây thay vì trong Discord."
 
-#: crates/yapfast-rune/src/view/discover.rs crates/yapfast-rune/src/view/friends.rs crates/yapfast-rune/src/view/rail.rs
+#: crates/yapfast-rune/src/rail.rs crates/yapfast-rune/src/view/discover.rs crates/yapfast-rune/src/view/friends.rs
 msgid "Discover"
 msgstr "Khám phá"
 
@@ -2907,11 +2907,11 @@ msgstr "Hiển thị {} làm trạng thái của bạn"
 
 #: crates/yapfast-rune/src/view/settings/plugins/detail.rs
 msgid "DMs: listed"
-msgstr ""
+msgstr "Tin nhắn trực tiếp: có trong danh sách"
 
 #: crates/yapfast-rune/src/view/settings/plugins/detail.rs
 msgid "DMs: not listed"
-msgstr ""
+msgstr "Tin nhắn trực tiếp: không có trong danh sách"
 
 #: crates/yapfast-rune/src/view/friends.rs crates/yapfast-rune/src/view/status/mod.rs
 msgid "Do Not Disturb"
@@ -3107,19 +3107,19 @@ msgstr "TÌM KIẾM CẢM XÚC: {}"
 
 #: crates/yapfast-rune/src/view/server_settings/expressions.rs
 msgid "Emoji Name"
-msgstr ""
+msgstr "Tên emoji"
 
 #: crates/yapfast-rune/src/view/server_settings/expressions.rs
 msgid "Emoji name"
-msgstr ""
+msgstr "Tên emoji"
 
 #: crates/yapfast-rune/src/view/server_settings/expressions.rs
 msgid "emoji_name"
-msgstr ""
+msgstr "ten_emoji"
 
 #: crates/yapfast-rune/src/view/settings/plugins/detail.rs
 msgid "Enable"
-msgstr ""
+msgstr "Kích hoạt"
 
 #: crates/yapfast-rune/src/view/server_settings/invites.rs
 msgid "Enable Invites"
@@ -3131,11 +3131,11 @@ msgstr "Kích Hoạt Giảm Hiệu Ứng Động"
 
 #: crates/yapfast-rune/src/view/settings/sounds/streamer.rs
 msgid "Enable Streamer Mode"
-msgstr ""
+msgstr "Kích hoạt chế độ streamer"
 
 #: crates/yapfast-rune/src/view/server_settings/integrations.rs crates/yapfast-rune/src/view/settings/keybinds.rs
 msgid "Enabled"
-msgstr ""
+msgstr "Đã kích hoạt"
 
 #: crates/yapfast-rune/src/view/settings/catalog/table.rs
 msgid "Encode streams with the GPU"
@@ -3283,7 +3283,7 @@ msgstr "Tất cả các hiệu ứng mà chủ đề đã cài đặt: mọi chu
 
 #: crates/yapfast-rune/src/view/settings/plugins/detail.rs
 msgid "Everywhere except listed"
-msgstr ""
+msgstr "Mọi nơi trừ những nơi trong danh sách"
 
 #: crates/yapfast-rune/src/view/search_filters/dialog_fields.rs
 msgid "ex. True"
@@ -3367,7 +3367,7 @@ msgstr "Đã xuất ra {}."
 msgid "EXPRESSION"
 msgstr "Biểu Cảm"
 
-#: crates/yapfast-rune/src/sidebar_rows.rs crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/picker/emoji.rs crates/yapfast-rune/src/view/picker/gifs.rs
+#: crates/yapfast-rune/src/rail.rs crates/yapfast-rune/src/sidebar_rows.rs crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/picker/emoji.rs crates/yapfast-rune/src/view/picker/gifs.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Favorites"
 msgstr "Ưa thích"
 
@@ -3563,7 +3563,7 @@ msgstr "trong {} phút"
 msgid "For {} minutes"
 msgstr "Trong {} phút"
 
-#: crates/yapfast-rune/src/view/actions.rs crates/yapfast-rune/src/view/message_menu.rs
+#: crates/yapfast-rune/src/view/actions.rs crates/yapfast-rune/src/view/message_menu.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Forward"
 msgstr "Chuyển tiếp"
 
@@ -3595,7 +3595,7 @@ msgstr "Đã Gửi Yêu Cầu Kết Bạn"
 msgid "Friend requests and messages from people you don't know show up here."
 msgstr "Yêu cầu bạn bè và tin nhắn từ những người bạn không biết xuất hiện ở đây."
 
-#: crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/friends.rs crates/yapfast-rune/src/view/profile_look.rs
+#: crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/friends.rs crates/yapfast-rune/src/view/profile_look.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Friends"
 msgstr "Bạn bè"
 
@@ -3669,11 +3669,11 @@ msgstr "Tạo Link Mới"
 
 #: crates/yapfast-rune/src/view/server_settings/template.rs
 msgid "Generate Template"
-msgstr ""
+msgstr "Tạo mẫu"
 
 #: crates/yapfast-rune/src/view/server_settings/template.rs
 msgid "Generating..."
-msgstr ""
+msgstr "Đang tạo..."
 
 #: crates/yapfast-rune/src/view/settings/catalog/table.rs
 msgid "Get the newest features before release. Expect some bugs."
@@ -4033,7 +4033,7 @@ msgstr "trong {}"
 
 #: crates/yapfast-rune/src/view/profile_tabs.rs
 msgid "in {}"
-msgstr ""
+msgstr "trong {}"
 
 #: crates/yapfast-rune/src/view/server_settings/general.rs
 msgid "INACTIVE CHANNEL"
@@ -4053,7 +4053,7 @@ msgstr "Hiển thị cả giây trong thời gian gửi tin nhắn."
 
 #: crates/yapfast-rune/src/view/server_settings/integrations.rs
 msgid "Incoming"
-msgstr ""
+msgstr "Đến"
 
 #: crates/yapfast-rune/src/view/call/dm.rs crates/yapfast-rune/src/view/settings/sounds/mod.rs
 msgid "Incoming call"
@@ -4089,7 +4089,7 @@ msgstr "Độ Nhạy Đầu Vào"
 
 #: crates/yapfast-rune/src/view/settings/plugins/mod.rs
 msgid "Install .wasm…"
-msgstr ""
+msgstr "Cài đặt .wasm…"
 
 #: crates/yapfast-rune/src/view/settings/catalog/mod.rs
 msgid "Install a theme from its GitHub repository."
@@ -4207,7 +4207,7 @@ msgstr "Jellybean"
 msgid "Join"
 msgstr "Tham gia"
 
-#: crates/yapfast-rune/src/view/rail.rs crates/yapfast-rune/src/view/server_dialogs/create.rs crates/yapfast-rune/src/view/server_dialogs/join.rs
+#: crates/yapfast-rune/src/rail.rs crates/yapfast-rune/src/view/server_dialogs/create.rs crates/yapfast-rune/src/view/server_dialogs/join.rs
 msgid "Join a Server"
 msgstr "Tham gia máy chủ"
 
@@ -4341,7 +4341,7 @@ msgstr "Lưu vào file"
 
 #: crates/yapfast-rune/src/plugins/safe_mode.rs
 msgid "Keep them"
-msgstr ""
+msgstr "Giữ lại"
 
 #: crates/yapfast-rune/src/view/settings/catalog/table.rs
 msgid "Keeps your mouse pointer out of shared screens and windows. Applies to your next stream."
@@ -4561,7 +4561,7 @@ msgstr "Tải Thêm"
 
 #: crates/yapfast-rune/src/view/forum/mod.rs
 msgid "Load more"
-msgstr ""
+msgstr "Tải thêm"
 
 #: crates/yapfast-rune/src/view/discover.rs
 msgid "Load more servers"
@@ -4581,7 +4581,7 @@ msgstr "Đang tải tin nhắn cũ..."
 
 #: crates/yapfast-rune/src/view/settings/plugins/mod.rs
 msgid "Loading installed plugins…"
-msgstr ""
+msgstr "Đang tải các plugin đã cài đặt…"
 
 #: crates/yapfast-rune/src/view/members.rs
 msgid "Loading members..."
@@ -4793,7 +4793,7 @@ msgstr "Quản lý Webhook"
 
 #: crates/yapfast-rune/src/view/settings/plugins/detail.rs
 msgid "Managed via plugin"
-msgstr ""
+msgstr "Được quản lý qua plugin"
 
 #: crates/yapfast-rune/src/view/server_settings/people.rs
 msgid "Manual Verification"
@@ -5225,7 +5225,7 @@ msgstr "Tên"
 
 #: crates/yapfast-rune/src/view/settings/theme/editor.rs
 msgid "Name"
-msgstr ""
+msgstr "Tên"
 
 #: crates/yapfast-rune/src/view/settings/games.rs
 msgid "Name a game by its executable, a file name or a full path (Browse finds one), and what to show after Playing. These come before the games Yapfast knows, but a game's Rich Presence comes first."
@@ -5289,7 +5289,7 @@ msgstr "Bài đăng mới"
 
 #: crates/yapfast-rune/src/view/server_settings/roles/editor.rs
 msgid "New Role"
-msgstr ""
+msgstr "Vai trò mới"
 
 #: crates/yapfast-rune/src/view/settings/theme/appearance.rs
 msgid "New theme"
@@ -5301,7 +5301,7 @@ msgstr "Chủ Đề Mới"
 
 #: crates/yapfast-rune/src/view/server_settings/integrations.rs
 msgid "New Webhook"
-msgstr ""
+msgstr "Webhook mới"
 
 #: crates/yapfast-rune/src/view/timeline_edges.rs
 msgid "Newer messages"
@@ -5333,7 +5333,7 @@ msgstr "Không có ứng dụng nào phù hợp với tìm kiếm của bạn."
 
 #: crates/yapfast-rune/src/view/call/popups/share.rs
 msgid "No audio"
-msgstr ""
+msgstr "Không có âm thanh"
 
 #: crates/yapfast-rune/src/view/profile_editor/styles.rs
 msgid "No banner"
@@ -5421,7 +5421,7 @@ msgstr "Không có Kênh Không Hoạt Động nào"
 
 #: crates/yapfast-rune/src/view/server_settings/integrations.rs
 msgid "No integrations connected."
-msgstr ""
+msgstr "Chưa kết nối tích hợp nào."
 
 #: crates/yapfast-rune/src/view/settings/keybinds.rs
 msgid "No Keybind Set"
@@ -5501,11 +5501,11 @@ msgstr "Không tìm thấy quyền nào"
 
 #: crates/yapfast-rune/src/view/settings/plugins/mod.rs
 msgid "No plugins installed yet."
-msgstr ""
+msgstr "Chưa cài đặt plugin nào."
 
 #: crates/yapfast-rune/src/view/settings/plugins/mod.rs
 msgid "No plugins match your search."
-msgstr ""
+msgstr "Không có plugin nào khớp với tìm kiếm của bạn."
 
 #: crates/yapfast-rune/src/view/forum/mod.rs
 msgid "No posts match the selected tags."
@@ -5597,7 +5597,7 @@ msgstr "Không có sự kiện sắp tới"
 
 #: crates/yapfast-rune/src/view/server_settings/integrations.rs
 msgid "No webhooks yet."
-msgstr ""
+msgstr "Chưa có webhook nào."
 
 #: crates/yapfast-rune/src/view/call/stage.rs
 msgid "Nobody else is in the call yet."
@@ -5717,7 +5717,7 @@ msgstr "Không có gì cần hoàn thành lúc này."
 
 #: crates/yapfast-rune/src/view/server_settings/people.rs
 msgid "Nothing you may do here."
-msgstr ""
+msgstr "Bạn không thể làm gì ở đây."
 
 #: crates/yapfast-rune/src/view/chrome/bell.rs crates/yapfast-rune/src/view/chrome/unreads.rs
 msgid "Notification Settings"
@@ -5853,7 +5853,7 @@ msgstr "THẢO LUẬN CŨ"
 
 #: crates/yapfast-rune/src/view/settings/plugins/detail.rs crates/yapfast-rune/src/view/settings/plugins/mod.rs
 msgid "On"
-msgstr ""
+msgstr "Bật"
 
 #: crates/yapfast-rune/src/view/message_extras.rs
 msgid "on @{}"
@@ -5881,7 +5881,7 @@ msgstr "Chỉ @mentions"
 
 #: crates/yapfast-rune/src/view/settings/plugins/detail.rs
 msgid "Only listed places"
-msgstr ""
+msgstr "Chỉ những nơi trong danh sách"
 
 #: crates/yapfast-rune/src/view/new_thread.rs
 msgid "Only people you invite and moderators can see"
@@ -5953,7 +5953,7 @@ msgstr "Mở liên kết"
 
 #: crates/yapfast-rune/src/plugins/safe_mode.rs
 msgid "Open link"
-msgstr ""
+msgstr "Mở liên kết"
 
 #: crates/yapfast-rune/src/view/server_dialogs/join.rs
 msgid "Open Server"
@@ -6001,7 +6001,7 @@ msgstr "Tin nhắn gốc đã bị xóa"
 
 #: crates/yapfast-rune/src/view/settings/plugins/mod.rs
 msgid "OS sandbox is unavailable here; plugins run under wasmtime isolation only."
-msgstr ""
+msgstr "Sandbox của hệ điều hành không khả dụng ở đây; plugin chỉ chạy dưới cơ chế cách ly wasmtime."
 
 #: crates/yapfast-rune/src/view/settings/catalog/mod.rs
 msgid "Other people's profiles"
@@ -6017,7 +6017,7 @@ msgstr "Các người khác vẫn hiển thị khi họ gõ."
 
 #: crates/yapfast-rune/src/view/server_settings/template.rs
 msgid "Out of sync with current server settings."
-msgstr ""
+msgstr "Không đồng bộ với cài đặt máy chủ hiện tại."
 
 #: crates/yapfast-rune/src/view/call/details.rs
 msgid "Outbound packet loss rate:"
@@ -6069,7 +6069,7 @@ msgstr "Dán liên kết hoặc mã lời mời để tham gia một server bạ
 
 #: crates/yapfast-rune/src/plugins/safe_mode.rs
 msgid "Paste the token or redirect URL"
-msgstr ""
+msgstr "Dán token hoặc URL chuyển hướng"
 
 #: crates/yapfast-rune/src/view/playback.rs crates/yapfast-rune/src/view/voice_message.rs
 msgid "Pause"
@@ -6242,7 +6242,7 @@ msgstr "Vui lòng chỉ sử dụng chữ số, chữ cái, dấu gạch dưới
 
 #: crates/yapfast-rune/src/view/settings/plugins/detail.rs
 msgid "Plugin Settings"
-msgstr ""
+msgstr "Cài đặt plugin"
 
 #: crates/yapfast-rune/src/view/settings/mod.rs crates/yapfast-rune/src/view/settings/plugins/mod.rs
 msgid "Plugins"
@@ -6250,7 +6250,7 @@ msgstr "Plugin"
 
 #: crates/yapfast-rune/src/plugins/safe_mode.rs
 msgid "Plugins stay off until you choose."
-msgstr ""
+msgstr "Plugin sẽ tắt cho đến khi bạn chọn bật."
 
 #: crates/yapfast-rune/src/view/poll.rs
 msgid "Poll closed"
@@ -6554,7 +6554,7 @@ msgstr "Hoạt động gần đây"
 
 #: crates/yapfast-rune/src/view/settings/plugins/detail.rs
 msgid "Recent Log"
-msgstr ""
+msgstr "Nhật ký gần đây"
 
 #: crates/yapfast-rune/src/view/server_settings/people.rs
 msgid "Recent Members"
@@ -6614,7 +6614,7 @@ msgstr "Giảm hiệu ứng chuyển động, hiệu ứng di chuột và các h
 
 #: crates/yapfast-rune/src/view/settings/plugins/mod.rs
 msgid "Refresh"
-msgstr ""
+msgstr "Làm mới"
 
 #: crates/yapfast-rune/src/view/settings/voice/mod.rs
 msgid "Refresh devices"
@@ -6634,7 +6634,7 @@ msgstr "Emoji Liên Quan"
 
 #: crates/yapfast-rune/src/view/server_settings/soundboard.rs crates/yapfast-rune/src/view/server_settings/stickers.rs
 msgid "Related Emoji"
-msgstr ""
+msgstr "Emoji liên quan"
 
 #: crates/yapfast-rune/src/view/interaction_modals.rs crates/yapfast-rune/src/view/server_dialogs/create.rs crates/yapfast-rune/src/view/server_settings/roles/mod.rs crates/yapfast-rune/src/view/settings/games.rs crates/yapfast-rune/src/view/settings/sounds/board.rs crates/yapfast-rune/src/view/settings/theme/appearance.rs crates/yapfast-rune/src/view/status/editor.rs
 msgid "Remove"
@@ -6642,11 +6642,11 @@ msgstr "Gỡ bỏ"
 
 #: crates/yapfast-rune/src/view/settings/plugins/detail.rs
 msgid "Remove & delete data"
-msgstr ""
+msgstr "Gỡ bỏ & xóa dữ liệu"
 
 #: crates/yapfast-rune/src/view/settings/plugins/detail.rs
 msgid "Remove (keep data)"
-msgstr ""
+msgstr "Gỡ bỏ (giữ dữ liệu)"
 
 #: crates/yapfast-rune/src/view/chrome/dialogs.rs
 msgid "Remove All Embeds"
@@ -6714,7 +6714,7 @@ msgstr "Loại Bỏ Phản Ứng"
 
 #: crates/yapfast-rune/src/view/person_dialog.rs
 msgid "Remove Timeout"
-msgstr ""
+msgstr "Bỏ hạn chế"
 
 #: crates/yapfast-rune/src/view/menu/labels.rs
 msgid "Remove timeout"
@@ -6830,7 +6830,7 @@ msgstr "ĐANG GIẢI QUYẾT MÃ MỜI"
 
 #: crates/yapfast-rune/src/view/settings/plugins/detail.rs
 msgid "Restart"
-msgstr ""
+msgstr "Khởi động lại"
 
 #: crates/yapfast-rune/src/tray.rs crates/yapfast-rune/src/view/settings/advanced.rs
 msgid "Restart Yapfast"
@@ -6858,7 +6858,7 @@ msgstr "Hủy bỏ"
 
 #: crates/yapfast-rune/src/view/server_settings/invites.rs crates/yapfast-rune/src/view/settings/plugins/detail.rs
 msgid "Revoke"
-msgstr ""
+msgstr "Thu hồi"
 
 #: crates/yapfast-rune/src/view/server_settings/moderation.rs
 msgid "Revoke Ban"
@@ -6898,7 +6898,7 @@ msgstr "Tên vai trò"
 
 #: crates/yapfast-rune/src/view/server_settings/roles/editor.rs
 msgid "Role Name"
-msgstr ""
+msgstr "Tên vai trò"
 
 #: crates/yapfast-rune/src/view/channel_settings/dialogs.rs
 msgid "Role/Member"
@@ -6922,7 +6922,7 @@ msgstr "VAI TRÒ/THÀNH VIÊN"
 
 #: crates/yapfast-rune/src/view/settings/plugins/detail.rs
 msgid "Roll back"
-msgstr ""
+msgstr "Hoàn nguyên"
 
 #: crates/yapfast-rune/src/view/settings/catalog/table.rs
 msgid "Runs the effects Windows and your sound driver add to the microphone."
@@ -7034,7 +7034,7 @@ msgstr "Tìm kiếm Ưa thích"
 
 #: crates/yapfast-rune/src/view/server_settings/roles/members.rs
 msgid "Search for members to add to this role."
-msgstr ""
+msgstr "Tìm thành viên để thêm vào vai trò này."
 
 #: crates/yapfast-rune/src/view/chrome/thread_list.rs
 msgid "Search for Thread Name"
@@ -7046,7 +7046,7 @@ msgstr "Tìm ứng dụng đã cài đặt"
 
 #: crates/yapfast-rune/src/view/settings/plugins/mod.rs
 msgid "Search installed plugins…"
-msgstr ""
+msgstr "Tìm plugin đã cài đặt…"
 
 #: crates/yapfast-rune/src/view/picker/gifs.rs
 msgid "Search Klipy"
@@ -7070,7 +7070,7 @@ msgstr "Quyền tìm kiếm"
 
 #: crates/yapfast-rune/src/view/settings/plugins/mod.rs
 msgid "Search plugins"
-msgstr ""
+msgstr "Tìm plugin"
 
 #: crates/yapfast-rune/src/view/forum/mod.rs
 msgid "Search posts"
@@ -7138,7 +7138,7 @@ msgstr "Cửa sổ thấu kính"
 
 #: crates/yapfast-rune/src/view/playback.rs crates/yapfast-rune/src/view/voice_message.rs
 msgid "Seek"
-msgstr ""
+msgstr "Vị trí"
 
 #: crates/yapfast-rune/src/area/chrome.rs
 msgid "Select All"
@@ -7276,7 +7276,7 @@ msgstr "Đã gửi - {}"
 msgid "SERVER"
 msgstr "Máy Chủ"
 
-#: crates/yapfast-rune/src/view/switcher.rs
+#: crates/yapfast-rune/src/view/switcher.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Server"
 msgstr "Máy Chủ"
 
@@ -7350,7 +7350,7 @@ msgstr "Hồ Sơ Máy Chủ"
 
 #: crates/yapfast-rune/src/view/servers.rs
 msgid "Server Settings"
-msgstr ""
+msgstr "Cài đặt máy chủ"
 
 #: crates/yapfast-rune/src/view/menu/labels.rs crates/yapfast-rune/src/view/server_settings/mod.rs
 msgid "Server settings"
@@ -7486,7 +7486,7 @@ msgstr "Hiển thị thanh Discord dưới nó"
 
 #: crates/yapfast-rune/src/plugins/toasts.rs
 msgid "Show fewer"
-msgstr ""
+msgstr "Rút gọn"
 
 #: crates/yapfast-rune/src/view/message_extras.rs
 msgid "Show it"
@@ -7738,7 +7738,7 @@ msgstr "Tên âm thanh"
 
 #: crates/yapfast-rune/src/view/server_settings/soundboard.rs
 msgid "Sound Name"
-msgstr ""
+msgstr "Tên âm thanh"
 
 #: crates/yapfast-rune/src/view/settings/catalog/table.rs
 msgid "Sound set"
@@ -7814,7 +7814,7 @@ msgstr "Sử dụng toàn bộ băng thông cho mọi khoảnh khắc, kể cả
 
 #: crates/yapfast-rune/src/view/server_settings/integrations.rs
 msgid "Spidey Bot"
-msgstr ""
+msgstr "Spidey Bot"
 
 #: crates/yapfast-rune/src/view/forum/cards.rs
 msgid "SPOILER"
@@ -7822,7 +7822,7 @@ msgstr "BÓNG GIÁN"
 
 #: crates/yapfast-rune/src/view/attachment.rs crates/yapfast-rune/src/view/uploads.rs
 msgid "Spoiler"
-msgstr ""
+msgstr "Spoiler"
 
 #: src/build_info.rs
 msgid "Stable"
@@ -7922,7 +7922,7 @@ msgstr "Tên Sticker"
 
 #: crates/yapfast-rune/src/view/server_settings/stickers.rs
 msgid "Sticker Name"
-msgstr ""
+msgstr "Tên sticker"
 
 #: crates/yapfast-rune/src/view/attachment.rs
 msgid "Sticker: {}"
@@ -7990,7 +7990,7 @@ msgstr "Chế độ streamer"
 
 #: crates/yapfast-rune/src/view/settings/sounds/streamer.rs
 msgid "Streamer Mode is currently active."
-msgstr ""
+msgstr "Chế độ streamer đang hoạt động."
 
 #: crates/yapfast-rune/src/view/call/dock.rs
 msgid "Streaming to {0} · {1} watching"
@@ -8082,7 +8082,7 @@ msgstr "Đồng bộ các quyền?"
 
 #: crates/yapfast-rune/src/view/server_settings/template.rs
 msgid "Sync Template"
-msgstr ""
+msgstr "Đồng bộ mẫu"
 
 #: crates/yapfast-rune/src/view/settings/catalog/table.rs
 msgid "Sync with computer setting"
@@ -8090,7 +8090,7 @@ msgstr "Đồng bộ với cài đặt máy tính"
 
 #: crates/yapfast-rune/src/view/server_settings/template.rs
 msgid "Syncing..."
-msgstr ""
+msgstr "Đang đồng bộ..."
 
 #: crates/yapfast-rune/src/view/settings/search.rs
 msgid "System"
@@ -8142,15 +8142,15 @@ msgstr "Cho máy chủ này biết một chút về bạn"
 
 #: crates/yapfast-rune/src/view/server_settings/template.rs
 msgid "Template Description"
-msgstr ""
+msgstr "Mô tả mẫu"
 
 #: crates/yapfast-rune/src/view/server_settings/template.rs
 msgid "Template Title"
-msgstr ""
+msgstr "Tiêu đề mẫu"
 
 #: crates/yapfast-rune/src/view/server_settings/template.rs
 msgid "Templates capture channels, categories, roles, and settings so others can start a server with the same layout."
-msgstr ""
+msgstr "Mẫu ghi lại các kênh, danh mục, vai trò và cài đặt để người khác có thể tạo máy chủ với bố cục giống vậy."
 
 #: crates/yapfast-rune/src/view/name_style.rs
 msgid "Tempo"
@@ -8718,7 +8718,7 @@ msgstr "Hết thời gian trong {}"
 
 #: crates/yapfast-rune/src/view/person_dialog.rs
 msgid "Timeout"
-msgstr ""
+msgstr "Hạn chế"
 
 #: crates/yapfast-core/src/application/server_settings/audit_log.rs crates/yapfast-core/src/application/server_settings/permissions.rs
 msgid "Timeout Members"
@@ -8758,7 +8758,7 @@ msgstr "TOKEN"
 
 #: crates/yapfast-rune/src/plugins/safe_mode.rs
 msgid "Token or redirect URL"
-msgstr ""
+msgstr "Token hoặc URL chuyển hướng"
 
 #: crates/yapfast-core/src/clock.rs
 msgid "Tomorrow at {time}"
@@ -8822,11 +8822,11 @@ msgstr "Thử bố cục với các cuộc trò chuyện mẫu. Không có gì r
 
 #: crates/yapfast-rune/src/view/settings/plugins/mod.rs
 msgid "Turn all off"
-msgstr ""
+msgstr "Tắt tất cả"
 
 #: crates/yapfast-rune/src/plugins/safe_mode.rs
 msgid "Turn all plugins off"
-msgstr ""
+msgstr "Tắt tất cả plugin"
 
 #: crates/yapfast-rune/src/view/call/dock.rs crates/yapfast-rune/src/view/call/stage_controls.rs
 msgid "Turn off camera"
@@ -8842,7 +8842,7 @@ msgstr "Tắt chủ đề"
 
 #: crates/yapfast-rune/src/view/settings/sounds/streamer.rs
 msgid "Turn on automatically while sharing screen"
-msgstr ""
+msgstr "Tự động bật khi chia sẻ màn hình"
 
 #: crates/yapfast-rune/src/view/call/dock.rs crates/yapfast-rune/src/view/call/stage_controls.rs
 msgid "Turn on camera"
@@ -8858,7 +8858,7 @@ msgstr "Bật loa khi tham gia cuộc gọi"
 
 #: crates/yapfast-rune/src/view/settings/plugins/mod.rs
 msgid "Turn them back on"
-msgstr ""
+msgstr "Bật lại"
 
 #: crates/yapfast-rune/src/view/settings/catalog/table.rs
 msgid "Turning it off gives them back to the app that had them."
@@ -8902,7 +8902,7 @@ msgstr "Không khả dụng"
 
 #: crates/yapfast-rune/src/view/call/popups/share.rs
 msgid "Unavailable application"
-msgstr ""
+msgstr "Ứng dụng không khả dụng"
 
 #: crates/yapfast-core/src/application/server_settings/audit_log.rs
 msgid "Unban Member"
@@ -8938,7 +8938,7 @@ msgstr "Hủy bỏ qua"
 
 #: crates/yapfast-rune/src/view/settings/plugins/detail.rs
 msgid "Uninstall"
-msgstr ""
+msgstr "Gỡ cài đặt"
 
 #: crates/yapfast-rune/src/view/call/details.rs crates/yapfast-rune/src/view/server_settings/people.rs
 msgid "Unknown"
@@ -8946,7 +8946,7 @@ msgstr "Không xác định"
 
 #: crates/yapfast-rune/src/view/server_settings/integrations.rs
 msgid "Unknown channel"
-msgstr ""
+msgstr "Kênh không xác định"
 
 #: crates/yapfast-rune/src/view/chrome/tag_card.rs
 msgid "Unknown Server"
@@ -9150,7 +9150,7 @@ msgstr "Cập nhật Webhook"
 
 #: crates/yapfast-rune/src/view/settings/about.rs
 msgid "UPDATES"
-msgstr ""
+msgstr "CẬP NHẬT"
 
 #: crates/yapfast-rune/src/view/settings/catalog/mod.rs
 msgid "Updates"
@@ -9546,15 +9546,15 @@ msgstr "Âm thanh vẫn giữ kết nối khi bạn duyệt các cuộc trò chu
 
 #: crates/yapfast-rune/src/view/playback.rs
 msgid "Volume down"
-msgstr ""
+msgstr "Giảm âm lượng"
 
 #: crates/yapfast-rune/src/view/playback.rs
 msgid "Volume up"
-msgstr ""
+msgstr "Tăng âm lượng"
 
 #: crates/yapfast-rune/src/view/server_settings/soundboard.rs
 msgid "Volume: {0}%"
-msgstr ""
+msgstr "Âm lượng: {0}%"
 
 #: crates/yapfast-rune/src/view/poll.rs
 msgid "Vote"
@@ -9630,19 +9630,19 @@ msgstr "Dùng tai nghe, nếu không sẽ vang vọng."
 
 #: crates/yapfast-rune/src/view/server_settings/integrations.rs
 msgid "Webhook"
-msgstr ""
+msgstr "Webhook"
 
 #: crates/yapfast-rune/src/view/server_settings/integrations.rs
 msgid "Webhook Name"
-msgstr ""
+msgstr "Tên webhook"
 
 #: crates/yapfast-rune/src/view/server_settings/integrations.rs
 msgid "Webhooks ({0})"
-msgstr ""
+msgstr "Webhook ({0})"
 
 #: crates/yapfast-rune/src/view/server_settings/integrations.rs
 msgid "Webhooks post messages into a text channel from other apps or scripts."
-msgstr ""
+msgstr "Webhook đăng tin nhắn vào kênh văn bản từ các ứng dụng hoặc tập lệnh khác."
 
 #: crates/yapfast-rune/src/view/settings/about.rs
 msgid "Website"
@@ -9702,7 +9702,7 @@ msgstr "Khi có ai đó đề cập đến bạn, nó sẽ được lưu ở đ�
 
 #: crates/yapfast-rune/src/view/settings/plugins/detail.rs
 msgid "Where it runs"
-msgstr ""
+msgstr "Nơi chạy"
 
 #: crates/yapfast-rune/src/view/switcher.rs
 msgid "Where would you like to go?"
@@ -9754,7 +9754,7 @@ msgstr "với {}"
 
 #: crates/yapfast-rune/src/view/server_settings/integrations.rs
 msgid "Working..."
-msgstr ""
+msgstr "Đang xử lý..."
 
 #: crates/yapfast-rune/src/view/channel_settings/dialogs.rs crates/yapfast-rune/src/view/server_dialogs/privacy.rs
 msgid "Would you like to sync {0} permissions with {1}?"
@@ -9806,7 +9806,7 @@ msgstr "Yapfast không thể theo dõi các phím trong các ứng dụng khác"
 
 #: crates/yapfast-rune/src/plugins/safe_mode.rs
 msgid "Yapfast didn't close properly"
-msgstr ""
+msgstr "Yapfast đã không đóng đúng cách"
 
 #: crates/yapfast-rune/src/view/settings/desktop.rs
 msgid "Yapfast doesn't open when your computer starts."
@@ -9814,11 +9814,11 @@ msgstr "Yapfast không khởi động khi máy tính bạn khởi động."
 
 #: crates/yapfast-rune/src/view/settings/advanced.rs
 msgid "Yapfast draws with the CPU."
-msgstr ""
+msgstr "Yapfast vẽ bằng CPU."
 
 #: crates/yapfast-rune/src/view/settings/advanced.rs
 msgid "Yapfast draws with the GPU, and with the CPU if no GPU starts."
-msgstr ""
+msgstr "Yapfast vẽ bằng GPU, và bằng CPU nếu không có GPU nào khởi động."
 
 #: src/update/install.rs
 msgid "Yapfast has no folder."
@@ -9939,7 +9939,7 @@ msgstr "Bạn chưa nhập đúng tên máy chủ"
 
 #: crates/yapfast-rune/src/view/server_settings/integrations.rs
 msgid "You do not have permission to manage integrations or webhooks here."
-msgstr ""
+msgstr "Bạn không có quyền quản lý tích hợp hoặc webhook ở đây."
 
 #: crates/yapfast-rune/src/view/aside.rs crates/yapfast-rune/src/view/chrome/composer.rs
 msgid "You do not have permission to send messages in this channel."
@@ -10392,7 +10392,7 @@ msgstr "{} \"đang nhập...\" khi bạn gõ. Những người khác vẫn hiể
 msgid "{} (not connected)"
 msgstr "{} (không kết nối)"
 
-#: crates/yapfast-rune/src/view/rail.rs
+#: crates/yapfast-rune/src/view/rail/tile.rs
 msgid "{} (unavailable in a Discord outage)"
 msgstr "{} (không khả dụng trong sự cố của Discord)"
 
@@ -10622,7 +10622,7 @@ msgstr "• nhấn Enter để"
 
 #: crates/yapfast-rune/src/view/server_settings/roles/editor.rs
 msgid "← Back"
-msgstr ""
+msgstr "← Trở lại"
 
 #: crates/yapfast-core/src/clock.rs
 msgctxt "12-hour time"

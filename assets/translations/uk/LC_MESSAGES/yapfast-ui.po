@@ -103,7 +103,7 @@ msgstr "(редаговано)"
 
 #: crates/yapfast-rune/src/view/settings/plugins/detail.rs
 msgid "(empty)"
-msgstr ""
+msgstr "(порожньо)"
 
 #: crates/yapfast-rune/src/view/profile_editor/card.rs
 msgid "+  Add Connection"
@@ -651,7 +651,7 @@ msgstr "Усі дії"
 
 #: crates/yapfast-rune/src/view/call/popups/share.rs
 msgid "All applications"
-msgstr ""
+msgstr "Усі додатки"
 
 #: crates/yapfast-rune/src/view/friends.rs
 msgid "All Friends"
@@ -687,7 +687,7 @@ msgstr "Усі ваші друзі вже тут."
 
 #: crates/yapfast-rune/src/plugins/safe_mode.rs
 msgid "Allow"
-msgstr ""
+msgstr "Дозволити"
 
 #: crates/yapfast-rune/src/view/server_settings/roles/editor.rs
 msgid "Allow anyone to @mention this role"
@@ -755,7 +755,7 @@ msgstr "Дозволити кілька вікон"
 
 #: crates/yapfast-rune/src/view/settings/plugins/mod.rs
 msgid "Allow powerful plugin capabilities"
-msgstr ""
+msgstr "Дозволити розширені можливості плагінів"
 
 #: crates/yapfast-core/src/application/server_settings/permissions.rs
 msgid "Allow requests to speak in Stage channels. Stage moderators manually approve or deny each request."
@@ -1311,7 +1311,7 @@ msgstr "AppImages для Linux."
 
 #: crates/yapfast-rune/src/view/server_settings/integrations.rs
 msgid "Application"
-msgstr ""
+msgstr "Додаток"
 
 #: crates/yapfast-rune/src/view/settings/catalog/table.rs
 msgid "Application icon"
@@ -1351,11 +1351,11 @@ msgstr "Дозволи програм"
 
 #: crates/yapfast-rune/src/view/server_settings/soundboard.rs
 msgid "Are you sure you want to delete sound \"{0}\"?"
-msgstr ""
+msgstr "Ви впевнені, що хочете видалити звук «{0}»?"
 
 #: crates/yapfast-rune/src/view/server_settings/template.rs
 msgid "Are you sure you want to delete template \"{0}\"?"
-msgstr ""
+msgstr "Ви впевнені, що хочете видалити шаблон «{0}»?"
 
 #: crates/yapfast-rune/src/view/server_settings/roles/mod.rs
 msgid "Are you sure you want to delete the {} role? This action cannot be undone."
@@ -1367,7 +1367,7 @@ msgstr "Ти впевнений, що хочеш видалити це пові�
 
 #: crates/yapfast-rune/src/view/server_settings/integrations.rs
 msgid "Are you sure you want to delete webhook \"{0}\"?"
-msgstr ""
+msgstr "Ви впевнені, що хочете видалити вебхук «{0}»?"
 
 #: crates/yapfast-rune/src/view/channel_settings/dialogs.rs
 msgid "Are you sure you want to delete {} permissions? This action cannot be undone."
@@ -1465,7 +1465,7 @@ msgstr "Аватар та прикраси"
 msgid "Average ping:"
 msgstr "Середній ping:"
 
-#: crates/yapfast-rune/src/view/menu/mod.rs crates/yapfast-rune/src/view/mobile/bar.rs crates/yapfast-rune/src/view/onboarding.rs
+#: crates/yapfast-rune/src/view/menu/mod.rs crates/yapfast-rune/src/view/mobile/bar.rs crates/yapfast-rune/src/view/onboarding.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Back"
 msgstr "Назад"
 
@@ -1615,7 +1615,7 @@ msgstr "Запрошення бота"
 
 #: crates/yapfast-rune/src/view/server_settings/integrations.rs
 msgid "Bots & Apps ({0})"
-msgstr ""
+msgstr "Боти та додатки ({0})"
 
 #: crates/yapfast-rune/src/view/server_settings/soundboard.rs crates/yapfast-rune/src/view/server_settings/stickers.rs crates/yapfast-rune/src/view/settings/games.rs
 msgid "Browse"
@@ -1799,7 +1799,7 @@ msgstr "канал"
 
 #: crates/yapfast-rune/src/view/server_settings/integrations.rs
 msgid "Channel Follower"
-msgstr ""
+msgstr "Підписник каналу"
 
 #: crates/yapfast-rune/src/view/channel_settings/overview.rs crates/yapfast-rune/src/view/server_dialogs/channel.rs
 msgid "CHANNEL NAME"
@@ -1971,7 +1971,7 @@ msgstr "Очистити після"
 
 #: crates/yapfast-rune/src/plugins/toasts.rs
 msgid "Clear all"
-msgstr ""
+msgstr "Очистити все"
 
 #: crates/yapfast-rune/src/view/server_settings/roles/editor.rs
 msgid "Clear permissions"
@@ -2075,7 +2075,7 @@ msgstr "Колір, шрифти, форми та відстань: немає �
 
 #: crates/yapfast-rune/src/view/server_settings/template.rs
 msgid "Community Template"
-msgstr ""
+msgstr "Шаблон спільноти"
 
 #: crates/yapfast-rune/src/view/settings/accessibility.rs
 msgid "Compact"
@@ -2147,7 +2147,7 @@ msgstr "Константний бітрейт"
 
 #: crates/yapfast-rune/src/plugins/safe_mode.rs
 msgid "Continue"
-msgstr ""
+msgstr "Продовжити"
 
 #: crates/yapfast-rune/src/view/call/details.rs crates/yapfast-rune/src/view/link_dialogs.rs crates/yapfast-rune/src/view/server_dialogs/invite.rs crates/yapfast-rune/src/view/settings/about.rs
 msgid "Copied"
@@ -2419,7 +2419,7 @@ msgstr "Створити правило {}"
 
 #: crates/yapfast-rune/src/view/server_settings/template.rs
 msgid "Created by {0} · Used {1} times"
-msgstr ""
+msgstr "Автор: {0} · Використань: {1}"
 
 #: crates/yapfast-rune/src/view/server_dialogs/create.rs
 msgid "Creating server..."
@@ -2671,7 +2671,7 @@ msgstr "Видалити сервер"
 
 #: crates/yapfast-rune/src/view/server_settings/soundboard.rs
 msgid "Delete Sound"
-msgstr ""
+msgstr "Видалити звук"
 
 #: crates/yapfast-core/src/application/server_settings/audit_log.rs
 msgid "Delete Soundboard Sound"
@@ -2683,7 +2683,7 @@ msgstr "Видалити стікер"
 
 #: crates/yapfast-rune/src/view/server_settings/template.rs
 msgid "Delete Template"
-msgstr ""
+msgstr "Видалити шаблон"
 
 #: crates/yapfast-rune/src/view/person_dialog.rs
 msgid "DELETE THEIR MESSAGES FROM"
@@ -2719,11 +2719,11 @@ msgstr "Видаляється..."
 
 #: crates/yapfast-rune/src/plugins/safe_mode.rs
 msgid "Deny"
-msgstr ""
+msgstr "Відхилити"
 
 #: crates/yapfast-rune/src/view/server_settings/template.rs
 msgid "Describe how this template is set up"
-msgstr ""
+msgstr "Опишіть, як налаштовано цей шаблон"
 
 #: crates/yapfast-rune/src/view/server_settings/general.rs crates/yapfast-rune/src/view/server_settings/stickers.rs
 msgid "DESCRIPTION"
@@ -2731,7 +2731,7 @@ msgstr "Опис"
 
 #: crates/yapfast-rune/src/view/server_settings/stickers.rs
 msgid "Description"
-msgstr ""
+msgstr "Опис"
 
 #: crates/yapfast-rune/src/view/server_settings/stickers.rs
 msgid "Descriptions are optional but must be more than 1 character."
@@ -2769,25 +2769,25 @@ msgstr "Не отримали код чи в нього вийшов термі�
 msgid "Direct message"
 msgstr "Приватне повідомлення"
 
-#: crates/yapfast-rune/src/sidebar_rows.rs crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/server_dialogs/privacy.rs
+#: crates/yapfast-rune/src/sidebar_rows.rs crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/server_dialogs/privacy.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Direct Messages"
 msgstr "Приватні повідомлення"
 
-#: crates/yapfast-rune/src/view/rail.rs
+#: crates/yapfast-rune/src/view/rail/tile.rs
 msgid "Direct messages"
 msgstr "Приватні повідомлення"
 
 #: crates/yapfast-rune/src/view/settings/plugins/detail.rs
 msgid "Disable"
-msgstr ""
+msgstr "Вимкнути"
 
 #: crates/yapfast-rune/src/view/settings/sounds/streamer.rs
 msgid "Disable notifications"
-msgstr ""
+msgstr "Вимкнути сповіщення"
 
 #: crates/yapfast-rune/src/view/settings/sounds/streamer.rs
 msgid "Disable sounds"
-msgstr ""
+msgstr "Вимкнути звуки"
 
 #: crates/yapfast-rune/src/view/menu/labels.rs
 msgid "Disable Video"
@@ -2795,7 +2795,7 @@ msgstr "Вимкнути відео"
 
 #: crates/yapfast-rune/src/view/server_settings/integrations.rs
 msgid "Disabled"
-msgstr ""
+msgstr "Вимкнено"
 
 #: crates/yapfast-rune/src/view/server_dialogs/group.rs
 msgid "Discard"
@@ -2873,7 +2873,7 @@ msgstr "Додаток Discord відправляє бітрейт канала,
 msgid "discord:// links from other apps and shortcuts open here instead of Discord."
 msgstr "Посилання discord:// з інших додатків та швидких зв'язків відкриваються тут замість Discord."
 
-#: crates/yapfast-rune/src/view/discover.rs crates/yapfast-rune/src/view/friends.rs crates/yapfast-rune/src/view/rail.rs
+#: crates/yapfast-rune/src/rail.rs crates/yapfast-rune/src/view/discover.rs crates/yapfast-rune/src/view/friends.rs
 msgid "Discover"
 msgstr "Знайомство"
 
@@ -2911,11 +2911,11 @@ msgstr "Відображати {} як свій статус"
 
 #: crates/yapfast-rune/src/view/settings/plugins/detail.rs
 msgid "DMs: listed"
-msgstr ""
+msgstr "ПП: у списку"
 
 #: crates/yapfast-rune/src/view/settings/plugins/detail.rs
 msgid "DMs: not listed"
-msgstr ""
+msgstr "ПП: не в списку"
 
 #: crates/yapfast-rune/src/view/friends.rs crates/yapfast-rune/src/view/status/mod.rs
 msgid "Do Not Disturb"
@@ -3111,19 +3111,19 @@ msgstr "ЕМОДЖІ ЗА ПОДОБНІСТЮ: {}"
 
 #: crates/yapfast-rune/src/view/server_settings/expressions.rs
 msgid "Emoji Name"
-msgstr ""
+msgstr "Назва емодзі"
 
 #: crates/yapfast-rune/src/view/server_settings/expressions.rs
 msgid "Emoji name"
-msgstr ""
+msgstr "Назва емодзі"
 
 #: crates/yapfast-rune/src/view/server_settings/expressions.rs
 msgid "emoji_name"
-msgstr ""
+msgstr "назва_емодзі"
 
 #: crates/yapfast-rune/src/view/settings/plugins/detail.rs
 msgid "Enable"
-msgstr ""
+msgstr "Увімкнути"
 
 #: crates/yapfast-rune/src/view/server_settings/invites.rs
 msgid "Enable Invites"
@@ -3135,11 +3135,11 @@ msgstr "Активувати зменшений рух"
 
 #: crates/yapfast-rune/src/view/settings/sounds/streamer.rs
 msgid "Enable Streamer Mode"
-msgstr ""
+msgstr "Увімкнути режим стримера"
 
 #: crates/yapfast-rune/src/view/server_settings/integrations.rs crates/yapfast-rune/src/view/settings/keybinds.rs
 msgid "Enabled"
-msgstr ""
+msgstr "Увімкнено"
 
 #: crates/yapfast-rune/src/view/settings/catalog/table.rs
 msgid "Encode streams with the GPU"
@@ -3287,7 +3287,7 @@ msgstr "Усі елементи встановленої теми: всі ани
 
 #: crates/yapfast-rune/src/view/settings/plugins/detail.rs
 msgid "Everywhere except listed"
-msgstr ""
+msgstr "Скрізь, крім місць зі списку"
 
 #: crates/yapfast-rune/src/view/search_filters/dialog_fields.rs
 msgid "ex. True"
@@ -3375,7 +3375,7 @@ msgstr "Експортовано до {}."
 msgid "EXPRESSION"
 msgstr "Вирази"
 
-#: crates/yapfast-rune/src/sidebar_rows.rs crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/picker/emoji.rs crates/yapfast-rune/src/view/picker/gifs.rs
+#: crates/yapfast-rune/src/rail.rs crates/yapfast-rune/src/sidebar_rows.rs crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/picker/emoji.rs crates/yapfast-rune/src/view/picker/gifs.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Favorites"
 msgstr "Обране"
 
@@ -3571,7 +3571,7 @@ msgstr "для {} хв"
 msgid "For {} minutes"
 msgstr "Для {} хвилин"
 
-#: crates/yapfast-rune/src/view/actions.rs crates/yapfast-rune/src/view/message_menu.rs
+#: crates/yapfast-rune/src/view/actions.rs crates/yapfast-rune/src/view/message_menu.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Forward"
 msgstr "Переслати"
 
@@ -3603,7 +3603,7 @@ msgstr "Запит на дружбу надіслано"
 msgid "Friend requests and messages from people you don't know show up here."
 msgstr "Друзі та повідомлення від людей, з якими ви не знаєте, відображаються тут."
 
-#: crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/friends.rs crates/yapfast-rune/src/view/profile_look.rs
+#: crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/friends.rs crates/yapfast-rune/src/view/profile_look.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Friends"
 msgstr "Друзі"
 
@@ -3677,11 +3677,11 @@ msgstr "Згенерувати нове посилання"
 
 #: crates/yapfast-rune/src/view/server_settings/template.rs
 msgid "Generate Template"
-msgstr ""
+msgstr "Створити шаблон"
 
 #: crates/yapfast-rune/src/view/server_settings/template.rs
 msgid "Generating..."
-msgstr ""
+msgstr "Створення..."
 
 #: crates/yapfast-rune/src/view/settings/catalog/table.rs
 msgid "Get the newest features before release. Expect some bugs."
@@ -4041,7 +4041,7 @@ msgstr "у {}"
 
 #: crates/yapfast-rune/src/view/profile_tabs.rs
 msgid "in {}"
-msgstr ""
+msgstr "у {}"
 
 #: crates/yapfast-rune/src/view/server_settings/general.rs
 msgid "INACTIVE CHANNEL"
@@ -4061,7 +4061,7 @@ msgstr "Показувати секунди в часі надсилання п�
 
 #: crates/yapfast-rune/src/view/server_settings/integrations.rs
 msgid "Incoming"
-msgstr ""
+msgstr "Вхідний"
 
 #: crates/yapfast-rune/src/view/call/dm.rs crates/yapfast-rune/src/view/settings/sounds/mod.rs
 msgid "Incoming call"
@@ -4097,7 +4097,7 @@ msgstr "Чутливість введення"
 
 #: crates/yapfast-rune/src/view/settings/plugins/mod.rs
 msgid "Install .wasm…"
-msgstr ""
+msgstr "Установити .wasm…"
 
 #: crates/yapfast-rune/src/view/settings/catalog/mod.rs
 msgid "Install a theme from its GitHub repository."
@@ -4215,7 +4215,7 @@ msgstr "Яблуко"
 msgid "Join"
 msgstr "Приєднатися"
 
-#: crates/yapfast-rune/src/view/rail.rs crates/yapfast-rune/src/view/server_dialogs/create.rs crates/yapfast-rune/src/view/server_dialogs/join.rs
+#: crates/yapfast-rune/src/rail.rs crates/yapfast-rune/src/view/server_dialogs/create.rs crates/yapfast-rune/src/view/server_dialogs/join.rs
 msgid "Join a Server"
 msgstr "Приєднатися до сервера"
 
@@ -4349,7 +4349,7 @@ msgstr "Зберігати в файл"
 
 #: crates/yapfast-rune/src/plugins/safe_mode.rs
 msgid "Keep them"
-msgstr ""
+msgstr "Залишити їх"
 
 #: crates/yapfast-rune/src/view/settings/catalog/table.rs
 msgid "Keeps your mouse pointer out of shared screens and windows. Applies to your next stream."
@@ -4569,7 +4569,7 @@ msgstr "Завантажити ще"
 
 #: crates/yapfast-rune/src/view/forum/mod.rs
 msgid "Load more"
-msgstr ""
+msgstr "Завантажити ще"
 
 #: crates/yapfast-rune/src/view/discover.rs
 msgid "Load more servers"
@@ -4589,7 +4589,7 @@ msgstr "Завантаження ранніх повідомлень..."
 
 #: crates/yapfast-rune/src/view/settings/plugins/mod.rs
 msgid "Loading installed plugins…"
-msgstr ""
+msgstr "Завантаження встановлених плагінів…"
 
 #: crates/yapfast-rune/src/view/members.rs
 msgid "Loading members..."
@@ -4801,7 +4801,7 @@ msgstr "Керувати Webhook"
 
 #: crates/yapfast-rune/src/view/settings/plugins/detail.rs
 msgid "Managed via plugin"
-msgstr ""
+msgstr "Керується через плагін"
 
 #: crates/yapfast-rune/src/view/server_settings/people.rs
 msgid "Manual Verification"
@@ -5233,7 +5233,7 @@ msgstr "Ім'я"
 
 #: crates/yapfast-rune/src/view/settings/theme/editor.rs
 msgid "Name"
-msgstr ""
+msgstr "Назва"
 
 #: crates/yapfast-rune/src/view/settings/games.rs
 msgid "Name a game by its executable, a file name or a full path (Browse finds one), and what to show after Playing. These come before the games Yapfast knows, but a game's Rich Presence comes first."
@@ -5297,7 +5297,7 @@ msgstr "Нова публікація"
 
 #: crates/yapfast-rune/src/view/server_settings/roles/editor.rs
 msgid "New Role"
-msgstr ""
+msgstr "Нова роль"
 
 #: crates/yapfast-rune/src/view/settings/theme/appearance.rs
 msgid "New theme"
@@ -5309,7 +5309,7 @@ msgstr "Нова гілка"
 
 #: crates/yapfast-rune/src/view/server_settings/integrations.rs
 msgid "New Webhook"
-msgstr ""
+msgstr "Новий вебхук"
 
 #: crates/yapfast-rune/src/view/timeline_edges.rs
 msgid "Newer messages"
@@ -5341,7 +5341,7 @@ msgstr "Немає додатків, що відповідають вашому 
 
 #: crates/yapfast-rune/src/view/call/popups/share.rs
 msgid "No audio"
-msgstr ""
+msgstr "Без звуку"
 
 #: crates/yapfast-rune/src/view/profile_editor/styles.rs
 msgid "No banner"
@@ -5429,7 +5429,7 @@ msgstr "Немає каналу для неактивних учасників"
 
 #: crates/yapfast-rune/src/view/server_settings/integrations.rs
 msgid "No integrations connected."
-msgstr ""
+msgstr "Немає підключених інтеграцій."
 
 #: crates/yapfast-rune/src/view/settings/keybinds.rs
 msgid "No Keybind Set"
@@ -5509,11 +5509,11 @@ msgstr "Не знайдено жодних дозволів"
 
 #: crates/yapfast-rune/src/view/settings/plugins/mod.rs
 msgid "No plugins installed yet."
-msgstr ""
+msgstr "Плагінів ще не встановлено."
 
 #: crates/yapfast-rune/src/view/settings/plugins/mod.rs
 msgid "No plugins match your search."
-msgstr ""
+msgstr "Жоден плагін не відповідає пошуку."
 
 #: crates/yapfast-rune/src/view/forum/mod.rs
 msgid "No posts match the selected tags."
@@ -5605,7 +5605,7 @@ msgstr "Ні подальших подій"
 
 #: crates/yapfast-rune/src/view/server_settings/integrations.rs
 msgid "No webhooks yet."
-msgstr ""
+msgstr "Вебхуків ще немає."
 
 #: crates/yapfast-rune/src/view/call/stage.rs
 msgid "Nobody else is in the call yet."
@@ -5725,7 +5725,7 @@ msgstr "Нічого не потрібно завершувати зараз."
 
 #: crates/yapfast-rune/src/view/server_settings/people.rs
 msgid "Nothing you may do here."
-msgstr ""
+msgstr "Тут вам нічого робити."
 
 #: crates/yapfast-rune/src/view/chrome/bell.rs crates/yapfast-rune/src/view/chrome/unreads.rs
 msgid "Notification Settings"
@@ -5861,7 +5861,7 @@ msgstr "Старші дискусії"
 
 #: crates/yapfast-rune/src/view/settings/plugins/detail.rs crates/yapfast-rune/src/view/settings/plugins/mod.rs
 msgid "On"
-msgstr ""
+msgstr "Увімк."
 
 #: crates/yapfast-rune/src/view/message_extras.rs
 msgid "on @{}"
@@ -5889,7 +5889,7 @@ msgstr "Лише @згадування"
 
 #: crates/yapfast-rune/src/view/settings/plugins/detail.rs
 msgid "Only listed places"
-msgstr ""
+msgstr "Лише місця зі списку"
 
 #: crates/yapfast-rune/src/view/new_thread.rs
 msgid "Only people you invite and moderators can see"
@@ -5961,7 +5961,7 @@ msgstr "Відкрити посилання"
 
 #: crates/yapfast-rune/src/plugins/safe_mode.rs
 msgid "Open link"
-msgstr ""
+msgstr "Відкрити посилання"
 
 #: crates/yapfast-rune/src/view/server_dialogs/join.rs
 msgid "Open Server"
@@ -6009,7 +6009,7 @@ msgstr "Оригінальне повідомлення видалено"
 
 #: crates/yapfast-rune/src/view/settings/plugins/mod.rs
 msgid "OS sandbox is unavailable here; plugins run under wasmtime isolation only."
-msgstr ""
+msgstr "Пісочниця ОС тут недоступна; плагіни працюють лише в ізоляції wasmtime."
 
 #: crates/yapfast-rune/src/view/settings/catalog/mod.rs
 msgid "Other people's profiles"
@@ -6025,7 +6025,7 @@ msgstr "Інші користувачі все ще показуються, ко
 
 #: crates/yapfast-rune/src/view/server_settings/template.rs
 msgid "Out of sync with current server settings."
-msgstr ""
+msgstr "Не синхронізовано з поточними налаштуваннями сервера."
 
 #: crates/yapfast-rune/src/view/call/details.rs
 msgid "Outbound packet loss rate:"
@@ -6077,7 +6077,7 @@ msgstr "Вставте посилання або код для участі в �
 
 #: crates/yapfast-rune/src/plugins/safe_mode.rs
 msgid "Paste the token or redirect URL"
-msgstr ""
+msgstr "Вставте токен або URL перенаправлення"
 
 #: crates/yapfast-rune/src/view/playback.rs crates/yapfast-rune/src/view/voice_message.rs
 msgid "Pause"
@@ -6252,7 +6252,7 @@ msgstr "Використовуйте тільки цифри, літери, пі
 
 #: crates/yapfast-rune/src/view/settings/plugins/detail.rs
 msgid "Plugin Settings"
-msgstr ""
+msgstr "Налаштування плагіна"
 
 #: crates/yapfast-rune/src/view/settings/mod.rs crates/yapfast-rune/src/view/settings/plugins/mod.rs
 msgid "Plugins"
@@ -6260,7 +6260,7 @@ msgstr "Плагіни"
 
 #: crates/yapfast-rune/src/plugins/safe_mode.rs
 msgid "Plugins stay off until you choose."
-msgstr ""
+msgstr "Плагіни залишаться вимкненими, доки ви не вирішите інакше."
 
 #: crates/yapfast-rune/src/view/poll.rs
 msgid "Poll closed"
@@ -6564,7 +6564,7 @@ msgstr "Нещодавня активність"
 
 #: crates/yapfast-rune/src/view/settings/plugins/detail.rs
 msgid "Recent Log"
-msgstr ""
+msgstr "Нещодавній журнал"
 
 #: crates/yapfast-rune/src/view/server_settings/people.rs
 msgid "Recent Members"
@@ -6624,7 +6624,7 @@ msgstr "Виключає анимації, ефекти підсвічуванн
 
 #: crates/yapfast-rune/src/view/settings/plugins/mod.rs
 msgid "Refresh"
-msgstr ""
+msgstr "Оновити"
 
 #: crates/yapfast-rune/src/view/settings/voice/mod.rs
 msgid "Refresh devices"
@@ -6644,7 +6644,7 @@ msgstr "Пов'язаний емодзі"
 
 #: crates/yapfast-rune/src/view/server_settings/soundboard.rs crates/yapfast-rune/src/view/server_settings/stickers.rs
 msgid "Related Emoji"
-msgstr ""
+msgstr "Пов'язане емодзі"
 
 #: crates/yapfast-rune/src/view/interaction_modals.rs crates/yapfast-rune/src/view/server_dialogs/create.rs crates/yapfast-rune/src/view/server_settings/roles/mod.rs crates/yapfast-rune/src/view/settings/games.rs crates/yapfast-rune/src/view/settings/sounds/board.rs crates/yapfast-rune/src/view/settings/theme/appearance.rs crates/yapfast-rune/src/view/status/editor.rs
 msgid "Remove"
@@ -6652,11 +6652,11 @@ msgstr "Видалити"
 
 #: crates/yapfast-rune/src/view/settings/plugins/detail.rs
 msgid "Remove & delete data"
-msgstr ""
+msgstr "Видалити та стерти дані"
 
 #: crates/yapfast-rune/src/view/settings/plugins/detail.rs
 msgid "Remove (keep data)"
-msgstr ""
+msgstr "Видалити (зберегти дані)"
 
 #: crates/yapfast-rune/src/view/chrome/dialogs.rs
 msgid "Remove All Embeds"
@@ -6724,7 +6724,7 @@ msgstr "Видалити реакцію"
 
 #: crates/yapfast-rune/src/view/person_dialog.rs
 msgid "Remove Timeout"
-msgstr ""
+msgstr "Прибрати тимчасовий блок"
 
 #: crates/yapfast-rune/src/view/menu/labels.rs
 msgid "Remove timeout"
@@ -6840,7 +6840,7 @@ msgstr "Запрошення обробляється"
 
 #: crates/yapfast-rune/src/view/settings/plugins/detail.rs
 msgid "Restart"
-msgstr ""
+msgstr "Перезапустити"
 
 #: crates/yapfast-rune/src/tray.rs crates/yapfast-rune/src/view/settings/advanced.rs
 msgid "Restart Yapfast"
@@ -6868,7 +6868,7 @@ msgstr "Відмінити"
 
 #: crates/yapfast-rune/src/view/server_settings/invites.rs crates/yapfast-rune/src/view/settings/plugins/detail.rs
 msgid "Revoke"
-msgstr ""
+msgstr "Відкликати"
 
 #: crates/yapfast-rune/src/view/server_settings/moderation.rs
 msgid "Revoke Ban"
@@ -6908,7 +6908,7 @@ msgstr "Назва ролі"
 
 #: crates/yapfast-rune/src/view/server_settings/roles/editor.rs
 msgid "Role Name"
-msgstr ""
+msgstr "Назва ролі"
 
 #: crates/yapfast-rune/src/view/channel_settings/dialogs.rs
 msgid "Role/Member"
@@ -6932,7 +6932,7 @@ msgstr "РОЛИ/УЧАСНИКИ"
 
 #: crates/yapfast-rune/src/view/settings/plugins/detail.rs
 msgid "Roll back"
-msgstr ""
+msgstr "Відкотити"
 
 #: crates/yapfast-rune/src/view/settings/catalog/table.rs
 msgid "Runs the effects Windows and your sound driver add to the microphone."
@@ -7044,7 +7044,7 @@ msgstr "Пошук в обраному"
 
 #: crates/yapfast-rune/src/view/server_settings/roles/members.rs
 msgid "Search for members to add to this role."
-msgstr ""
+msgstr "Знайдіть учасників, яких потрібно додати до цієї ролі."
 
 #: crates/yapfast-rune/src/view/chrome/thread_list.rs
 msgid "Search for Thread Name"
@@ -7056,7 +7056,7 @@ msgstr "Пошук встановлених програм"
 
 #: crates/yapfast-rune/src/view/settings/plugins/mod.rs
 msgid "Search installed plugins…"
-msgstr ""
+msgstr "Пошук серед встановлених плагінів…"
 
 #: crates/yapfast-rune/src/view/picker/gifs.rs
 msgid "Search Klipy"
@@ -7080,7 +7080,7 @@ msgstr "Пошук дозволів"
 
 #: crates/yapfast-rune/src/view/settings/plugins/mod.rs
 msgid "Search plugins"
-msgstr ""
+msgstr "Пошук плагінів"
 
 #: crates/yapfast-rune/src/view/forum/mod.rs
 msgid "Search posts"
@@ -7148,7 +7148,7 @@ msgstr "Прозоре вікно"
 
 #: crates/yapfast-rune/src/view/playback.rs crates/yapfast-rune/src/view/voice_message.rs
 msgid "Seek"
-msgstr ""
+msgstr "Перемотування"
 
 #: crates/yapfast-rune/src/area/chrome.rs
 msgid "Select All"
@@ -7286,7 +7286,7 @@ msgstr "Надіслано — {}"
 msgid "SERVER"
 msgstr "СЕРВЕР"
 
-#: crates/yapfast-rune/src/view/switcher.rs
+#: crates/yapfast-rune/src/view/switcher.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Server"
 msgstr "Сервер"
 
@@ -7360,7 +7360,7 @@ msgstr "Профіль сервера"
 
 #: crates/yapfast-rune/src/view/servers.rs
 msgid "Server Settings"
-msgstr ""
+msgstr "Налаштування сервера"
 
 #: crates/yapfast-rune/src/view/menu/labels.rs crates/yapfast-rune/src/view/server_settings/mod.rs
 msgid "Server settings"
@@ -7496,7 +7496,7 @@ msgstr "Показати панель Discord під нею"
 
 #: crates/yapfast-rune/src/plugins/toasts.rs
 msgid "Show fewer"
-msgstr ""
+msgstr "Показати менше"
 
 #: crates/yapfast-rune/src/view/message_extras.rs
 msgid "Show it"
@@ -7748,7 +7748,7 @@ msgstr "Назва звука"
 
 #: crates/yapfast-rune/src/view/server_settings/soundboard.rs
 msgid "Sound Name"
-msgstr ""
+msgstr "Назва звука"
 
 #: crates/yapfast-rune/src/view/settings/catalog/table.rs
 msgid "Sound set"
@@ -7824,7 +7824,7 @@ msgstr "Витрачає весь бітрейт на кожний момент,
 
 #: crates/yapfast-rune/src/view/server_settings/integrations.rs
 msgid "Spidey Bot"
-msgstr ""
+msgstr "Spidey Bot"
 
 #: crates/yapfast-rune/src/view/forum/cards.rs
 msgid "SPOILER"
@@ -7832,7 +7832,7 @@ msgstr "СПОЙЛЕР"
 
 #: crates/yapfast-rune/src/view/attachment.rs crates/yapfast-rune/src/view/uploads.rs
 msgid "Spoiler"
-msgstr ""
+msgstr "Спойлер"
 
 #: src/build_info.rs
 msgid "Stable"
@@ -7932,7 +7932,7 @@ msgstr "Назва стікера"
 
 #: crates/yapfast-rune/src/view/server_settings/stickers.rs
 msgid "Sticker Name"
-msgstr ""
+msgstr "Назва стікера"
 
 #: crates/yapfast-rune/src/view/attachment.rs
 msgid "Sticker: {}"
@@ -8000,7 +8000,7 @@ msgstr "Режим стримера"
 
 #: crates/yapfast-rune/src/view/settings/sounds/streamer.rs
 msgid "Streamer Mode is currently active."
-msgstr ""
+msgstr "Режим стримера зараз активний."
 
 #: crates/yapfast-rune/src/view/call/dock.rs
 msgid "Streaming to {0} · {1} watching"
@@ -8092,7 +8092,7 @@ msgstr "Синхронізувати дозволи?"
 
 #: crates/yapfast-rune/src/view/server_settings/template.rs
 msgid "Sync Template"
-msgstr ""
+msgstr "Синхронізувати шаблон"
 
 #: crates/yapfast-rune/src/view/settings/catalog/table.rs
 msgid "Sync with computer setting"
@@ -8100,7 +8100,7 @@ msgstr "Синхронізація з налаштуваннями комп'ют
 
 #: crates/yapfast-rune/src/view/server_settings/template.rs
 msgid "Syncing..."
-msgstr ""
+msgstr "Синхронізація..."
 
 #: crates/yapfast-rune/src/view/settings/search.rs
 msgid "System"
@@ -8152,15 +8152,15 @@ msgstr "Розкажіть трохи про себе"
 
 #: crates/yapfast-rune/src/view/server_settings/template.rs
 msgid "Template Description"
-msgstr ""
+msgstr "Опис шаблону"
 
 #: crates/yapfast-rune/src/view/server_settings/template.rs
 msgid "Template Title"
-msgstr ""
+msgstr "Назва шаблону"
 
 #: crates/yapfast-rune/src/view/server_settings/template.rs
 msgid "Templates capture channels, categories, roles, and settings so others can start a server with the same layout."
-msgstr ""
+msgstr "Шаблони зберігають канали, категорії, ролі та налаштування, щоб інші могли створити сервер із такою самою структурою."
 
 #: crates/yapfast-rune/src/view/name_style.rs
 msgid "Tempo"
@@ -8728,7 +8728,7 @@ msgstr "Вийшло за термін для {}"
 
 #: crates/yapfast-rune/src/view/person_dialog.rs
 msgid "Timeout"
-msgstr ""
+msgstr "Тимчасовий блок"
 
 #: crates/yapfast-core/src/application/server_settings/audit_log.rs crates/yapfast-core/src/application/server_settings/permissions.rs
 msgid "Timeout Members"
@@ -8768,7 +8768,7 @@ msgstr "ТОКЕН"
 
 #: crates/yapfast-rune/src/plugins/safe_mode.rs
 msgid "Token or redirect URL"
-msgstr ""
+msgstr "Токен або URL перенаправлення"
 
 #: crates/yapfast-core/src/clock.rs
 msgid "Tomorrow at {time}"
@@ -8832,11 +8832,11 @@ msgstr "Спробуйте розміщення з прикладними чат
 
 #: crates/yapfast-rune/src/view/settings/plugins/mod.rs
 msgid "Turn all off"
-msgstr ""
+msgstr "Вимкнути все"
 
 #: crates/yapfast-rune/src/plugins/safe_mode.rs
 msgid "Turn all plugins off"
-msgstr ""
+msgstr "Вимкнути всі плагіни"
 
 #: crates/yapfast-rune/src/view/call/dock.rs crates/yapfast-rune/src/view/call/stage_controls.rs
 msgid "Turn off camera"
@@ -8852,7 +8852,7 @@ msgstr "Вимкнути тему"
 
 #: crates/yapfast-rune/src/view/settings/sounds/streamer.rs
 msgid "Turn on automatically while sharing screen"
-msgstr ""
+msgstr "Вмикати автоматично під час демонстрації екрана"
 
 #: crates/yapfast-rune/src/view/call/dock.rs crates/yapfast-rune/src/view/call/stage_controls.rs
 msgid "Turn on camera"
@@ -8868,7 +8868,7 @@ msgstr "Увімкнути мікрофон при вході у зв'язок"
 
 #: crates/yapfast-rune/src/view/settings/plugins/mod.rs
 msgid "Turn them back on"
-msgstr ""
+msgstr "Увімкнути знову"
 
 #: crates/yapfast-rune/src/view/settings/catalog/table.rs
 msgid "Turning it off gives them back to the app that had them."
@@ -8912,7 +8912,7 @@ msgstr "Недоступно"
 
 #: crates/yapfast-rune/src/view/call/popups/share.rs
 msgid "Unavailable application"
-msgstr ""
+msgstr "Недоступний додаток"
 
 #: crates/yapfast-core/src/application/server_settings/audit_log.rs
 msgid "Unban Member"
@@ -8948,7 +8948,7 @@ msgstr "Не ігнорувати"
 
 #: crates/yapfast-rune/src/view/settings/plugins/detail.rs
 msgid "Uninstall"
-msgstr ""
+msgstr "Деінсталювати"
 
 #: crates/yapfast-rune/src/view/call/details.rs crates/yapfast-rune/src/view/server_settings/people.rs
 msgid "Unknown"
@@ -8956,7 +8956,7 @@ msgstr "Невідомо"
 
 #: crates/yapfast-rune/src/view/server_settings/integrations.rs
 msgid "Unknown channel"
-msgstr ""
+msgstr "Невідомий канал"
 
 #: crates/yapfast-rune/src/view/chrome/tag_card.rs
 msgid "Unknown Server"
@@ -9160,7 +9160,7 @@ msgstr "Оновити вебхук"
 
 #: crates/yapfast-rune/src/view/settings/about.rs
 msgid "UPDATES"
-msgstr ""
+msgstr "ОНОВЛЕННЯ"
 
 #: crates/yapfast-rune/src/view/settings/catalog/mod.rs
 msgid "Updates"
@@ -9556,15 +9556,15 @@ msgstr "Мовлення залишається активним, коли ви 
 
 #: crates/yapfast-rune/src/view/playback.rs
 msgid "Volume down"
-msgstr ""
+msgstr "Тихіше"
 
 #: crates/yapfast-rune/src/view/playback.rs
 msgid "Volume up"
-msgstr ""
+msgstr "Гучніше"
 
 #: crates/yapfast-rune/src/view/server_settings/soundboard.rs
 msgid "Volume: {0}%"
-msgstr ""
+msgstr "Гучність: {0}%"
 
 #: crates/yapfast-rune/src/view/poll.rs
 msgid "Vote"
@@ -9640,19 +9640,19 @@ msgstr "Використовуйте вушні, інакше відбувати
 
 #: crates/yapfast-rune/src/view/server_settings/integrations.rs
 msgid "Webhook"
-msgstr ""
+msgstr "Вебхук"
 
 #: crates/yapfast-rune/src/view/server_settings/integrations.rs
 msgid "Webhook Name"
-msgstr ""
+msgstr "Назва вебхука"
 
 #: crates/yapfast-rune/src/view/server_settings/integrations.rs
 msgid "Webhooks ({0})"
-msgstr ""
+msgstr "Вебхуки ({0})"
 
 #: crates/yapfast-rune/src/view/server_settings/integrations.rs
 msgid "Webhooks post messages into a text channel from other apps or scripts."
-msgstr ""
+msgstr "Вебхуки публікують повідомлення в текстовому каналі з інших додатків або скриптів."
 
 #: crates/yapfast-rune/src/view/settings/about.rs
 msgid "Website"
@@ -9712,7 +9712,7 @@ msgstr "Кожного разу, коли тебе хтось згадує, це
 
 #: crates/yapfast-rune/src/view/settings/plugins/detail.rs
 msgid "Where it runs"
-msgstr ""
+msgstr "Де працює"
 
 #: crates/yapfast-rune/src/view/switcher.rs
 msgid "Where would you like to go?"
@@ -9764,7 +9764,7 @@ msgstr "з {}"
 
 #: crates/yapfast-rune/src/view/server_settings/integrations.rs
 msgid "Working..."
-msgstr ""
+msgstr "Виконується..."
 
 #: crates/yapfast-rune/src/view/channel_settings/dialogs.rs crates/yapfast-rune/src/view/server_dialogs/privacy.rs
 msgid "Would you like to sync {0} permissions with {1}?"
@@ -9816,7 +9816,7 @@ msgstr "Yapfast не вдалося спостерігати за клавіша
 
 #: crates/yapfast-rune/src/plugins/safe_mode.rs
 msgid "Yapfast didn't close properly"
-msgstr ""
+msgstr "Yapfast закрився некоректно"
 
 #: crates/yapfast-rune/src/view/settings/desktop.rs
 msgid "Yapfast doesn't open when your computer starts."
@@ -9824,11 +9824,11 @@ msgstr "Yapfast не запускається при запуску комп'ю�
 
 #: crates/yapfast-rune/src/view/settings/advanced.rs
 msgid "Yapfast draws with the CPU."
-msgstr ""
+msgstr "Yapfast малює на CPU."
 
 #: crates/yapfast-rune/src/view/settings/advanced.rs
 msgid "Yapfast draws with the GPU, and with the CPU if no GPU starts."
-msgstr ""
+msgstr "Yapfast малює на GPU, а якщо GPU не запуститься, то на CPU."
 
 #: src/update/install.rs
 msgid "Yapfast has no folder."
@@ -9951,7 +9951,7 @@ msgstr "Ти неправильно ввів назву сервера"
 
 #: crates/yapfast-rune/src/view/server_settings/integrations.rs
 msgid "You do not have permission to manage integrations or webhooks here."
-msgstr ""
+msgstr "У вас немає прав керувати інтеграціями чи вебхуками тут."
 
 #: crates/yapfast-rune/src/view/aside.rs crates/yapfast-rune/src/view/chrome/composer.rs
 msgid "You do not have permission to send messages in this channel."
@@ -10458,7 +10458,7 @@ msgstr "{} \"вводить...\" під час вводу. Інші корист
 msgid "{} (not connected)"
 msgstr "{} (не підключено)"
 
-#: crates/yapfast-rune/src/view/rail.rs
+#: crates/yapfast-rune/src/view/rail/tile.rs
 msgid "{} (unavailable in a Discord outage)"
 msgstr "{} (недоступно під час випадкового виключення Discord)"
 
@@ -10688,7 +10688,7 @@ msgstr "• натиснути для введення"
 
 #: crates/yapfast-rune/src/view/server_settings/roles/editor.rs
 msgid "← Back"
-msgstr ""
+msgstr "← Назад"
 
 #: crates/yapfast-core/src/clock.rs
 msgctxt "12-hour time"

@@ -101,7 +101,7 @@ msgstr "(modifié)"
 
 #: crates/yapfast-rune/src/view/settings/plugins/detail.rs
 msgid "(empty)"
-msgstr ""
+msgstr "(vide)"
 
 #: crates/yapfast-rune/src/view/profile_editor/card.rs
 msgid "+  Add Connection"
@@ -649,7 +649,7 @@ msgstr "Toutes les actions"
 
 #: crates/yapfast-rune/src/view/call/popups/share.rs
 msgid "All applications"
-msgstr ""
+msgstr "Toutes les applications"
 
 #: crates/yapfast-rune/src/view/friends.rs
 msgid "All Friends"
@@ -685,7 +685,7 @@ msgstr "Tous vos amis sont déjà ici."
 
 #: crates/yapfast-rune/src/plugins/safe_mode.rs
 msgid "Allow"
-msgstr ""
+msgstr "Autoriser"
 
 #: crates/yapfast-rune/src/view/server_settings/roles/editor.rs
 msgid "Allow anyone to @mention this role"
@@ -753,7 +753,7 @@ msgstr "Autoriser plusieurs fenêtres"
 
 #: crates/yapfast-rune/src/view/settings/plugins/mod.rs
 msgid "Allow powerful plugin capabilities"
-msgstr ""
+msgstr "Autoriser les capacités avancées des plugins"
 
 #: crates/yapfast-core/src/application/server_settings/permissions.rs
 msgid "Allow requests to speak in Stage channels. Stage moderators manually approve or deny each request."
@@ -1309,7 +1309,7 @@ msgstr "Les AppImage sont réservées à Linux."
 
 #: crates/yapfast-rune/src/view/server_settings/integrations.rs
 msgid "Application"
-msgstr ""
+msgstr "Application"
 
 #: crates/yapfast-rune/src/view/settings/catalog/table.rs
 msgid "Application icon"
@@ -1349,11 +1349,11 @@ msgstr "Permissions des applications"
 
 #: crates/yapfast-rune/src/view/server_settings/soundboard.rs
 msgid "Are you sure you want to delete sound \"{0}\"?"
-msgstr ""
+msgstr "Voulez-vous vraiment supprimer le son « {0} » ?"
 
 #: crates/yapfast-rune/src/view/server_settings/template.rs
 msgid "Are you sure you want to delete template \"{0}\"?"
-msgstr ""
+msgstr "Voulez-vous vraiment supprimer le modèle « {0} » ?"
 
 #: crates/yapfast-rune/src/view/server_settings/roles/mod.rs
 msgid "Are you sure you want to delete the {} role? This action cannot be undone."
@@ -1365,7 +1365,7 @@ msgstr "Voulez-vous vraiment supprimer ce message ?"
 
 #: crates/yapfast-rune/src/view/server_settings/integrations.rs
 msgid "Are you sure you want to delete webhook \"{0}\"?"
-msgstr ""
+msgstr "Voulez-vous vraiment supprimer le webhook « {0} » ?"
 
 #: crates/yapfast-rune/src/view/channel_settings/dialogs.rs
 msgid "Are you sure you want to delete {} permissions? This action cannot be undone."
@@ -1463,7 +1463,7 @@ msgstr "Avatar et décoration"
 msgid "Average ping:"
 msgstr "Ping moyen :"
 
-#: crates/yapfast-rune/src/view/menu/mod.rs crates/yapfast-rune/src/view/mobile/bar.rs crates/yapfast-rune/src/view/onboarding.rs
+#: crates/yapfast-rune/src/view/menu/mod.rs crates/yapfast-rune/src/view/mobile/bar.rs crates/yapfast-rune/src/view/onboarding.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Back"
 msgstr "Retour"
 
@@ -1613,7 +1613,7 @@ msgstr "Invitation de bot"
 
 #: crates/yapfast-rune/src/view/server_settings/integrations.rs
 msgid "Bots & Apps ({0})"
-msgstr ""
+msgstr "Bots et applications ({0})"
 
 #: crates/yapfast-rune/src/view/server_settings/soundboard.rs crates/yapfast-rune/src/view/server_settings/stickers.rs crates/yapfast-rune/src/view/settings/games.rs
 msgid "Browse"
@@ -1797,7 +1797,7 @@ msgstr "salon"
 
 #: crates/yapfast-rune/src/view/server_settings/integrations.rs
 msgid "Channel Follower"
-msgstr ""
+msgstr "Suiveur de salon"
 
 #: crates/yapfast-rune/src/view/channel_settings/overview.rs crates/yapfast-rune/src/view/server_dialogs/channel.rs
 msgid "CHANNEL NAME"
@@ -1969,7 +1969,7 @@ msgstr "EFFACER APRÈS"
 
 #: crates/yapfast-rune/src/plugins/toasts.rs
 msgid "Clear all"
-msgstr ""
+msgstr "Tout effacer"
 
 #: crates/yapfast-rune/src/view/server_settings/roles/editor.rs
 msgid "Clear permissions"
@@ -2073,7 +2073,7 @@ msgstr "Couleurs, polices, formes et espacements seulement : aucune animation, a
 
 #: crates/yapfast-rune/src/view/server_settings/template.rs
 msgid "Community Template"
-msgstr ""
+msgstr "Modèle communautaire"
 
 #: crates/yapfast-rune/src/view/settings/accessibility.rs
 msgid "Compact"
@@ -2145,7 +2145,7 @@ msgstr "Débit binaire constant"
 
 #: crates/yapfast-rune/src/plugins/safe_mode.rs
 msgid "Continue"
-msgstr ""
+msgstr "Continuer"
 
 #: crates/yapfast-rune/src/view/call/details.rs crates/yapfast-rune/src/view/link_dialogs.rs crates/yapfast-rune/src/view/server_dialogs/invite.rs crates/yapfast-rune/src/view/settings/about.rs
 msgid "Copied"
@@ -2417,7 +2417,7 @@ msgstr "Créer {}"
 
 #: crates/yapfast-rune/src/view/server_settings/template.rs
 msgid "Created by {0} · Used {1} times"
-msgstr ""
+msgstr "Créé par {0} · Utilisé {1} fois"
 
 #: crates/yapfast-rune/src/view/server_dialogs/create.rs
 msgid "Creating server..."
@@ -2669,7 +2669,7 @@ msgstr "Supprimer le serveur"
 
 #: crates/yapfast-rune/src/view/server_settings/soundboard.rs
 msgid "Delete Sound"
-msgstr ""
+msgstr "Supprimer le son"
 
 #: crates/yapfast-core/src/application/server_settings/audit_log.rs
 msgid "Delete Soundboard Sound"
@@ -2681,7 +2681,7 @@ msgstr "Supprimer un sticker"
 
 #: crates/yapfast-rune/src/view/server_settings/template.rs
 msgid "Delete Template"
-msgstr ""
+msgstr "Supprimer le modèle"
 
 #: crates/yapfast-rune/src/view/person_dialog.rs
 msgid "DELETE THEIR MESSAGES FROM"
@@ -2717,11 +2717,11 @@ msgstr "Suppression..."
 
 #: crates/yapfast-rune/src/plugins/safe_mode.rs
 msgid "Deny"
-msgstr ""
+msgstr "Refuser"
 
 #: crates/yapfast-rune/src/view/server_settings/template.rs
 msgid "Describe how this template is set up"
-msgstr ""
+msgstr "Décrivez comment ce modèle est configuré"
 
 #: crates/yapfast-rune/src/view/server_settings/general.rs crates/yapfast-rune/src/view/server_settings/stickers.rs
 msgid "DESCRIPTION"
@@ -2729,7 +2729,7 @@ msgstr "DESCRIPTION"
 
 #: crates/yapfast-rune/src/view/server_settings/stickers.rs
 msgid "Description"
-msgstr ""
+msgstr "Description"
 
 #: crates/yapfast-rune/src/view/server_settings/stickers.rs
 msgid "Descriptions are optional but must be more than 1 character."
@@ -2767,25 +2767,25 @@ msgstr "Vous n'avez pas reçu de code ou il a expiré ? Renvoyez-le."
 msgid "Direct message"
 msgstr "Message privé"
 
-#: crates/yapfast-rune/src/sidebar_rows.rs crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/server_dialogs/privacy.rs
+#: crates/yapfast-rune/src/sidebar_rows.rs crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/server_dialogs/privacy.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Direct Messages"
 msgstr "Messages privés"
 
-#: crates/yapfast-rune/src/view/rail.rs
+#: crates/yapfast-rune/src/view/rail/tile.rs
 msgid "Direct messages"
 msgstr "Messages privés"
 
 #: crates/yapfast-rune/src/view/settings/plugins/detail.rs
 msgid "Disable"
-msgstr ""
+msgstr "Désactiver"
 
 #: crates/yapfast-rune/src/view/settings/sounds/streamer.rs
 msgid "Disable notifications"
-msgstr ""
+msgstr "Désactiver les notifications"
 
 #: crates/yapfast-rune/src/view/settings/sounds/streamer.rs
 msgid "Disable sounds"
-msgstr ""
+msgstr "Désactiver les sons"
 
 #: crates/yapfast-rune/src/view/menu/labels.rs
 msgid "Disable Video"
@@ -2793,7 +2793,7 @@ msgstr "Désactiver la vidéo"
 
 #: crates/yapfast-rune/src/view/server_settings/integrations.rs
 msgid "Disabled"
-msgstr ""
+msgstr "Désactivé"
 
 #: crates/yapfast-rune/src/view/server_dialogs/group.rs
 msgid "Discard"
@@ -2871,7 +2871,7 @@ msgstr "L'application Discord envoie au débit du salon, 64 kbps sauf si le serv
 msgid "discord:// links from other apps and shortcuts open here instead of Discord."
 msgstr "Les liens discord:// d'autres applications et raccourcis s'ouvrent ici plutôt que dans Discord."
 
-#: crates/yapfast-rune/src/view/discover.rs crates/yapfast-rune/src/view/friends.rs crates/yapfast-rune/src/view/rail.rs
+#: crates/yapfast-rune/src/rail.rs crates/yapfast-rune/src/view/discover.rs crates/yapfast-rune/src/view/friends.rs
 msgid "Discover"
 msgstr "Découvrir"
 
@@ -2909,11 +2909,11 @@ msgstr "Afficher {} comme statut"
 
 #: crates/yapfast-rune/src/view/settings/plugins/detail.rs
 msgid "DMs: listed"
-msgstr ""
+msgstr "MP : listés"
 
 #: crates/yapfast-rune/src/view/settings/plugins/detail.rs
 msgid "DMs: not listed"
-msgstr ""
+msgstr "MP : non listés"
 
 #: crates/yapfast-rune/src/view/friends.rs crates/yapfast-rune/src/view/status/mod.rs
 msgid "Do Not Disturb"
@@ -3109,19 +3109,19 @@ msgstr "ÉMOJIS CORRESPONDANTS :{}"
 
 #: crates/yapfast-rune/src/view/server_settings/expressions.rs
 msgid "Emoji Name"
-msgstr ""
+msgstr "Nom de l'émoji"
 
 #: crates/yapfast-rune/src/view/server_settings/expressions.rs
 msgid "Emoji name"
-msgstr ""
+msgstr "Nom de l'émoji"
 
 #: crates/yapfast-rune/src/view/server_settings/expressions.rs
 msgid "emoji_name"
-msgstr ""
+msgstr "nom_emoji"
 
 #: crates/yapfast-rune/src/view/settings/plugins/detail.rs
 msgid "Enable"
-msgstr ""
+msgstr "Activer"
 
 #: crates/yapfast-rune/src/view/server_settings/invites.rs
 msgid "Enable Invites"
@@ -3133,11 +3133,11 @@ msgstr "Activer la réduction des mouvements"
 
 #: crates/yapfast-rune/src/view/settings/sounds/streamer.rs
 msgid "Enable Streamer Mode"
-msgstr ""
+msgstr "Activer le mode Streamer"
 
 #: crates/yapfast-rune/src/view/server_settings/integrations.rs crates/yapfast-rune/src/view/settings/keybinds.rs
 msgid "Enabled"
-msgstr ""
+msgstr "Activé"
 
 #: crates/yapfast-rune/src/view/settings/catalog/table.rs
 msgid "Encode streams with the GPU"
@@ -3285,7 +3285,7 @@ msgstr "Tout ce qu'a un thème installé : chaque animation, à la fréquence qu
 
 #: crates/yapfast-rune/src/view/settings/plugins/detail.rs
 msgid "Everywhere except listed"
-msgstr ""
+msgstr "Partout sauf les lieux listés"
 
 #: crates/yapfast-rune/src/view/search_filters/dialog_fields.rs
 msgid "ex. True"
@@ -3371,7 +3371,7 @@ msgstr "Exporté vers {}."
 msgid "EXPRESSION"
 msgstr "EXPRESSION"
 
-#: crates/yapfast-rune/src/sidebar_rows.rs crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/picker/emoji.rs crates/yapfast-rune/src/view/picker/gifs.rs
+#: crates/yapfast-rune/src/rail.rs crates/yapfast-rune/src/sidebar_rows.rs crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/picker/emoji.rs crates/yapfast-rune/src/view/picker/gifs.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Favorites"
 msgstr "Favoris"
 
@@ -3567,7 +3567,7 @@ msgstr "pendant {} min"
 msgid "For {} minutes"
 msgstr "Pour {} minutes"
 
-#: crates/yapfast-rune/src/view/actions.rs crates/yapfast-rune/src/view/message_menu.rs
+#: crates/yapfast-rune/src/view/actions.rs crates/yapfast-rune/src/view/message_menu.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Forward"
 msgstr "Transférer"
 
@@ -3599,7 +3599,7 @@ msgstr "Demande d'ami envoyée"
 msgid "Friend requests and messages from people you don't know show up here."
 msgstr "Les demandes d'ami et les messages de personnes que vous ne connaissez pas apparaissent ici."
 
-#: crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/friends.rs crates/yapfast-rune/src/view/profile_look.rs
+#: crates/yapfast-rune/src/view/channels.rs crates/yapfast-rune/src/view/friends.rs crates/yapfast-rune/src/view/profile_look.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Friends"
 msgstr "Amis"
 
@@ -3673,11 +3673,11 @@ msgstr "Générer un nouveau lien"
 
 #: crates/yapfast-rune/src/view/server_settings/template.rs
 msgid "Generate Template"
-msgstr ""
+msgstr "Générer le modèle"
 
 #: crates/yapfast-rune/src/view/server_settings/template.rs
 msgid "Generating..."
-msgstr ""
+msgstr "Génération..."
 
 #: crates/yapfast-rune/src/view/settings/catalog/table.rs
 msgid "Get the newest features before release. Expect some bugs."
@@ -4037,7 +4037,7 @@ msgstr "Dans {}"
 
 #: crates/yapfast-rune/src/view/profile_tabs.rs
 msgid "in {}"
-msgstr ""
+msgstr "dans {}"
 
 #: crates/yapfast-rune/src/view/server_settings/general.rs
 msgid "INACTIVE CHANNEL"
@@ -4057,7 +4057,7 @@ msgstr "Inclure les secondes dans l'horodatage des messages."
 
 #: crates/yapfast-rune/src/view/server_settings/integrations.rs
 msgid "Incoming"
-msgstr ""
+msgstr "Entrant"
 
 #: crates/yapfast-rune/src/view/call/dm.rs crates/yapfast-rune/src/view/settings/sounds/mod.rs
 msgid "Incoming call"
@@ -4093,7 +4093,7 @@ msgstr "Sensibilité d'entrée"
 
 #: crates/yapfast-rune/src/view/settings/plugins/mod.rs
 msgid "Install .wasm…"
-msgstr ""
+msgstr "Installer un .wasm…"
 
 #: crates/yapfast-rune/src/view/settings/catalog/mod.rs
 msgid "Install a theme from its GitHub repository."
@@ -4211,7 +4211,7 @@ msgstr "Jellybean"
 msgid "Join"
 msgstr "Rejoindre"
 
-#: crates/yapfast-rune/src/view/rail.rs crates/yapfast-rune/src/view/server_dialogs/create.rs crates/yapfast-rune/src/view/server_dialogs/join.rs
+#: crates/yapfast-rune/src/rail.rs crates/yapfast-rune/src/view/server_dialogs/create.rs crates/yapfast-rune/src/view/server_dialogs/join.rs
 msgid "Join a Server"
 msgstr "Rejoindre un serveur"
 
@@ -4345,7 +4345,7 @@ msgstr "Le conserver dans un fichier"
 
 #: crates/yapfast-rune/src/plugins/safe_mode.rs
 msgid "Keep them"
-msgstr ""
+msgstr "Les garder"
 
 #: crates/yapfast-rune/src/view/settings/catalog/table.rs
 msgid "Keeps your mouse pointer out of shared screens and windows. Applies to your next stream."
@@ -4565,7 +4565,7 @@ msgstr "Charger plus"
 
 #: crates/yapfast-rune/src/view/forum/mod.rs
 msgid "Load more"
-msgstr ""
+msgstr "Charger plus"
 
 #: crates/yapfast-rune/src/view/discover.rs
 msgid "Load more servers"
@@ -4585,7 +4585,7 @@ msgstr "Chargement des messages précédents..."
 
 #: crates/yapfast-rune/src/view/settings/plugins/mod.rs
 msgid "Loading installed plugins…"
-msgstr ""
+msgstr "Chargement des plugins installés…"
 
 #: crates/yapfast-rune/src/view/members.rs
 msgid "Loading members..."
@@ -4797,7 +4797,7 @@ msgstr "Gérer les webhooks"
 
 #: crates/yapfast-rune/src/view/settings/plugins/detail.rs
 msgid "Managed via plugin"
-msgstr ""
+msgstr "Géré via un plugin"
 
 #: crates/yapfast-rune/src/view/server_settings/people.rs
 msgid "Manual Verification"
@@ -5229,7 +5229,7 @@ msgstr "NOM"
 
 #: crates/yapfast-rune/src/view/settings/theme/editor.rs
 msgid "Name"
-msgstr ""
+msgstr "Nom"
 
 #: crates/yapfast-rune/src/view/settings/games.rs
 msgid "Name a game by its executable, a file name or a full path (Browse finds one), and what to show after Playing. These come before the games Yapfast knows, but a game's Rich Presence comes first."
@@ -5293,7 +5293,7 @@ msgstr "Nouveau post"
 
 #: crates/yapfast-rune/src/view/server_settings/roles/editor.rs
 msgid "New Role"
-msgstr ""
+msgstr "Nouveau rôle"
 
 #: crates/yapfast-rune/src/view/settings/theme/appearance.rs
 msgid "New theme"
@@ -5305,7 +5305,7 @@ msgstr "Nouveau fil"
 
 #: crates/yapfast-rune/src/view/server_settings/integrations.rs
 msgid "New Webhook"
-msgstr ""
+msgstr "Nouveau webhook"
 
 #: crates/yapfast-rune/src/view/timeline_edges.rs
 msgid "Newer messages"
@@ -5337,7 +5337,7 @@ msgstr "Aucune application ne correspond à votre recherche."
 
 #: crates/yapfast-rune/src/view/call/popups/share.rs
 msgid "No audio"
-msgstr ""
+msgstr "Pas d'audio"
 
 #: crates/yapfast-rune/src/view/profile_editor/styles.rs
 msgid "No banner"
@@ -5425,7 +5425,7 @@ msgstr "Aucun salon d'inactivité"
 
 #: crates/yapfast-rune/src/view/server_settings/integrations.rs
 msgid "No integrations connected."
-msgstr ""
+msgstr "Aucune intégration connectée."
 
 #: crates/yapfast-rune/src/view/settings/keybinds.rs
 msgid "No Keybind Set"
@@ -5505,11 +5505,11 @@ msgstr "Aucune permission trouvée"
 
 #: crates/yapfast-rune/src/view/settings/plugins/mod.rs
 msgid "No plugins installed yet."
-msgstr ""
+msgstr "Aucun plugin installé pour le moment."
 
 #: crates/yapfast-rune/src/view/settings/plugins/mod.rs
 msgid "No plugins match your search."
-msgstr ""
+msgstr "Aucun plugin ne correspond à votre recherche."
 
 #: crates/yapfast-rune/src/view/forum/mod.rs
 msgid "No posts match the selected tags."
@@ -5601,7 +5601,7 @@ msgstr "Aucun évènement à venir"
 
 #: crates/yapfast-rune/src/view/server_settings/integrations.rs
 msgid "No webhooks yet."
-msgstr ""
+msgstr "Aucun webhook pour le moment."
 
 #: crates/yapfast-rune/src/view/call/stage.rs
 msgid "Nobody else is in the call yet."
@@ -5721,7 +5721,7 @@ msgstr "Rien à terminer pour le moment."
 
 #: crates/yapfast-rune/src/view/server_settings/people.rs
 msgid "Nothing you may do here."
-msgstr ""
+msgstr "Rien que vous puissiez faire ici."
 
 #: crates/yapfast-rune/src/view/chrome/bell.rs crates/yapfast-rune/src/view/chrome/unreads.rs
 msgid "Notification Settings"
@@ -5857,7 +5857,7 @@ msgstr "FILS PLUS ANCIENS"
 
 #: crates/yapfast-rune/src/view/settings/plugins/detail.rs crates/yapfast-rune/src/view/settings/plugins/mod.rs
 msgid "On"
-msgstr ""
+msgstr "Activé"
 
 #: crates/yapfast-rune/src/view/message_extras.rs
 msgid "on @{}"
@@ -5885,7 +5885,7 @@ msgstr "Seulement les @mentions"
 
 #: crates/yapfast-rune/src/view/settings/plugins/detail.rs
 msgid "Only listed places"
-msgstr ""
+msgstr "Seulement les lieux listés"
 
 #: crates/yapfast-rune/src/view/new_thread.rs
 msgid "Only people you invite and moderators can see"
@@ -5957,7 +5957,7 @@ msgstr "Ouvrir le lien"
 
 #: crates/yapfast-rune/src/plugins/safe_mode.rs
 msgid "Open link"
-msgstr ""
+msgstr "Ouvrir le lien"
 
 #: crates/yapfast-rune/src/view/server_dialogs/join.rs
 msgid "Open Server"
@@ -6005,7 +6005,7 @@ msgstr "Le message d'origine a été supprimé"
 
 #: crates/yapfast-rune/src/view/settings/plugins/mod.rs
 msgid "OS sandbox is unavailable here; plugins run under wasmtime isolation only."
-msgstr ""
+msgstr "Le bac à sable du système n'est pas disponible ici ; les plugins s'exécutent uniquement sous l'isolation wasmtime."
 
 #: crates/yapfast-rune/src/view/settings/catalog/mod.rs
 msgid "Other people's profiles"
@@ -6021,7 +6021,7 @@ msgstr "Les autres s'affichent toujours ici quand ils écrivent."
 
 #: crates/yapfast-rune/src/view/server_settings/template.rs
 msgid "Out of sync with current server settings."
-msgstr ""
+msgstr "Désynchronisé des paramètres actuels du serveur."
 
 #: crates/yapfast-rune/src/view/call/details.rs
 msgid "Outbound packet loss rate:"
@@ -6073,7 +6073,7 @@ msgstr "Collez un lien ou un code d'invitation pour rejoindre un serveur auquel 
 
 #: crates/yapfast-rune/src/plugins/safe_mode.rs
 msgid "Paste the token or redirect URL"
-msgstr ""
+msgstr "Collez le jeton ou l'URL de redirection"
 
 #: crates/yapfast-rune/src/view/playback.rs crates/yapfast-rune/src/view/voice_message.rs
 msgid "Pause"
@@ -6247,7 +6247,7 @@ msgstr "Utilisez uniquement des chiffres, des lettres, des tirets bas _ ou des p
 
 #: crates/yapfast-rune/src/view/settings/plugins/detail.rs
 msgid "Plugin Settings"
-msgstr ""
+msgstr "Paramètres du plugin"
 
 #: crates/yapfast-rune/src/view/settings/mod.rs crates/yapfast-rune/src/view/settings/plugins/mod.rs
 msgid "Plugins"
@@ -6255,7 +6255,7 @@ msgstr "Plugins"
 
 #: crates/yapfast-rune/src/plugins/safe_mode.rs
 msgid "Plugins stay off until you choose."
-msgstr ""
+msgstr "Les plugins restent désactivés jusqu'à ce que vous en décidiez autrement."
 
 #: crates/yapfast-rune/src/view/poll.rs
 msgid "Poll closed"
@@ -6559,7 +6559,7 @@ msgstr "Activité récente"
 
 #: crates/yapfast-rune/src/view/settings/plugins/detail.rs
 msgid "Recent Log"
-msgstr ""
+msgstr "Journal récent"
 
 #: crates/yapfast-rune/src/view/server_settings/people.rs
 msgid "Recent Members"
@@ -6619,7 +6619,7 @@ msgstr "Réduit les animations, effets de survol et autres effets animés."
 
 #: crates/yapfast-rune/src/view/settings/plugins/mod.rs
 msgid "Refresh"
-msgstr ""
+msgstr "Actualiser"
 
 #: crates/yapfast-rune/src/view/settings/voice/mod.rs
 msgid "Refresh devices"
@@ -6639,7 +6639,7 @@ msgstr "ÉMOJI ASSOCIÉ"
 
 #: crates/yapfast-rune/src/view/server_settings/soundboard.rs crates/yapfast-rune/src/view/server_settings/stickers.rs
 msgid "Related Emoji"
-msgstr ""
+msgstr "Émoji associé"
 
 #: crates/yapfast-rune/src/view/interaction_modals.rs crates/yapfast-rune/src/view/server_dialogs/create.rs crates/yapfast-rune/src/view/server_settings/roles/mod.rs crates/yapfast-rune/src/view/settings/games.rs crates/yapfast-rune/src/view/settings/sounds/board.rs crates/yapfast-rune/src/view/settings/theme/appearance.rs crates/yapfast-rune/src/view/status/editor.rs
 msgid "Remove"
@@ -6647,11 +6647,11 @@ msgstr "Retirer"
 
 #: crates/yapfast-rune/src/view/settings/plugins/detail.rs
 msgid "Remove & delete data"
-msgstr ""
+msgstr "Retirer et supprimer les données"
 
 #: crates/yapfast-rune/src/view/settings/plugins/detail.rs
 msgid "Remove (keep data)"
-msgstr ""
+msgstr "Retirer (garder les données)"
 
 #: crates/yapfast-rune/src/view/chrome/dialogs.rs
 msgid "Remove All Embeds"
@@ -6719,7 +6719,7 @@ msgstr "Retirer la réaction"
 
 #: crates/yapfast-rune/src/view/person_dialog.rs
 msgid "Remove Timeout"
-msgstr ""
+msgstr "Annuler l'exclusion temporaire"
 
 #: crates/yapfast-rune/src/view/menu/labels.rs
 msgid "Remove timeout"
@@ -6835,7 +6835,7 @@ msgstr "VÉRIFICATION DE L'INVITATION"
 
 #: crates/yapfast-rune/src/view/settings/plugins/detail.rs
 msgid "Restart"
-msgstr ""
+msgstr "Redémarrer"
 
 #: crates/yapfast-rune/src/tray.rs crates/yapfast-rune/src/view/settings/advanced.rs
 msgid "Restart Yapfast"
@@ -6863,7 +6863,7 @@ msgstr "Rétablir"
 
 #: crates/yapfast-rune/src/view/server_settings/invites.rs crates/yapfast-rune/src/view/settings/plugins/detail.rs
 msgid "Revoke"
-msgstr ""
+msgstr "Révoquer"
 
 #: crates/yapfast-rune/src/view/server_settings/moderation.rs
 msgid "Revoke Ban"
@@ -6903,7 +6903,7 @@ msgstr "NOM DU RÔLE"
 
 #: crates/yapfast-rune/src/view/server_settings/roles/editor.rs
 msgid "Role Name"
-msgstr ""
+msgstr "Nom du rôle"
 
 #: crates/yapfast-rune/src/view/channel_settings/dialogs.rs
 msgid "Role/Member"
@@ -6927,7 +6927,7 @@ msgstr "RÔLES/MEMBRES"
 
 #: crates/yapfast-rune/src/view/settings/plugins/detail.rs
 msgid "Roll back"
-msgstr ""
+msgstr "Revenir en arrière"
 
 #: crates/yapfast-rune/src/view/settings/catalog/table.rs
 msgid "Runs the effects Windows and your sound driver add to the microphone."
@@ -7039,7 +7039,7 @@ msgstr "Rechercher dans les favoris"
 
 #: crates/yapfast-rune/src/view/server_settings/roles/members.rs
 msgid "Search for members to add to this role."
-msgstr ""
+msgstr "Recherchez des membres à ajouter à ce rôle."
 
 #: crates/yapfast-rune/src/view/chrome/thread_list.rs
 msgid "Search for Thread Name"
@@ -7051,7 +7051,7 @@ msgstr "Rechercher dans les applications installées"
 
 #: crates/yapfast-rune/src/view/settings/plugins/mod.rs
 msgid "Search installed plugins…"
-msgstr ""
+msgstr "Rechercher dans les plugins installés…"
 
 #: crates/yapfast-rune/src/view/picker/gifs.rs
 msgid "Search Klipy"
@@ -7075,7 +7075,7 @@ msgstr "Rechercher des permissions"
 
 #: crates/yapfast-rune/src/view/settings/plugins/mod.rs
 msgid "Search plugins"
-msgstr ""
+msgstr "Rechercher des plugins"
 
 #: crates/yapfast-rune/src/view/forum/mod.rs
 msgid "Search posts"
@@ -7143,7 +7143,7 @@ msgstr "Fenêtre translucide"
 
 #: crates/yapfast-rune/src/view/playback.rs crates/yapfast-rune/src/view/voice_message.rs
 msgid "Seek"
-msgstr ""
+msgstr "Position"
 
 #: crates/yapfast-rune/src/area/chrome.rs
 msgid "Select All"
@@ -7281,7 +7281,7 @@ msgstr "ENVOYÉES : {}"
 msgid "SERVER"
 msgstr "SERVEUR"
 
-#: crates/yapfast-rune/src/view/switcher.rs
+#: crates/yapfast-rune/src/view/switcher.rs crates/yapfast-rune/src/view/title_bar.rs
 msgid "Server"
 msgstr "Serveur"
 
@@ -7355,7 +7355,7 @@ msgstr "Profil de serveur"
 
 #: crates/yapfast-rune/src/view/servers.rs
 msgid "Server Settings"
-msgstr ""
+msgstr "Paramètres du serveur"
 
 #: crates/yapfast-rune/src/view/menu/labels.rs crates/yapfast-rune/src/view/server_settings/mod.rs
 msgid "Server settings"
@@ -7491,7 +7491,7 @@ msgstr "Afficher la barre de Discord en dessous"
 
 #: crates/yapfast-rune/src/plugins/toasts.rs
 msgid "Show fewer"
-msgstr ""
+msgstr "Afficher moins"
 
 #: crates/yapfast-rune/src/view/message_extras.rs
 msgid "Show it"
@@ -7743,7 +7743,7 @@ msgstr "NOM DU SON"
 
 #: crates/yapfast-rune/src/view/server_settings/soundboard.rs
 msgid "Sound Name"
-msgstr ""
+msgstr "Nom du son"
 
 #: crates/yapfast-rune/src/view/settings/catalog/table.rs
 msgid "Sound set"
@@ -7819,7 +7819,7 @@ msgstr "Utilise tout le débit à chaque instant, même dans les moments calmes,
 
 #: crates/yapfast-rune/src/view/server_settings/integrations.rs
 msgid "Spidey Bot"
-msgstr ""
+msgstr "Spidey Bot"
 
 #: crates/yapfast-rune/src/view/forum/cards.rs
 msgid "SPOILER"
@@ -7827,7 +7827,7 @@ msgstr "SPOILER"
 
 #: crates/yapfast-rune/src/view/attachment.rs crates/yapfast-rune/src/view/uploads.rs
 msgid "Spoiler"
-msgstr ""
+msgstr "Spoiler"
 
 #: src/build_info.rs
 msgid "Stable"
@@ -7927,7 +7927,7 @@ msgstr "NOM DU STICKER"
 
 #: crates/yapfast-rune/src/view/server_settings/stickers.rs
 msgid "Sticker Name"
-msgstr ""
+msgstr "Nom du sticker"
 
 #: crates/yapfast-rune/src/view/attachment.rs
 msgid "Sticker: {}"
@@ -7995,7 +7995,7 @@ msgstr "Mode Streamer"
 
 #: crates/yapfast-rune/src/view/settings/sounds/streamer.rs
 msgid "Streamer Mode is currently active."
-msgstr ""
+msgstr "Le mode Streamer est actuellement actif."
 
 #: crates/yapfast-rune/src/view/call/dock.rs
 msgid "Streaming to {0} · {1} watching"
@@ -8087,7 +8087,7 @@ msgstr "Synchroniser les permissions ?"
 
 #: crates/yapfast-rune/src/view/server_settings/template.rs
 msgid "Sync Template"
-msgstr ""
+msgstr "Synchroniser le modèle"
 
 #: crates/yapfast-rune/src/view/settings/catalog/table.rs
 msgid "Sync with computer setting"
@@ -8095,7 +8095,7 @@ msgstr "Suivre le réglage de l'ordinateur"
 
 #: crates/yapfast-rune/src/view/server_settings/template.rs
 msgid "Syncing..."
-msgstr ""
+msgstr "Synchronisation..."
 
 #: crates/yapfast-rune/src/view/settings/search.rs
 msgid "System"
@@ -8147,15 +8147,15 @@ msgstr "Dites-en un peu à ce serveur sur vous"
 
 #: crates/yapfast-rune/src/view/server_settings/template.rs
 msgid "Template Description"
-msgstr ""
+msgstr "Description du modèle"
 
 #: crates/yapfast-rune/src/view/server_settings/template.rs
 msgid "Template Title"
-msgstr ""
+msgstr "Titre du modèle"
 
 #: crates/yapfast-rune/src/view/server_settings/template.rs
 msgid "Templates capture channels, categories, roles, and settings so others can start a server with the same layout."
-msgstr ""
+msgstr "Les modèles capturent les salons, catégories, rôles et paramètres afin que d'autres puissent créer un serveur avec la même organisation."
 
 #: crates/yapfast-rune/src/view/name_style.rs
 msgid "Tempo"
@@ -8723,7 +8723,7 @@ msgstr "Exclu temporairement pour {}"
 
 #: crates/yapfast-rune/src/view/person_dialog.rs
 msgid "Timeout"
-msgstr ""
+msgstr "Exclusion temporaire"
 
 #: crates/yapfast-core/src/application/server_settings/audit_log.rs crates/yapfast-core/src/application/server_settings/permissions.rs
 msgid "Timeout Members"
@@ -8763,7 +8763,7 @@ msgstr "JETON"
 
 #: crates/yapfast-rune/src/plugins/safe_mode.rs
 msgid "Token or redirect URL"
-msgstr ""
+msgstr "Jeton ou URL de redirection"
 
 #: crates/yapfast-core/src/clock.rs
 msgid "Tomorrow at {time}"
@@ -8827,11 +8827,11 @@ msgstr "Essayez la mise en page avec des conversations d'exemple. Rien ne quitte
 
 #: crates/yapfast-rune/src/view/settings/plugins/mod.rs
 msgid "Turn all off"
-msgstr ""
+msgstr "Tout désactiver"
 
 #: crates/yapfast-rune/src/plugins/safe_mode.rs
 msgid "Turn all plugins off"
-msgstr ""
+msgstr "Désactiver tous les plugins"
 
 #: crates/yapfast-rune/src/view/call/dock.rs crates/yapfast-rune/src/view/call/stage_controls.rs
 msgid "Turn off camera"
@@ -8847,7 +8847,7 @@ msgstr "Désactiver le thème"
 
 #: crates/yapfast-rune/src/view/settings/sounds/streamer.rs
 msgid "Turn on automatically while sharing screen"
-msgstr ""
+msgstr "Activer automatiquement pendant le partage d'écran"
 
 #: crates/yapfast-rune/src/view/call/dock.rs crates/yapfast-rune/src/view/call/stage_controls.rs
 msgid "Turn on camera"
@@ -8863,7 +8863,7 @@ msgstr "Activer votre micro quand vous rejoignez un appel"
 
 #: crates/yapfast-rune/src/view/settings/plugins/mod.rs
 msgid "Turn them back on"
-msgstr ""
+msgstr "Les réactiver"
 
 #: crates/yapfast-rune/src/view/settings/catalog/table.rs
 msgid "Turning it off gives them back to the app that had them."
@@ -8907,7 +8907,7 @@ msgstr "Indisponible"
 
 #: crates/yapfast-rune/src/view/call/popups/share.rs
 msgid "Unavailable application"
-msgstr ""
+msgstr "Application indisponible"
 
 #: crates/yapfast-core/src/application/server_settings/audit_log.rs
 msgid "Unban Member"
@@ -8943,7 +8943,7 @@ msgstr "Ne plus ignorer"
 
 #: crates/yapfast-rune/src/view/settings/plugins/detail.rs
 msgid "Uninstall"
-msgstr ""
+msgstr "Désinstaller"
 
 #: crates/yapfast-rune/src/view/call/details.rs crates/yapfast-rune/src/view/server_settings/people.rs
 msgid "Unknown"
@@ -8951,7 +8951,7 @@ msgstr "Inconnu"
 
 #: crates/yapfast-rune/src/view/server_settings/integrations.rs
 msgid "Unknown channel"
-msgstr ""
+msgstr "Salon inconnu"
 
 #: crates/yapfast-rune/src/view/chrome/tag_card.rs
 msgid "Unknown Server"
@@ -9155,7 +9155,7 @@ msgstr "Modifier un webhook"
 
 #: crates/yapfast-rune/src/view/settings/about.rs
 msgid "UPDATES"
-msgstr ""
+msgstr "MISES À JOUR"
 
 #: crates/yapfast-rune/src/view/settings/catalog/mod.rs
 msgid "Updates"
@@ -9551,15 +9551,15 @@ msgstr "Le vocal reste connecté pendant que vous parcourez d'autres conversatio
 
 #: crates/yapfast-rune/src/view/playback.rs
 msgid "Volume down"
-msgstr ""
+msgstr "Baisser le volume"
 
 #: crates/yapfast-rune/src/view/playback.rs
 msgid "Volume up"
-msgstr ""
+msgstr "Augmenter le volume"
 
 #: crates/yapfast-rune/src/view/server_settings/soundboard.rs
 msgid "Volume: {0}%"
-msgstr ""
+msgstr "Volume : {0} %"
 
 #: crates/yapfast-rune/src/view/poll.rs
 msgid "Vote"
@@ -9635,19 +9635,19 @@ msgstr "Portez un casque, sinon il y a de l'écho."
 
 #: crates/yapfast-rune/src/view/server_settings/integrations.rs
 msgid "Webhook"
-msgstr ""
+msgstr "Webhook"
 
 #: crates/yapfast-rune/src/view/server_settings/integrations.rs
 msgid "Webhook Name"
-msgstr ""
+msgstr "Nom du webhook"
 
 #: crates/yapfast-rune/src/view/server_settings/integrations.rs
 msgid "Webhooks ({0})"
-msgstr ""
+msgstr "Webhooks ({0})"
 
 #: crates/yapfast-rune/src/view/server_settings/integrations.rs
 msgid "Webhooks post messages into a text channel from other apps or scripts."
-msgstr ""
+msgstr "Les webhooks publient des messages dans un salon textuel depuis d'autres applications ou scripts."
 
 #: crates/yapfast-rune/src/view/settings/about.rs
 msgid "Website"
@@ -9707,7 +9707,7 @@ msgstr "Chaque fois que quelqu'un vous mentionne, la mention est conservée ici 
 
 #: crates/yapfast-rune/src/view/settings/plugins/detail.rs
 msgid "Where it runs"
-msgstr ""
+msgstr "Où il s'exécute"
 
 #: crates/yapfast-rune/src/view/switcher.rs
 msgid "Where would you like to go?"
@@ -9759,7 +9759,7 @@ msgstr "avec {}"
 
 #: crates/yapfast-rune/src/view/server_settings/integrations.rs
 msgid "Working..."
-msgstr ""
+msgstr "En cours..."
 
 #: crates/yapfast-rune/src/view/channel_settings/dialogs.rs crates/yapfast-rune/src/view/server_dialogs/privacy.rs
 msgid "Would you like to sync {0} permissions with {1}?"
@@ -9811,7 +9811,7 @@ msgstr "Yapfast n'a pas pu surveiller les touches dans les autres applications"
 
 #: crates/yapfast-rune/src/plugins/safe_mode.rs
 msgid "Yapfast didn't close properly"
-msgstr ""
+msgstr "Yapfast ne s'est pas fermé correctement"
 
 #: crates/yapfast-rune/src/view/settings/desktop.rs
 msgid "Yapfast doesn't open when your computer starts."
@@ -9819,11 +9819,11 @@ msgstr "Yapfast ne s'ouvre pas au démarrage de l'ordinateur."
 
 #: crates/yapfast-rune/src/view/settings/advanced.rs
 msgid "Yapfast draws with the CPU."
-msgstr ""
+msgstr "Yapfast dessine avec le CPU."
 
 #: crates/yapfast-rune/src/view/settings/advanced.rs
 msgid "Yapfast draws with the GPU, and with the CPU if no GPU starts."
-msgstr ""
+msgstr "Yapfast dessine avec le GPU, et avec le CPU si aucun GPU ne démarre."
 
 #: src/update/install.rs
 msgid "Yapfast has no folder."
@@ -9945,7 +9945,7 @@ msgstr "Vous n'avez pas saisi correctement le nom du serveur"
 
 #: crates/yapfast-rune/src/view/server_settings/integrations.rs
 msgid "You do not have permission to manage integrations or webhooks here."
-msgstr ""
+msgstr "Vous n'avez pas la permission de gérer les intégrations ou les webhooks ici."
 
 #: crates/yapfast-rune/src/view/aside.rs crates/yapfast-rune/src/view/chrome/composer.rs
 msgid "You do not have permission to send messages in this channel."
@@ -10425,7 +10425,7 @@ msgstr "{} « écrit... » pendant que vous écrivez. Les autres s'affichent tou
 msgid "{} (not connected)"
 msgstr "{} (non connecté)"
 
-#: crates/yapfast-rune/src/view/rail.rs
+#: crates/yapfast-rune/src/view/rail/tile.rs
 msgid "{} (unavailable in a Discord outage)"
 msgstr "{} (indisponible pendant une panne de Discord)"
 
@@ -10655,7 +10655,7 @@ msgstr "• Entrée pour"
 
 #: crates/yapfast-rune/src/view/server_settings/roles/editor.rs
 msgid "← Back"
-msgstr ""
+msgstr "← Retour"
 
 #: crates/yapfast-core/src/clock.rs
 msgctxt "12-hour time"
