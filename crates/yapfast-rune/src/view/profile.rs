@@ -12,7 +12,7 @@ use super::{
     kit::{Kind, avatar, button, initials, small_button},
     profile_actions::{actions, bio, enlarge_button, mutual_line},
     profile_look::friends_since,
-    profile_tabs::voice_card,
+    profile_tabs::{first_activity_card, voice_card},
 };
 use crate::{
     look::{rgb, type_},
@@ -168,7 +168,9 @@ pub fn view(w: &Window, view: &ProfileView) -> El {
 
 fn body(w: &Window, profile: &Profile, view: &ProfileView, mut details: El) -> El {
     let look = &w.look;
-    if let Some(activity) = &profile.activity {
+    if let Some(card) = first_activity_card(w, profile) {
+        details = details.child(card);
+    } else if let Some(activity) = &profile.activity {
         details = details.child(
             text(activity)
                 .font(type_::SMALL)

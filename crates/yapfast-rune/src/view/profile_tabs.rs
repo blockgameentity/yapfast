@@ -4,9 +4,9 @@
 
 use std::{collections::HashSet, sync::Arc};
 
-use rune::{El, SurfaceFit, col, el, row, text};
+use rune::{El, SurfaceFit, Tx, col, el, row, text};
 use yapfast_core::{
-    application::{Action, ActivityButtonPress},
+    application::{Action, ActivityButtonPress, Relation},
     chat::{Profile, ProfileGame, ProfileWidget, WishlistItem},
     i18n::{self, tr},
     yapfast_discord::activity::{self, Activity},
@@ -161,8 +161,9 @@ pub fn voice_card(w: &Window, person: &str, popout: bool) -> Option<El> {
 /// An activity as its card lays it out: its heading, a title, up to two
 /// lines, the party, how long it has run, and its Rich Presence buttons
 /// when it's someone else's.
-fn activity_card(w: &Window, activity: &Activity, user: Option<&str>) -> Option<El> {
+fn activity_card(w: &Window, activity: &Activity, profile: &Profile, own: bool) -> Option<El> {
     let look = &w.look;
+    let user = (!own).then_some(profile.id.as_str());
     let heading = activity.heading()?;
     let text_of = |words: &Option<Box<str>>| words.as_deref().map(str::to_owned);
     let spotify = activity.spotify();
@@ -194,7 +195,7 @@ fn activity_card(w: &Window, activity: &Activity, user: Option<&str>) -> Option<
     let mut card = col()
         .w_full()
         .gap(3.0)
-        .child(text(heading).font(type_::SMALL).color(look.muted))
+        .child(heading_row(w, heading, profile, own, playing))
         .child(text(title).font(type_::NAME).color(look.text).wrap());
     for line in lines {
         card = card.child(text(line).font(type_::SMALL).color(look.secondary).wrap());
@@ -247,6 +248,55 @@ fn activity_card(w: &Window, activity: &Activity, user: Option<&str>) -> Option<
     Some(tile(look).child(card))
 }
 
+/// An activity's heading, with Discord's More menu at its end on anyone's
+/// but a bot's; on one's own game it offers its privacy too.
+fn heading_row(w: &Window, heading: String, profile: &Profile, own: bool, game: bool) -> El {
+    let look = &w.look;
+    let words = text(heading)
+        .font(type_::SMALL)
+        .color(look.muted)
+        .truncate();
+    let bot = w.client.state().relation(&profile.id) == Relation::Bot;
+    if bot || profile.id.is_empty() {
+        return words;
+    }
+    let (id, privacy) = (profile.id.clone(), own && game);
+    row()
+        .w_full()
+        .gap(4.0)
+        .items_center()
+        .child(el().grow(1.0).min_w(0.0).child(words))
+        .child(
+            row()
+                .key(format!("profile/activity-more/{}", profile.id))
+                .role("button")
+                .label(tr("More"))
+                .focusable(true)
+                .size(20.0, 16.0)
+                .center()
+                .radius(4.0)
+                .hover(look.hover)
+                .on_press(move |w: &mut Window, tx: &mut Tx| {
+                    let at = tx.press_point().map_or((0.0, 0.0), |at| (at.x, at.y));
+                    w.open_activity_menu(&id, privacy, at);
+                })
+                .child(text("⋯").font(type_::SMALL).color(look.secondary)),
+        )
+}
+
+/// The first activity as the panel's card shows it.
+pub fn first_activity_card(w: &Window, profile: &Profile) -> Option<El> {
+    let own = w.client.state().discord_user.as_deref() == Some(profile.id.as_str());
+    let activities = if profile.activities.is_empty() && own {
+        &w.client.state().discord_activities
+    } else {
+        &profile.activities
+    };
+    activity::shown(activities)
+        .into_iter()
+        .find_map(|activity| activity_card(w, activity, profile, own))
+}
+
 /// Someone's activities, as their cards, the call they're in first.
 pub fn activity_cards(w: &Window, profile: &Profile, popout: bool) -> Vec<El> {
     let state = w.client.state();
@@ -263,9 +313,7 @@ pub fn activity_cards(w: &Window, profile: &Profile, popout: bool) -> Vec<El> {
     cards.extend(
         activity::shown(activities)
             .into_iter()
-            .filter_map(|activity| {
-                activity_card(w, activity, (!own).then_some(profile.id.as_str()))
-            }),
+            .filter_map(|activity| activity_card(w, activity, profile, own)),
     );
     cards
 }
