@@ -14,6 +14,7 @@ mod autostart;
 mod away;
 mod client;
 mod control_file;
+mod crash_dialog;
 mod custom_sounds;
 mod desktop;
 mod idle;
@@ -41,6 +42,7 @@ use yapfast_core::{application::Action, desktop::Desktop, runtime::BackgroundRun
 
 use crate::{client::Client, prefs::Prefs, window::Window};
 
+pub use crash_dialog::show as show_crash_dialog;
 pub use updates::{Build, Exit};
 
 /// How the window starts.
