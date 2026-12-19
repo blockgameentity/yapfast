@@ -114,7 +114,7 @@ impl Ask {
                 });
             }
             Ask::SaveAttachment { item, index, name } => {
-                let mut options = options(tr("Save"));
+                let mut options = options(tr("Save attachment"));
                 options.file_name = Some(name);
                 tx.pick_save_file(options, move |w: &mut Window, result, _| {
                     w.saved_attachment(result, item, index);

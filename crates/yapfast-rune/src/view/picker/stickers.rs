@@ -38,8 +38,8 @@ pub fn view(w: &Window) -> (El, El) {
     let state = w.client.state();
     let search = text_input(&w.picker.sticker_query, type_::ROW)
         .key("picker/sticker/search")
-        .label(tr("Search stickers"))
-        .placeholder(tr("Search stickers"), look.faint)
+        .label(tr("Find the perfect sticker"))
+        .placeholder(tr("Find the perfect sticker"), look.faint)
         .align_y(Align::Center)
         .color(look.text)
         .w_full()
@@ -65,7 +65,7 @@ pub fn view(w: &Window) -> (El, El) {
         return (
             search,
             sections.child(
-                text(tr("No stickers found."))
+                text(tr("No stickers match your search."))
                     .font(type_::SMALL)
                     .color(look.muted),
             ),
@@ -102,6 +102,11 @@ pub fn view(w: &Window) -> (El, El) {
         );
     }
 
+    sections = sections.child(
+        text(tr("Click a sticker to send it."))
+            .font(type_::SMALL)
+            .color(look.muted),
+    );
     (search, sections)
 }
 

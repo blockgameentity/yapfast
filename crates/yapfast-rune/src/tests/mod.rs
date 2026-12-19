@@ -15,6 +15,7 @@ mod interactions;
 mod keybinds;
 mod media;
 mod menus_place;
+mod message_lines;
 mod messages;
 mod people;
 mod picker;

@@ -32,9 +32,26 @@ pub enum PickerTab {
     Stickers,
 }
 
+/// What the picker gives an emoji to: the composer, a message to react to,
+/// or the custom status.
+#[allow(
+    dead_code,
+    reason = "the profile page opens it for the status emoji once it has one"
+)]
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub enum PickerTarget {
+    #[default]
+    Composer,
+    React(String),
+    Status,
+}
+
 /// Window-local state for the Expression Picker modal.
 pub struct PickerUi {
     pub open: bool,
+    pub target: PickerTarget,
+    /// The emoji the picker gave the custom status.
+    pub status_emoji: Option<String>,
     pub tab: PickerTab,
     pub emoji_query: TextEdit,
     pub gif_query: TextEdit,
@@ -50,6 +67,8 @@ impl Default for PickerUi {
     fn default() -> Self {
         Self {
             open: false,
+            target: PickerTarget::Composer,
+            status_emoji: None,
             tab: PickerTab::Emoji,
             emoji_query: TextEdit::new(""),
             gif_query: TextEdit::new(""),
@@ -67,10 +86,14 @@ impl Window {
     /// Open the expression picker on `tab`, requesting the tab's data from core.
     pub fn open_picker(&mut self, tab: PickerTab) {
         self.composer_tools.tools_open = false;
-        if self.picker.open && self.picker.tab == tab {
+        if self.picker.open
+            && self.picker.tab == tab
+            && self.picker.target == PickerTarget::Composer
+        {
             self.close_picker();
             return;
         }
+        self.picker.target = PickerTarget::Composer;
         self.picker.open = true;
         self.switch_picker_tab(tab);
     }
@@ -120,6 +143,7 @@ impl Window {
             return;
         }
         self.picker.open = false;
+        self.picker.target = PickerTarget::Composer;
         if self.client.state().gifs.open {
             self.dispatch(Action::CloseGifs);
         }
@@ -345,4 +369,32 @@ pub(super) fn placeholder_box(look: &crate::look::Look, label: &str, w: f32, h: 
                 .color(look.muted)
                 .truncate(),
         )
+}
+
+impl Window {
+    /// Opens the emoji tab to pick the emoji a message is reacted to with,
+    /// or the custom status's.
+    pub fn open_emoji_picker_for(&mut self, target: PickerTarget) {
+        self.composer_tools.tools_open = false;
+        self.picker.target = target;
+        self.picker.open = true;
+        self.switch_picker_tab(PickerTab::Emoji);
+    }
+
+    /// An emoji was picked, by its key (the emoji itself, or a custom one's
+    /// `name:id`): it goes to what the picker was opened for.
+    pub fn pick_emoji(&mut self, key: &str, tx: &mut rune::Tx) {
+        match std::mem::take(&mut self.picker.target) {
+            PickerTarget::Composer => {
+                self.insert_emoji_text(&yapfast_core::emoji::composer_text(key));
+                tx.focus_when_shown("composer", false);
+            }
+            PickerTarget::React(item) => self.dispatch(Action::React {
+                item,
+                key: key.to_owned(),
+            }),
+            PickerTarget::Status => self.picker.status_emoji = Some(key.to_owned()),
+        }
+        self.close_picker();
+    }
 }

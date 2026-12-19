@@ -29,6 +29,8 @@ pub struct Prefs {
     pub message_display_compact: bool,
     pub developer_mode: bool,
     pub hide_blocked: bool,
+    /// Messages' link previews and invite cards, on unless turned off.
+    pub link_previews: bool,
     pub reply_ping: bool,
     pub strip_tracking: bool,
     pub show_hidden_channels: bool,
@@ -198,6 +200,7 @@ impl Prefs {
             message_display_compact: flag("message_display_compact", false),
             developer_mode: flag("developer_mode", false),
             hide_blocked: flag("hide_blocked", false),
+            link_previews: flag("link_previews", true),
             reply_ping: flag("reply_ping", true),
             strip_tracking: flag("strip_tracking", true),
             show_hidden_channels: flag("show_hidden_channels", false),

@@ -251,14 +251,26 @@ uses now:
   OFFICIAL and Create invite on rows. The member list's Activity panel is
   `view/activity.rs`; the MFA prompt keeps Discord's ten-second wait before
   a backup code (`mfa_left`).
-- The conversation: header with voice/call, Threads, Pins, Members/Profile,
-  Search and Inbox controls; global status banners (Discord stopped /
+- The conversation: header (buttons named and worded as Discord's: voice
+  chat toggle, Start/Join Voice Call, Start Video Call, Threads, the
+  notification bell with its mute and levels, Pinned messages, Add friends
+  to the DM or group, member list with its count, profile, Search in the
+  server or room, Inbox, Help; a group's name opens Edit Group); global status
+  banners (Discord stopped /
   relink, dismissible notices, voice errors); grouped messages, replies,
   reactions, "(edited)", author avatars, inline attachment previews,
   image viewer lightbox, polls (voting + ending confirmation + poll
   creator modal), forwarding modal, pins & search side panels, detached
   timeline Jump-to-Present bar, typing indicators, mention autocomplete
   (`@`/`#`), composer quick tools (`+`), and per-room drafts.
+- Around the messages: the unread banner (Mark as read, jump to first), the
+  NEW marker, Earlier/Newer messages edges and the welcome blocks of a
+  channel or DM; a right-click menu on a message (and, on a picture or
+  video, Copy Image/Save/Copy Link/Open Link) with Del and letter
+  shortcuts; who reacted in a reaction chip's tooltip and in the Reactions
+  window; invite and thread cards; delivery states (Sending, Not sent with
+  Retry/Cancel), ephemeral and forwarded lines, and the emoji picker's
+  targets (composer, a reaction, a status).
 - Message bodies, embeds & bot components: shared Markdown parser with
   headings, quotes, lists, inline styles, fenced code, coloured mentions,
   spoilers, blocked/ignored reveals, link confirmation, and interactive bot
