@@ -1,0 +1,34 @@
+[package]
+name = "yapfast-mobile"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+publish = false
+license = "GPL-3.0-or-later"
+description = "Yapfast on Android and iOS: the Rune window without the desktop, see docs/mobile.md"
+
+[lints]
+workspace = true
+
+[lib]
+# Android loads the cdylib; the rlib is for iOS's binary and for tests.
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+anyhow.workspace = true
+rune = { git = "https://github.com/anomalyco/rune", rev = "158edb00bcd15de5f28a074ae723ea326960504d" }
+tracing.workspace = true
+# Discord only, and no plugins: a plugin's helper process can't start on a
+# phone.
+yapfast-core = { path = "../yapfast-core", default-features = false, features = ["discord"] }
+yapfast-rune = { path = "../yapfast-rune", default-features = false }
+
+[target.'cfg(target_os = "android")'.dependencies]
+# The activity's reference and the VM, which JNI calls from Kotlin hand over.
+# The version libwebrtc uses.
+jni = "0.21"
+
+# `rune android build` reads these; see scripts/build-android and
+# docs/building.md#android.
+[package.metadata.rune.android]
+sources = ["android/src"]

@@ -13815,6 +13815,7 @@ dependencies = [
  "futures-util",
  "gif",
  "image",
+ "jni 0.21.1",
  "keyring",
  "libc",
  "libpulse-binding",
@@ -13950,6 +13951,18 @@ dependencies = [
  "ttf-parser",
  "unicode-script",
  "unicode-segmentation",
+]
+
+[[package]]
+name = "yapfast-mobile"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "jni 0.21.1",
+ "rune",
+ "tracing",
+ "yapfast-core",
+ "yapfast-rune",
 ]
 
 [[package]]
