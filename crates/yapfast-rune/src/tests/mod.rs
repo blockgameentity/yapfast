@@ -33,6 +33,8 @@ mod picker;
 mod plugin_dress;
 #[cfg(feature = "plugins")]
 mod plugin_menus;
+#[cfg(feature = "plugins")]
+mod plugin_tabs;
 mod plugin_look;
 #[cfg(feature = "plugins")]
 mod plugins;

@@ -107,6 +107,9 @@ mod off {
         pub(crate) fn sync_look(&mut self) -> bool {
             false
         }
+        pub(crate) fn plugin_strip(&self, _: bool) -> Option<rune::El> {
+            None
+        }
         pub(crate) fn plugin_surface_rows(&self, _: super::Surface, _: &str) -> Vec<Row> {
             Vec::new()
         }

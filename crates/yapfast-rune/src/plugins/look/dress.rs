@@ -146,6 +146,7 @@ impl Window {
     /// the core the person's own colours when they changed. True when the
     /// look changed.
     pub(crate) fn sync_look(&mut self) -> bool {
+        self.load_strip_pictures();
         let version = self.plugins_ui.look.version;
         let protected = self.plugin_protected();
         let current = self.look;

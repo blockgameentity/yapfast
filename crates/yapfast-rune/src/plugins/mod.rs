@@ -20,6 +20,8 @@ pub(crate) mod slots;
 #[cfg(feature = "plugins")]
 pub(crate) mod toasts;
 #[cfg(feature = "plugins")]
+pub(crate) mod tabs;
+#[cfg(feature = "plugins")]
 pub(crate) mod tree;
 
 #[cfg(feature = "plugins")]
@@ -57,6 +59,8 @@ pub(crate) struct PluginsUi {
     pub dismissed_toasts: HashSet<String>,
     #[cfg(feature = "plugins")]
     pub toasts_expanded: bool,
+    #[cfg(feature = "plugins")]
+    pub strip: tabs::Strip,
     #[cfg(feature = "plugins")]
     pub tabs: BTreeMap<String, usize>,
     #[cfg(feature = "plugins")]

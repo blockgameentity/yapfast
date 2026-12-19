@@ -637,6 +637,19 @@ off (`plugin_looks_off`) or that is off where they are keeps only what it adds.
   item or header button that names one draws it in place of the label's first
   letter or the label; a menu row (`Row::icon`) and a widget tree's Icon and
   Button cells draw it too, a button's text then being its tip.
+- Pane tabs (`plugins/tabs.rs`, `ui.set_tabs`): a strip over the conversation
+  (above its header) or under the composer, as the plugin says: 32 px of tabs
+  that scroll sideways, an add button, and a 28 px row of bookmarks under them.
+  A tab shows its number badge (`numbers`), its face (the plugin's kit icon or
+  Discord picture, else the room's: a DM's avatar, a speaker, a hash), its
+  words up to `width_percent` of 200 px, the plugin's or the room's mention
+  count or unread dot, and an X. The open tab is raised with an accent border.
+  A click opens its room (`opens_rooms`) and tells the plugin `tab_select`; the X
+  and a middle click `tab_close`, the plus `tab_add`; a tab dragged by Rune's
+  payload drag shows an accent bar where it would land and tells `tab_reorder`;
+  a right click opens the plugins' `tab` rows. Pictures from Discord's CDN are
+  asked of the picture store with `Window::load_strip_pictures`; a picture from
+  anywhere else isn't fetched, and the tab shows its room's face.
 
 Times: message times are worked out in the view (`view/times.rs`) on the
 clock Settings chose, 12-hour, 24-hour or Auto (the system's, read once by
