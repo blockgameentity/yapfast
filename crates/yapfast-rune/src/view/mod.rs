@@ -36,7 +36,7 @@ mod profile;
 pub mod qr;
 mod rail;
 mod requests;
-mod server_dialogs;
+pub(crate) mod server_dialogs;
 pub(crate) mod server_settings;
 pub(crate) mod servers;
 pub(crate) mod settings;
@@ -174,10 +174,10 @@ pub fn view(w: &Window, cx: &mut Cx<Window>) -> El {
         root = root.child(composer_tools::poll_modal(w, draft));
     }
     if let Some(dialog) = &state.create_server {
-        root = root.child(servers::create_modal(w, dialog));
+        root = root.child(server_dialogs::create_modal(w, dialog));
     }
     if let Some(dialog) = &state.join {
-        root = root.child(servers::join_modal(w, dialog));
+        root = root.child(server_dialogs::join_modal(w, dialog));
     }
     if let Some(dialog) = &state.invite {
         root = root.child(server_dialogs::invite_modal(w, dialog));

@@ -21,6 +21,7 @@ mod plugins;
 mod server_settings;
 mod server_settings_extra;
 mod servers;
+mod servers_a;
 mod settings;
 mod threads;
 mod updates;

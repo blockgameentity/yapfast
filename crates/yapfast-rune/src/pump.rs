@@ -25,6 +25,13 @@ use crate::view::uploads::Place as UploadPlace;
 /// window draw between batches.
 const BATCH: usize = 256;
 
+/// What a dialog's icon is for.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum DialogIcon {
+    NewServer,
+    Group,
+}
+
 pub enum Inbound {
     Events(Vec<Event>),
     /// The backend's events ended: it stopped.
@@ -32,6 +39,8 @@ pub enum Inbound {
     Link(Progress),
     /// A picture chosen in the system's file dialog for a server's settings.
     Picked(ServerPicture, PathBuf),
+    /// An icon chosen for a server being made or a group being edited.
+    PickedIcon(DialogIcon, PathBuf),
     /// An audio file chosen in the system's file dialog for the server soundboard.
     PickedSound(PathBuf),
     /// A custom app sound decoded and saved off the UI thread.
@@ -232,6 +241,33 @@ impl Pump {
             if let Some(file) = chosen
                 && sender
                     .send((0, Inbound::Picked(kind, file.path().to_owned())))
+                    .is_ok()
+            {
+                waker();
+            }
+        }));
+    }
+
+    /// The system's file dialog for the icon of a server being made or of a
+    /// group being edited; what's chosen comes back as [`Inbound::PickedIcon`].
+    pub fn pick_dialog_icon(&mut self, runtime: &BackgroundRuntime, target: DialogIcon) {
+        let Some(waker) = self.waker.clone() else {
+            return;
+        };
+        let sender = self.sender.clone();
+        self.picking = Some(runtime.spawn(async move {
+            let title = match target {
+                DialogIcon::NewServer => tr("Upload Server Icon"),
+                DialogIcon::Group => tr("Edit Group Icon"),
+            };
+            let chosen = rfd::AsyncFileDialog::new()
+                .set_title(title)
+                .add_filter(tr("Pictures"), &["png", "jpg", "jpeg", "gif", "webp"])
+                .pick_file()
+                .await;
+            if let Some(file) = chosen
+                && sender
+                    .send((0, Inbound::PickedIcon(target, file.path().to_owned())))
                     .is_ok()
             {
                 waker();
@@ -491,6 +527,7 @@ impl Pump {
             let current = match inbound {
                 Inbound::Link(_) => self.link_generation,
                 Inbound::Picked(..)
+                | Inbound::PickedIcon(..)
                 | Inbound::PickedSound(_)
                 | Inbound::CustomSound(..)
                 | Inbound::Attached(..)
