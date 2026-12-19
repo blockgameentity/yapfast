@@ -86,6 +86,7 @@ fn account_popover_opens_and_closes_on_escape() {
     press(&mut runtime, "account/card");
     assert!(runtime.state.account_ui.open);
     assert!(runtime.find("account/popover").is_some());
+    press(&mut runtime, "account/status-row");
     assert!(runtime.find("account/status/online").is_some());
     assert!(runtime.find("account/status/dnd").is_some());
 

@@ -4,6 +4,7 @@
 //! virtualized rows), so a view only reads.
 
 pub(crate) mod account;
+pub(crate) mod accounts;
 mod actions;
 mod aside;
 mod attachment;
@@ -13,6 +14,7 @@ mod channels;
 mod commands;
 pub(crate) mod composer_tools;
 mod conversation;
+pub(crate) mod device_menu;
 pub(crate) mod discover;
 mod embed;
 pub(crate) mod forum;
@@ -33,6 +35,7 @@ pub(crate) mod picker;
 pub(crate) mod playback;
 mod poll;
 mod profile;
+pub(crate) mod profile_kit;
 pub mod qr;
 mod rail;
 mod requests;
@@ -41,6 +44,7 @@ pub(crate) mod server_settings;
 pub(crate) mod servers;
 pub(crate) mod settings;
 mod signin;
+pub(crate) mod status;
 pub(crate) mod switcher;
 pub(crate) mod threads;
 mod timeline;

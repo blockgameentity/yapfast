@@ -4,6 +4,7 @@
 
 mod about;
 mod accessibility;
+pub(crate) mod account;
 mod connected_apps;
 mod desktop;
 mod discord;
@@ -214,7 +215,7 @@ pub fn view(w: &Window) -> El {
     }
 
     let page = match w.settings.section {
-        Section::Account => pages::account_page(w),
+        Section::Account => account::page(w),
         Section::Profiles => profiles::page(w),
         Section::LanguageTime => language_time::page(w),
         Section::Accessibility => accessibility::page(w),

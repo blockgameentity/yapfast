@@ -10,87 +10,9 @@ use yapfast_core::{
 use super::toggle_row;
 use crate::{
     look::{Look, type_},
-    view::kit::{Kind, avatar, button, small_button},
+    view::kit::{Kind, small_button},
     window::Window,
 };
-
-pub(super) fn account_page(w: &Window) -> El {
-    let look = &w.look;
-    let state = w.client.state();
-    let name = state
-        .account_name
-        .clone()
-        .or_else(|| state.account.clone())
-        .unwrap_or_else(|| tr("Preview").to_owned());
-    let detail = state.account.as_deref().unwrap_or("");
-
-    let mut page = col().w_full().gap(12.0).child(
-        row()
-            .w_full()
-            .padding(14.0)
-            .gap(12.0)
-            .items_center()
-            .radius(8.0)
-            .fill(look.raised)
-            .child(avatar(
-                w,
-                state.account_avatar.as_deref(),
-                &name,
-                48.0,
-                None,
-                look.raised,
-            ))
-            .child(
-                col()
-                    .grow(1.0)
-                    .min_w(0.0)
-                    .child(text(name).font(type_::TITLE).color(look.text).truncate())
-                    .child(text(detail).font(type_::SMALL).color(look.muted).truncate()),
-            )
-            .child(button(
-                look,
-                "settings/signout",
-                tr("Sign out"),
-                Kind::Plain,
-                Some(|w| {
-                    w.settings.open = false;
-                    w.dispatch(Action::Logout);
-                }),
-            )),
-    );
-
-    if state.discord_accounts.len() > 1 {
-        let mut list = col().w_full().gap(6.0).child(
-            text(tr("Switch Accounts"))
-                .font(type_::HEADING)
-                .color(look.muted),
-        );
-        for acct in &state.discord_accounts {
-            let id = acct.id.clone();
-            let active = state.discord_user.as_deref() == Some(acct.id.as_str());
-            list = list.child(
-                row()
-                    .key(format!("settings/account/{}", acct.id))
-                    .role("button")
-                    .label(acct.label())
-                    .focusable(true)
-                    .w_full()
-                    .px(12.0)
-                    .py(8.0)
-                    .items_center()
-                    .radius(6.0)
-                    .fill(if active { look.active } else { look.raised })
-                    .hover(look.hover)
-                    .on_press(move |w: &mut Window| {
-                        w.dispatch(Action::SwitchDiscordAccount(id.clone()));
-                    })
-                    .child(text(acct.label()).font(type_::ROW).color(look.text)),
-            );
-        }
-        page = page.child(list);
-    }
-    page
-}
 
 pub(super) fn appearance_page(w: &Window) -> El {
     let look = &w.look;

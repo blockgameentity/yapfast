@@ -18,6 +18,7 @@ mod people;
 mod picker;
 #[cfg(feature = "plugins")]
 mod plugins;
+mod profile_account;
 mod server_settings;
 mod server_settings_extra;
 mod servers;
