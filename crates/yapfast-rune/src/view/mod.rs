@@ -126,7 +126,7 @@ pub fn view(w: &Window, cx: &mut Cx<Window>) -> El {
     } else if members {
         workspace = workspace.child(members::view(w));
     }
-    let workspace = mobile::frame(w, workspace);
+    let workspace = mobile::frame(w, workspace, members);
     let server_menu_id = w
         .servers_ui
         .server_menu_open

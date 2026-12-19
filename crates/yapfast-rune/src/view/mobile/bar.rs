@@ -1,7 +1,7 @@
 //! The compact conversation's top bar: Back, the room's name, and a button
 //! that opens its actions in a sheet.
 
-use rune::{El, row, text};
+use rune::{El, col, row, text};
 use yapfast_core::i18n::tr;
 
 use crate::{look::type_, window::Window};
@@ -67,4 +67,20 @@ pub fn header(w: &Window, glyph: &str, name: &str, tools: El) -> El {
             button(w, "mobile/more", tr("More"), "…")
                 .on_press(|w: &mut Window| w.mobile.more_open = !w.mobile.more_open),
         )
+}
+
+/// The bar over a panel's page: Back, and a line under it.
+pub fn panel_bar(w: &Window) -> El {
+    col()
+        .key("mobile/panel-bar")
+        .w_full()
+        .child(
+            row()
+                .w_full()
+                .h(TAP + 8.0)
+                .px(4.0)
+                .items_center()
+                .child(back(w, "mobile/back")),
+        )
+        .child(super::super::kit::line(&w.look))
 }

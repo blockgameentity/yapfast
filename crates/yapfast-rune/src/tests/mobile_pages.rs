@@ -102,3 +102,16 @@ fn the_members_list_is_a_page_and_back_closes_it_before_the_conversation() {
     back(&mut runtime);
     assert_eq!(runtime.state.mobile.pane, Pane::Home);
 }
+
+#[test]
+fn a_panel_page_has_a_back_button() {
+    let mut runtime = phone();
+    press(&mut runtime, "row");
+    press(&mut runtime, "mobile/more");
+    press(&mut runtime, "members/toggle");
+    assert!(runtime.find("mobile/panel-bar").is_some());
+    press(&mut runtime, "mobile/back");
+    assert!(runtime.find("members").is_none());
+    assert!(runtime.find("composer").is_some(), "on the conversation");
+    assert!(runtime.find("mobile/panel-bar").is_none());
+}
