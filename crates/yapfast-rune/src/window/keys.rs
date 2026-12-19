@@ -123,6 +123,9 @@ impl Window {
         if self.areas_escape(Layer::Overlay) {
             return true;
         }
+        if self.settings.open && self.mobile_detail_back() {
+            return true;
+        }
         if self.settings.open {
             self.settings.open = false;
             return true;

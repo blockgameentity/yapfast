@@ -389,6 +389,13 @@ The pages, from the bottom:
   A dialog built by hand with a fixed width keeps drawing as a card, wider
   than a phone; each moves to `modal_card` as it is ported to the compact
   layout (`new_dm.rs` has).
+- **Settings, Server Settings and Channel Settings** are two pages under a Back
+  bar (`view::mobile::sections`): the list of sections, then the chosen
+  section's page. A section row sets `mobile.detail` (`show_section` for
+  Settings), and Back returns to the list through each screen's own Escape
+  (`mobile_detail_back`), then closes the screen. Keybinds and Window are not
+  listed on a phone. A server's unsaved changes stay in its draft while its
+  list shows, and leaving still nudges the bar once the list is left.
 
 `view::view` builds the same workspace in both layouts and asks
 `view::mobile` at each piece (`home`, `skip_main`, `frame`), so a feature

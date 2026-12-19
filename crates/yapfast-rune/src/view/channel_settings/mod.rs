@@ -113,6 +113,9 @@ impl Window {
             self.dispatch(Action::ChannelSettings(ChannelInput::Cancel));
             return true;
         }
+        if self.mobile_detail_back() {
+            return true;
+        }
         self.dispatch(Action::ChannelSettings(ChannelInput::Close));
         true
     }
@@ -167,17 +170,21 @@ pub fn view(w: &Window, core: &ChannelSettingsScreen) -> El {
         right = right.child(bar(w, core));
     }
 
-    let card = row()
-        .key("channel-settings")
-        .role("dialog")
-        .label(tr("Channel settings"))
-        .w(900.0)
-        .h(640.0)
-        .max_w_full()
-        .radius(12.0)
-        .fill(look.chat)
-        .child(nav(w, core))
-        .child(right);
+    let card = if w.compact() {
+        super::mobile::sections(w, "channel-settings", nav(w, core), right, w.mobile.detail)
+    } else {
+        row()
+            .key("channel-settings")
+            .role("dialog")
+            .label(tr("Channel settings"))
+            .w(900.0)
+            .h(640.0)
+            .max_w_full()
+            .radius(12.0)
+            .fill(look.chat)
+            .child(nav(w, core))
+            .child(right)
+    };
     let mut layers = el()
         .key("channel-settings/layers")
         .absolute(0.0, 0.0)
@@ -198,7 +205,7 @@ fn nav(w: &Window, core: &ChannelSettingsScreen) -> El {
     let heading = app.channel_title(&core.room).to_uppercase();
     let mut column = col()
         .key("channel-settings/nav")
-        .w(220.0)
+        .w(w.side(220.0))
         .h_full()
         .padding(12.0)
         .gap(2.0)
@@ -220,6 +227,7 @@ fn nav(w: &Window, core: &ChannelSettingsScreen) -> El {
         };
         let active = core.section == section;
         column = column.child(nav_row(look, key, label, active, false, move |w| {
+            w.mobile.detail = true;
             w.dispatch(Action::ChannelSettings(ChannelInput::Section(section)));
         }));
     }

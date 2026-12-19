@@ -11,6 +11,7 @@
 //! are the desktop's own, so a feature ported to one is on the other.
 
 mod bar;
+mod pages;
 mod sheet;
 
 use rune::{Cx, El, col, el};
@@ -21,6 +22,7 @@ use crate::window::{
 };
 
 pub use bar::{header, tools};
+pub use pages::sections;
 
 /// Records the window's size and insets for this view and for the handlers
 /// that run before the next. Called first by `view::view`.

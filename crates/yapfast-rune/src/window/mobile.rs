@@ -62,6 +62,8 @@ pub struct Mobile {
     pub pane: Pane,
     /// The conversation's "more" sheet, holding the header's actions.
     pub more_open: bool,
+    /// A settings screen shows a section's page, not its list of sections.
+    pub detail: bool,
     /// The conversation header's actions, as this frame's view built them,
     /// for the sheet that shows them.
     pub tools: RefCell<Option<El>>,
@@ -134,15 +136,23 @@ impl Window {
         if !layout.known {
             return false;
         }
-        let before = (self.mobile.pane, self.mobile.more_open);
+        let before = (self.mobile.pane, self.mobile.more_open, self.mobile.detail);
         if !layout.compact {
             self.mobile.pane = Pane::Conversation;
+        }
+        let state = self.client.state();
+        if self.mobile.detail
+            && !(self.settings.open
+                || state.server_settings.is_some()
+                || state.channel_settings.is_some())
+        {
+            self.mobile.detail = false;
         }
         if !layout.compact || crate::view::mobile::panel_open(self, self.roster.open == Some(true))
         {
             self.mobile.more_open = false;
         }
-        before != (self.mobile.pane, self.mobile.more_open)
+        before != (self.mobile.pane, self.mobile.more_open, self.mobile.detail)
     }
 
     /// The end of Escape's chain, after every dialog, menu and panel: the
@@ -165,6 +175,13 @@ impl Window {
             return true;
         }
         false
+    }
+
+    /// Back from a settings screen's section to its list of sections.
+    pub(crate) fn mobile_detail_back(&mut self) -> bool {
+        let back = self.compact() && self.mobile.detail;
+        self.mobile.detail = false;
+        back
     }
 
     /// Android's predictive back gesture. Declining everything leaves the

@@ -306,7 +306,11 @@ impl Window {
         if self.server_settings_ui.open.take().is_some() {
             return true;
         }
-        let action = dialog_cancel(core).unwrap_or(Action::CloseServerSettings);
+        let cancel = dialog_cancel(core);
+        if cancel.is_none() && self.mobile_detail_back() {
+            return true;
+        }
+        let action = cancel.unwrap_or(Action::CloseServerSettings);
         self.dispatch(action);
         true
     }

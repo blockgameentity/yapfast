@@ -119,6 +119,8 @@ impl Section {
     pub(super) fn shown(self, w: &Window) -> bool {
         let state = w.client.state();
         match self {
+            // A phone has no keys to bind and no window to close to a tray.
+            Self::Keybinds | Self::Window => !w.compact(),
             Self::Discord | Self::Games | Self::ConnectedApps => !state.preview,
             Self::Profiles => {
                 !state.preview && (state.discord_linked || state.servers.iter().any(|s| s.discord))
@@ -162,6 +164,7 @@ impl Window {
     /// Shows `section`, as its row in the list does: what it reads as it
     /// opens is read again.
     pub(crate) fn show_section(&mut self, section: Section) {
+        self.mobile.detail = true;
         let left = self.settings.section;
         self.settings.section = section;
         if left != section {
@@ -218,7 +221,7 @@ pub fn view(w: &Window) -> El {
         list = list.child(row);
     }
     let mut nav = col()
-        .w(220.0)
+        .w(w.side(220.0))
         .h_full()
         .padding(12.0)
         .gap(10.0)
@@ -310,14 +313,18 @@ pub fn view(w: &Window) -> El {
                 .child(col().w_full().padding(20.0).gap(14.0).child(page)),
         );
 
-    let card = row()
-        .key("settings")
-        .w(880.0)
-        .h(700.0)
-        .radius(12.0)
-        .fill(look.chat)
-        .child(nav)
-        .child(right);
+    let card = if w.compact() {
+        super::mobile::sections(w, "settings", nav, right, w.mobile.detail && !searching)
+    } else {
+        row()
+            .key("settings")
+            .w(880.0)
+            .h(700.0)
+            .radius(12.0)
+            .fill(look.chat)
+            .child(nav)
+            .child(right)
+    };
 
     col()
         .key("settings/backdrop")
