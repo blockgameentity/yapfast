@@ -5,6 +5,7 @@
 
 pub mod calls;
 pub mod chrome;
+pub mod display;
 pub mod menus;
 pub mod messages;
 pub mod profile;
@@ -33,6 +34,7 @@ pub enum Layer {
 pub struct Areas {
     pub calls: calls::Ui,
     pub chrome: chrome::Ui,
+    pub display: display::Ui,
     pub menus: menus::Ui,
     pub messages: messages::Ui,
     pub profile: profile::Ui,
@@ -48,6 +50,7 @@ impl Window {
     pub(crate) fn areas_escape(&mut self, layer: Layer) -> bool {
         calls::escape(self, layer)
             || chrome::escape(self, layer)
+            || display::escape(self, layer)
             || menus::escape(self, layer)
             || messages::escape(self, layer)
             || profile::escape(self, layer)
@@ -63,6 +66,7 @@ impl Window {
     pub(crate) fn areas_sync(&mut self, tx: &mut Tx) -> bool {
         let mut changed = calls::sync(self, tx);
         changed |= chrome::sync(self, tx);
+        changed |= display::sync(self, tx);
         changed |= menus::sync(self, tx);
         changed |= messages::sync(self, tx);
         changed |= profile::sync(self, tx);
@@ -85,6 +89,7 @@ impl Window {
         themes::overlays(self, &mut out);
         calls::overlays(self, &mut out);
         chrome::overlays(self, &mut out);
+        display::overlays(self, &mut out);
         menus::overlays(self, &mut out);
         messages::overlays(self, &mut out);
         out

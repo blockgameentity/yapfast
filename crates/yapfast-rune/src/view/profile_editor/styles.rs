@@ -136,8 +136,12 @@ pub(super) fn column(w: &Window, core: &ProfileEditor) -> El {
         text(name.clone()).font(type_::NAME).color(ink).truncate(),
         42.0,
         None,
-        look_enabled
-            .then(|| Box::new(|w: &mut Window, _: &mut rune::Tx| name_style::open(w)) as Press),
+        look_enabled.then(|| {
+            Box::new(|w: &mut Window, tx: &mut rune::Tx| {
+                crate::fonts::name_fonts(tx);
+                name_style::open(w);
+            }) as Press
+        }),
     );
     let theme_fill = core
         .theme()

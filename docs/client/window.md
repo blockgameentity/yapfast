@@ -103,9 +103,47 @@ own, which the window's pump hands to Rune as events; nothing polls.
   sections. A look nobody asked for tells of a newer release once in a
   notification that opens About.
 
-The window has no UI zoom, and it always has the desktop's title bar: the
-Inbox and Help sit in the conversation's header, and Alt+Left and Alt+Right
-go back and forward through the conversations visited.
+The window always has the desktop's title bar: the Inbox and Help sit in the
+conversation's header, and Alt+Left and Alt+Right go back and forward through
+the conversations visited.
+
+## Display
+
+`area/display.rs` holds the window's zoom, where it was left, and the theme
+flags of this run.
+
+- **Zoom.** Ctrl with + (or =), - or 0 steps through 50%-200% (the core's
+  `zoom::LEVELS`) or back to 100%; Ctrl with the mouse wheel, or a touchpad's
+  scroll, steps as well. A step shows the level in a note at the top for a
+  moment. The level is Rune's `Cx::zoom`, set on every run of the view
+  (`display::view` wraps the whole view for it), and zooming in stops where the
+  window has no room for the layout's least size; a level kept from a larger
+  screen comes down to what fits, once, without being kept. It is kept in
+  `layout.json` as `zoom`. Rune sends a Ctrl chord as the character of the US
+  key in its place, so the keys are the same on every layout. There is no
+  Settings control for it.
+- **Placement.** The window's size, position and whether it was maximized are
+  kept in `layout.json` as `placement` (`placement.rs`) a moment after it stops
+  changing, and when the window closes; the next start puts the window back
+  there, and Rune drops a position no connected display shows. A minimized
+  or full screen window keeps what it had. Where Rune doesn't tell the window's
+  place (Wayland), only the size is kept, from the view's size and scale.
+- **Fonts.** `fonts.rs` registers DM Sans (and its italic) and Mozilla's Twemoji
+  (`assets/fonts`, [attribution](../third-party/twemoji.md)) at start through
+  `AppSpec::fonts`: Rune reads them in place from the binary, and with fonts
+  given it doesn't load its built-in Inter. Emoji are drawn with Twemoji
+  (`App::emoji_family`), so the system's emoji font is read only for an emoji
+  Twemoji lacks. Discord's eleven display name fonts are registered once, when
+  the name style editor opens, and its tiles draw each name in its own (Journal
+  takes no-break spaces). Everything else the fonts lack, Rune finds on the
+  system.
+- **Theme flags.** `--default-theme` starts in the default look and keeps the
+  chosen theme, which Revert returns to. `--theme-dev FOLDER` shows the theme
+  in `FOLDER` over the chosen one if it passes the install checks and shows it
+  again each time a file in the folder (two levels down) is saved, looking
+  at it twice a second; a save that fails its checks is printed and leaves the
+  look as it was. Ctrl+Shift+T turns the theme off, and stops `--theme-dev`
+  watching, for the rest of the run (`theme_run.rs`).
 
 ## Theme
 

@@ -299,7 +299,7 @@ on one with no window (`crates/yapfast-rune/src/theme_cli.rs`):
   one, checks it and says what to do next.
 - `yapfast --theme-dev FOLDER` shows the theme in `FOLDER` over the theme
   chosen and shows it again each time a file in it is saved (looked at twice
-  a second, two folders deep, off the window's thread). What fails the checks
+  a second, two folders deep). What fails the checks
   is logged and the look before stays, and the folder isn't checked again
   until the next save. Ctrl+Shift+T turns the dev theme off for the rest of
   the run.
@@ -558,11 +558,11 @@ person's own font. Choose font files opens the system's file dialog, which
 takes several files at once; the list shows each file by name with the faces
 it gave ("Regular, Bold Italic") and a Remove button. Choosing again adds to
 the files already loaded, and Reset to default removes them all and goes back
-to Inter. The monospace code font and the emoji font are not changed.
+to DM Sans. The monospace code font and the emoji font are not changed.
 
 The files are read on a thread and registered with Rune (`Tx::add_font`), then
-put in front of Rune's sans family (`Tx::set_font_families`, ending in Rune's
-own Inter for the glyphs a file lacks), so the whole window changes at once,
+put in front of Rune's sans family (`Tx::set_font_families`, ending in DM
+Sans for the glyphs a file lacks), so the whole window changes at once,
 with no restart (`crates/yapfast-rune/src/apply.rs`).
 
 The formats are TrueType and OpenType (TTF, OTF), collections (TTC) and WOFF.
@@ -575,6 +575,6 @@ the next start. At most 64 files load.
 `layout.json` keeps the files in `ui_font_files`, as absolute paths in the
 order they were added. They are loaded at startup, before the window opens. A
 path that is missing or isn't a usable font is skipped with a note under the
-list, the rest are used, and when none loads Inter stays. A missing file
+list, the rest are used, and when none loads DM Sans stays. A missing file
 stays saved, in case its drive comes back; a file refused when chosen is not
 saved.

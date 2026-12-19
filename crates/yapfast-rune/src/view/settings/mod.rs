@@ -37,6 +37,7 @@ pub(crate) use sounds::apply_rings;
 pub(crate) use theme::Packaged;
 pub(crate) use theme::look as theme_look;
 pub use theme::{Editor, Shelf, Trial};
+pub(crate) use theme::{palette_of, turn_off as turn_off_theme};
 
 use super::kit::{Kind, button, line};
 use crate::{look::type_, window::Window};

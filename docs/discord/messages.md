@@ -501,8 +501,8 @@ Yapfast is back, rather than showing an error.
   picker, which lists them by server after the frequently used ones, the open
   server's first. In a message each is a run of its own in the text, which
   keeps the picture's room on the line, so the text wraps round it; a copy
-  gives back its `:name:`. A message's Unicode emoji are text, drawn from
-  Twemoji's pictures. A
+  gives back its `:name:`. A message's Unicode emoji are text, drawn in
+  the Twemoji font. A
   `:shortcode:` sent without taking its completion draws as its emoji. A
   picture is 22px in the 16px text, and 48px in the large text a message of
   emoji alone shows.

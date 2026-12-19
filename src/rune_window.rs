@@ -40,6 +40,8 @@ pub fn run(
             desktop: shell.clone(),
             background: start.background,
             open_link: start.open_link.clone(),
+            default_theme: start.default_theme,
+            theme_dev: start.theme_dev.clone(),
             build: {
                 let build = build_info::current();
                 yapfast_rune::Build {

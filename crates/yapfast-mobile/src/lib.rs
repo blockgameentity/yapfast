@@ -31,6 +31,8 @@ pub fn run(root: PathBuf) -> anyhow::Result<()> {
             desktop: Arc::new(Nothing),
             background: false,
             open_link: None,
+            default_theme: false,
+            theme_dev: None,
             build: Build {
                 headline: format!("Yapfast {version}"),
                 channel: "Development build",

@@ -8,7 +8,7 @@
 //! A style's colours are kept as Discord's are written: hex joined by
 //! commas.
 
-use rune::{El, TextEdit, col, el, row, text};
+use rune::{El, TextEdit, TextStyle, col, el, row, text};
 use yapfast_core::{
     application::Action,
     i18n::{later, tr},
@@ -20,6 +20,7 @@ use super::{
     server_settings::form,
 };
 use crate::{
+    fonts,
     look::{Look, rgb, type_},
     window::Window,
 };
@@ -266,6 +267,7 @@ fn tile(
     key: String,
     label: &str,
     chosen: bool,
+    face: TextStyle,
     press: impl Fn(&mut Window) + 'static,
 ) -> El {
     row()
@@ -283,7 +285,7 @@ fn tile(
         .on_press(press)
         .child(
             text(label.to_owned())
-                .font(type_::ROW)
+                .font(face)
                 .color(look.text)
                 .truncate(),
         )
@@ -333,8 +335,9 @@ pub(crate) fn window(w: &Window) -> Option<El> {
         tile(
             look,
             format!("name-style/font/{font}"),
-            tr(name),
+            &fonts::shown_name(font, tr(name)),
             draft.font == font,
+            type_::ROW.family(fonts::name_family(font)),
             move |w| {
                 choose(w, |draft| draft.font = font);
             },
@@ -346,6 +349,7 @@ pub(crate) fn window(w: &Window) -> Option<El> {
             format!("name-style/effect/{effect}"),
             tr(name),
             draft.effect == effect,
+            type_::ROW,
             move |w| {
                 choose(w, |draft| {
                     draft.effect = effect;

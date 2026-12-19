@@ -106,13 +106,13 @@ fn the_space_between_message_groups_moves_the_rows() {
 fn font_files_are_read_off_the_window_and_put_in_front_of_the_sans() {
     let mut runtime = preview();
     settle(&mut runtime);
-    assert_eq!(runtime.state.sans_slot(), "Inter");
+    assert_eq!(runtime.state.sans_slot(), "DM Sans");
 
     runtime.state.prefs.put("ui_font_files", &[FONT.to_owned()]);
-    wait(&mut runtime, |window| window.sans_slot() != "Inter");
+    wait(&mut runtime, |window| window.sans_slot() != "DM Sans");
     assert!(
         runtime.state.sans_slot().contains("Atkinson")
-            && runtime.state.sans_slot().ends_with("Inter"),
+            && runtime.state.sans_slot().ends_with("DM Sans"),
         "the family the file carries comes first: {}",
         runtime.state.sans_slot()
     );
@@ -122,7 +122,7 @@ fn font_files_are_read_off_the_window_and_put_in_front_of_the_sans() {
         .prefs
         .put("ui_font_files", &Vec::<String>::new());
     settle(&mut runtime);
-    assert_eq!(runtime.state.sans_slot(), "Inter", "Reset to default");
+    assert_eq!(runtime.state.sans_slot(), "DM Sans", "Reset to default");
 }
 
 #[test]
@@ -139,7 +139,7 @@ fn a_file_that_is_not_a_font_says_so_and_changes_nothing() {
     wait(&mut runtime, |window| window.areas.themes.note.is_some());
     let (note, wrong) = runtime.state.areas.themes.note.clone().unwrap();
     assert!(wrong && note.starts_with("junk.ttf"), "{note}");
-    assert_eq!(runtime.state.sans_slot(), "Inter");
+    assert_eq!(runtime.state.sans_slot(), "DM Sans");
 }
 
 /// Frames until `done`, giving the loading thread its time.
