@@ -7,6 +7,8 @@
 #[cfg(feature = "plugins")]
 pub(crate) mod column;
 #[cfg(feature = "plugins")]
+pub(crate) mod fold;
+#[cfg(feature = "plugins")]
 pub(crate) mod files;
 #[cfg(feature = "plugins")]
 pub(crate) mod kit_icons;
@@ -17,6 +19,8 @@ pub(crate) mod look;
 pub(crate) mod overlay;
 #[cfg(feature = "plugins")]
 pub(crate) mod safe_mode;
+#[cfg(feature = "plugins")]
+mod sliver;
 #[cfg(feature = "plugins")]
 pub(crate) mod slots;
 #[cfg(feature = "plugins")]
@@ -65,6 +69,8 @@ pub(crate) struct PluginsUi {
     pub strip: tabs::Strip,
     #[cfg(feature = "plugins")]
     pub column: column::Column,
+    #[cfg(feature = "plugins")]
+    pub folds: fold::Folds,
     #[cfg(feature = "plugins")]
     pub tabs: BTreeMap<String, usize>,
     #[cfg(feature = "plugins")]

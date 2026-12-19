@@ -660,6 +660,18 @@ off (`plugin_looks_off`) or that is off where they are keeps only what it adds.
   words as an unread dot). A tile does what the rail's does and the plugin hears
   `column_click` (`server`, `folder` or `item`); the column's tiles aren't
   dragged. `ui.open_folder` opens or closes a folder as a click would.
+- Folded panes (`plugins/fold.rs`, `plugins/sliver.rs`, `ui.fold_panes`): the
+  channel list and the member list shrink to a sliver of `width` px: the list's
+  row icons (bright while unread, with the unread notch, the mentions on the
+  corner and a green dot where someone is in voice), the server's icon where the
+  header was, or the member list's faces. Resting the pointer on a pane for
+  `open_ms` unrolls it (Rune's `hover_delays`, `animated_width` over
+  `animate_ms`) and it folds `close_ms` after the pointer leaves. With `over` it
+  unrolls over the chat from a layer above the page (`plugin_fold_overlays`),
+  with a shadow when asked, leaving the chat where it is; otherwise it takes its
+  room. A pin at the head of the unrolled pane (`pin_button`, or `ui.pin_pane`)
+  keeps it open in its room; the plugin hears `pane_fold` when a pane unrolls,
+  folds, is pinned or unpinned. Not folded: a pane in a compact window.
 
 Times: message times are worked out in the view (`view/times.rs`) on the
 clock Settings chose, 12-hour, 24-hour or Auto (the system's, read once by

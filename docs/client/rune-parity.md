@@ -36,7 +36,6 @@ windows (`Tx::open_shared_window`, `AppHandle::open_shared_window`).
 | A person in a voice channel dragged onto another channel (Move to) | `arrange.rs` | missing | |
 | Row drag onto the conversation's right half (a plugin's `row_drags`) | `row_drag.rs` | missing | needs a split view Rune doesn't have |
 | Peek at a channel with Alt held (`peek_channels`, `AppState::peek`) | `peek.rs` | missing | |
-| Folding panes by a plugin (`ui.fold_panes`) | `pane_fold.rs` | missing | |
 | Tree sidebar of a theme | `sidebar/tree.rs` | missing | theme package feature |
 | Channel list: categories, unread marks, pinned, voice, boosts, DM filter | `sidebar/*` | done | `area/server_admin.rs`, `sidebar_rows.rs` |
 
@@ -103,4 +102,5 @@ windows (`Tx::open_shared_window`, `AppHandle::open_shared_window`).
 | Manifest `ui`: rows added to menus, rows relabelled, hidden or moved | `plugins_ui.rs`, `menus.rs`, `place_menus.rs`, `person_menu.rs` | done | place menus, a person's, a message's (and a voice message's), the composer's field menu, the attach tools, a picture's and sticker's, a reaction's emoji, a profile's role: `plugins/look/surfaces.rs`. Not drawn: an emoji in a message's text (Rune gives an inline image no right click of its own), a profile's overflow (Rune has no such menu) |
 | Manifest `ui`: buttons in the rail and in a conversation's header | `rail.rs`, `header.rs` | done | a tile of the label's first letter or its kit icon, and a text or icon button; `plugins/kit_icons.rs` draws every `ui::ICONS` name, in rows and widget cells too |
 | Pane tabs (`plugin_tabs`) | `plugin_tabs.rs` | done | `plugins/tabs.rs`: top or bottom strip, bookmarks, add, X and middle click, number badges, drag reorder, a right click's `tab` rows; a tab picture not on Discord's CDN shows the room's face (Rune has no fetch for a plugin's web pictures) |
-| Folding panes, row drags | `pane_fold.rs`, `row_drag.rs` | missing | |
+| Folding panes by a plugin (`ui.fold_panes`) | `pane_fold.rs` | done | `plugins/fold.rs`, `plugins/sliver.rs`: slivers, hover delays, over the chat or in the room, pin, `pane_fold`; the sliver doesn't follow the list's scroll, a voice channel's people show as a dot, not faces, and the rail doesn't hold a pane open as it did |
+| Row drags | `row_drag.rs` | missing | |

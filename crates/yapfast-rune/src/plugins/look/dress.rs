@@ -147,6 +147,7 @@ impl Window {
     /// look changed.
     pub(crate) fn sync_look(&mut self) -> bool {
         self.load_strip_pictures();
+        self.sync_folds();
         let version = self.plugins_ui.look.version;
         let protected = self.plugin_protected();
         let current = self.look;

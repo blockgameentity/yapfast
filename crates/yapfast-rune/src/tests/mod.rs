@@ -34,6 +34,8 @@ mod plugin_column;
 #[cfg(feature = "plugins")]
 mod plugin_dress;
 #[cfg(feature = "plugins")]
+mod plugin_fold;
+#[cfg(feature = "plugins")]
 mod plugin_menus;
 #[cfg(feature = "plugins")]
 mod plugin_tabs;

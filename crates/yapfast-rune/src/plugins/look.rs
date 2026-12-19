@@ -110,6 +110,18 @@ mod off {
         pub(crate) fn plugin_strip(&self, _: bool) -> Option<rune::El> {
             None
         }
+        pub(crate) fn plugin_sidebar(&self) -> rune::El {
+            crate::view::channels::view(self)
+        }
+        pub(crate) fn plugin_members(&self) -> rune::El {
+            crate::view::members::view(self)
+        }
+        pub(crate) fn plugin_fold_overlays(&self, root: rune::El) -> rune::El {
+            root
+        }
+        pub(crate) fn plugin_has_fold_overlay(&self) -> bool {
+            false
+        }
         pub(crate) fn plugin_taken_folders(&self) -> &std::collections::BTreeSet<String> {
             static NONE: std::collections::BTreeSet<String> = std::collections::BTreeSet::new();
             &NONE
