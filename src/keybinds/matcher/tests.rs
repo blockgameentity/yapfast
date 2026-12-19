@@ -273,7 +273,7 @@ fn a_portal_that_matched_the_keys_itself_says_when_it_went_down_and_up() {
     let mut said = Said::default();
     let mut set = |matcher: &mut Matcher, binding, down| {
         matcher.set(binding, down, &mut |action, down| {
-            said.0.push((action, down))
+            said.0.push((action, down));
         });
     };
     set(&mut matcher, 0, true);

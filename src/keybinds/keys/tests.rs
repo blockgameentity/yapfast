@@ -106,7 +106,7 @@ fn modifier_event(changed: Modifiers, down: bool, modifiers: Modifiers) -> KeyEv
 fn hear(matcher: &mut Matcher, event: KeyEvent) -> Vec<(Action, bool)> {
     let mut said = Vec::new();
     heard(matcher, &event, &mut |action, down| {
-        said.push((action, down))
+        said.push((action, down));
     });
     said
 }
