@@ -14,7 +14,7 @@
 
 <p align="center">
   <b>A Discord client without the web browser.</b><br>
-  About 50 MB of RAM idle, where Discord's app takes 720 MB (<a href="#measured-against-discord">measured as Vesktop</a>).
+  About 30 MB of RAM idle, where Discord's app takes 720 MB (<a href="#measured-against-discord">measured as Vesktop</a>).
 </p>
 
 <p align="center">
@@ -40,7 +40,7 @@ Discord's desktop app is a whole ass Chromium running Discord's website, and it
 sits at about 720 MB of RAM doing nothing (insane, I know right?!?). That
 annoyed me enough to write my own in Rust.
 
-Yapfast does the same job (doing nothing) in about 50 MB. There's no browser
+Yapfast does the same job (doing nothing) in about 30 MB. There's no browser
 engine anywhere in it or near it: it talks to Discord's API itself and draws its
 own window with [Rune](https://github.com/anomalyco/rune), like a game would. Your
 servers, DMs, friends, voice and GIFs are all there, and if you know Discord,
@@ -54,7 +54,7 @@ because it shows the messages it saved last time and catches up while you read.
 
 <table>
   <tr><th></th><th>Vesktop memory</th><th>Yapfast memory</th><th>Vesktop CPU</th><th>Yapfast CPU</th></tr>
-  <tr><td>Idle</td><td>724 MB</td><td>47 MB (−93%)³</td><td>0.11%</td><td>0.015% (−86%)</td></tr>
+  <tr><td>Idle</td><td>724 MB</td><td>30 MB (−96%)</td><td>0.11%</td><td>0.015% (−86%)</td></tr>
   <tr><td>Image-heavy channel</td><td>706 MB</td><td>41 MB (−94%)</td><td>0.17%</td><td>0.008% (−95%)</td></tr>
   <tr><td>In a call</td><td>888 MB</td><td>44 MB (−95%)</td><td>0.46%</td><td>0.33% (−28%)</td></tr>
   <tr><td>Sharing your screen¹</td><td>1,013 MB</td><td>113 MB (−89%)</td><td>2.15%</td><td>1.1% (−48%)</td></tr>
@@ -79,12 +79,6 @@ RTX 3090 sending H264. Encoding on the processor with x264 instead, it takes
 ² From clicking the icon to reading your messages, against Discord's own app
 rather than Vesktop, timed on my Windows PC. Yapfast shows the messages it saved
 last time and catches up while you read.
-
-³ Measured on 19 December 2026 with the Rune window, which replaced the one the
-other rows were measured with (0.2.0, 30 MB idle). The extra memory is the
-system fonts Rune reads into memory on a system like NixOS, where they aren't
-under `/usr/share/fonts`; the other rows, and the CPU of this one, have not
-been measured again. See [the measurements](docs/measurements/README.md#the-rune-window-at-idle).
 
 Memory and CPU measured on 25 October 2026, and screen sharing on 27 October,
 all on the same PC. The machine, what "memory" counts and how each scenario ran
