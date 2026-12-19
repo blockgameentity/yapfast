@@ -115,6 +115,13 @@ impl yapfast_core::desktop::Desktop for Shell {
         Some((icon.pixels, icon.width, icon.height))
     }
 
+    /// The Rune window's icon on Windows, which Rune sets itself (the iced
+    /// window's is `set_window_icon`).
+    #[cfg(windows)]
+    fn window_icon_png(&self, root: &Path, choice: &IconChoice) -> Option<Vec<u8>> {
+        crate::icon::window_png(&Artwork::load(root, IconTarget::Application, choice))
+    }
+
     fn supports_desktop_icons(&self) -> bool {
         cfg!(any(windows, target_os = "linux"))
     }

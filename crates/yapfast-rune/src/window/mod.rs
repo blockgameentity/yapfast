@@ -286,6 +286,7 @@ impl Window {
         }
         changed |= self.sync_updates(now, tx);
         self.poll_away(now, tx);
+        self.sync_backdrop(tx);
         if crate::pictures::has_active() {
             let reduced = self.around.reduced_motion();
             changed |= crate::pictures::tick(now, reduced, tx);

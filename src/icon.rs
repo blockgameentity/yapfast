@@ -19,6 +19,18 @@ pub struct Rgba {
 }
 
 const ICON_SIZE: u32 = 256;
+
+/// The window's icon at full size, as the PNG Rune's `set_app_icon` takes
+/// where the window carries one itself: Windows' title bar, taskbar and
+/// Alt+Tab.
+#[cfg(windows)]
+pub fn window_png(artwork: &Artwork) -> Option<Vec<u8>> {
+    let icon = artwork.window(ICON_SIZE)?;
+    let image = RgbaImage::from_raw(icon.width, icon.height, icon.pixels)?;
+    let mut png = Cursor::new(Vec::new());
+    image.write_to(&mut png, ImageFormat::Png).ok()?;
+    Some(png.into_inner())
+}
 const MAX_FILE: u64 = 8 * 1024 * 1024;
 const MAX_SIDE: u32 = 4096;
 

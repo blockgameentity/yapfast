@@ -45,6 +45,9 @@ pub struct Prefs {
     pub notification_text: bool,
     /// Closing the window leaves Yapfast in the tray, where there is one.
     pub close_to_tray: bool,
+    /// Appearance's See-through choices, which decide what the desktop is
+    /// asked to draw behind the window (`see_through`).
+    pub see_through: crate::see_through::SeeThrough,
     /// Whether the sign-in entry starts Yapfast in the tray (`autostart`).
     pub autostart_tray: Option<bool>,
     /// Tell Discord when the user is idle/away.
@@ -205,6 +208,7 @@ impl Prefs {
             notifications: flag("notifications", true),
             notification_text: flag("notification_text", true),
             close_to_tray: flag("close_to_tray", true),
+            see_through: crate::see_through::SeeThrough::read(&raw),
             autostart_tray: raw.get("autostart_tray").and_then(Value::as_bool),
             show_idle: flag("show_idle", true),
             application_icon: icon("application_icon").unwrap_or_default(),

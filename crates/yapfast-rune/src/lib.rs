@@ -25,6 +25,7 @@ mod pictures;
 mod plugins;
 mod prefs;
 mod pump;
+mod see_through;
 mod updates;
 mod view;
 mod voice_prefs;
@@ -35,7 +36,7 @@ mod tests;
 
 use std::{path::PathBuf, sync::Arc};
 
-use rune::{App, AppSpec, ColorScheme, CpuFirst};
+use rune::{App, AppSpec, ColorScheme, CpuFirst, WindowOptions};
 use yapfast_core::{application::Action, desktop::Desktop, runtime::BackgroundRuntime};
 
 use crate::{client::Client, prefs::Prefs, window::Window};
@@ -122,12 +123,20 @@ pub fn run(
     if options.background {
         app = app.windowless();
     }
-    let around = desktop::Around::new(
+    // See-through: a window that starts transparent isn't made again for it.
+    let backdrop = prefs.see_through.wanted(gpu);
+    if backdrop.0 {
+        app = app
+            .window_options(WindowOptions::default().transparent(true))
+            .window_backdrop(backdrop.1);
+    }
+    let mut around = desktop::Around::new(
         options.desktop,
         app.handle(),
         options.open_link,
         options.background,
     );
+    around.backdrop = backdrop;
     let build = options.build;
     app.init(move || {
         Window::with_prefs(client, prefs, gpu)

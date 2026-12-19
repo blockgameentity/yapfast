@@ -42,6 +42,9 @@ pub struct Around {
     taskbar: Option<(u64, u32)>,
     /// What the desktop asks of the look, as the view last read it.
     system: crate::appearance::System,
+    /// Whether the window is transparent and what the desktop draws behind
+    /// it, as last asked (`see_through`).
+    pub(crate) backdrop: (bool, rune::WindowBackdrop),
     /// Decoded custom sound files loaded from `<root>/custom-sounds/`.
     pub(crate) custom_sounds: crate::custom_sounds::CustomSounds,
     /// Last error when decoding or saving a custom sound file.
@@ -65,6 +68,7 @@ impl Default for Around {
             tray_shown: None,
             taskbar: None,
             system: Default::default(),
+            backdrop: (false, rune::WindowBackdrop::None),
             custom_sounds: Default::default(),
             custom_sound_error: None,
             pending_link: None,
