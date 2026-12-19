@@ -47,14 +47,9 @@ pub fn open(w: &mut Window, tx: &mut Tx, tile: &Focus) {
     let title = popout::source(w, tile, false)
         .map(|source| source.title)
         .unwrap_or_default();
-    let spec = SharedWindowSpec::new(
-        key_of(tile),
-        title,
-        (PICTURE.0, PICTURE.1 + TITLE),
-        view,
-    )
-    .min_size((160.0, 90.0 + TITLE))
-    .on_close(Window::popout_closed);
+    let spec = SharedWindowSpec::new(key_of(tile), title, (PICTURE.0, PICTURE.1 + TITLE), view)
+        .min_size((160.0, 90.0 + TITLE))
+        .on_close(Window::popout_closed);
     let handle = tx.open_shared_window(spec);
     w.areas.calls.windows.push((tile.clone(), handle));
 }

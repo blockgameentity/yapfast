@@ -44,7 +44,10 @@ fn the_chord_check_takes_the_command_and_the_text_form() {
     };
     assert!(crate::window::keys::chord(&event(Key::Command('k')), "k"));
     assert!(crate::window::keys::chord(&event(Key::Command('K')), "k"));
-    assert!(crate::window::keys::chord(&event(Key::Text("K".into())), "k"));
+    assert!(crate::window::keys::chord(
+        &event(Key::Text("K".into())),
+        "k"
+    ));
     assert!(!crate::window::keys::chord(&event(Key::Command('j')), "k"));
     assert!(!crate::window::keys::chord(&event(Key::Up), "k"));
 }

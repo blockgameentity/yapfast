@@ -127,7 +127,7 @@ pub fn room(drawn: Drawn, content: El) -> El {
             Cursor::ZoomIn
         })
         .child(content)
-        .on_drag(|w: &mut Window, drag: &mut Drag, _: &mut Tx| w.viewer_drag(drag))
+        .on_drag(|w: &mut Window, drag: &mut Drag, _: &mut Tx| w.viewer_drag(&*drag))
         .on_wheel(|w: &mut Window, event: WheelEvent, _: &mut Tx| w.viewer_wheel(&event))
         .on_layout(|w: &mut Window, [_, _, width, height]: [f32; 4]| {
             w.areas.messages.zoom.room = [width, height];
@@ -166,7 +166,7 @@ impl Window {
         zoom.offset = [0.0; 2];
     }
 
-    fn viewer_drag(&mut self, drag: &mut Drag) {
+    fn viewer_drag(&mut self, drag: &Drag) {
         let Some((item, index, natural)) = self.viewer_picture() else {
             return;
         };

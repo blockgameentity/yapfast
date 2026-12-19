@@ -150,5 +150,5 @@ fn stepping_to_another_picture_fits_it() {
     let shown = runtime.state.client.state().viewer.as_ref().unwrap().index;
     assert_eq!(shown, 1);
     assert!(!runtime.state.areas.messages.zoom.drawn(&item, 1).zoomed);
-    assert_eq!(runtime.find("viewer/zoom").is_some(), true);
+    assert!(runtime.find("viewer/zoom").is_some());
 }

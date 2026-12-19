@@ -40,10 +40,7 @@ impl Window {
                 _ => {}
             }
         }
-        if signed_in
-            && event.mods.primary()
-            && !event.mods.alt
-        {
+        if signed_in && event.mods.primary() && !event.mods.alt {
             if chord(event, "k") {
                 self.account_ui.open = false;
                 self.dispatch(Action::ToggleSwitcher);
