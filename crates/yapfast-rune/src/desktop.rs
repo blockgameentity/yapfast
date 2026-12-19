@@ -105,6 +105,11 @@ impl Around {
         self.desktop.as_ref()
     }
 
+    /// The desktop, to hand to a thread.
+    pub(crate) fn shared(&self) -> &Arc<dyn Desktop> {
+        &self.desktop
+    }
+
     /// True when running with a real OS window (false in headless unit tests).
     pub fn has_window(&self) -> bool {
         self.handle.is_some()

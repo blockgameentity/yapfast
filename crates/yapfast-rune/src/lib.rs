@@ -16,6 +16,7 @@ mod client;
 mod control_file;
 mod custom_sounds;
 mod desktop;
+mod idle;
 mod keybinds;
 mod links;
 mod lists;

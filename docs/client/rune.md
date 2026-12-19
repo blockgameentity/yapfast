@@ -1,3 +1,4 @@
+| Idle time | `away.rs`: `rune::power::system_idle_time` first; on Linux, where Rune has none, `idle.rs` asks `Desktop::system_idle` on the blocking pool and the window looks again a quarter second later | `src/idle.rs`: the Windows half goes at the cutover; the Linux half stays until Rune has it | Rune's Linux reading is GNOME's Mutter and `org.freedesktop.ScreenSaver` only. sway, Hyprland, COSMIC and X11 get none from it, so the compositor's `ext-idle-notify-v1` and the X11 screensaver extension stay Yapfast's (a candidate to give to Rune) |
 # The Rune window
 
 Yapfast's window is moving from iced to [Rune](https://github.com/anomalyco/rune),
