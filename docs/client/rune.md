@@ -258,3 +258,7 @@ Remaining areas before making Rune the default desktop window:
 3. Final cutover: make Rune the default window, remove `yapfast-iced`,
    `yapfast-iced-kit`, and the iced patches under `vendor/`, and replace any
    remaining bespoke `src/` desktop glue beyond `rune-shell` with crates.io packages.
+
+Audio needs no cutover step: `audio_io` is in `yapfast-core`, shared by both windows, and
+uses cpal (see [Sound backends](../voice.md#sound-backends)); libpulse and WASAPI stay there
+as fallbacks and for per-application capture.

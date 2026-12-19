@@ -229,9 +229,11 @@ headphones that drop out end the stream on Windows, and on PulseAudio the
 server moves it to another device and leaves it there when they return.
 So a stream that fails opens again, on its device or on the default while
 that's gone, and every 2 s it checks which endpoint it would open now and
-moves there if that's another one. On PulseAudio that endpoint is the
-sink's or source's name with its index, which a device gets anew each time
-it comes back, so even a short gap brings the stream back. On Windows it's
+moves there if that's another one. On cpal's PulseAudio host that endpoint is
+the sink's or source's name, the default's while none is chosen, since cpal's
+streams stay on the device they opened on; on libpulse it's the name with its
+index, which a device gets anew each time it comes back, so even a short gap
+brings the stream back. On Windows it's
 the endpoint id, the default's while the chosen device is gone, so the
 default also follows Windows when it changes. While nothing opens, the
 stream keeps time with silence and tries again every half second. Settings
@@ -294,6 +296,53 @@ works while muted, outside calls and in the preview, and it never touches the
 call: muted, nothing is published or sent. It shows as "Input level" in the
 system's recording streams on Linux. On Windows it reads the microphone
 through WASAPI.
+
+## Sound backends
+
+Every stream of Yapfast's own opens through `audio_io/streams.rs`, on one of
+three backends with the same blocking `write` and `read`:
+
+- **cpal** (`audio_io/portable.rs`), the choice on Linux, macOS, iOS and
+  Android: ALSA, CoreAudio and AAudio through one API, and on Linux its
+  PulseAudio host, a client of the sound server written in Rust that PipeWire's
+  PulseAudio server answers too. cpal calls back from the device's thread, so
+  a fixed ring (`portable/queue.rs`, allocated when the stream opens) sits
+  between it and the caller, which waits for room or for samples as it does on
+  the others. A stream asks for 10 ms periods, and for the device's own
+  choice when it refuses.
+- **The system's own**, `audio_io/pulse.rs` (libpulse) and
+  `audio_io/wasapi.rs`. It is Windows's first choice, since cpal can't
+  open a microphone in WASAPI's raw mode ("Let Windows process your
+  microphone"), and where Windows's streams follow the default endpoint
+  and its priority tuning were made. On Linux it takes a stream when cpal
+  can't open the device.
+- **Silent**, while `silence_audio` holds, for tests.
+
+`YAPFAST_AUDIO=cpal` or `native` chooses one for a run. On cpal's
+PulseAudio host a stream appears in the system's volume mixer as
+`cpal-pulseaudio-<pid>`, since cpal names neither the client nor its streams,
+where libpulse names them `Yapfast` and the stream's purpose; a mixer's
+remembered volume for Yapfast doesn't carry over. What cpal can't do
+stays in the platform module on Linux and Windows: hearing other
+applications' sound for Go Live (`others`, `playback_apps`, Windows'
+`window_audio`), and raising audio threads' priority.
+
+A device is named by the id LiveKit lists. cpal's PulseAudio host describes
+a sink or source by the server's description, which is what `name:` ids
+carry, so one name finds the same device on both; an id that is an
+endpoint's own, as on Windows, matches cpal's device id. cpal's streams stay
+on the device they opened on, so on Linux the endpoint that
+`LastingOutput` and `LastingInput` follow is the device's id, the default's
+while none is chosen, and a stream moves when the default does. When
+LiveKit can't list devices, `voice::list_devices` lists cpal's, as
+`name:` and its description.
+
+LiveKit's calls (Matrix) still choose their devices in libwebrtc's own audio
+device module, which also holds the echo canceller; feeding cpal's frames to
+and from LiveKit instead would be a separate change. On Android, `audio_io::initialize_android` gives
+cpal the Java VM and the activity from the app's entry point, which Rune's
+own JNI layer doesn't, and on iOS the app configures its `AVAudioSession`
+(play and record) before a stream opens.
 
 ## Run the local demo
 

@@ -42,7 +42,8 @@ one built on a distribution would. That's what lets the host's GPU driver,
 Mesa or NVIDIA's, load into it: a driver needs the glibc it was built for, and
 NVIDIA's must match the kernel module, so neither can come in the AppImage.
 Nothing else is bundled either. Besides the C and C++ runtimes, the binary
-links only GLib and PulseAudio's client, which every desktop has, and it
+links only GLib, PulseAudio's client and ALSA's library (cpal's ALSA host links it),
+which every desktop has, and it
 loads EGL, Vulkan, Wayland, X11 and PipeWire at runtime.
 
 The derivation fails if the binary links anything else, or asks for a glibc
