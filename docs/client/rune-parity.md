@@ -35,7 +35,7 @@ windows (`Tx::open_shared_window`, `AppHandle::open_shared_window`).
 | Channel and category drag in the sidebar (`Action::MoveChannel`, the permissions question) | `arrange.rs` | missing | |
 | A person in a voice channel dragged onto another channel (Move to) | `arrange.rs` | missing | |
 | Row drag onto the conversation's right half (a plugin's `row_drags`) | `row_drag.rs` | missing | needs a split view Rune doesn't have |
-| Peek at a channel with Alt held (`peek_channels`, `AppState::peek`) | `peek.rs` | missing | |
+| Peek at a channel with Alt held (`peek_channels`, `AppState::peek`) | `peek.rs` | done | `view/peek.rs`: `App::on_modifiers` hears Alt alone, a sidebar row's hover and first pointer move say which row and where, and the core's `Action::Peek` is asked 120 ms after the pointer settles; the cards sit beside the sidebar and take no clicks |
 | Folding panes by a plugin (`ui.fold_panes`) | `pane_fold.rs` | missing | |
 | Tree sidebar of a theme | `sidebar/tree.rs` | missing | theme package feature |
 | Channel list: categories, unread marks, pinned, voice, boosts, DM filter | `sidebar/*` | done | `area/server_admin.rs`, `sidebar_rows.rs` |
@@ -84,7 +84,7 @@ windows (`Tx::open_shared_window`, `AppHandle::open_shared_window`).
 | Search's From filter and member search | `search_filters.rs` | done | iced's From filter suggests from the same `mention_candidates` Rune uses; there is no other member search |
 | Drag and drop of files onto the window, the aside's composer and a new thread; the hover highlight | `uploads.rs`, `drop.rs` | done | Rune's `on_drop_files`, `on_drop_hover` |
 | Search popout, Filters dialog | `search_popout.rs`, `search_filters.rs` | done | |
-| Peeking at channels (`peek_channels`) | `peek.rs` | missing | |
+| Peeking at channels (`peek_channels`) | `peek.rs` | done | as above |
 | Submenus beside or sliding (`submenus_beside`, `submenus_slide`) | `menus.rs` | missing | |
 | Theme packages: art, fonts, sounds, motion, chrome, text effects, transitions, readable text, text glow (`theme_art.rs`, `theme_chrome.rs`, `theme_effects.rs`, `theme_transition.rs`) | `theme*.rs` | missing | Rune draws a package's colours only; a large port of its own |
 | Notification's click when Yapfast isn't running; the tray menu's Open focusing a Wayland window | `notify.rs`, `tray.rs` | impossible | needs `Identity::activation` and the installer; a menu pick has no activation token |

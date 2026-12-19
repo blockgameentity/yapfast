@@ -403,6 +403,7 @@ fn room_row(w: &Window, room: &ChatRoom) -> El {
     if room.voice && !room.people.is_empty() {
         item = super::call::roster::mark(item, room);
     }
+    item = super::peek::track(w, item, &room.id);
     if room.voice && occupants > 0 {
         item = item.child(
             text(occupants.to_string())

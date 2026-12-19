@@ -51,6 +51,7 @@ mod new_dm;
 mod new_thread;
 pub(crate) mod onboarding;
 mod panels;
+pub(crate) mod peek;
 pub(crate) mod person_dialog;
 pub(crate) mod picker;
 pub(crate) mod playback;

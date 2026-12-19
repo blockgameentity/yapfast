@@ -29,6 +29,7 @@ mod messages;
 mod mobile_nav;
 mod mobile_pages;
 mod mobile_settings;
+mod peek;
 mod people;
 mod picker;
 mod plugin_look;
@@ -80,6 +81,7 @@ fn signed_out_in(root: std::path::PathBuf) -> Runtime<Window> {
     spec.poll = Some(Window::poll);
     spec.on_key = Some(Window::on_key);
     let mut runtime = crate::keybinds::hear_keys(App::new(spec))
+        .on_modifiers(Window::on_modifiers)
         .init(move || Window::new(client))
         .headless_runtime(
             crate::SIZE,

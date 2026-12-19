@@ -29,6 +29,8 @@ pub struct Ui {
     /// The open verification form's text answers, and what the core was told.
     pub answers: Vec<TextEdit>,
     answers_told: Vec<String>,
+    /// Peeking at a room with Alt held.
+    pub peek: crate::view::peek::Peeking,
     mfa_wait: Option<(u64, f64)>,
 }
 
@@ -44,6 +46,7 @@ impl Default for Ui {
             mfa_left: 0,
             answers: Vec::new(),
             answers_told: Vec::new(),
+            peek: Default::default(),
             mfa_wait: None,
         }
     }
@@ -77,6 +80,7 @@ pub(super) fn sync(w: &mut Window, tx: &mut Tx) -> bool {
     };
     let mut changed = w.lists.options(&query, voice_all);
     changed |= mfa_wait(w, tx);
+    changed |= crate::view::peek::sync(w, tx);
     verification_answers(w);
     changed
 }
@@ -87,6 +91,9 @@ pub(super) fn overlays(w: &Window, out: &mut Vec<El>) {
         && let Some(dialog) = crate::view::boosts::dialog(w)
     {
         out.push(dialog);
+    }
+    if let Some(peek) = crate::view::peek::view(w) {
+        out.push(peek);
     }
 }
 
