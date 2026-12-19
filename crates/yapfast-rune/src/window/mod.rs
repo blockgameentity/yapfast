@@ -30,6 +30,8 @@ pub struct Window {
     pub gpu: bool,
     pub look: Look,
     pub(crate) pump: Pump,
+    /// File dialogs asked for, and the clipboard read a paste asks for.
+    pub(crate) dialogs: crate::dialogs::Dialogs,
     /// The tray, notifications and the rest of the desktop around the window.
     pub(crate) around: crate::desktop::Around,
     /// Push to talk's key and the Keybinds page's, as the desktop watches them.
@@ -120,6 +122,7 @@ impl Window {
             gpu,
             look,
             pump: Pump::default(),
+            dialogs: Default::default(),
             around: Default::default(),
             keybinds: Default::default(),
             updates: Default::default(),
@@ -224,9 +227,8 @@ impl Window {
                 Inbound::ModalFiles(index, files) => {
                     self.dispatch(Action::AddModalFiles { index, files });
                 }
-                Inbound::SaveAttachment { item, index, path } => {
-                    self.client
-                        .dispatch(Action::SaveAttachment { item, index, path });
+                Inbound::CopyPicture(image) => {
+                    tx.copy_rich(rune::ClipboardContent::default().with_image(image));
                 }
                 Inbound::UploadPreview(path, picture) => {
                     self.pump.finish_preview(&path);
@@ -281,6 +283,7 @@ impl Window {
         self.profile_pictures();
         self.sync_desktop();
         self.sync_plugins(tx);
+        self.run_dialogs(tx);
         changed |= self.areas_sync(tx);
         for url in self.client.take_open_urls() {
             if let Err(error) = tx.open_url(&url) {

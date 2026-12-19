@@ -251,9 +251,8 @@ pub(super) fn sounds_page(w: &Window) -> El {
                     tr("Choose file"),
                     Kind::Plain,
                     move |w| {
-                        let runtime = w.client.runtime().clone();
                         let root = w.client.root().to_path_buf();
-                        w.pump.pick_custom_sound(&runtime, root, slot);
+                        w.ask(crate::dialogs::Ask::CustomSound { root, slot });
                     },
                 ));
             }

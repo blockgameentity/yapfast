@@ -8,6 +8,7 @@ use yapfast_core::{application::Action, runtime::BackgroundRuntime};
 
 mod call_video;
 mod channel_settings;
+mod clipboard;
 mod commands;
 mod desktop;
 mod interactions;

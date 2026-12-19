@@ -41,9 +41,9 @@ serde_json.workspace = true
 # The code Discord's phone app scans to link an account, as yapfast-iced
 # makes it.
 qrcode = { version = "0.15", default-features = false }
-# The file dialog a server's pictures are chosen in, through the desktop's
-# portal on Linux; the version and features yapfast-iced builds.
-rfd = { version = "0.18", default-features = false, features = ["xdg-portal"] }
 # Keysyms for keybinds' keys, which the desktop portal takes; the version
 # yapfast-iced records keys with.
 xkeysym = "0.2.1"
+# The folder files with no path of their own (a document provider's, a
+# pasted picture) are copied to before they're uploaded.
+tempfile.workspace = true

@@ -100,23 +100,11 @@ impl Window {
                 self.prefs.set_noise_suppression(sup);
             }
         }
-        let saves = self.client.take_plugin_saves();
-        if !saves.is_empty() {
-            let rt = self.client.runtime().clone();
-            for ask in saves {
-                if let Some(send) = self.pump.sender() {
-                    files::pick_save(&rt, send, ask);
-                }
-            }
+        for ask in self.client.take_plugin_saves() {
+            self.ask(crate::dialogs::Ask::PluginSave(ask));
         }
-        let opens = self.client.take_plugin_opens();
-        if !opens.is_empty() {
-            let rt = self.client.runtime().clone();
-            for ask in opens {
-                if let Some(send) = self.pump.sender() {
-                    files::pick_open(&rt, send, ask);
-                }
-            }
+        for ask in self.client.take_plugin_opens() {
+            self.ask(crate::dialogs::Ask::PluginOpen(ask));
         }
         if self.client.take_plugin_page_dirty() && self.settings.open {
             self.refresh_plugin_page();
@@ -139,10 +127,8 @@ impl Window {
         self.follow();
     }
 
-    pub(crate) fn pick_plugin_wasm(&self) {
-        if let Some(send) = self.pump.sender() {
-            files::pick_wasm(self.client.runtime(), send);
-        }
+    pub(crate) fn pick_plugin_wasm(&mut self) {
+        self.ask(crate::dialogs::Ask::PluginWasm);
     }
 
     pub(crate) fn plugin_saved(

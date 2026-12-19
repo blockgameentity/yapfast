@@ -80,6 +80,31 @@ on the core’s preview
   which applies them. Nothing polls on a timer, so an idle window does no
   work. A new backend's stream replaces the last one's, whose late events
   are dropped.
+- `dialogs.rs` shows the system's file dialogs through Rune's `Tx`
+  (`pick_file`, `pick_files`, `pick_save_file`: the XDG FileChooser portal on
+  Linux, as `rfd` used, IFileDialog on Windows, NSOpenPanel on macOS, the
+  document pickers on Android and iOS; `rfd` is no longer a dependency of
+  the crate). A view calls `Window::ask(Ask::…)`, which only queues;
+  `poll` holds the `Tx`, so it shows the next dialog, one at a time (a
+  later person's ask replaces one still waiting). A dialog gives handles
+  (`FileHandle`), which the platforms with no paths need: a handle with a
+  path is used where it is, one without (an Android `content://` document)
+  is streamed once into `staging.rs`'s folder, off the window's thread, and
+  goes on by that path, as the core stages and sends files by path. Saving
+  an attachment needs a path (the backend writes to one), so a save place
+  with none is logged and left for the mobile port.
+- `clipboard.rs` is Ctrl+V and Copy through Rune's clipboard
+  (`Tx::clipboard_formats`, `read_clipboard`, `read_clipboard_format`,
+  `copy_rich`; on Wayland Rune takes data-control and, on GNOME, the
+  window's data device). A paste that isn't text alone stages copied files,
+  else a picture as the bytes it was copied as (PNG, GIF, WebP, JPEG in
+  that order, so a GIF stays animated), else the PNG Rune makes of a bitmap
+  (`CF_DIB`); the picture is saved as `image.<extension>` in the staging
+  folder. Copy picture puts the picture's first frame, as PNG, on the
+  clipboard. File drops are Rune's per-element `on_drop_files` and
+  `on_drop_hover`, whose Wayland data device is Rune's own. The root
+  crate's `paste.rs`, `copy.rs`, `drop.rs` and `vendor/smithay-clipboard`
+  are for the iced window only: delete them at the cutover.
 - `desktop.rs` is the desktop around the window: the root crate's
   `desktop::Shell`, the same the iced window takes, through
   `yapfast_core::desktop::Desktop`. It starts the tray and notifications
@@ -89,7 +114,7 @@ on the core’s preview
   hearing thread through Rune's `AppHandle`, so they work while the window
   is closed into the tray. After each change it shows the core's
   notifications while the window isn't focused, plays its sounds (Settings →
-  Sounds' set and volumes, from `layout.json`), copies its pictures, and
+  Sounds' set and volumes, from `layout.json`), copies its pictures (`clipboard.rs`), and
   tells the tray's dot and the Linux launcher's count only when they
   change. Closing the window closes it into the tray where one shows the
   icon and Close to tray is on (Rune keeps running, `App::keep_running`);

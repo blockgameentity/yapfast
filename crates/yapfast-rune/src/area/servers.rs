@@ -147,8 +147,7 @@ impl Window {
 
     /// The system's file dialog for a new server's or a group's icon.
     pub(crate) fn pick_dialog_icon(&mut self, target: crate::pump::DialogIcon) {
-        let runtime = self.client.runtime().clone();
-        self.pump.pick_dialog_icon(&runtime, target);
+        self.ask(crate::dialogs::Ask::DialogIcon(target));
     }
 }
 
